@@ -1,0 +1,32 @@
+/* Exchanges module. Only var(--...) values. */
+.ex { position: relative; }
+.ex .pf__sum { gap: var(--space-8); align-items: flex-start; }
+.ex .pf__tabs { padding-top: var(--space-3); padding-bottom: var(--space-3); }
+.ex__table { padding-bottom: var(--space-12); }
+.ex__list { padding-bottom: var(--space-4); }
+.ex__select { min-width: var(--field-width); }
+.ex__note { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-4); font-size: var(--text-sm); }
+.ex__code { padding: var(--space-3) var(--space-4); background: var(--surface-sunken); border-radius: var(--radius-md); overflow-wrap: anywhere; }
+.pills { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); }
+.row-actions--wrap { flex-wrap: wrap; justify-content: center; max-width: var(--modal-width-lg); }
+.empty--inline { justify-items: center; height: auto; padding: var(--space-8) 0 var(--space-4); text-align: center; }
+.col-memo .ellipsis { display: block; }
+.rejects--tall { max-height: none; flex: 1; }
+.choices--row { grid-auto-flow: column; justify-content: start; }
+.input--sm { height: var(--target-min); font-size: var(--text-sm); }
+.select-wrap--sm { min-width: var(--field-width); }
+.ex .tbl--rows td { min-width: 0; }
+.ex .col-profile { max-width: var(--field-width); }
+.ex__list .rowlink { min-width: var(--target-min); }
+.tbl--fixed { table-layout: fixed; }
+.tbl--fixed td { overflow: hidden; }
+.tbl--fixed .col-check { width: var(--space-10); }
+.tbl--fixed .col-account { width: 22%; }
+.tbl--fixed .col-addr { width: 26%; }
+.tbl--fixed .col-memo { width: 14%; }
+.tbl--fixed .col-src { width: 10%; }
+.tbl--fixed .col-menu { width: var(--control-height); }
+.tbl--fixed td > .ellipsis { display: block; }
+.tbl--fixed td > .cell { display: flex; }
+.ex .cell .btn { flex: none; }
+.ex__list .empty--page { padding: var(--space-12) 0; }

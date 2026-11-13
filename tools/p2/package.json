@@ -1,0 +1,7 @@
+{
+  "name": "obsyd-p2-tools",
+  "private": true,
+  "type": "module",
+  "description": "Screenshot and check tools for the P2 reference prototype. Not part of the product.",
+  "dependencies": { "playwright-core": "1.65.0" }
+}

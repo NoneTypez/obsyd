@@ -1,0 +1,69 @@
+/* UI builders: small functions that return HTML for shared components. Text arrives already translated via O.t. */
+(function () {
+  var O = (window.OBSYD = window.OBSYD || { screens: {}, overlays: {} });
+  var ic = function (n, c) { return O.icons.render(n, c); };
+  var esc = function (s) {
+    return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
+  };
+
+  function btn(o) {
+    var cls = "btn" + (o.kind ? " btn--" + o.kind : "") + (o.size ? " btn--" + o.size : "") + (o.block ? " btn--block" : "") + (o.iconOnly ? " btn--icon" : "");
+    var a = ' type="button"';
+    if (o.go) { a += ' data-go="' + esc(o.go) + '"'; }
+    if (o.overlay) { a += ' data-overlay="' + o.overlay + '"'; }
+    if (o.target) { a += ' data-target="' + o.target + '"'; }
+    if (o.close) { a += " data-close"; }
+    if (o.id) { a += ' id="' + o.id + '"'; }
+    if (o.aria) { a += ' aria-label="' + esc(o.aria) + '"'; }
+    if (o.disabled || o.loading) { a += " disabled"; }
+    if (o.loading) { a += ' aria-busy="true"'; }
+    var lead = o.loading ? '<span class="spinner" aria-hidden="true"></span>' : (o.icon ? ic(o.icon, o.iconOnly ? "" : "icon--sm") : "");
+    return "<button" + a + ' class="' + cls + '">' + lead + (o.text ? "<span>" + esc(o.text) + "</span>" : "") + "</button>";
+  }
+
+  function field(o) {
+    var id = o.id, err = o.error ? '<p class="field__error" id="' + id + '-err">' + ic("alert", "icon--sm") + "<span>" + esc(o.error) + "</span></p>" : "";
+    var input = '<input class="input' + (o.mono ? " input--mono" : "") + '" id="' + id + '" type="' + (o.type || "text") + '" value="' + esc(o.value || "") + '"' +
+      (o.placeholder ? ' placeholder="' + esc(o.placeholder) + '"' : "") + (o.error ? ' aria-invalid="true" aria-describedby="' + id + '-err"' : "") +
+      (o.disabled ? " disabled" : "") + ' autocomplete="off" spellcheck="false"' + (o.attrs ? " " + o.attrs : "") + ">";
+    var toggle = o.toggle ? '<button type="button" class="btn btn--ghost btn--icon" data-toggle="' + id + '" aria-label="' + esc(O.t("common.field.show")) + '">' + ic("eye") + "</button>" : "";
+    return '<div class="field"><label class="field__label" for="' + id + '">' + esc(o.label) + '</label><div class="input-wrap">' + input + toggle + "</div>" +
+      (o.hint ? '<p class="field__hint">' + esc(o.hint) + "</p>" : "") + err + "</div>";
+  }
+
+  function check(o) {
+    return '<label class="check"><input type="checkbox" id="' + o.id + '"' + (o.checked ? " checked" : "") + (o.gates ? ' data-gates="' + o.gates + '"' : "") + (o.aria ? ' aria-label="' + esc(o.aria) + '"' : "") + (o.attrs ? " " + o.attrs : "") + '><span class="check__box">' + ic("check") + "</span>" + (o.label ? "<span>" + esc(o.label) + "</span>" : "") + "</label>";
+  }
+
+  function pill(kind, text, icon) {
+    return '<span class="pill' + (kind ? " pill--" + kind : "") + '">' + (icon ? ic(icon) : "") + esc(text) + "</span>";
+  }
+
+  /* meter with the limit drawn as an amber end-stop before anything runs */
+  function meter(pct, withStop) {
+    return '<div class="meter" style="--fill:' + pct + '%"><div class="meter__fill"></div>' + (withStop === false ? "" : '<span class="meter__stop"></span>') + "</div>";
+  }
+
+  function run(r) {
+    var f = O.format;
+    return '<div class="run"><div class="run__row"><span>' + esc(r.project) + " · " + esc(r.plugin) + '</span><span class="run__meta">' +
+      esc(O.plural("run.actions", r.total, { done: f.number(r.done) })) + "</span></div>" +
+      meter(Math.round((r.spentCents / r.limitCents) * 100)) +
+      '<div class="run__row run__meta"><span>' + esc(O.t("run.limit", { spent: f.usd(r.spentCents), limit: f.usd(r.limitCents) })) + "</span><span>" +
+      esc(O.t("run.timeLeft", { time: f.duration(r.minutesLeft) })) + "</span></div></div>";
+  }
+
+  function dialog(o) {
+    return '<div class="overlay" data-opening role="dialog" aria-modal="true" aria-labelledby="dlg-title"><div class="overlay__scrim" data-close></div>' +
+      '<div class="dialog' + (o.wide ? " dialog--wide" : "") + '"><div class="dialog__icon' + (o.danger ? " dialog__icon--danger" : "") + '">' + ic(o.icon || "info") + "</div>" +
+      '<h2 class="dialog__title" id="dlg-title">' + esc(o.title) + '</h2><p class="dialog__body">' + esc(o.body) + "</p>" + (o.content || "") +
+      '<div class="dialog__footer">' + o.footer + "</div></div></div>";
+  }
+
+  function toast(kind, title, text, icon) {
+    return '<div class="toast toast--' + kind + '" data-opening role="status">' + ic(icon) + "<div><p class=\"toast__title\">" + esc(title) + '</p><p class="toast__text">' + esc(text) + "</p></div>" +
+      btn({ kind: "ghost", iconOnly: true, icon: "x", aria: O.t("common.button.close"), close: true }) + "</div>";
+  }
+
+  O.ui = { esc: esc, ic: ic, btn: btn, field: field, check: check, pill: pill, meter: meter, run: run, dialog: dialog, toast: toast };
+})();

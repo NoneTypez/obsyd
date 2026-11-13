@@ -1,0 +1,19 @@
+/* Projects module. Only var(--...) values. */
+.tbl--fixed .col-order { width: var(--space-10); }
+.tbl--fixed .col-plug { width: 22%; }
+.tbl--fixed .col-prog { width: 24%; }
+.tbl--matrix { table-layout: fixed; }
+.tbl--matrix .col-prof { width: 18%; }
+.tbl--matrix .col-cell { text-align: center; }
+.tbl--matrix th.col-cell .ellipsis { display: block; }
+.tbl--matrix .col-count { width: 10%; }
+.tbl--matrix td { overflow: hidden; }
+.tbl--matrix td > .ellipsis { display: block; }
+.mark { display: inline-grid; place-items: center; }
+.mark--done { color: var(--positive); }
+.mark--todo { color: var(--text-secondary); }
+.pj__stats { display: flex; gap: var(--space-10); padding-bottom: var(--space-4); }
+.pj__src { padding-bottom: var(--space-3); font-size: var(--text-sm); }
+.pj__sum { font-size: var(--text-sm); }
+.pf__tabs .row-actions { flex-wrap: wrap; justify-content: flex-end; }
+.pj__list .tasks .meter { width: var(--field-width); }

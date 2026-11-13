@@ -1,0 +1,10 @@
+import { launch, urlFor, open } from "./lib.mjs";
+const browser = await launch();
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const errs = [];
+page.on("pageerror", (e) => errs.push("pageerror: " + e.message));
+page.on("console", (m) => { if (m.type() === "error") errs.push("console: " + m.text()); });
+const e = { screen: process.argv[2] || "dashboard", state: process.argv[3] || "normal", overlay: process.argv[4] };
+await open(page, urlFor(e, process.argv[5] || "en"));
+console.log(errs.length ? errs.join("\n") : "no errors");
+await browser.close();

@@ -1,0 +1,168 @@
+/* OBSYD reference prototype: design tokens.
+   The ONLY file that may contain literal colors, sizes, shadows, durations, z-indexes.
+   Names are semantic (what it is for), never the color or number. Direction: Ink Wash. */
+:root {
+  /* surfaces: one stepped gray ramp */
+  --surface-ground: #1c1f24;
+  --surface-card: #23272d;
+  --surface-card-lit: #272c33;
+  --surface-raised: #2a2f36;
+  --surface-sunken: #191c20;
+  --surface-hover: #2e343b;
+  --surface-scrim: rgba(12, 14, 17, 0.62);
+
+  /* lines */
+  --border-subtle: #343a42;
+  --border-strong: #444c56;
+  --border-card-top: #3d444d;
+
+  /* text */
+  --text-primary: #dfe3e8;
+  --text-secondary: #98a1ab;
+  --text-disabled: #6a737e;
+
+  /* accent: blue ink, only for what can be acted on or is selected */
+  --accent: #7ea3ea;
+  --accent-hover: #93b2ee;
+  --accent-pressed: #6a91da;
+  --on-accent: #0d1626;
+  --accent-wash: rgba(126, 163, 234, 0.16);
+  --accent-wash-faint: rgba(126, 163, 234, 0.03);
+  --accent-soft: rgba(126, 163, 234, 0.12);
+  --accent-deep: #4f73c4;
+  --focus-ring: #a9c2f2;
+  --overlay-hover: rgba(255, 255, 255, 0.06);
+  --overlay-press: rgba(0, 0, 0, 0.14);
+
+  /* state colors: separate from the accent */
+  --caution: #d9ad5e;
+  --caution-soft: rgba(217, 173, 94, 0.14);
+  --caution-line: rgba(217, 173, 94, 0.42);
+  --positive: #6fbf94;
+  --positive-soft: rgba(111, 191, 148, 0.14);
+  --negative: #e08078;
+  --negative-soft: rgba(224, 128, 120, 0.14);
+  --positive-line: rgba(111, 191, 148, 0.42);
+  --negative-line: rgba(224, 128, 120, 0.42);
+
+  /* chart */
+  --chart-line: #a9c2f2;
+  --chart-grid: #343a42;
+
+  /* type */
+  --font-ui: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-base: 14px;
+  --text-md: 15px;
+  --text-lg: 18px;
+  --text-xl: 22px;
+  --text-display: 36px;
+  --leading-tight: 1.2;
+  --leading-base: 1.45;
+  --weight-regular: 500;
+  --weight-medium: 600;
+  --weight-bold: 700;
+  --tracking-tight: -0.02em;
+  --tracking-wide: 0.14em;
+
+  /* spacing (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  /* lines and focus */
+  --border-width: 1px;
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+  --icon-stroke: 1.5;
+
+  /* shadows: offset + soft blur, neutral */
+  --shadow-card: 0 8px 24px -12px rgba(0, 0, 0, 0.5);
+  --shadow-menu: 0 12px 32px -8px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.3);
+  --shadow-modal: 0 24px 64px -16px rgba(0, 0, 0, 0.65), 0 4px 12px rgba(0, 0, 0, 0.3);
+
+  /* layout */
+  --window-min-width: 1200px;
+  --window-min-height: 800px;
+  --rail-width: 64px;
+  --rail-item-height: 48px;
+  --statusbar-height: 36px;
+  --page-gutter: 12px;
+  --control-height: 36px;
+  --control-height-lg: 44px;
+  --target-min: 32px;
+  --icon-size: 20px;
+  --icon-size-rail: 22px;
+  --icon-size-sm: 16px;
+  --badge-size: 16px;
+  --pill-height: 22px;
+  --meter-height: 8px;
+  --meter-stop-width: 2px;
+  --meter-stop-overhang: 3px;
+  --dot-size: 8px;
+  --auth-card-width: 480px;
+  --modal-width-sm: 440px;
+  --modal-width-md: 560px;
+  --popover-width: 360px;
+  --menu-width: 232px;
+  --toast-width: 380px;
+  --tooltip-max-width: 260px;
+  --field-width: 320px;
+  --wash-size: 720px;
+  --dash-row-min: 96px;
+  --stat-min: 120px;
+  --skeleton-line: 14px;
+  --card-gap: 8px;
+  --drawer-width: 380px;
+  --groups-width: 232px;
+  --drawer-width-lg: 520px;
+  --modal-width-lg: 640px;
+  --textarea-height: 96px;
+  --avatar-size: 28px;
+  --meter-width-sm: 72px;
+  --selbar-offset: 16px;
+  --chart-height-min: 120px;
+  --logo-size: 20px;
+  --logo-size-lg: 28px;
+  --handle-size: 28px;
+  --chart-fill-top: 0.42;
+  --chart-fill-bottom: 0;
+  --chart-stroke: 2px;
+  --switch-width: 36px;
+  --switch-height: 20px;
+  --switch-thumb: 14px;
+  --switch-pad: 2px;
+  --switch-travel: 16px;
+
+  /* layers */
+  --z-rail: 10;
+  --z-header: 20;
+  --z-popover: 30;
+  --z-modal: 40;
+  --z-toast: 50;
+  --z-tooltip: 60;
+
+  /* motion: transform and opacity only */
+  --dur-fast: 120ms;
+  --dur-base: 180ms;
+  --dur-slow: 240ms;
+  --dur-delay: 280ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --motion-shift: 8px;
+  --motion-scale: 0.98;
+}

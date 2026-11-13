@@ -1,0 +1,20 @@
+// Contact sheet: node sheet.mjs <lang> <name-prefix-list comma> <out.png> ; reads .impeccable/review/shots
+import { launch } from "./lib.mjs";
+import fs from "node:fs";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+const [lang, prefixes, out, colsArg] = process.argv.slice(2);
+const dir = path.resolve(import.meta.dirname, "../../.impeccable/review/shots");
+const ps = prefixes.split(",");
+const files = fs.readdirSync(dir).filter((f) => f.endsWith(`__${lang}.png`) && ps.some((p) => f.startsWith(p))).sort();
+const cols = Number(colsArg || 4), tw = 480;
+const html = `<body style="margin:0;background:#000;display:grid;grid-template-columns:repeat(${cols},${tw}px);gap:6px">${files.map((f) => `<figure style="margin:0;color:#fff;font:11px monospace"><img src="${pathToFileURL(path.join(dir, f)).href}" width="${tw}" style="display:block"><figcaption>${f.replace("__" + lang + ".png", "")}</figcaption></figure>`).join("")}</body>`;
+const tmp = path.join(dir, "_sheet.html");
+fs.writeFileSync(tmp, html);
+const b = await launch();
+const p = await b.newPage({ viewport: { width: cols * (tw + 6), height: 400 } });
+await p.goto(pathToFileURL(tmp).href);
+await p.waitForLoadState("load");
+await p.screenshot({ path: out, fullPage: true });
+await b.close();
+console.log(files.length + " thumbs");
