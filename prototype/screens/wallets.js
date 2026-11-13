@@ -1,0 +1,166 @@
+/* Module 3: wallets (WL-01…WL-11, without the batch flow which lives in batch.js). */
+(function () {
+  var O = window.OBSYD, u = O.ui, D = O.data, f = O.format, t = function (k, v) { return O.t(k, v); }, esc = u.esc;
+  var chainLogo = function (c, big) { return '<img class="logo' + (big ? " logo--lg" : "") + '" src="assets/logos/' + D.chainLogo[c] + '.svg" alt="">'; };
+  var tokenLogo = function (x) { return x.logo ? '<img class="logo" src="assets/logos/' + x.logo + '.svg" alt="">' : '<span class="logo logo--mono" aria-hidden="true">' + esc(x.sym.slice(0, 2)) + "</span>"; };
+  var usd = function (c) { return f.usd(c); };
+  var num = function (n) { return f.number(n, { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 4 }); };
+  var skel = function (n) { var r = ""; for (var i = 0; i < n; i++) { r += '<div class="skelrow"><span class="skeleton" style="--sk:4%"></span><span class="skeleton" style="--sk:34%"></span><span class="skeleton" style="--sk:14%"></span><span class="skeleton" style="--sk:20%"></span><span class="skeleton" style="--sk:12%"></span></div>'; } return r; };
+  var errorBox = function (title, text) { return '<div class="empty empty--page">' + u.ic("alert") + '<p class="empty__title">' + t(title) + '</p><p class="muted">' + t(text) + "</p>" + u.btn({ icon: "refresh", text: t("common.button.retry") }) + "</div>"; };
+  var select = function (id, label, options, sel) { return '<div class="field"><label class="field__label" for="' + id + '">' + esc(label) + '</label><div class="select-wrap"><select class="input" id="' + id + '">' + options.map(function (o) { return "<option" + (o === sel ? " selected" : "") + ">" + esc(o) + "</option>"; }).join("") + "</select>" + u.ic("chevron-down", "icon--sm") + "</div></div>"; };
+  var foot = function (ok, kind, extra) { return u.btn({ kind: "ghost", text: t("common.button.cancel"), close: true }) + u.btn(Object.assign({ kind: kind || "primary", text: ok }, extra || {})); };
+  var checks = function (items) { return '<div class="checks">' + items.map(function (i, k) { return u.check({ id: i.id, label: i.label, checked: i.on }); }).join("") + "</div>"; };
+  var netOptions = function () { return D.networks.map(function (n) { return D.chainLabel[n]; }); };
+
+  /* ---------- list ---------- */
+  function rows(c) {
+    var src = c.state === "many" ? D.walletsMany : (c.state === "long" ? D.walletsLong : D.wallets), owner = c.state === "pool" ? "pool" : c.owner, out = src;
+    if (owner === "pool") { out = out.filter(function (w) { return !w.profile; }); } else if (owner === "assigned") { out = out.filter(function (w) { return w.profile; }); }
+    if (c.network !== "all") { out = out.filter(function (w) { return w.chain === c.network; }); }
+    return { list: out, owner: owner };
+  }
+  function row(w, selected) {
+    return "<tr data-row><td class=\"col-check\">" + u.check({ id: "ws-" + w.id, aria: t("wl.col.select"), checked: selected, attrs: "data-select" }) + '</td><td><span class="cell">' + chainLogo(w.chain) + "<span>" + esc(D.chainLabel[w.chain]) + "</span></span></td>" +
+      '<td><button type="button" class="rowlink" data-overlay="wallet-panel" data-target="' + w.id + '"><span class="ellipsis">' + esc(w.label) + '</span></button></td><td><span class="cell mono muted"><span class="ellipsis">' + esc(w.addr) + "</span>" + u.btn({ kind: "ghost", size: "sm", iconOnly: true, icon: "copy", aria: t("wl.menu.copy") }) + "</span></td>" +
+      '<td class="col-profile">' + (w.profile ? '<span class="ellipsis">' + esc(w.profile) + "</span>" : u.pill("", t("wl.pool"))) + '</td><td class="right">' + esc(usd(w.usd)) + '</td><td class="col-upd muted">' + esc(f.time(w.updated)) + '</td><td class="right">' +
+      u.btn({ id: "wrow-" + w.id, kind: "ghost", size: "sm", iconOnly: true, icon: "more", aria: t("common.button.more"), overlay: "wallet-menu", target: w.id }) + "</td></tr>";
+  }
+  O.screens.wallets = function (c) {
+    var st = c.state, R = rows(c), list = R.list, sel = st === "selected" || st === "pool" ? 3 : 0, netLabel = c.network === "all" ? t("dash.balance.network.all") : D.chainLabel[c.network];
+    var toolbar = '<div class="pr__toolbar"><div class="input-wrap pr__search">' + u.ic("search", "icon--sm") + '<input class="input input--search" type="search" placeholder="' + esc(t("wl.search")) + '" aria-label="' + esc(t("wl.search")) + '"></div>' +
+      '<button type="button" id="wl-net" class="btn btn--sm" data-overlay="net-filter" aria-haspopup="menu">' + (c.network === "all" ? "" : chainLogo(c.network)) + "<span>" + esc(netLabel) + "</span>" + u.ic("chevron-down", "icon--sm") + "</button>" +
+      '<div class="seg" role="group" aria-label="' + esc(t("wl.owner.label")) + '">' + ["all", "pool", "assigned"].map(function (o) { return '<button type="button" class="seg__btn" data-param="owner=' + o + '"' + (R.owner === o ? ' aria-pressed="true"' : "") + ">" + t("wl.owner." + o) + "</button>"; }).join("") + "</div>" +
+      '<span class="selbar__sp"></span>' + u.btn({ kind: "ghost", size: "sm", icon: "plus", text: t("wl.action.evm"), overlay: "evm-add" }) + u.btn({ kind: "ghost", size: "sm", iconOnly: true, icon: "refresh", aria: t("wl.action.refresh") }) + u.btn({ kind: "ghost", size: "sm", iconOnly: true, icon: "download", aria: t("wl.action.export"), overlay: "export" }) + "</div>";
+    var body;
+    if (st === "loading") { body = skel(10); }
+    else if (st === "error") { body = errorBox("wl.error.title", "wl.error.text"); }
+    else if (st === "empty") { body = '<div class="empty empty--page">' + u.ic("wallets") + '<p class="empty__title">' + t("wl.empty.title") + '</p><p class="muted">' + t("wl.empty.text") + '</p><div class="row-actions">' + u.btn({ kind: "primary", icon: "plus", text: t("wl.action.generate"), overlay: "gen-config" }) + u.btn({ text: t("wl.action.import"), overlay: "import-pick" }) + "</div></div>"; }
+    else if (!list.length) { body = '<div class="empty empty--page">' + u.ic("wallets") + '<p class="empty__title">' + t("wl.empty.pool") + "</p></div>"; }
+    else {
+      body = '<table class="tbl tbl--rows"><thead><tr><th class="col-check">' + u.check({ id: "ws-all", aria: t("wl.col.selectAll"), attrs: "data-select-all" }) + "</th><th>" + t("wl.col.network") + "</th><th>" + t("wl.col.label") + "</th><th>" + t("wl.col.address") + '</th><th class="col-profile">' + t("wl.col.profile") + '</th><th class="right">' + t("wl.col.value") + '</th><th class="col-upd">' + t("wl.col.updated") + '</th><th class="col-menu"></th></tr></thead><tbody>' +
+        list.map(function (w, i) { return row(w, i < sel); }).join("") + "</tbody></table>";
+    }
+    var bar = '<div class="selbar"' + (sel ? " data-open" : "") + ' role="toolbar"><span class="selbar__count">' + esc(t("pr.selected", { count: sel })) + '</span><span class="selbar__sp"></span>' +
+      u.btn({ icon: "profiles", text: t("wl.bar.assign"), overlay: "assign" }) + u.btn({ icon: "exchanges", text: t("wl.bar.batch"), go: "screen=batch" }) + u.btn({ icon: "download", text: t("wl.bar.export"), overlay: "export" }) + u.btn({ kind: "danger", icon: "trash", text: t("wl.bar.delete"), overlay: "delete-wallets" }) + u.btn({ kind: "ghost", iconOnly: true, icon: "x", aria: t("pr.bar.clear") }) + "</div>";
+    var banner = st === "offline" ? '<div class="banner">' + u.ic("alert") + '<p class="banner__text">' + esc(t("shell.stale.banner", { time: f.time(D.portfolio.staleIso) })) + "</p>" + u.btn({ text: t("common.button.retry"), icon: "refresh" }) + "</div>" : "";
+    return { layout: "app", nav: "wallets", title: "shell.nav.wallets", actions: u.btn({ icon: "download", text: t("wl.action.import"), overlay: "import-pick" }) + u.btn({ kind: "primary", icon: "plus", text: t("wl.action.generate"), overlay: "gen-config" }),
+      body: banner + '<section class="card pr__main wl__main">' + toolbar + '<div class="card__scroll pr__table">' + body + "</div>" + bar + "</section>" };
+  };
+
+  /* ---------- overlays: menus and panel ---------- */
+  O.overlays["net-filter"] = function (c) {
+    var items = [["all", null]].concat(D.networks.map(function (n) { return [n, n]; }));
+    return '<div class="menu" role="menu" data-opening data-anchor="wl-net" data-place="bottom-start">' + items.map(function (i) {
+      var label = i[0] === "all" ? t("dash.balance.network.all") : D.chainLabel[i[0]];
+      return '<button type="button" class="menu__item" role="menuitemradio" aria-checked="' + (c.network === i[0]) + '" data-param="network=' + i[0] + '&overlay=">' + (i[1] ? chainLogo(i[1]) : u.ic("layout", "icon--sm")) + "<span>" + esc(label) + "</span>" + (c.network === i[0] ? '<span class="check-slot">' + u.ic("check", "icon--sm") + "</span>" : "") + "</button>";
+    }).join("") + "</div>";
+  };
+  O.overlays["wallet-menu"] = function (c) {
+    var id = c.target || "w0";
+    return '<div class="menu" role="menu" data-opening data-anchor="wrow-' + id + '" data-place="bottom-end">' + [["wl.menu.open", "wallets", "wallet-panel"], ["wl.menu.copy", "copy"], ["wl.menu.key", "key", "key-reveal"], ["wl.menu.send", "send", "send"], ["wl.menu.assign", "profiles", "assign"]].map(function (m) {
+      return '<button type="button" class="menu__item" role="menuitem"' + (m[2] ? ' data-overlay="' + m[2] + '"' : "") + ">" + u.ic(m[1], "icon--sm") + "<span>" + t(m[0]) + "</span></button>";
+    }).join("") + '<div class="menu__sep"></div><button type="button" class="menu__item menu__item--danger" role="menuitem" data-overlay="delete-wallets">' + u.ic("trash", "icon--sm") + "<span>" + t("wl.menu.delete") + "</span></button></div>";
+  };
+  function panel(c, mode) {
+    var w = D.wallets[0], tab = mode.tab || (c.tab === "history" ? "history" : "tokens");
+    var tabs = '<div class="tabs" role="tablist">' + ["tokens", "history"].map(function (k) { return '<button type="button" role="tab" class="tabs__tab" data-param="tab=' + k + '" aria-selected="' + (tab === k) + '">' + t("wl.panel." + k) + "</button>"; }).join("") + "</div>";
+    var body;
+    if (mode.loading) { body = skel(6); }
+    else if (mode.error) { body = errorBox("wl.error.title", "wl.panel.error"); }
+    else if (tab === "tokens") {
+      body = '<table class="tbl tbl--rows"><thead><tr><th>' + t("wl.panel.asset") + '</th><th class="right">' + t("wl.panel.amount") + '</th><th class="right">' + t("wl.panel.price") + '</th><th class="right">' + t("wl.col.value") + "</th></tr></thead><tbody>" + D.walletTokens.map(function (x) {
+        return '<tr><td><span class="cell">' + tokenLogo(x) + "<span>" + esc(x.sym) + '</span></span></td><td class="right">' + esc(num(x.amount)) + '</td><td class="right muted">' + esc(f.usd(x.cents, { minimumFractionDigits: 2, maximumFractionDigits: 2 })) + '</td><td class="right">' + esc(usd(x.usd)) + "</td></tr>";
+      }).join("") + "</tbody></table>";
+    } else if (mode.noHistory) { body = '<div class="empty empty--page">' + u.ic("clock") + '<p class="muted">' + t("wl.panel.noHistory") + "</p></div>"; }
+    else {
+      body = '<table class="tbl tbl--rows"><thead><tr><th>' + t("wl.panel.when") + "</th><th>" + t("wl.panel.dir") + "</th><th>" + t("wl.panel.asset") + '</th><th class="right">' + t("wl.panel.amount") + '</th><th class="right">' + t("wl.panel.fee") + "</th><th>" + t("wl.panel.status") + "</th></tr></thead><tbody>" + D.walletHistory.map(function (h) {
+        return '<tr><td class="muted">' + esc(new Intl.DateTimeFormat(O.lang === "ru" ? "ru-RU" : "en-US", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC", hour12: false }).format(new Date(h.t))) + "</td><td>" + u.pill(h.dir === "in" ? "done" : "", t("wl.dir." + h.dir)) + "</td><td>" + esc(h.sym) + '</td><td class="right">' + esc(num(h.amount)) + '</td><td class="right muted">' + esc(num(h.fee)) + "</td><td>" + u.pill(h.st === "ok" ? "done" : "failed", t("wl.st." + h.st)) + "</td></tr>";
+      }).join("") + "</tbody></table>";
+    }
+    return '<div class="overlay overlay--drawer" data-opening role="dialog" aria-modal="true" aria-label="' + esc(w.label) + '"><div class="overlay__scrim" data-close></div><aside class="drawer drawer--wide"><header class="drawer__head"><div class="cell">' + chainLogo(w.chain, true) + '<div class="wp__title"><h2 class="dialog__title ellipsis">' + esc(w.label) + '</h2><span class="cell mono muted">' + esc(w.addr) + u.btn({ kind: "ghost", size: "sm", iconOnly: true, icon: "copy", aria: t("wl.menu.copy") }) + "</span></div></div>" +
+      u.btn({ kind: "ghost", iconOnly: true, icon: "x", aria: t("common.button.close"), close: true }) + '</header><div class="wp__sum"><div class="pf__stat"><span class="muted">' + t("wl.panel.total") + '</span><strong class="pf__big">' + esc(usd(w.usd)) + '</strong></div><div class="pf__stat"><span class="muted">' + t("wl.panel.profile") + "</span><strong>" + esc(w.profile) + "</strong></div></div>" +
+      '<div class="row-actions">' + u.btn({ icon: "key", text: t("wl.menu.key"), overlay: "key-reveal" }) + u.btn({ icon: "send", text: t("wl.menu.send"), overlay: "send" }) + u.btn({ kind: "ghost", iconOnly: true, icon: "refresh", aria: t("wl.action.refresh") }) + "</div>" + tabs + '<div class="drawer__body">' + body + "</div></aside></div>";
+  }
+  O.overlays["wallet-panel"] = function (c) { return panel(c, {}); };
+  O.overlays["wallet-panel-loading"] = function (c) { return panel(c, { loading: true }); };
+  O.overlays["wallet-panel-error"] = function (c) { return panel(c, { error: true }); };
+  O.overlays["wallet-panel-empty"] = function (c) { return panel(c, { tab: "history", noHistory: true }); };
+
+  /* ---------- overlays: dialogs ---------- */
+  var dlg = function (o) { return u.dialog(o); };
+  function gen(step) {
+    var total = 60, perNet = 10;
+    if (step === "config") {
+      return dlg({ wide: true, icon: "wallets", title: t("wl.gen.title"), body: t("wl.gen.lead"), content: '<div class="form"><div class="field"><span class="field__label">' + t("wl.gen.networks") + "</span>" + checks(D.networks.map(function (n) { return { id: "gn-" + n, label: D.chainLabel[n], on: true }; })) + "</div>" +
+        u.field({ id: "g-count", label: t("wl.gen.count"), mono: true, value: String(perNet) }) + select("g-target", t("wl.gen.target"), [t("wl.gen.target.pool"), t("wl.gen.target.profiles")], t("wl.gen.target.pool")) + "</div>", footer: foot(t("wl.gen.next"), "primary", { overlay: "gen-preview" }) });
+    }
+    if (step === "preview") {
+      return dlg({ wide: true, icon: "wallets", title: t("wl.gen.preview.title"), body: O.plural("wl.gen.total", total), content: '<dl class="kv">' + D.networks.map(function (n) { return "<div><dt>" + '<span class="cell">' + chainLogo(n) + "<span>" + esc(D.chainLabel[n]) + "</span></span></dt><dd>" + perNet + "</dd></div>"; }).join("") + "</dl>",
+        footer: u.btn({ kind: "ghost", text: t("wl.gen.back"), overlay: "gen-config" }) + u.btn({ kind: "primary", text: t("wl.gen.run"), overlay: "gen-progress" }) });
+    }
+    if (step === "progress") {
+      return dlg({ wide: true, icon: "wallets", title: t("wl.gen.title"), body: t("wl.gen.progress", { done: 38, total: total }), content: u.meter(63, false), footer: u.btn({ kind: "ghost", text: t("common.button.cancel"), close: true }) });
+    }
+    return dlg({ wide: true, icon: "check", title: t("wl.gen.done.title"), body: O.plural("wl.gen.done.body", total), footer: u.btn({ kind: "primary", text: t("common.button.close"), close: true }) });
+  }
+  O.overlays["gen-config"] = function () { return gen("config"); };
+  O.overlays["gen-preview"] = function () { return gen("preview"); };
+  O.overlays["gen-progress"] = function () { return gen("progress"); };
+  O.overlays["gen-done"] = function () { return gen("done"); };
+
+  function imp(step) {
+    var file = '<div class="filerow">' + u.ic("file") + '<span class="filerow__name mono">keys-batch-03.txt</span><span class="muted">' + esc(O.plural("wl.imp.lines", 101)) + "</span></div>";
+    var head = { wide: true, icon: "download", title: t("wl.imp.title"), body: t("wl.imp.lead") };
+    if (step === "pick") { return dlg(Object.assign(head, { content: u.btn({ block: true, size: "lg", icon: "folder", text: t("wl.imp.choose"), overlay: "import-selected" }), footer: foot(t("wl.imp.run"), "primary", { disabled: true }) })); }
+    if (step === "selected") { return dlg(Object.assign(head, { content: file, footer: foot(t("wl.imp.run"), "primary", { overlay: "import-loading" }) })); }
+    if (step === "loading") { return dlg(Object.assign(head, { content: file + '<div class="auth__progress">' + u.meter(46, false) + '<p class="muted">' + t("wl.imp.loading", { percent: f.percent(0.46) }) + "</p></div>", footer: u.btn({ kind: "ghost", text: t("common.button.cancel"), close: true }) })); }
+    var R = D.importReport, all = step === "allrejected", rej = all ? R.rejected.concat([{ line: 3, reason: "format" }, { line: 4, reason: "format" }]) : R.rejected;
+    var list = '<div class="rejects">' + rej.map(function (r) { return '<div class="reject"><span class="mono">' + esc(t("wl.imp.line", { line: r.line })) + "</span><span>" + t("wl.imp.reason." + r.reason) + "</span></div>"; }).join("") + "</div>";
+    var stats = '<div class="row-actions">' + u.pill(all ? "failed" : "done", t("wl.imp.accepted", { count: all ? 0 : R.accepted }), all ? "alert" : "check") + u.pill(rej.length ? "failed" : "", t("wl.imp.rejected", { count: rej.length }), "alert") + "</div>";
+    var del = '<div class="banner">' + u.ic("alert") + '<div class="banner__text"><p><b>' + t("wl.imp.delete.title") + "</b></p><p>" + t("wl.imp.delete.text") + "</p></div></div>";
+    return dlg({ wide: true, icon: all ? "alert" : "check", danger: all, title: t("wl.imp.report.title"), body: all ? t("wl.imp.allrej") : "", content: stats + list + (all ? "" : del),
+      footer: all ? u.btn({ kind: "primary", text: t("common.button.close"), close: true }) : u.btn({ kind: "ghost", text: t("wl.imp.delete.keep"), close: true }) + u.btn({ kind: "danger", icon: "trash", text: t("wl.imp.delete.action"), close: true }) });
+  }
+  O.overlays["import-pick"] = function () { return imp("pick"); };
+  O.overlays["import-selected"] = function () { return imp("selected"); };
+  O.overlays["import-loading"] = function () { return imp("loading"); };
+  O.overlays["import-report"] = function () { return imp("report"); };
+  O.overlays["import-allrejected"] = function () { return imp("allrejected"); };
+
+  function assign(err) {
+    var c = '<div class="form">' + select("as-p", t("wl.asg.profile"), D.profiles.normal.map(function (p) { return p.name; }), "Farm 014") + "</div>" + (err ? '<div class="banner banner--bad">' + u.ic("alert") + '<p class="banner__text">' + t("wl.asg.error") + "</p></div>" : "");
+    return dlg({ icon: "profiles", title: t("wl.asg.title"), body: t("wl.asg.body", { label: "Pool 0412" }), content: c, footer: foot(t("wl.asg.action"), "primary", { disabled: !!err }) });
+  }
+  O.overlays.assign = function () { return assign(false); };
+  O.overlays["assign-error"] = function () { return assign(true); };
+  O.overlays["key-reveal"] = function () { return dlg({ icon: "lock", title: t("wl.key.title"), body: t("wl.key.body"), content: u.field({ id: "kr-pw", label: t("access.unlock.field"), type: "password", toggle: true }), footer: foot(t("wl.key.action")) }); };
+  O.overlays["key-shown"] = function () {
+    return dlg({ danger: true, icon: "key", title: t("wl.key.title"), body: t("wl.key.hide", { s: 24 }), content: '<div class="keybox mono">' + esc(D.privateKeySample) + '</div><div class="banner">' + u.ic("alert") + '<p class="banner__text">' + t("wl.key.warning") + "</p></div>",
+      footer: u.btn({ icon: "copy", text: t("common.button.copy") }) + u.btn({ kind: "primary", text: t("common.button.close"), close: true }) });
+  };
+  function evm(res) {
+    var n = D.evmNetworks[0], banner = res === "error" ? '<div class="banner banner--bad">' + u.ic("alert") + '<p class="banner__text">' + t("wl.evm.error") + "</p></div>" : (res === "ok" ? '<div class="banner banner--ok">' + u.ic("check") + '<p class="banner__text">' + t("wl.evm.ok") + "</p></div>" : "");
+    return dlg({ wide: true, icon: "globe", title: t("wl.evm.title"), body: "", content: '<div class="form form--2">' + u.field({ id: "ev-name", label: t("wl.evm.name"), value: n.name }) + u.field({ id: "ev-id", label: t("wl.evm.chainId"), mono: true, value: String(n.chainId) }) +
+      u.field({ id: "ev-rpc", label: t("wl.evm.rpc"), mono: true, value: "https://" + n.rpc }) + u.field({ id: "ev-sym", label: t("wl.evm.symbol"), mono: true, value: n.symbol }) + "</div>" + banner, footer: foot(t("wl.evm.check")) });
+  }
+  O.overlays["evm-add"] = function () { return evm(""); };
+  O.overlays["evm-add-error"] = function () { return evm("error"); };
+  O.overlays["evm-add-ok"] = function () { return evm("ok"); };
+  function send(step) {
+    if (step === "done") { return dlg({ icon: "check", title: t("wl.send.done.title"), body: "", content: '<dl class="kv"><div><dt>' + t("wl.send.done.hash") + '</dt><dd class="mono">0x9c4e…71ab</dd></div><div><dt>' + t("wl.send.amount") + "</dt><dd>0.40 ETH</dd></div></dl>", footer: u.btn({ kind: "primary", text: t("common.button.close"), close: true }) }); }
+    var err = step === "error", signing = step === "signing";
+    var form = '<div class="form">' + select("sd-from", t("wl.send.from"), [D.wallets[0].label], D.wallets[0].label) + u.field({ id: "sd-to", label: t("wl.send.to"), mono: true, value: err ? "0x12ab…zz" : "0x3f9d…2c18", error: err ? t("wl.send.error") : "", disabled: signing }) +
+      '<div class="form form--2">' + select("sd-asset", t("wl.send.asset"), ["ETH", "USDC", "ARB", "OP"], "ETH") + u.field({ id: "sd-amt", label: t("wl.send.amount"), mono: true, value: "0.40", disabled: signing }) + "</div>" +
+      '<dl class="kv"><div><dt>' + t("wl.send.fee") + "</dt><dd>0.0004 ETH · " + esc(f.usd(137, { minimumFractionDigits: 2, maximumFractionDigits: 2 })) + "</dd></div><div><dt>" + t("wl.send.total") + "</dt><dd>0.4004 ETH</dd></div></dl></div>";
+    return dlg({ wide: true, icon: "send", title: t("wl.send.title"), body: "", content: form, footer: u.btn({ kind: "ghost", text: t("common.button.cancel"), close: true }) + u.btn({ kind: "primary", text: signing ? t("wl.send.signing") : t("wl.send.action"), loading: signing, disabled: err }) });
+  }
+  O.overlays.send = function () { return send("normal"); };
+  O.overlays["send-error"] = function () { return send("error"); };
+  O.overlays["send-signing"] = function () { return send("signing"); };
+  O.overlays["send-done"] = function () { return send("done"); };
+  O.overlays.export = function () {
+    return dlg({ icon: "download", title: t("wl.exp.title"), body: t("wl.exp.note"), content: '<div class="form"><div class="field"><span class="field__label">' + t("wl.exp.what") + '</span><div class="choices"><label class="choice"><input type="radio" name="ex" checked><span class="choice__mark"></span><span class="choice__text">' + t("wl.exp.balances") + '</span></label><label class="choice"><input type="radio" name="ex"><span class="choice__mark"></span><span class="choice__text">' + t("wl.exp.history") + "</span></label></div></div>" +
+      '<div class="field"><span class="field__label">' + t("wl.exp.columns") + "</span>" + checks([{ id: "ec1", label: t("wl.col.network"), on: true }, { id: "ec2", label: t("wl.col.label"), on: true }, { id: "ec3", label: t("wl.col.address"), on: true }, { id: "ec4", label: t("wl.col.profile"), on: true }, { id: "ec5", label: t("wl.col.value"), on: true }]) + "</div></div>", footer: foot(t("wl.exp.action")) });
+  };
+  O.overlays["delete-wallets"] = function () { return dlg({ danger: true, icon: "trash", title: O.plural("wl.del.title", 3), body: t("wl.del.body"), footer: foot(O.plural("wl.del.action", 3), "danger") }); };
+})();
