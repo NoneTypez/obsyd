@@ -137,7 +137,7 @@
   O.overlays["account-edit"] = function () { return dlg({ icon: "key", title: t("pr.accdlg.edit.title"), body: "", content: accountForm(true), footer: foot(null, t("pr.accdlg.save")) }); };
   O.overlays["secret-reveal"] = function () { return dlg({ icon: "lock", title: t("pr.reveal.title"), body: t("pr.reveal.body"), content: u.field({ id: "rv-pw", label: t("access.unlock.field"), type: "password", toggle: true }), footer: foot(null, t("pr.reveal.action")) }); };
   O.overlays["secret-shown"] = function () {
-    return dlg({ icon: "lock", title: t("pr.reveal.title"), body: t("pr.reveal.shown", { s: 24 }), content: u.drain(24) + '<div class="keybox mono">' + esc(D.secretSample) + "</div>", footer: u.btn({ kind: "ghost", text: t("common.button.close"), close: true }) + u.btn({ kind: "primary", icon: "copy", text: t("common.button.copy") }) });
+    return dlg({ icon: "lock", title: t("pr.reveal.title"), body: t("pr.reveal.shown", { s: 24 }), content: u.sumbox([[t("pr.col.profile"), esc(D.profileDetail.name)], [t("pr.acc.col.service"), esc(t("pr.acc.kind." + D.profileDetail.accounts[0].kind))], [t("pr.acc.col.login"), esc(D.profileDetail.accounts[0].login)]]) + u.drain(24) + '<div class="keybox mono">' + esc(D.secretSample) + "</div>", footer: u.btn({ kind: "ghost", text: t("common.button.close"), close: true }) + u.btn({ kind: "primary", icon: "copy", text: t("common.button.copy") }) });
   };
   O.overlays["proxy-pick"] = function () {
     var rows = D.profileDetail.proxies.map(function (p) { return { html: '<span class="mono">' + esc(p.label) + "</span>" + status(p.status) }; });

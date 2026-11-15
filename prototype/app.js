@@ -36,7 +36,7 @@
     var rail = '<nav class="rail" aria-label="' + u.esc(t("shell.nav.label")) + '"><div class="rail__brand">' + t("shell.brand") + "</div>" +
       NAV.map(function (id) {
         if (id === "spacer") { return '<span class="rail__spacer"></span>'; }
-        var badge = id === "runs" ? O.data.counters.runsActive : (id === "log" ? O.data.counters.logErrors : 0);
+        var quiet = ["empty", "loading", "error"].indexOf(c.state) >= 0 && c.screen === id, badge = quiet ? 0 : (id === "runs" ? O.data.counters.runsActive : (id === "log" ? O.data.counters.logErrors : 0));
         return '<button type="button" class="rail__item" data-go="screen=' + id + '" data-tip="' + u.esc(t("shell.nav." + id)) + '" aria-label="' + u.esc(t("shell.nav." + id)) + '"' + (r.nav === id ? ' aria-current="page"' : "") +
           (c.overlay === "rail-tip" && id === "runs" ? " data-tip-open" : "") + ">" + u.ic(id) +
           (badge ? '<span class="rail__badge">' + badge + "</span>" : "") + "</button>";

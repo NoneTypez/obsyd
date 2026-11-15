@@ -135,7 +135,7 @@
   O.overlays["assign-error"] = function () { return assign(true); };
   O.overlays["key-reveal"] = function () { return dlg({ icon: "lock", title: t("wl.key.title"), body: t("wl.key.body"), content: u.field({ id: "kr-pw", label: t("access.unlock.field"), type: "password", toggle: true }), footer: foot(t("wl.key.action")) }); };
   O.overlays["key-shown"] = function () {
-    return dlg({ danger: true, icon: "key", title: t("wl.key.title"), body: t("wl.key.hide", { s: 24 }), content: u.drain(24) + '<div class="keybox mono">' + esc(D.privateKeySample) + '</div><div class="banner">' + u.ic("alert") + '<p class="banner__text">' + t("wl.key.warning") + "</p></div>",
+    return dlg({ danger: true, icon: "key", title: t("wl.key.title"), body: t("wl.key.hide", { s: 24 }), content: u.sumbox([[t("wl.col.label"), esc(D.wallets[0].label)], [t("wl.col.network"), esc(D.chainLabel[D.wallets[0].chain])]]) + u.drain(24) + '<div class="keybox mono">' + esc(D.privateKeySample) + '</div><div class="banner">' + u.ic("alert") + '<p class="banner__text">' + t("wl.key.warning") + "</p></div>",
       footer: u.btn({ kind: "ghost", text: t("common.button.close"), close: true }) + u.btn({ kind: "primary", icon: "copy", text: t("common.button.copy") }) });
   };
   function evm(res) {

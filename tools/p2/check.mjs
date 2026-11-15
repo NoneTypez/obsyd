@@ -59,6 +59,11 @@ for (const [w, h] of [[1440, 900], [1200, 800]]) {
     errs.forEach((m) => bad(where, m));
     const r = await page.evaluate(() => {
       const out = { scrollDoc: document.documentElement.scrollHeight > innerHeight + 1 || document.documentElement.scrollWidth > innerWidth + 1, missing: document.body.innerText.includes("⟦"), overflow: [], small: [], targets: [], clipped: [] };
+      /* a table cell whose content runs past its own box collides with the next cell */
+      document.querySelectorAll("#app td, #app th").forEach((c) => {
+        const cs = getComputedStyle(c);
+        if (c.scrollWidth > c.clientWidth + 1 && (cs.overflowX === "visible" || (cs.overflowX === "hidden" && !c.querySelector(".ellipsis, [class*=ellipsis]") && cs.textOverflow !== "ellipsis")) && c.getBoundingClientRect().width) out.clipped.push("cell content runs into the next cell or is cut: " + c.textContent.trim().slice(0, 30) + " (" + (c.scrollWidth - c.clientWidth) + "px)");
+      });
       /* content cut off sideways by a container with overflow-x other than visible (the document-level check cannot see it) */
       const nameOf = (el) => (typeof el.className === "string" && el.className ? "." + el.className.trim().split(/\s+/).join(".") : el.tagName);
       document.querySelectorAll("#app *").forEach((el) => {
