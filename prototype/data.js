@@ -540,4 +540,87 @@
     adapter: { folder: "zenith-ex", name: "zenith-ex", version: "0.3.0", desc: "Spot balances and deposit addresses for Zenith Exchange", requests: ["network", "exchange"], hash: hex64(3400), files: 9, entry: "src/index.ts" },
     badFields: ["version", "entry"], expected: "9c41e0a7d2b8", mismatch: hex64(3500).slice(0, 12)
   };
+  /* log (module 8). One list of run events (run_events) across runs plus events that belong to no run ("system": data sources),
+     and the audit log. The dashboard tile (D.log) is part of it: same time, level and text. DEMO ASSUMPTIONS (not in the vault):
+     unread = errors newer than the last time the log was opened (LOG_SEEN), system events shown on the runs tab, the audit action list,
+     the export periods and columns, and a window of 400 rows over 10 482 events in the "many" state (the product virtualises). */
+  var LOG_SEEN = "2026-11-13T19:30:00Z", LOG_MANY_TOTAL = 10482, AUD_MANY_TOTAL = 1806, LOG_WINDOW = 400;
+  var plus = function (iso, min) { return new Date(Date.parse(iso) + min * 60000).toISOString(); };
+  function fromDetail(runId, label, d) {
+    return d.events.map(function (e, i) {
+      var it = e.vars && e.vars.profile ? d.items.filter(function (x) { return x.name.slice(0, 8) === e.vars.profile; })[0] : null;
+      return { id: runId + "-" + i, iso: e.iso, level: e.level, run: runId, runLabel: label, step: e.step, key: e.key, vars: e.vars, item: it ? it.name : "", attempt: it ? it.attempts : 0 };
+    });
+  }
+  /* hand-written timelines: [minutes after start, level, step, key, vars, attempt] */
+  function fromList(runId, label, startIso, list) {
+    return list.map(function (l, i) {
+      return { id: runId + "-" + i, iso: plus(startIso, l[0]), level: l[1], run: runId, runLabel: label, step: l[2], key: l[3], vars: l[4] || {}, item: (l[4] && l[4].profile) || "", attempt: l[5] || 0 };
+    });
+  }
+  var LG_HIST = {
+    r2: fromList("r2", "Helix Lend · daily", "2026-11-13T19:50:00Z", [
+      [0, "info", "run", "start", { limit: 30000, actions: 100, hours: 6 }], [6, "info", "daily", "itemDone", { profile: "Farm 003" }, 1], [21, "info", "daily", "itemDone", { profile: "Farm 008" }, 1],
+      [44, "warn", "daily", "retry", { profile: "Farm 011", n: "2", err: "gas" }, 2], [47, "info", "daily", "itemDone", { profile: "Farm 011" }, 2], [78, "info", "daily", "itemDone", { profile: "Farm 029" }, 1], [101, "info", "daily", "itemStart", { profile: "Farm 038" }, 1]]),
+    h1: fromList("h1", "Orbit Bridge · bridge", "2026-11-13T14:10:00Z", [
+      [0, "info", "run", "start", { limit: 150000, actions: 120, hours: 6 }], [20, "info", "bridge", "itemDone", { profile: "Farm 004" }, 1], [70, "warn", "bridge", "retry", { profile: "Farm 017", n: "2", err: "rpc" }, 2],
+      [112, "error", "bridge", "failedItem", { profile: "Farm 017", err: "gas" }, 4], [172, "warn", "limit", "nearLimit", { spent: 142000, limit: 150000 }], [214, "error", "limit", "limitReached", { spent: 150000, limit: 150000 }], [214, "info", "run", "limitStop"]]),
+    h2: fromList("h2", "Kite DEX · swap", "2026-11-13T09:05:00Z", [
+      [0, "info", "run", "start", { limit: 120000, actions: 160, hours: 6 }], [40, "info", "swap", "itemDone", { profile: "Farm 012" }, 1], [95, "warn", "swap", "retry", { profile: "Farm 022", n: "2", err: "proxy" }, 2],
+      [150, "info", "swap", "itemDone", { profile: "Farm 031" }, 1], [188, "info", "run", "done"]]),
+    h6: fromList("h6", "Aster Vault · form", "2026-11-11T21:15:00Z", [
+      [0, "info", "run", "start", { limit: 20000, actions: 60, hours: 3 }], [9, "info", "form", "itemDone", { profile: "Farm 006" }, 1], [21, "error", "form", "failedItem", { profile: "Farm 040", err: "captcha" }, 4], [43, "error", "run", "crash", { plugin: "form" }]])
+  };
+  /* tile events (D.log) become journal rows; data events have no run, audit events live on the audit tab */
+  var LG_TILE_RUN = { sign: ["r2", "Helix Lend · daily", "sign"], limit: ["h2", "Kite DEX · swap", "limit"], run: ["r1", "Nebula L2 · claim", "run"] };
+  var lgTile = O.data.log.filter(function (e) { return e.src !== "audit"; }).map(function (e, i) {
+    var r = e.src === "run" ? LG_TILE_RUN[e.key] : null;
+    return { id: "t" + i, iso: e.t, level: e.level, run: r ? r[0] : "", runLabel: r ? r[1] : "", step: r ? r[2] : "", key: e.key, vars: {}, tile: true, item: "", attempt: 0 };
+  });
+  var lgSort = function (a) { return a.sort(function (x, y) { return x.iso < y.iso ? 1 : (x.iso > y.iso ? -1 : (x.id < y.id ? 1 : -1)); }); };
+  var lgMark = function (a) { a.forEach(function (e) { e.unread = e.level === "error" && e.iso > LOG_SEEN; }); return a; };
+  function lgBase(detailKey) {
+    var d = O.data.runDetail[detailKey], label = d.project + " · " + d.plugin;
+    return lgMark(lgSort(fromDetail("r1", label, d).concat(LG_HIST.r2, LG_HIST.h1, LG_HIST.h2, LG_HIST.h6, lgTile)));
+  }
+  /* "many": the newest events are the same as in the normal list, older ones are generated filler */
+  function lgFiller(base, n) {
+    var r = rng(8800), oldest = base[base.length - 1].iso, runs = [["hm1", "Helix Lend · daily", "daily"], ["hm2", "Orbit Bridge · bridge", "bridge"], ["hm3", "Nebula L2 · claim", "claim"], ["hm4", "Kite DEX · swap", "swap"], ["hm5", "Prism Perps · vote", "vote"]], out = [];
+    for (var i = 0; i < n; i++) {
+      var q = r(), ru = runs[Math.floor(r() * runs.length)], level = q < 0.8 ? "info" : (q < 0.93 ? "warn" : "error"), profile = "Farm " + String(1 + Math.floor(r() * 52)).padStart(3, "0");
+      out.push({ id: "m" + i, iso: plus(oldest, -(i + 1) * 7), level: level, run: ru[0], runLabel: ru[1], step: ru[2], key: level === "info" ? (q < 0.4 ? "itemDone" : "itemStart") : (level === "warn" ? "retry" : "failedItem"),
+        vars: { profile: profile, n: "2", err: RUN_ERRS[Math.floor(r() * RUN_ERRS.length)] }, item: profile, attempt: level === "info" ? 1 : (level === "warn" ? 2 : 4), unread: false });
+    }
+    return out;
+  }
+  var lgNormal = lgBase("running"), lgLong = lgBase("long");
+  O.data.logEvents = { normal: lgNormal, long: lgLong, many: lgNormal.concat(lgFiller(lgNormal, LOG_WINDOW - lgNormal.length)), manyTotal: LOG_MANY_TOTAL, seenIso: LOG_SEEN, window: LOG_WINDOW };
+  O.data.logRuns = ["r1", "r2", "h1", "h2", "h6"];
+
+  /* audit: sensitive actions only; a record never contains a key, a password or a secret */
+  var AUD = [
+    ["2026-11-13T21:15:00Z", "export", "logRuns", {}, "ok"],
+    ["2026-11-13T19:50:00Z", "permit", "permit", { run: "Helix Lend · daily", limit: 30000 }, "ok"],
+    ["2026-11-13T19:12:00Z", "reveal", "walletKey", { name: "Farm 014 · EVM" }, "ok"],
+    ["2026-11-13T19:11:00Z", "reveal", "walletKey", { name: "Farm 014 · EVM" }, "denied", "password"],
+    ["2026-11-13T17:06:00Z", "permit", "permit", { run: "Nebula L2 · claim", limit: 80000 }, "ok"],
+    ["2026-11-13T16:40:00Z", "export", "wallets", {}, "ok"],
+    ["2026-11-13T14:10:00Z", "permit", "permit", { run: "Orbit Bridge · bridge", limit: 150000 }, "ok"],
+    ["2026-11-13T13:48:00Z", "connect", "exchange", { name: "Bybit · main" }, "ok"],
+    ["2026-11-13T13:44:00Z", "connect", "exchange", { name: "OKX · main" }, "failed", "key"],
+    ["2026-11-12T22:05:00Z", "reveal", "accountSecret", { name: "Farm 022 · Discord" }, "ok"],
+    ["2026-11-12T21:30:00Z", "export", "backup", { name: O.data.backup.name }, "ok"],
+    ["2026-11-11T21:15:00Z", "permit", "permit", { run: "Aster Vault · form", limit: 20000 }, "ok"],
+    ["2026-11-11T09:10:00Z", "password", "vault", {}, "ok"],
+    ["2026-11-10T20:02:00Z", "export", "backup", { name: O.data.backup.name }, "ok"],
+    ["2026-11-10T19:55:00Z", "connect", "exchange", { name: "Binance · main" }, "ok"]
+  ].map(function (a, i) { return { id: "a" + i, iso: a[0], action: a[1], obj: a[2], vars: a[3], result: a[4], why: a[5] || "" }; });
+  var AUD_KINDS = [["reveal", "walletKey", "Farm 0", " · EVM", "ok"], ["export", "wallets", "", "", "ok"], ["permit", "permit", "", "", "ok"], ["connect", "exchange", "", "", "ok"], ["reveal", "accountSecret", "Farm 0", " · Telegram", "ok"], ["reveal", "walletKey", "Farm 0", " · EVM", "denied"]];
+  var audFiller = Array.from({ length: LOG_WINDOW - AUD.length }, function (_, i) {
+    var r = rng(9100 + i), k = AUD_KINDS[Math.floor(r() * AUD_KINDS.length)], n = String(1 + Math.floor(r() * 52)).padStart(2, "0");
+    var vars = k[1] === "permit" ? { run: ["Helix Lend", "Nebula L2", "Kite DEX"][i % 3] + " · " + ["daily", "claim", "swap"][i % 3], limit: 10000 * (1 + (i % 9)) } : (k[1] === "exchange" ? { name: ["Binance", "Bybit", "KuCoin", "Gate"][i % 4] + " · main" } : (k[2] ? { name: k[2] + n + k[3] } : {}));
+    return { id: "am" + i, iso: plus("2026-11-10T19:55:00Z", -(i + 1) * 53), action: k[0], obj: k[1], vars: vars, result: k[4], why: k[4] === "denied" ? "password" : "" };
+  });
+  O.data.auditEvents = { normal: AUD, many: AUD.concat(audFiller), manyTotal: AUD_MANY_TOTAL };
+  O.data.logExport = { runsFile: "obsyd-run-log-2026-11-13.csv", auditFile: "obsyd-audit-2026-11-13.csv" };
 })();
