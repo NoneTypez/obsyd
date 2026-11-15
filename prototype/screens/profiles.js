@@ -35,8 +35,9 @@
       '<td class="col-tasks">' + (p.total ? '<span class="tasks"><span class="muted">' + esc(O.plural("pr.tasks", p.total, { done: f.number(p.done) })) + "</span>" + u.meter(Math.round((p.done / p.total) * 100), false) + "</span>" : '<span class="muted">' + t("pr.tasks.none") + "</span>") + "</td>" +
       '<td class="right">' + esc(f.usd(p.usd)) + '</td><td class="right">' + u.btn({ id: "row-" + p.id, kind: "ghost", size: "sm", iconOnly: true, icon: "more", aria: t("common.button.more"), overlay: "row-menu", target: p.id }) + "</td></tr>";
   }
+  var sorting = function (c) { return u.sorter(c, { def: { key: "usd", dir: "desc" }, text: ["name"], cols: { name: function (p) { return p.name; }, progress: function (p) { return p.total ? p.done / p.total : -1; }, usd: function (p) { return p.usd; } } }); };
   O.screens.profiles = function (c) {
-    var st = c.state, F = filtered(c), list = F.list, sel = st === "selected" ? 3 : 0;
+    var st = c.state, F = filtered(c), S = sorting(c), list = S.rows(F.list), sel = st === "selected" ? 3 : 0;
     var groups = '<aside class="card pr__groups"><div class="pr__ghead"><h2 class="card__title">' + t("pr.groups.title") + "</h2>" + u.btn({ kind: "ghost", size: "sm", iconOnly: true, icon: "plus", aria: t("pr.action.newGroup"), overlay: "group-new" }) + "</div><nav class=\"grp-list\" aria-label=\"" + t("pr.groups.title") + "\">" +
       [["all", t("pr.groups.all"), st === "empty" ? 0 : 52]].concat(D.groups.map(function (g) { return [g.id, g.name, st === "empty" ? 0 : g.count]; })).concat([["none", t("pr.groups.none"), st === "empty" ? 0 : D.noGroupCount]]).map(function (g) {
         var cur = F.group === g[0];
@@ -49,7 +50,7 @@
     else if (st === "empty") { body = '<div class="empty empty--page">' + u.ic("profiles") + '<p class="empty__title">' + t("pr.empty.title") + '</p><p class="muted">' + t("pr.empty.text") + "</p>" + u.btn({ kind: "primary", icon: "plus", text: t("pr.action.new"), overlay: "profile-new" }) + "</div>"; }
     else if (!list.length) { body = '<div class="empty empty--page">' + u.ic("folder") + '<p class="empty__title">' + t("pr.empty.group") + "</p>" + u.btn({ icon: "plus", text: t("pr.action.new"), overlay: "profile-new" }) + "</div>"; }
     else {
-      body = '<table class="tbl tbl--rows"><thead><tr><th class="col-check">' + u.check({ id: "sel-all", aria: t("pr.col.selectAll"), attrs: "data-select-all", checked: false }) + "</th><th>" + t("pr.col.profile") + '</th><th class="col-group">' + t("pr.col.group") + "</th><th>" + t("pr.col.wallets") + "</th><th>" + t("pr.col.proxy") + '</th><th class="col-tasks">' + t("pr.col.progress") + '</th><th class="right">' + t("pr.col.value") + '</th><th class="col-menu"></th></tr></thead><tbody>' +
+      body = '<table class="tbl tbl--rows"><thead><tr><th class="col-check">' + u.check({ id: "sel-all", aria: t("pr.col.selectAll"), attrs: "data-select-all", checked: false }) + "</th>" + S.th("name", t("pr.col.profile")) + '<th class="col-group">' + t("pr.col.group") + "</th><th>" + t("pr.col.wallets") + "</th><th>" + t("pr.col.proxy") + "</th>" + S.th("progress", t("pr.col.progress"), "col-tasks") + S.th("usd", t("pr.col.value"), "right") + '<th class="col-menu"></th></tr></thead><tbody>' +
         list.map(function (p, i) { return row(p, i < sel); }).join("") + "</tbody></table>";
     }
     var bar = '<div class="selbar"' + (sel ? " data-open" : "") + ' role="toolbar" aria-label="' + esc(t("common.selection")) + '"><span class="selbar__count">' + esc(t("pr.selected", { count: sel || 0 })) + '</span><span class="selbar__sp"></span>' +
@@ -127,8 +128,23 @@
   O.overlays.move = function () {
     return dlg({ icon: "folder", title: t("pr.move.title"), body: O.plural("pr.move.body", 3), content: choice("mg", [{ html: esc(t("pr.f.noGroup")) }].concat(D.groups.map(function (g) { return { html: esc(g.name) + '<span class="muted">' + g.count + "</span>" }; })), 1), footer: foot(null, t("pr.move.action")) });
   };
-  O.overlays["delete-one"] = function () { return dlg({ danger: true, icon: "trash", title: O.plural("pr.del.title", 1, { name: "Farm 014" }), body: t("pr.del.body"), footer: foot(null, O.plural("pr.del.action", 1), "danger") }); };
-  O.overlays["delete-many"] = function () { return dlg({ danger: true, icon: "trash", title: O.plural("pr.del.title", 3), body: t("pr.del.body"), footer: foot(null, O.plural("pr.del.action", 3), "danger") }); };
+  /* deleting profiles is a heavy action: the box says what goes with them and the button waits for the typed number of profiles */
+  function deleteProfiles(list, title, action, who) {
+    var n = list.length, sum = function (k) { return list.reduce(function (s, p) { return s + p[k]; }, 0); };
+    var wallets = list.reduce(function (s, p) { return s + p.chains.length; }, 0);
+    return dlg({ danger: true, icon: "trash", title: title, body: t("pr.del.body"),
+      content: u.sumbox([who, [t("pr.del.sum.wallets"), esc(f.number(wallets))], [t("pr.del.sum.accounts"), esc(f.number(sum("accounts")))], [t("pr.del.sum.passwords"), esc(f.number(sum("passwords")))], [t("pr.del.sum.tokens"), esc(f.number(sum("tokens")))]]) +
+        u.field({ id: "pd-n", label: t("pr.del.prompt", { n: n }), mono: true, attrs: 'data-typed="' + n + '" data-gates="pd-go"' }),
+      footer: foot(null, action, "danger", { id: "pd-go", disabled: true }) });
+  }
+  O.overlays["delete-one"] = function () {
+    var p = D.profiles.normal[0];
+    return deleteProfiles([p], O.plural("pr.del.title", 1, { name: p.name }), O.plural("pr.del.action", 1), [t("pr.col.profile"), esc(p.name)]);
+  };
+  O.overlays["delete-many"] = function (c) {
+    var list = sorting(c).rows(filtered(c).list).slice(0, 3);
+    return deleteProfiles(list, O.plural("pr.del.title", list.length), O.plural("pr.del.action", list.length), [t("pr.del.sum.profiles"), esc(f.number(list.length))]);
+  };
   function accountForm(edit) {
     return '<div class="form">' + select("ac-kind", t("pr.acc.col.service"), ["twitter", "discord", "telegram", "github", "email", "phone", "misc"].map(function (k) { return t("pr.acc.kind." + k); }), t("pr.acc.kind.twitter")) +
       u.field({ id: "ac-login", label: t("pr.acc.col.login"), mono: true, value: edit ? "farm014_x" : "" }) + u.field({ id: "ac-secret", label: t("pr.acc.col.secret"), type: "password", toggle: true, value: edit ? "••••••••••" : "", hint: t("pr.accdlg.hint") }) + "</div>";

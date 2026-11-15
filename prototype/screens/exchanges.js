@@ -52,11 +52,12 @@
     if (st === "loading") { return skel(6); }
     if (st === "error") { return errorBox("ex.error.tab", "ex.acc.error"); }
     if (st === "empty") { list = list.slice(0, 1); }
-    var rows = list.map(function (a) {
+    var S = u.sorter(c, { def: { key: "usd", dir: "desc" }, text: ["label"], cols: { label: function (a) { return a.label; }, wallets: function (a) { return a.wallets; }, usd: function (a) { return a.usd; } } });
+    var rows = S.rows(list).map(function (a) {
       return '<tr data-row><td><span class="cell"><span class="ellipsis">' + esc(a.label) + "</span>" + u.pill(a.kind === "main" ? "run" : "", t("ex.kind." + a.kind)) + '</span></td><td class="mono muted">' + esc(a.uid) + '</td><td><span class="pills">' + a.perms.map(rightPill).join("") + '</span></td><td class="right">' + a.wallets + '</td><td class="right">' + esc(usd(a.usd)) + '</td><td class="right">' +
         u.btn({ id: "accrow-" + a.id, kind: "ghost", size: "sm", iconOnly: true, icon: "more", aria: t("common.button.more"), overlay: "acc-menu", target: a.id }) + "</td></tr>";
     }).join("");
-    var table = '<table class="tbl tbl--rows"><thead><tr><th>' + t("ex.acc.col.account") + "</th><th>" + t("ex.acc.col.uid") + "</th><th>" + t("ex.acc.col.rights") + '</th><th class="right">' + t("ex.acc.col.wallets") + '</th><th class="right">' + t("ex.col.balance") + '</th><th class="col-menu"></th></tr></thead><tbody>' + rows + "</tbody></table>";
+    var table = '<table class="tbl tbl--rows"><thead><tr>' + S.th("label", t("ex.acc.col.account")) + "<th>" + t("ex.acc.col.uid") + "</th><th>" + t("ex.acc.col.rights") + "</th>" + S.th("wallets", t("ex.acc.col.wallets"), "right") + S.th("usd", t("ex.col.balance"), "right") + '<th class="col-menu"></th></tr></thead><tbody>' + rows + "</tbody></table>";
     var hint = st === "empty" ? '<div class="empty empty--inline">' + u.ic("users") + '<p class="empty__title">' + t("ex.acc.empty.title") + '</p><p class="muted">' + t("ex.acc.empty.text") + "</p></div>" : "";
     var pass = e.pass ? '<p class="muted ex__note">' + u.ic("key", "icon--sm") + "<span>" + t("ex.acc.passNote") + "</span></p>" : "";
     return table + hint + pass;
@@ -66,8 +67,9 @@
     if (st === "loading") { return skel(8); }
     if (st === "error") { return errorBox("ex.error.tab", "ex.bal.error"); }
     if (st === "empty") { return '<div class="empty empty--page">' + u.ic("wallets") + '<p class="empty__title">' + t("ex.bal.empty") + "</p></div>"; }
-    var list = st === "many" ? D.exBalances.many : D.exBalances.normal;
-    return '<table class="tbl tbl--rows"><thead><tr><th>' + t("ex.bal.col.asset") + '</th><th class="right">' + t("ex.bal.col.free") + '</th><th class="right">' + t("ex.bal.col.locked") + '</th><th class="right">' + t("ex.bal.col.price") + '</th><th class="right">' + t("ex.col.balance") + "</th></tr></thead><tbody>" + list.map(function (x) {
+    var S = u.sorter(c, { def: { key: "usd", dir: "desc" }, text: ["sym"], cols: { sym: function (x) { return x.sym; }, free: function (x) { return x.free; }, usd: function (x) { return x.usd; } } });
+    var list = S.rows(st === "many" ? D.exBalances.many : D.exBalances.normal);
+    return '<table class="tbl tbl--rows"><thead><tr>' + S.th("sym", t("ex.bal.col.asset")) + S.th("free", t("ex.bal.col.free"), "right") + '<th class="right">' + t("ex.bal.col.locked") + '</th><th class="right">' + t("ex.bal.col.price") + '</th>' + S.th("usd", t("ex.col.balance"), "right") + "</tr></thead><tbody>" + list.map(function (x) {
       return '<tr data-row><td><span class="cell">' + tokLogo(x) + "<span>" + esc(x.sym) + '</span></span></td><td class="right">' + esc(num(x.free)) + '</td><td class="right muted">' + esc(num(x.locked)) + '</td><td class="right muted">' + esc(usd2(x.cents)) + '</td><td class="right">' + esc(usd(x.usd)) + "</td></tr>";
     }).join("") + "</tbody></table>";
   }
@@ -88,9 +90,9 @@
     if (st === "empty") {
       return { sel: 0, body: '<div class="empty empty--page">' + u.ic("link") + '<p class="empty__title">' + t("ex.addr.empty.title") + '</p><p class="muted">' + t("ex.addr.empty.text") + '</p><div class="row-actions">' + u.btn({ kind: "primary", icon: "plus", text: t("ex.addr.set"), overlay: "addr-edit" }) + u.btn({ icon: "file", text: t("ex.addr.csv"), overlay: "csv-pick" }) + u.btn({ icon: "download", text: t("ex.addr.pull"), overlay: e.api === "yes" ? "pull-loading" : "pull-unsupported" }) + "</div></div>" };
     }
-    var R = addrRows(c), sel = st === "selected" ? 3 : 0;
-    var table = '<table class="tbl tbl--rows tbl--fixed"><thead><tr><th class="col-check">' + u.check({ id: "ea-all", aria: t("wl.col.selectAll"), attrs: "data-select-all" }) + '</th><th class="col-wallet">' + t("ex.addr.col.wallet") + '</th><th class="col-account">' + t("ex.addr.col.account") + '</th><th class="col-addr">' + t("ex.addr.col.address") + '</th><th class="col-memo">' + t("ex.addr.col.memo") + '</th><th class="col-src">' + t("ex.addr.col.source") + '</th><th class="col-menu"></th></tr></thead><tbody>' +
-      R.list.map(function (r, i) { return addrRow(r, i < sel); }).join("") + "</tbody></table>";
+    var R = addrRows(c), sel = st === "selected" ? 3 : 0, S = u.sorter(c, { def: { key: "", dir: "asc" }, text: ["wallet"], cols: { wallet: function (r) { return r.wallet; } } });
+    var table = '<table class="tbl tbl--rows tbl--fixed"><thead><tr><th class="col-check">' + u.check({ id: "ea-all", aria: t("wl.col.selectAll"), attrs: "data-select-all" }) + '</th>' + S.th("wallet", t("ex.addr.col.wallet"), "col-wallet") + '<th class="col-account">' + t("ex.addr.col.account") + '</th><th class="col-addr">' + t("ex.addr.col.address") + '</th><th class="col-memo">' + t("ex.addr.col.memo") + '</th><th class="col-src">' + t("ex.addr.col.source") + '</th><th class="col-menu"></th></tr></thead><tbody>' +
+      S.rows(R.list).map(function (r, i) { return addrRow(r, i < sel); }).join("") + "</tbody></table>";
     return { body: table, sel: sel };
   }
   function spotTab(c) {
@@ -98,8 +100,9 @@
     if (st === "loading") { return { body: skel(8), sel: 0 }; }
     if (st === "error") { return { body: errorBox("ex.error.tab", "ex.spot.error"), sel: 0 }; }
     if (st === "empty") { return { body: '<div class="empty empty--page">' + u.ic("exchanges") + '<p class="empty__title">' + t("ex.spot.empty") + "</p></div>", sel: 0 }; }
-    return { sel: sel, body: '<table class="tbl tbl--rows"><thead><tr><th class="col-check">' + u.check({ id: "es-all", aria: t("wl.col.selectAll"), attrs: "data-select-all" }) + "</th><th>" + t("ex.bal.col.asset") + '</th><th class="right">' + t("ex.spot.col.amount") + '</th><th class="right">' + t("ex.spot.col.accounts") + '</th><th class="right">' + t("ex.bal.col.price") + '</th><th class="right">' + t("ex.col.balance") + '</th><th class="col-menu"></th></tr></thead><tbody>' + D.exSpot.map(function (x, i) {
-      return '<tr data-row><td class="col-check">' + u.check({ id: "es-" + x.sym, aria: t("wl.col.select"), checked: i < sel, attrs: "data-select" }) + '</td><td><span class="cell">' + tokLogo(x) + "<span>" + esc(x.sym) + '</span></span></td><td class="right">' + esc(num(x.amount)) + '</td><td class="right muted">' + x.accounts + '</td><td class="right muted">' + esc(usd2(x.cents)) + '</td><td class="right">' + esc(usd(x.usd)) + '</td><td class="right">' +
+    var S = u.sorter(c, { def: { key: "usd", dir: "desc" }, text: ["sym"], cols: { sym: function (x) { return x.sym; }, amount: function (x) { return x.amount; }, accounts: function (x) { return x.accounts; }, usd: function (x) { return x.usd; } } });
+    return { sel: sel, body: '<table class="tbl tbl--rows"><thead><tr><th class="col-check">' + u.check({ id: "es-all", aria: t("wl.col.selectAll"), attrs: "data-select-all" }) + "</th>" + S.th("sym", t("ex.bal.col.asset")) + S.th("amount", t("ex.spot.col.amount"), "right") + S.th("accounts", t("ex.spot.col.accounts"), "right") + '<th class="right">' + t("ex.bal.col.price") + '</th>' + S.th("usd", t("ex.col.balance"), "right") + '<th class="col-menu"></th></tr></thead><tbody>' + S.rows(D.exSpot).map(function (x, i) {
+      return '<tr data-row><td class="col-check">' + u.check({ id: "es-" + x.sym, aria: t("wl.col.select"), checked: st === "selected" && D.exSell.rows.some(function (r) { return r.sym === x.sym; }), attrs: "data-select" }) + '</td><td><span class="cell">' + tokLogo(x) + "<span>" + esc(x.sym) + '</span></span></td><td class="right">' + esc(num(x.amount)) + '</td><td class="right muted">' + x.accounts + '</td><td class="right muted">' + esc(usd2(x.cents)) + '</td><td class="right">' + esc(usd(x.usd)) + '</td><td class="right">' +
         u.btn({ id: "sprow-" + x.sym, kind: "ghost", size: "sm", iconOnly: true, icon: "more", aria: t("common.button.more"), overlay: "spot-menu", target: x.sym }) + "</td></tr>";
     }).join("") + "</tbody></table>" };
   }

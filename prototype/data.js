@@ -698,4 +698,15 @@
     ],
     monograms: ["MEXC", "BingX", "HTX"]
   };
+
+  /* what goes with a profile when it is deleted (demo assumption, issue 7): every stored account holds one secret, a password or a token.
+     Farm 014 matches the five accounts of its card (three passwords: Discord, email, GitHub; two tokens: X, Telegram). */
+  var CASCADE = { farm014: [3, 2], farm007: [3, 1], farm022: [2, 1], farm031: [2, 2], farm009: [2, 1], farm040: [1, 1], farm018: [1, 1], farm051: [0, 0] };
+  ["normal", "long", "many"].forEach(function (k) {
+    O.data.profiles[k].forEach(function (p, i) {
+      var c = CASCADE[p.id] || [1 + (i % 3), i % 3];
+      p.passwords = c[0]; p.tokens = c[1]; p.accounts = c[0] + c[1];
+    });
+  });
+  O.data.profileDetail.passwords = 3; O.data.profileDetail.tokens = 2;
 })();

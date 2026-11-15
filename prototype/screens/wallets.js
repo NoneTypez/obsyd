@@ -26,7 +26,7 @@
       u.btn({ id: "wrow-" + w.id, kind: "ghost", size: "sm", iconOnly: true, icon: "more", aria: t("common.button.more"), overlay: "wallet-menu", target: w.id }) + "</td></tr>";
   }
   O.screens.wallets = function (c) {
-    var st = c.state, R = rows(c), list = R.list, sel = st === "selected" || st === "pool" ? 3 : 0, netLabel = c.network === "all" ? t("dash.balance.network.all") : D.chainLabel[c.network];
+    var st = c.state, R = rows(c), S = u.sorter(c, { def: { key: "usd", dir: "desc" }, text: ["label"], cols: { label: function (w) { return w.label; }, usd: function (w) { return w.usd; }, upd: function (w) { return Date.parse(w.updated); } } }), list = S.rows(R.list), sel = st === "selected" || st === "pool" ? 3 : 0, netLabel = c.network === "all" ? t("dash.balance.network.all") : D.chainLabel[c.network];
     var toolbar = '<div class="pr__toolbar"><div class="input-wrap pr__search">' + u.ic("search", "icon--sm") + '<input class="input input--search" type="search" placeholder="' + esc(t("wl.search")) + '" aria-label="' + esc(t("wl.search")) + '"></div>' +
       '<button type="button" id="wl-net" class="btn btn--sm" data-overlay="net-filter" aria-haspopup="menu">' + (c.network === "all" ? "" : chainLogo(c.network)) + "<span>" + esc(netLabel) + "</span>" + u.ic("chevron-down", "icon--sm") + "</button>" +
       '<div class="seg" role="group" aria-label="' + esc(t("wl.owner.label")) + '">' + ["all", "pool", "assigned"].map(function (o) { return '<button type="button" class="seg__btn" data-param="owner=' + o + '"' + (R.owner === o ? ' aria-pressed="true"' : "") + ">" + t("wl.owner." + o) + "</button>"; }).join("") + "</div>" +
@@ -37,7 +37,7 @@
     else if (st === "empty") { body = '<div class="empty empty--page">' + u.ic("wallets") + '<p class="empty__title">' + t("wl.empty.title") + '</p><p class="muted">' + t("wl.empty.text") + '</p><div class="row-actions">' + u.btn({ kind: "primary", icon: "plus", text: t("wl.action.generate"), overlay: "gen-config" }) + u.btn({ text: t("wl.action.import"), overlay: "import-pick" }) + "</div></div>"; }
     else if (!list.length) { body = '<div class="empty empty--page">' + u.ic("wallets") + '<p class="empty__title">' + t("wl.empty.pool") + "</p></div>"; }
     else {
-      body = '<table class="tbl tbl--rows"><thead><tr><th class="col-check">' + u.check({ id: "ws-all", aria: t("wl.col.selectAll"), attrs: "data-select-all" }) + "</th><th>" + t("wl.col.network") + "</th><th>" + t("wl.col.label") + "</th><th>" + t("wl.col.address") + '</th><th class="col-profile">' + t("wl.col.profile") + '</th><th class="right">' + t("wl.col.value") + '</th><th class="col-upd">' + t("wl.col.updated") + '</th><th class="col-menu"></th></tr></thead><tbody>' +
+      body = '<table class="tbl tbl--rows"><thead><tr><th class="col-check">' + u.check({ id: "ws-all", aria: t("wl.col.selectAll"), attrs: "data-select-all" }) + "</th><th>" + t("wl.col.network") + "</th>" + S.th("label", t("wl.col.label")) + "<th>" + t("wl.col.address") + '</th><th class="col-profile">' + t("wl.col.profile") + "</th>" + S.th("usd", t("wl.col.value"), "right") + S.th("upd", t("wl.col.updated"), "col-upd") + '<th class="col-menu"></th></tr></thead><tbody>' +
         list.map(function (w, i) { return row(w, i < sel); }).join("") + "</tbody></table>";
     }
     var bar = '<div class="selbar"' + (sel ? " data-open" : "") + ' role="toolbar" aria-label="' + esc(t("common.selection")) + '"><span class="selbar__count">' + esc(t("pr.selected", { count: sel })) + '</span><span class="selbar__sp"></span>' +

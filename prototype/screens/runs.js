@@ -36,7 +36,8 @@
   }
   O.screens.runs = function (c) {
     var st = c.state, src = D.runList[st === "many" ? "many" : (st === "long" ? "long" : "normal")], filter = FILTERS.indexOf(c.group) >= 0 ? c.group : "all";
-    var hist = filter === "all" ? src : src.filter(function (h) { return GROUP[filter].indexOf(h.status) >= 0; });
+    var S = u.sorter(c, { def: { key: "start", dir: "desc" }, text: ["run"], cols: { run: function (h) { return h.project + " " + h.plugin; }, acts: function (h) { return h.done; }, spent: function (h) { return h.spentCents; }, start: function (h) { return Date.parse(h.startIso); }, dur: function (h) { return h.minutes; } } });
+    var hist = S.rows(filter === "all" ? src : src.filter(function (h) { return GROUP[filter].indexOf(h.status) >= 0; }));
     var newBtn = u.btn({ kind: "primary", icon: "plus", text: t("rn.new"), go: "screen=run-new&step=project" });
     var active, history;
     if (st === "loading") {
@@ -48,7 +49,7 @@
     } else {
       var acts = st === "idle" ? [] : D.runList.active;
       active = acts.length ? '<div class="rn__acts">' + acts.map(activeCard).join("") + "</div>" : '<div class="empty empty--inline">' + u.ic("runs") + '<p class="empty__title">' + t("rn.active.none") + '</p><p class="muted rn__emptytext">' + t("rn.active.none.text") + "</p></div>";
-      history = hist.length ? '<table class="tbl tbl--rows tbl--fixed"><thead><tr><th class="col-run">' + t("rn.col.run") + '</th><th class="col-status">' + t("rn.col.status") + '</th><th class="col-acts">' + t("rn.col.actions") + '</th><th class="col-spent">' + t("rn.col.spent") + '</th><th class="col-upd col-start">' + t("rn.col.started") + '</th><th class="col-dur">' + t("rn.col.duration") + '</th><th class="col-menu"></th></tr></thead><tbody>' + hist.map(histRow).join("") + "</tbody></table>" : '<div class="empty empty--page"><p class="muted">' + t("rn.filter.empty") + "</p></div>";
+      history = hist.length ? '<table class="tbl tbl--rows tbl--fixed"><thead><tr>' + S.th("run", t("rn.col.run"), "col-run") + '<th class="col-status">' + t("rn.col.status") + '</th>' + S.th("acts", t("rn.col.actions"), "col-acts") + S.th("spent", t("rn.col.spent"), "col-spent") + S.th("start", t("rn.col.started"), "col-upd col-start") + S.th("dur", t("rn.col.duration"), "col-dur") + '<th class="col-menu"></th></tr></thead><tbody>' + hist.map(histRow).join("") + "</tbody></table>" : '<div class="empty empty--page"><p class="muted">' + t("rn.filter.empty") + "</p></div>";
     }
     var toolbar = '<div class="pr__toolbar">' + search() + '<div class="seg" role="group" aria-label="' + esc(t("rn.filter.label")) + '">' + FILTERS.map(function (s) {
       return '<button type="button" class="seg__btn" data-param="group=' + s + '"' + (filter === s ? ' aria-pressed="true"' : "") + ">" + t("rn.filter." + s) + "</button>";

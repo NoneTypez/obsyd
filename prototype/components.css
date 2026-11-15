@@ -92,7 +92,7 @@
 .rail__item:hover { text-decoration: none; color: var(--text-primary); }
 .rail__item[aria-current="page"] {
   color: var(--text-primary);
-  background: linear-gradient(90deg, var(--accent-wash), var(--accent-wash-faint) 85%);
+  background: var(--wash-bleed);
 }
 .rail__item[aria-current="page"] .icon { color: var(--accent); }
 .rail__badge {

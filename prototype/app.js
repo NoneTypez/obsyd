@@ -8,7 +8,7 @@
     return {
       screen: p.get("screen") || "index", state: p.get("state") || "normal", overlay: p.get("overlay") || "",
       lang: p.get("lang") === "ru" ? "ru" : "en", net: p.get("net") || (p.get("state") === "offline" ? "off" : "ok"), freeze: p.has("freeze"),
-      network: p.get("network") || "all", period: p.get("period") || "30d", target: p.get("target") || "", tab: p.get("tab") || "overview", group: p.get("group") || "all", owner: p.get("owner") || "all", step: p.get("step") || "config", ex: p.get("ex") || "binance", sort: p.get("sort") || "desc", run: p.get("run") || ""
+      network: p.get("network") || "all", period: p.get("period") || "30d", target: p.get("target") || "", tab: p.get("tab") || "overview", group: p.get("group") || "all", owner: p.get("owner") || "all", step: p.get("step") || "config", ex: p.get("ex") || "binance", sort: p.get("sort") || "desc", by: p.get("by") || "", run: p.get("run") || ""
     };
   }
   O.ctx = ctx;
@@ -108,6 +108,7 @@
   var focusKey = null, openerKey = null, hadOverlay = false;
   function keyOf(el) {
     var q = function (a) { return "[" + a + '="' + String(el.getAttribute(a)).replace(/"/g, '\\"') + '"]'; };
+    if (el.hasAttribute("data-keep") && el.id) { return "#" + el.id; }
     if (el.hasAttribute("data-param")) { return q("data-param"); }
     if (el.hasAttribute("data-overlay")) { return q("data-overlay") + (el.hasAttribute("data-target") ? q("data-target") : ""); }
     if (el.hasAttribute("data-go")) { return q("data-go"); }

@@ -18,7 +18,13 @@ The prototype is the interface reference for the future implementation (Tauri 2 
 | `app.js` | URL routing, shell, overlays, event delegation |
 
 ## URL contract
-`?screen=&state=&overlay=&lang=&net=&freeze=` plus `network, period, target, tab, group, owner, step, ex, sort, run` (`run=<run id>` filters the log by one run). A new parameter is added in three places: `app.js` (`ctx`), `registry.js` (`urlFor`), `tools/p2/lib.mjs` (`urlFor`). For a screen with tabs or steps the registry entry name is extended in the `e.name` condition, otherwise screenshots overwrite each other.
+`?screen=&state=&overlay=&lang=&net=&freeze=` plus `network, period, target, tab, group, owner, step, ex, sort, by, run` (`run=<run id>` filters the log by one run; `by=<column key>` with `sort=asc|desc` sorts a table, an unknown or missing `by` falls back to the table's default sort). A new parameter is added in three places: `app.js` (`ctx`), `registry.js` (`urlFor`), `tools/p2/lib.mjs` (`urlFor`). For a screen with tabs or steps the registry entry name is extended in the `e.name` condition, otherwise screenshots overwrite each other.
+
+## Table sorting
+`u.sorter(c, spec)` in `ui.js` builds sortable headers (`th[aria-sort]` with a `.sortbtn` button, `data-keep` so focus survives the re-render) and sorts rows stably: numbers as numbers (money in cents, dates as timestamps), text with a natural, case-insensitive compare. `spec.def` is the default column and direction (the value column, descending, where a table has one). A new sortable table passes its getters in `spec.cols` and adds one registry entry.
+
+## Selection
+A checked row (`.col-check input:checked`) gets the ink wash (`--wash-bleed`) through CSS alone, so live checking works without script; row hover is a neutral lift (`--overlay-hover`).
 
 ## Code rules
 - No `px`, `#hex` or `rgb()` outside `tokens.css`; a new size means a new token.

@@ -147,12 +147,22 @@
   so("proxies", "normal", ["st-px-check"], { target: "px3" }); so("proxies", "normal", ["st-px-delete-free"], { target: "px8" });
   so("security", "normal", ["st-password", "st-password-error", "st-key", "st-key-error", "st-key-shown", "st-export", "st-export-error", "st-export-done", "st-restore", "st-restore-error", "st-restore-done"]);
 
+  /* table sorting (issue 14): one sorted state per table, mixed directions; selected states keep the wash visible */
+  [[2, "profiles", "normal", "name", "asc"], [2, "profiles", "many", "usd", "asc"], [2, "profiles", "selected", "progress", "desc"], [3, "wallets", "normal", "label", "asc"], [3, "wallets", "many", "upd", "desc"],
+    [5, "projects", "normal", "name", "asc"], [5, "projects", "many", "progress", "desc"], [6, "runs", "normal", "acts", "desc"], [6, "runs", "long", "spent", "asc"]].forEach(function (x) {
+    R.push({ module: x[0], screen: x[1], state: x[2], by: x[3], sort: x[4] });
+  });
+  [["accounts", "normal", "label", "asc"], ["accounts", "long", "usd", "asc"], ["balances", "normal", "free", "desc"], ["balances", "many", "sym", "asc"], ["addresses", "normal", "wallet", "asc"], ["addresses", "selected", "wallet", "desc"],
+    ["spot", "normal", "amount", "asc"], ["spot", "selected", "accounts", "desc"]].forEach(function (x) {
+    R.push({ module: 4, screen: "exchange", state: x[1], tab: x[0], by: x[2], sort: x[3] });
+  });
+
   R.forEach(function (e) {
-    e.name = e.screen + (e.overlay === "wallet-panel" && e.tab ? "-" + e.tab : "") + (e.group ? "-g" : "") + (e.tab && (e.screen === "profile" || e.screen === "exchange" || e.screen === "project") ? "-" + e.tab : "") + (e.ex ? "-" + e.ex : "") + (e.screen === "project" && e.owner ? "-" + e.owner : "") + (e.screen === "run-new" ? "-" + e.step + (e.target ? "-t" : "") : "") + (e.module === 6 && e.group ? "-" + e.group : "") + (e.module === 7 && e.screen === "plugins" && e.tab ? "-" + e.tab : "") + (e.module === 7 && e.screen === "plugin" ? "-" + e.target : "") + (e.module === 8 && e.tab ? "-" + e.tab : "") + (e.module === 8 && e.group ? "-" + e.group : "") + (e.module === 8 && e.sort ? "-" + e.sort : "") + (e.module === 8 && e.run ? "-" + e.run : "") + (e.module === 8 && e.target ? "-" + e.target : "") + (e.module === 9 ? "-" + e.tab + (e.target ? "-" + e.target : "") : "") + "__" + e.state + (e.overlay && e.overlay !== "net" ? "-" + e.overlay : "") + (e.net ? "-net-" + e.net : "");
+    e.name = e.screen + (e.overlay === "wallet-panel" && e.tab ? "-" + e.tab : "") + (e.group ? "-g" : "") + (e.tab && (e.screen === "profile" || e.screen === "exchange" || e.screen === "project") ? "-" + e.tab : "") + (e.ex ? "-" + e.ex : "") + (e.screen === "project" && e.owner ? "-" + e.owner : "") + (e.screen === "run-new" ? "-" + e.step + (e.target ? "-t" : "") : "") + (e.module === 6 && e.group ? "-" + e.group : "") + (e.module === 7 && e.screen === "plugins" && e.tab ? "-" + e.tab : "") + (e.module === 7 && e.screen === "plugin" ? "-" + e.target : "") + (e.module === 8 && e.tab ? "-" + e.tab : "") + (e.module === 8 && e.group ? "-" + e.group : "") + (e.module === 8 && e.sort ? "-" + e.sort : "") + (e.module === 8 && e.run ? "-" + e.run : "") + (e.module === 8 && e.target ? "-" + e.target : "") + (e.module === 9 ? "-" + e.tab + (e.target ? "-" + e.target : "") : "") + (e.by ? "-by-" + e.by + "-" + e.sort : "") + "__" + e.state + (e.overlay && e.overlay !== "net" ? "-" + e.overlay : "") + (e.net ? "-net-" + e.net : "");
   });
   O.registry = R;
   O.urlFor = function (e, lang) {
-    var q = "?screen=" + e.screen + "&state=" + e.state + (e.overlay ? "&overlay=" + e.overlay : "") + (e.net ? "&net=" + e.net : "") + (e.target ? "&target=" + e.target : "") + (e.tab ? "&tab=" + e.tab : "") + (e.group ? "&group=" + e.group : "") + (e.ex ? "&ex=" + e.ex : "") + (e.owner ? "&owner=" + e.owner : "") + (e.step ? "&step=" + e.step : "") + (e.sort ? "&sort=" + e.sort : "") + (e.run ? "&run=" + e.run : "") + "&lang=" + (lang || "en");
+    var q = "?screen=" + e.screen + "&state=" + e.state + (e.overlay ? "&overlay=" + e.overlay : "") + (e.net ? "&net=" + e.net : "") + (e.target ? "&target=" + e.target : "") + (e.tab ? "&tab=" + e.tab : "") + (e.group ? "&group=" + e.group : "") + (e.ex ? "&ex=" + e.ex : "") + (e.owner ? "&owner=" + e.owner : "") + (e.step ? "&step=" + e.step : "") + (e.sort ? "&sort=" + e.sort : "") + (e.run ? "&run=" + e.run : "") + (e.by ? "&by=" + e.by : "") + "&lang=" + (lang || "en");
     return q;
   };
 })();
