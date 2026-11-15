@@ -18,7 +18,7 @@
 | `app.js` | маршрутизация по URL, оболочка, оверлеи, делегирование событий |
 
 ## Контракт URL
-`?screen=&state=&overlay=&lang=&net=&freeze=` плюс `network, period, target, tab, group, owner, step, ex`. Новый параметр добавляется в три места: `app.js` (`ctx`), `registry.js` (`urlFor`), `tools/p2/lib.mjs` (`urlFor`). У экрана с вкладками/шагами имя записи реестра дополняется в условии `e.name`, иначе снимки перезапишут друг друга.
+`?screen=&state=&overlay=&lang=&net=&freeze=` плюс `network, period, target, tab, group, owner, step, ex, sort`. Новый параметр добавляется в три места: `app.js` (`ctx`), `registry.js` (`urlFor`), `tools/p2/lib.mjs` (`urlFor`). У экрана с вкладками/шагами имя записи реестра дополняется в условии `e.name`, иначе снимки перезапишут друг друга.
 
 ## Правила кода
 - Ни одного `px`, `#hex`, `rgb()` вне `tokens.css`; нужен новый размер — новый токен.
