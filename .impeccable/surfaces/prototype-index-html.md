@@ -7,7 +7,7 @@ related_targets: []
 
 # Surface brief: OBSYD reference prototype (prototype/index.html)
 
-Mode: Operate. Visitor: a single operator (later any local user) working long desk sessions, 1–2 screens, often in a dark room. Job: read state in seconds, start a bounded run, read the log, manage profiles/wallets/exchanges/projects/plugins. Constraints: window 1440×900 reference, min 1200×800, no page scroll (cards scroll), dark only, EN+RU, motion transform/opacity only. Scope: all screens in Дизайн/Список-экранов (vault). Unresolved: auto-lock default, per-run spend ceiling, backup format (demo values only).
+Mode: Operate. Visitor: a single operator (later any local user) working long desk sessions, 1–2 screens, often in a dark room. Job: read state in seconds, start a bounded run, read the log, manage profiles/wallets/exchanges/projects/plugins. Constraints: window 1440×900 reference, min 1200×800, no page scroll (cards scroll), dark only, EN+RU, motion transform/opacity only. Scope: all screens in the screen list (design folder of the vault). Unresolved: auto-lock default, per-run spend ceiling, backup format (demo values only).
 
 ## Direction contract
 

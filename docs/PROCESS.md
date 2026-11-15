@@ -1,32 +1,35 @@
-# Процесс работы
+# Working process
 
-Коротко: **одна задача — один Issue — одна ветка — один Pull request.** В `main` ничего не попадает напрямую.
+In short: **one task, one issue, one branch, one pull request.** Nothing reaches `main` directly.
 
-## Задачи (Issues)
-- Любая работа начинается с Issue: что сделать, критерии готовности, ссылки на экраны/ADR. Шаблон — `.github/ISSUE_TEMPLATE/task.md`.
-- Идея или вопрос вне плана — тоже Issue (метка `question`), а не правка «по ходу».
-- Решения о продукте, которых нет в источнике правды, не выдумываются: в Issue/PR они помечаются `демо-предположение` и ждут ответа автора.
+## Language
+**Everything on GitHub is written in English, with no Russian:** issues, pull request titles and descriptions, comments, commit messages, labels, milestones, templates and the repository documents. Conversation with the owner and the note vault stay in Russian. The only Russian in the repository is product content: the RU interface strings in `prototype/strings.js` and the Russian text visible in screenshots.
 
-## Ветки
-- `main` — принятое состояние. Ветка защищена соглашением: правки только через PR.
-- Рабочая ветка на задачу: `feat/<кратко>`, `fix/<кратко>`, `chore/<кратко>`, `docs/<кратко>`.
+## Issues
+- Any work starts with an issue: what to do, done criteria, links to screens and ADRs. Template: `.github/ISSUE_TEMPLATE/task.md`.
+- An idea or a question outside the plan is also an issue (label `question`), not an edit made on the way.
+- Product decisions that are not in the source of truth are not invented: in issues and pull requests they are marked `demo assumption` and wait for the author's answer.
 
-## Коммиты
-[Conventional Commits](https://www.conventionalcommits.org/), сообщения на английском: `feat(prototype): add plugins module`, `fix(ui): …`, `docs: …`, `chore(tools): …`. Scope — модуль или область. Никаких «checkpoint» и «continue».
+## Branches
+- `main` is the accepted state. The branch is protected by agreement: changes go through pull requests only.
+- A working branch per task: `feat/<short>`, `fix/<short>`, `chore/<short>`, `docs/<short>`.
+
+## Commits
+[Conventional Commits](https://www.conventionalcommits.org/), messages in English: `feat(prototype): add plugins module`, `fix(ui): ...`, `docs: ...`, `chore(tools): ...`. The scope is the module or area. No "checkpoint" or "continue".
 
 ## Pull request
-- Один PR на задачу, в описании `Closes #N`. Описание на русском по шаблону: что сделано, как проверено, скриншоты, демо-предположения, вопросы к автору.
-- Слияние — **squash**, и только после явного «зливай» от владельца репозитория. Ветка удаляется при слиянии.
-- Обязательные проверки для PR с изменениями прототипа: `node check.mjs` («all checks passed»), `node interact.mjs`, `impeccable detect` → `[]`, просмотр снимков EN и RU.
+- One pull request per task, with `Closes #N` in the description. The description is in English and follows the template: what was done, how it was checked, screenshots, demo assumptions, questions for the author.
+- Merge is **squash**, and only after an explicit "merge it" from the repository owner. The branch is deleted on merge.
+- Required checks for a pull request that changes the prototype: `node check.mjs` ("all checks passed"), `node interact.mjs`, `impeccable detect` returns `[]`, and a review of the EN and RU screenshots.
 
-## Как следить за работой
-1. **Issues** (`gh issue list` или вкладка Issues) — что запланировано и что в работе; веха `P2 — интерфейс-референс` показывает общий прогресс.
-2. **Pull requests** — каждая законченная часть приходит PR с описанием, скриншотами и списком проверок. Комментарии и «ок» пишутся прямо в PR.
-3. **README → таблица «Статус»** обновляется вместе со слиянием модулей.
+## How to follow the work
+1. **Issues** (`gh issue list` or the Issues tab) show what is planned and in progress; the milestone `P2 - interface reference` shows overall progress.
+2. **Pull requests**: every finished part arrives as a pull request with a description, screenshots and a checklist. Comments and approvals are written in the pull request.
+3. **README, the Status table** is updated together with module merges.
 
-## Версии и релизы
-SemVer, до 1.0 — `0.x.y`. Теги `vX.Y.Z` ставятся после слияния. Прототип P2 не версионируется отдельно: его замораживают снимком после слова «утверждаю».
+## Versions and releases
+SemVer, `0.x.y` before 1.0. Tags `vX.Y.Z` are created after a merge. The P2 prototype is not versioned separately: it is frozen as a snapshot after the word "approved".
 
-## Безопасность
-- Репозиторий приватный. Ключи, seed-фразы, API-секреты, реальные адреса и аккаунты не коммитятся никогда; демо-данные вымышленные, IP из RFC 5737.
-- Сторонние зависимости добавляются только по решению (ADR); прототип не имеет runtime-зависимостей.
+## Security
+- The repository is private. Keys, seed phrases, API secrets, real addresses and accounts are never committed; demo data is fictional, with IPs from RFC 5737.
+- Third-party dependencies are added only by a decision (ADR); the prototype has no runtime dependencies.

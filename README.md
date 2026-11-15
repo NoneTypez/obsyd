@@ -1,69 +1,69 @@
 # OBSYD
 
-Локальное десктопное приложение для аирдроп-фарминга и учёта криптокошельков: хранилище ключей, подпись транзакций (по одной и пачками), запуски пользовательских плагинов по проектам на сотнях профилей, восемь бирж, журнал всего сделанного. Без сервера, без аккаунтов, без телеметрии — все данные и ключи остаются на машине пользователя.
+A local desktop application for airdrop farming and crypto wallet bookkeeping: key vault, transaction signing (one by one and in batches), runs of user-written plugins per project across hundreds of profiles, eight exchanges, and a log of everything done. No server, no accounts, no telemetry: all data and keys stay on the user's machine.
 
-> Репозиторий **приватный**. Все данные в репозитории вымышленные: настоящих адресов, ключей и аккаунтов здесь нет и быть не должно.
+> The repository is **private**. All data in the repository is fictional: there are no real addresses, keys or accounts here, and there must never be any.
 
-Описание продукта: [`PRODUCT.md`](PRODUCT.md). Как мы работаем (ветки, PR, задачи): [`docs/PROCESS.md`](docs/PROCESS.md).
+Product description: [`PRODUCT.md`](PRODUCT.md). How we work (branches, pull requests, issues): [`docs/PROCESS.md`](docs/PROCESS.md).
 
-## Статус
+## Status
 
-Сейчас идёт этап **P2 — интерфейс-референс**: кликабельный HTML-прототип всех экранов и состояний (направление «Ink Wash», тёмная тема, EN и RU). Боевого кода приложения ещё нет; он начнётся после утверждения референса (этап P3a, план, затем задача T00).
+The project is in stage **P2, the interface reference**: a clickable HTML prototype of every screen and state (the "Ink Wash" direction, dark theme, EN and RU). There is no application code yet; it starts after the reference is approved (stage P3a, the plan, then task T00).
 
-| Модуль прототипа | Статус |
+| Prototype module | Status |
 |---|---|
-| 0 Оболочка, вход, хранилище | принят |
-| 1 Дашборд | принят |
-| 2 Профили | принят |
-| 3 Кошельки и пачка | принят |
-| 4 Биржи | принят |
-| 5 Проекты | принят |
-| 6 Запуски | принят |
-| 7 Плагины | принят |
-| 8 Журнал | принят |
-| 9 Настройки | принят |
-| Критика, аудит, полировка, `DESIGN.md`, заморозка | после модуля 9 |
+| 0 Shell, sign-in, vault | accepted |
+| 1 Dashboard | accepted |
+| 2 Profiles | accepted |
+| 3 Wallets and batch | accepted |
+| 4 Exchanges | accepted |
+| 5 Projects | accepted |
+| 6 Runs | accepted |
+| 7 Plugins | accepted |
+| 8 Log | accepted |
+| 9 Settings | accepted |
+| Critique, audit, polish, `DESIGN.md`, freeze | after module 9 |
 
-Актуальное состояние работ — в [Issues](../../issues) и [Pull requests](../../pulls).
+The current state of the work is in [Issues](../../issues) and [Pull requests](../../pulls).
 
-## Как посмотреть прототип
+## How to view the prototype
 
-Прототип — статические HTML/CSS/JS без сборки. Достаточно открыть файл в браузере:
+The prototype is static HTML/CSS/JS with no build step. Open the file in a browser:
 
 ```sh
-open prototype/index.html                       # индекс всех экранов и состояний
-open "prototype/index.html?screen=dashboard"    # конкретный экран
+open prototype/index.html                       # index of all screens and states
+open "prototype/index.html?screen=dashboard"    # one screen
 open "prototype/index.html?screen=plugin&target=claim&lang=ru"
 ```
 
-Параметры URL: `screen`, `state`, `overlay`, `lang` (`en`|`ru`), `tab`, `group`, `target`, `step`, `sort` и др. — см. [`docs/PROTOTYPE.md`](docs/PROTOTYPE.md).
+URL parameters: `screen`, `state`, `overlay`, `lang` (`en`|`ru`), `tab`, `group`, `target`, `step`, `sort` and others, see [`docs/PROTOTYPE.md`](docs/PROTOTYPE.md).
 
-## Структура
+## Structure
 
 ```
-PRODUCT.md            факты о продукте (английский)
-prototype/            HTML-референс интерфейса (экраны в prototype/screens/)
-tools/p2/             проверки и снимки прототипа (Playwright); не часть продукта
-.impeccable/surfaces/ контракт визуального направления
-docs/                 процесс и устройство прототипа
-.github/              шаблоны PR и задач
+PRODUCT.md            product facts
+prototype/            HTML interface reference (screens in prototype/screens/)
+tools/p2/             prototype checks and screenshots (Playwright); not part of the product
+.impeccable/surfaces/ visual direction contract
+docs/                 process and prototype internals
+.github/              pull request and issue templates
 ```
 
-## Проверки прототипа
+## Prototype checks
 
-Нужны Node.js 20+ и установленный Google Chrome.
+Requires Node.js 20+ and an installed Google Chrome.
 
 ```sh
-cd tools/p2 && pnpm install          # один раз
-node check.mjs                       # все экраны × состояния × EN/RU × 2 размера окна
-node interact.mjs                    # тест режима настройки дашборда
-node shoot.mjs --filter 7 --lang both  # снимки модуля в .impeccable/review/shots (не в git)
+cd tools/p2 && pnpm install          # once
+node check.mjs                       # every screen x state x EN/RU x 2 window sizes
+node interact.mjs                    # dashboard edit-mode test
+node shoot.mjs --filter 7 --lang both  # module screenshots into .impeccable/review/shots (not in git)
 ```
 
-Подробности и правила — в [`docs/PROTOTYPE.md`](docs/PROTOTYPE.md).
+Details and rules: [`docs/PROTOTYPE.md`](docs/PROTOTYPE.md).
 
-## Откуда берутся решения
+## Where decisions come from
 
-Источник правды по продукту и решениям (ADR) — локальная заметочная база автора (Obsidian-vault), в репозиторий она не входит. Всё, что попало в код и не записано там как решение, помечается в PR как «демо-предположение».
+The source of truth for the product and its decisions (ADRs) is the author's local note vault (Obsidian); it is not part of the repository. Anything that reached the code without being recorded there as a decision is marked in the pull request as a "demo assumption".
 
-Шрифты Manrope и JetBrains Mono — SIL OFL; логотипы сетей и бирж — `@web3icons/core` (MIT). Атрибуция будет на экране «О программе» (модуль 9).
+Fonts Manrope and JetBrains Mono are SIL OFL; network and exchange logos come from `@web3icons/core` (MIT). Attribution is on the About screen (module 9).
