@@ -623,4 +623,66 @@
   });
   O.data.auditEvents = { normal: AUD, many: AUD.concat(audFiller), manyTotal: AUD_MANY_TOTAL };
   O.data.logExport = { runsFile: "obsyd-run-log-2026-11-13.csv", auditFile: "obsyd-audit-2026-11-13.csv" };
+
+  /* settings (module 9). DEMO ASSUMPTIONS (not in the vault): the auto-lock choices and the 15 min default, the app version, the backup
+     file name and extension, request limits of the sources, which networks use their own RPC, the service names Alchemy / Helius (examples
+     from ADR 0008). Everything else follows data that already exists: six networks and two own EVM networks (evmNetworks), Sui and OKX
+     not answering (sources.downPartial), 52 profiles (stats), 6 of 8 exchanges connected. */
+  /* the counts of "profiles" below add up to 42 of the 52 profiles; the other 10 have no proxy (checked in the review script, not shown on screen) */
+  /* hosts, schemes and statuses of the first eight come from the profile list (D.profiles.normal); px8 is not used by any profile */
+  var PX = [
+    ["px1", "socks5", "198.51.100.24", 1080, "ok", 182, 6], ["px2", "socks5", "198.51.100.31", 1080, "ok", 240, 5], ["px3", "http", "203.0.113.8", 8080, "fail", 0, 3],
+    ["px4", "socks5", "203.0.113.52", 1080, "ok", 310, 4], ["px5", "socks5", "198.51.100.77", 1080, "ok", 205, 5], ["px6", "socks5", "198.51.100.90", 1080, "unchecked", 0, 3],
+    ["px7", "socks5", "203.0.113.12", 1080, "ok", 271, 4], ["px8", "https", "203.0.113.60", 443, "ok", 198, 0], ["px9", "http", "198.51.100.140", 3128, "ok", 226, 12]
+  ];
+  var pxRow = function (r) { return { id: r[0], scheme: r[1], host: r[2], port: r[3], status: r[4], ms: r[5], used: r[6] }; };
+  var PX_LONG_HOST = ["residential-gateway-eu-central-1.proxy-provider.example", "rotating-mobile-pool-us-east-2.proxy-provider.example", "dedicated-datacenter-frankfurt-07.proxy-provider.example"];
+  var pxNormal = PX.map(pxRow);
+  var pxLong = pxNormal.map(function (p, i) { return i < 3 ? Object.assign({}, p, { host: PX_LONG_HOST[i], port: p.port }) : p; });
+  var pxMany = Array.from({ length: 180 }, function (_, i) {
+    var r = rng(9500 + i), st = ["ok", "ok", "ok", "ok", "fail", "unchecked"][i % 6], net = i % 2 ? "203.0.113." : "198.51.100.";
+    return { id: "pxm" + i, scheme: ["socks5", "socks5", "http", "https"][i % 4], host: net + (1 + (i % 250)), port: [1080, 8080, 3128, 443][i % 4], status: st, ms: st === "ok" ? Math.round(120 + r() * 400) : 0, used: Math.round(r() * 3) };
+  });
+  O.data.proxyList = { normal: pxNormal, long: pxLong, many: pxMany };
+
+  /* networks: [id, chain, name, rpc mode, rpc url, service, key set, status, ms]; the two own EVM networks come from evmNetworks */
+  var NS = [
+    ["ethereum", "evm", "Ethereum", "custom", "https://eth-mainnet.g.alchemy.example/v2", "Alchemy", true, "ok", 96],
+    ["bitcoin", "bitcoin", "Bitcoin", "default", "", "", false, "ok", 143],
+    ["solana", "solana", "Solana", "custom", "https://mainnet.helius-rpc.example", "Helius", true, "ok", 74],
+    ["cosmos", "cosmos", "Cosmos Hub", "default", "", "", false, "ok", 210],
+    ["ton", "ton", "TON", "default", "", "", false, "ok", 188],
+    ["sui", "sui", "Sui", "default", "", "", false, "down", 0]
+  ];
+  var nsRow = function (r) { return { id: r[0], chain: r[1], name: r[2], mode: r[3], rpc: r[4], service: r[5], keySet: r[6], status: r[7], ms: r[8], own: false }; };
+  var nsEvm = O.data.evmNetworks.map(function (n, i) { return { id: "evm" + n.chainId, chain: "evm", name: n.name, mode: "custom", rpc: "https://" + n.rpc, service: "", keySet: false, status: "ok", ms: [128, 141][i] || 150, own: true, chainId: n.chainId, symbol: n.symbol }; });
+  var nsLong = NS.map(nsRow).map(function (n) {
+    if (n.id === "ethereum") { return Object.assign({}, n, { rpc: "https://eth-mainnet.g.alchemy.example/v2/private-endpoint-for-farm-batches-eu-central-1-primary-region" }); }
+    if (n.id === "solana") { return Object.assign({}, n, { rpc: "https://mainnet.helius-rpc.example/?cluster=mainnet-beta&region=eu-central-1&tier=dedicated-low-latency" }); }
+    return n;
+  }).concat(nsEvm.map(function (n, i) { return i === 0 ? Object.assign({}, n, { name: "Arbitrum One · private sequencer endpoint for farm batches, EU region", rpc: "https://rpc.arbitrum.example/private/sequencer/eu-central-1/farm-batches/v1" }) : n; }));
+  O.data.networkSettings = { normal: NS.map(nsRow).concat(nsEvm), long: nsLong, revealSample: "alk-demo-7Hq2-Zr41-Vm8x-Pt03", checkMs: 118 };
+
+  /* data sources: requests per minute used / allowed (demo). Sui is at its limit (429), OKX rejects the signature, as in the dashboard log tile. */
+  var SRC_NET = { ethereum: [96, 41, 300], bitcoin: [143, 12, 30], solana: [74, 58, 100], cosmos: [210, 9, 30], ton: [188, 14, 30], sui: [0, 30, 30] };
+  O.data.sourceStatus = {
+    networks: NS.map(function (r) { var l = SRC_NET[r[0]]; return { id: r[0], chain: r[1], name: r[2], status: r[7], ms: l[0], used: l[1], limit: l[2], reason: r[7] === "down" ? "rate" : "" }; }),
+    exchanges: O.data.exchanges.map(function (e) {
+      var lim = { binance: [380, 1200], bybit: [96, 600], kucoin: [44, 300], gate: [31, 200], mexc: [22, 120], okx: [0, 600] }[e.id] || [0, 0];
+      return { id: e.id, name: e.name, logo: e.logo, mono: e.mono || "", status: e.status === "off" ? "off" : e.status, ms: e.status === "ok" ? [142, 118, 205, 187, 231][["binance", "bybit", "kucoin", "gate", "mexc"].indexOf(e.id)] : 0, used: lim[0], limit: lim[1], reason: e.status === "down" ? "sign" : "" };
+    }),
+    rates: { status: "ok", ms: 88, used: 6, limit: 60, iso: NOW }
+  };
+
+  O.data.settings = {
+    autolock: 15, autolockOptions: [5, 15, 30, 60, 120],
+    version: "0.1.0",
+    backupExport: { dir: "~/Documents", name: "obsyd-backup-2026-11-13", ext: ".obsyd" },
+    licenses: [
+      { id: "manrope", name: "Manrope", license: "SIL OFL 1.1" },
+      { id: "jbmono", name: "JetBrains Mono", license: "SIL OFL 1.1" },
+      { id: "web3icons", name: "@web3icons/core", license: "MIT" }
+    ],
+    monograms: ["MEXC", "BingX", "HTX"]
+  };
 })();
