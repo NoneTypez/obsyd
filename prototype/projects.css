@@ -17,3 +17,5 @@
 .pj__sum { font-size: var(--text-sm); }
 .pf__tabs .row-actions { flex-wrap: wrap; justify-content: flex-end; }
 .pj__list .tasks .meter { width: var(--field-width); }
+
+.pj__list td:not(:has(> .rowlink)) { white-space: nowrap; }

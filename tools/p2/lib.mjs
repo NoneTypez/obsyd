@@ -39,6 +39,7 @@ export function urlFor(e, lang) {
   if (e.owner) q += `&owner=${e.owner}`;
   if (e.step) q += `&step=${e.step}`;
   if (e.sort) q += `&sort=${e.sort}`;
+  if (e.run) q += `&run=${e.run}`;
   return INDEX + q + `&lang=${lang}&freeze`;
 }
 

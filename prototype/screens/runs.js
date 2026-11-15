@@ -11,7 +11,7 @@
   var stat = function (k, v) { return '<div class="pf__stat"><span class="muted">' + t(k) + '</span><strong class="pf__big">' + v + "</strong></div>"; };
 
   /* status of a run, always word + icon, never colour alone */
-  var RUN = { running: ["run", "refresh"], paused: ["", "pause"], stopped: ["stopped", "stop"], limit: ["stopped", "alert"], done: ["done", "check"], doneErr: ["stopped", "alert"], failed: ["failed", "alert"] };
+  var RUN = { running: ["run", "refresh"], paused: ["", "pause"], stopped: ["", "stop"], limit: ["stopped", "alert"], done: ["done", "check"], doneErr: ["stopped", "alert"], failed: ["failed", "alert"] };
   var runPill = function (s) { return u.pill(RUN[s][0], t("rn.status." + s), RUN[s][1]); };
   var ITEM = { queued: ["", "clock"], running: ["run", "refresh"], done: ["done", "check"], failed: ["failed", "alert"], stopped: ["stopped", "stop"] };
   var itemPill = function (s) { return u.pill(ITEM[s][0], t("rn.item." + s), ITEM[s][1]); };
@@ -66,7 +66,7 @@
   };
   O.overlays["run-menu"] = function (c) {
     var h = D.runList.normal.filter(function (x) { return x.id === (c.target || "h1"); })[0] || D.runList.normal[0];
-    return menu("rnrow-" + h.id, [["rn.menu.open", "runs", "screen=run&state=" + CARD[h.status]], ["rn.menu.log", "log", "screen=log"], ["rn.menu.again", "plus", "screen=run-new&step=limits"]]);
+    return menu("rnrow-" + h.id, [["rn.menu.open", "runs", "screen=run&state=" + CARD[h.status]], ["rn.menu.log", "log", "screen=log&run=" + h.id], ["rn.menu.again", "plus", "screen=run-new&step=limits"]]);
   };
   O.overlays["run-toasts"] = function () {
     return '<div class="toasts">' + u.toast("success", t("rn.toast.done.title"), t("rn.toast.done.text"), "check") + u.toast("error", t("rn.toast.failed.title"), t("rn.toast.failed.text"), "alert") + "</div>";
@@ -98,7 +98,7 @@
     var skipped = N.skipped, body = '<div class="split"><section class="form"><div class="field"><span class="field__label">' + t("rn.t.mode") + '</span><div class="choices choices--row"><label class="choice"><input type="radio" name="rm" checked><span class="choice__mark"></span><span class="choice__text">' + t("rn.t.mode.profiles") + '</span></label><label class="choice"><input type="radio" name="rm"><span class="choice__mark"></span><span class="choice__text">' + t("rn.t.mode.wallets") + "</span></label></div></div>" +
       select("rn-scope", t("rn.t.scope"), [t("rn.t.scope.all")].concat(N.scopes.slice(1).map(function (s) { return t("rn.t.scope.group", { name: s.name }); })), t("rn.t.scope.all")) +
       u.field({ id: "rn-count", label: t("rn.t.count"), mono: true, value: String(N.targets), hint: t("rn.t.count.hint") }) + "</section>" +
-      '<aside class="bt__skipbox"><div class="pf__sum rn__sum">' + stat("rn.t.sum.targets", N.targets) + stat("rn.t.sum.actions", N.targets * N.perTarget) + stat("rn.t.sum.skipped", skipped.length) + '</div><h3 class="sec__title">' + t("rn.t.skipped.title") + '</h3><div class="rejects">' + skipped.map(function (s) { return '<div class="reject reject--stack"><b>' + esc(s.label) + '</b><span class="muted">' + t("rn.t.skip." + s.reason) + "</span></div>"; }).join("") + '</div><p class="muted">' + t("rn.t.skipped.note") + "</p></aside></div>";
+      '<aside class="bt__skipbox"><div class="pf__sum rn__sum">' + stat("rn.t.sum.targets", N.targets) + stat("rn.t.sum.actions", N.targets * N.perTarget) + stat("rn.t.sum.skipped", skipped.length) + '</div><h2 class="sec__title">' + t("rn.t.skipped.title") + '</h2><div class="rejects">' + skipped.map(function (s) { return '<div class="reject reject--stack"><b>' + esc(s.label) + '</b><span class="muted">' + t("rn.t.skip." + s.reason) + "</span></div>"; }).join("") + '</div><p class="muted">' + t("rn.t.skipped.note") + "</p></aside></div>";
     return { body: body, foot: wizFoot(go("project", c), t("rn.w.back"), u.btn({ kind: "primary", text: t("rn.w.next"), go: go("limits", c) })) };
   }
   function limitsStep(c) {
@@ -117,14 +117,14 @@
       return '<tr><td><span class="ellipsis">' + esc(r.name) + '</span></td><td class="mono muted">' + esc(r.addr) + '</td><td class="muted">' + t("rn.v.steps") + '</td><td class="right">' + esc(money2(r.cents)) + "</td></tr>";
     }).join("") + '</tbody></table><p class="muted rn__more">' + esc(O.plural("rn.v.more", rest)) + "</p>";
     var dry = loading
-      ? '<div class="rn__dry"><h3 class="sec__title">' + t("rn.v.dry.title") + '</h3><p class="rn__dryline">' + u.ic("refresh", "icon--sm") + "<span>" + esc(t("rn.v.dry.loading", { done: 32, total: N.dry.total })) + "</span></p>" + u.meter(64, false) + '<p class="muted">' + t("rn.v.dry.wait") + "</p></div>"
-      : '<div class="rn__dry"><h3 class="sec__title">' + t("rn.v.dry.title") + '</h3><div class="banner">' + u.ic("alert") + '<div class="banner__text"><p><b>' + esc(t("rn.v.dry.result", { ok: N.dry.ok, total: N.dry.total })) + "</b></p><p>" + t("rn.v.dry.note") + '</p></div></div><div class="rejects"><div class="reject reject--stack"><b>' + esc(N.dry.failedLabel) + '</b><span class="muted">' + esc(t("rn.v.dry.problem")) + "</span></div></div></div>";
+      ? '<div class="rn__dry"><h2 class="sec__title">' + t("rn.v.dry.title") + '</h2><p class="rn__dryline">' + u.ic("refresh", "icon--sm") + "<span>" + esc(t("rn.v.dry.loading", { done: 32, total: N.dry.total })) + "</span></p>" + u.meter(64, false) + '<p class="muted">' + t("rn.v.dry.wait") + "</p></div>"
+      : '<div class="rn__dry"><h2 class="sec__title">' + t("rn.v.dry.title") + '</h2><div class="banner">' + u.ic("alert") + '<div class="banner__text"><p><b>' + esc(t("rn.v.dry.result", { ok: N.dry.ok, total: N.dry.total })) + "</b></p><p>" + t("rn.v.dry.note") + '</p></div></div><div class="rejects"><div class="reject reject--stack"><b>' + esc(N.dry.failedLabel) + '</b><span class="muted">' + esc(t("rn.v.dry.problem")) + "</span></div></div></div>";
     var body = '<div class="pf__sum">' + stat("rn.v.stat.targets", N.targets) + stat("rn.v.stat.actions", N.targets * N.perTarget) + stat("rn.v.stat.est", esc(money(P.estCents))) + stat("rn.v.stat.gas", esc(money(P.gasCents))) + '</div><div class="bt__cols"><div class="bt__ops">' + table + "</div>" + dry + "</div>";
     return { body: body, foot: wizFoot(go("limits", c), t("rn.w.back"), u.btn({ kind: "primary", text: t("rn.v.start"), go: go("permit", c), disabled: loading })) };
   }
   function permitStep(c) {
     var L = N.defaultLimits, row = function (k, v) { return '<div class="rn__kv"><span class="muted">' + t(k) + "</span><strong>" + v + "</strong></div>"; };
-    var body = '<div class="rn__permit"><h3 class="sec__title">' + t("rn.perm.title") + '</h3><p class="muted">' + t("rn.perm.text") + '</p><div class="rn__summary">' +
+    var body = '<div class="rn__permit"><h2 class="sec__title">' + t("rn.perm.title") + '</h2><p class="muted">' + t("rn.perm.text") + '</p><div class="rn__summary">' +
       row("rn.perm.sum.project", esc("Nebula L2 · claim v" + N.plugins.claim)) + row("rn.perm.sum.targets", esc(O.plural("rn.p.profiles", N.targets))) + row("rn.perm.sum.limits", esc(t("rn.perm.limits", { spend: money(L.maxCents), actions: L.maxActions, hours: L.hours }))) +
       '</div><div class="banner">' + u.ic("lock") + '<p class="banner__text">' + t("rn.perm.note") + "</p></div></div>";
     return { body: body, foot: wizFoot(go("preview", c), t("rn.w.back"), u.btn({ kind: "primary", icon: "key", text: t("rn.perm.action"), overlay: "run-permit" })) };
@@ -136,14 +136,16 @@
       body: '<section class="card bt">' + stepper(cur) + '<div class="card__scroll bt__body">' + r.body + '</div><div class="bt__foot">' + r.foot + "</div></section>" };
   };
   O.overlays["run-permit"] = function () {
-    return u.dialog({ icon: "key", title: t("rn.permit.title"), body: t("rn.permit.body"), content: '<div class="field"><label class="field__label" for="rp-input">' + t("rn.permit.prompt") + '</label><input class="input input--mono" id="rp-input" data-typed="' + esc(t("rn.permit.value")) + '" data-gates="rp-go" autocomplete="off"></div>',
+    var L = N.defaultLimits, sum = u.sumbox([[t("rn.perm.sum.targets"), esc(O.plural("rn.p.profiles", N.targets))], [t("rn.perm.sum.limits"), esc(t("rn.perm.limits", { spend: money(L.maxCents), actions: L.maxActions, hours: L.hours }))]]);
+    return u.dialog({ icon: "key", title: t("rn.permit.title"), body: t("rn.permit.body"), content: sum + '<div class="field"><label class="field__label" for="rp-input">' + t("rn.permit.prompt") + '</label><input class="input input--mono" id="rp-input" data-typed="' + esc(t("rn.permit.value")) + '" data-gates="rp-go" autocomplete="off"></div>',
       footer: u.btn({ kind: "ghost", text: t("common.button.cancel"), close: true }) + u.btn({ id: "rp-go", kind: "primary", text: t("rn.permit.action"), disabled: true, go: "screen=run&state=running" }) });
   };
 
   /* ---------- RN-03…05: run card ---------- */
   var TERMINAL = ["stopped-user", "stopped-limit", "done", "done-errors", "failed"];
   function limitBlock(label, value, limit, pct) {
-    return '<div class="rn__lim"><div class="run__row"><span class="muted">' + t(label) + "</span><strong>" + esc(t("rn.r.of", { value: value, limit: limit })) + "</strong></div>" + u.meter(Math.min(pct, 100)) + "</div>";
+    var full = pct >= 100;
+    return '<div class="rn__lim' + (full ? " rn__lim--full" : "") + '"><div class="run__row"><span class="muted">' + t(label) + "</span><strong>" + (full ? u.pill("stopped", t("rn.r.atLimit"), "alert") + " " : "") + esc(t("rn.r.of", { value: value, limit: limit })) + "</strong></div>" + u.meter(Math.min(pct, 100)) + "</div>";
   }
   function itemsTable(d, long) {
     return '<table class="tbl tbl--rows tbl--fixed"><thead><tr><th class="col-target">' + t("rn.r.col.target") + '</th><th class="col-istatus">' + t("rn.r.col.status") + '</th><th class="col-steps">' + t("rn.r.col.steps") + '</th><th class="col-tries">' + t("rn.r.col.tries") + "</th><th>" + t("rn.r.col.error") + "</th></tr></thead><tbody>" + d.items.map(function (x) {
@@ -154,7 +156,7 @@
   var LVL = { info: "info", warn: "alert", error: "alert" };
   function log(d, st) {
     var live = st === "running" || st === "many" || st === "long";
-    return '<aside class="rn__log"><div class="run__row"><h3 class="sec__title">' + t("rn.r.log") + "</h3>" + (live ? u.pill("run", t("rn.r.live"), "refresh") : u.pill("", t("rn.r.ended"), "clock")) + '</div><div class="rn__events card__scroll">' + d.events.map(function (e) {
+    return '<aside class="rn__log"><div class="run__row"><h2 class="sec__title">' + t("rn.r.log") + "</h2>" + (live ? u.pill("run", t("rn.r.live"), "refresh") : u.pill("", t("rn.r.ended"), "clock")) + '</div><div class="rn__events card__scroll">' + d.events.map(function (e) {
       var vars = Object.assign({}, e.vars); if (vars.err) { vars.err = t("rn.err." + vars.err); } ["limit", "spent"].forEach(function (k) { if (typeof vars[k] === "number") { vars[k] = money(vars[k]); } });
       return '<div class="ev ev--' + e.level + '"><span class="mono muted">' + esc(f.time(e.iso)) + '</span><span class="ev__body">' + (e.level === "info" ? "" : '<span class="ev__lvl">' + u.ic(LVL[e.level], "icon--sm") + t("rn.lvl." + e.level) + "</span> ") + '<span class="mono muted">' + esc(e.step) + "</span> " + esc(t("rn.ev." + e.key, vars)) + "</span></div>";
     }).join("") + "</div></aside>";
@@ -170,12 +172,14 @@
     return "";
   }
   function runActions(st, d) {
-    var log = u.btn({ kind: "ghost", icon: "log", text: t("rn.btn.log"), go: "screen=log" }), again = "screen=run-new&step=limits&target=nebula";
+    var log = u.btn({ kind: "ghost", icon: "log", text: t("rn.btn.log"), go: "screen=log&run=" + d.id }), again = "screen=run-new&step=limits&target=nebula";
     if (st === "running") { return u.btn({ icon: "pause", text: t("rn.btn.pause"), go: "screen=run&state=paused" }) + u.btn({ kind: "ghost", icon: "refresh", text: t("rn.btn.retry"), overlay: "run-retry" }) + u.btn({ kind: "danger", icon: "stop", text: t("rn.btn.stop"), overlay: "run-stop" }); }
     if (st === "paused") { return u.btn({ kind: "primary", icon: "arrow-right", text: t("rn.btn.resume"), go: "screen=run&state=running" }) + u.btn({ kind: "ghost", icon: "refresh", text: t("rn.btn.retry"), overlay: "run-retry" }) + u.btn({ kind: "danger", icon: "stop", text: t("rn.btn.stop"), overlay: "run-stop" }); }
     if (st === "done") { return log + u.btn({ kind: "primary", icon: "plus", text: t("rn.btn.new"), go: "screen=run-new&step=project" }); }
     if (st === "done-errors") { return log + u.btn({ kind: "primary", icon: "refresh", text: t("rn.btn.retry"), go: again }); }
-    return log + u.btn({ icon: "arrow-right", text: t("rn.btn.rest"), go: again }) + u.btn({ kind: "primary", icon: "refresh", text: t("rn.btn.retry"), go: again });
+    /* after a stop (limit or you) the continuation is the main action; after a crash the failed items are */
+    if (st === "failed") { return log + u.btn({ icon: "arrow-right", text: t("rn.btn.rest"), go: again }) + u.btn({ kind: "primary", icon: "refresh", text: t("rn.btn.retry"), go: again }); }
+    return log + u.btn({ icon: "refresh", text: t("rn.btn.retry"), go: again }) + u.btn({ kind: "primary", icon: "arrow-right", text: t("rn.btn.rest"), go: again });
   }
   O.screens.run = function (c) {
     var st = c.state, d = D.runDetail[RUN_STATE_OK(st) ? st : "running"];
@@ -189,7 +193,7 @@
       return { layout: "app", nav: "runs", titleText: titleText, crumb: crumb, actions: "", body: '<section class="card rn__run">' + errorBox("rn.err.run.title", "rn.err.run.text") + "</section>" };
     }
     var L = d.limits, isLive = st === "running" || st === "many" || st === "long", terminal = TERMINAL.indexOf(st) >= 0;
-    var runStatus = d.status, k = d.counts, c3 = function (key, n) { return '<span class="rn__cnt">' + t("rn.r.count." + key) + " <strong>" + f.number(n) + "</strong></span>"; };
+    var runStatus = d.status, k = d.counts, c3 = function (key, n) { return '<span class="rn__cnt' + (key === "failed" && n ? " rn__cnt--bad" : "") + '">' + t("rn.r.count." + key) + " <strong>" + f.number(n) + "</strong></span>"; };
     var counts = '<div class="rn__counts">' + runPill(runStatus) + c3("done", k.done) + c3("failed", k.failed) + (k.running ? c3("running", k.running) : "") + (k.queued ? c3("queued", k.queued) : "") + (k.stopped ? c3("stopped", k.stopped) : "") + '<span class="rn__cnt rn__cnt--end">' + t("rn.r.planned") + " <strong>" + esc(t("rn.r.of", { value: f.number(d.stepsDone), limit: f.number(d.planned) })) + "</strong></span></div>";
     var limits = '<div class="rn__limits">' + limitBlock("rn.r.spent", money(d.spentCents), money(L.maxCents), Math.round((d.spentCents / L.maxCents) * 100)) + limitBlock("rn.r.actions", f.number(d.attempts), f.number(L.maxActions), Math.round((d.attempts / L.maxActions) * 100)) + limitBlock("rn.r.time", f.duration(d.elapsed), f.duration(L.hours * 60), Math.round((d.elapsed / (L.hours * 60)) * 100)) + "</div>";
     body = '<section class="card rn__run">' + banner(st, d) + counts + limits + '<div class="rn__cols"><div class="card__scroll rn__items">' + itemsTable(d, st === "long") + "</div>" + log(d, st) + "</div></section>";

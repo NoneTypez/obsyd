@@ -2,6 +2,12 @@
 (function () {
   var O = window.OBSYD, u = O.ui, D = O.data, f = O.format, t = function (k, v) { return O.t(k, v); };
   var esc = u.esc;
+  /* text of a log tile event; the journal (screens/log.js) uses the same function, so both show the same line */
+  O.tileText = function (key, runLabel, vars) {
+    var v = Object.assign({ run: runLabel || "" }, vars);
+    if (v.err) { v.err = t("rn.err." + v.err); }
+    return t("dash.log.evt." + key, v);
+  };
 
   /* ---------- widget specs: sizes are presets [name, w, h]; drag-resize snaps inside min/max ---------- */
   var SPEC = {
@@ -57,7 +63,8 @@
       return new Intl.DateTimeFormat(O.lang === "ru" ? "ru-RU" : "en-US", withTime ? { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC", hour12: false } : { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(iso));
     };
     var hourly = S.stepMs < 86400000;
-    return '<div class="chart" data-values="' + v.join(",") + '" data-step="' + S.stepMs + '" data-end="' + S.endIso + '"' + (tipIndex !== undefined ? ' data-tip-index="' + tipIndex + '"' : "") + ">" +
+    var alt = t("dash.chart.alt", { from: f.usd(Math.round(v[0])), to: f.usd(Math.round(v[n - 1])), min: f.usd(Math.round(min)), max: f.usd(Math.round(max)) });
+    return '<div class="chart" role="img" aria-label="' + esc(alt) + '" data-values="' + v.join(",") + '" data-step="' + S.stepMs + '" data-end="' + S.endIso + '"' + (tipIndex !== undefined ? ' data-tip-index="' + tipIndex + '"' : "") + ">" +
       '<svg class="chart__svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="chart-fill" x1="0" y1="0" x2="0" y2="1"><stop class="chart__stop chart__stop--top" offset="0"/><stop class="chart__stop chart__stop--bottom" offset="1"/></linearGradient></defs>' +
       ticks.map(function (k) { return '<line class="chart__grid" x1="0" x2="100" y1="' + k.top + '" y2="' + k.top + '"/>'; }).join("") +
       '<path class="chart__area" d="' + line + ' L100 100 L0 100Z" fill="url(#chart-fill)"/><path class="chart__line" d="' + line + '"/></svg>' +
@@ -163,7 +170,7 @@
     var list = c.state === "many" ? D.log.concat(D.log, D.log, D.log) : D.log.slice(0, 6);
     return { body: list.map(function (e) {
       var icon = e.level === "info" ? "info" : "alert";
-      return '<div class="evt evt--' + e.level + '">' + u.ic(icon, "icon--sm") + '<div class="evt__main"><p class="evt__msg">' + esc(t("dash.log.evt." + e.key)) + '</p><p class="muted evt__meta">' + esc(t("dash.log.level." + e.level)) + " · " + esc(t("dash.log.src." + e.src)) + " · " + f.time(e.t) + "</p></div></div>";
+      return '<div class="evt evt--' + e.level + '">' + u.ic(icon, "icon--sm") + '<div class="evt__main"><p class="evt__msg">' + esc(O.tileText(e.key, e.runLabel, e.vars)) + '</p><p class="muted evt__meta">' + esc(t("dash.log.level." + e.level)) + " · " + esc(t("dash.log.src." + e.src)) + " · " + f.time(e.t) + "</p></div></div>";
     }).join(""), foot: link("dash.link.log", "screen=log") };
   };
 
@@ -221,7 +228,7 @@
     }).join("") + "</div>";
   };
   O.overlays["balance-info"] = function () {
-    return '<div class="popover popover--anchored" role="dialog" data-opening data-anchor="dash-info" data-place="bottom-end"><p class="popover__title">' + t("dash.info.title") + "</p><p class=\"muted\">" + esc(t("dash.info.body", { time: f.time(D.portfolio.updatedIso) })) + "</p><p>" + esc(O.plural("dash.info.missing", D.portfolio.missingPrices)) + "</p></div>";
+    return '<div class="popover popover--anchored" role="dialog" aria-label="' + esc(t("dash.info.title")) + '" data-opening data-anchor="dash-info" data-place="bottom-end"><p class="popover__title">' + t("dash.info.title") + "</p><p class=\"muted\">" + esc(t("dash.info.body", { time: f.time(D.portfolio.updatedIso) })) + "</p><p>" + esc(O.plural("dash.info.missing", D.portfolio.missingPrices)) + "</p></div>";
   };
   O.overlays["size-menu"] = function (c) {
     var id = c.target || "balance", spec = SPEC[id], cur = (O.layout.current() || []).filter(function (i) { return i.id === id; })[0] || { w: spec.def[0], h: spec.def[1] };

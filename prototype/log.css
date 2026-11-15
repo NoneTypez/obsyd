@@ -1,8 +1,8 @@
 /* Module 8: log. Only tokens; run events, audit records, event panel. */
 .lg__head { justify-content: space-between; }
 .lg__count { font-variant-numeric: tabular-nums; }
-.lg__unread { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--target-min); padding: 0 var(--space-3); border-radius: var(--radius-md); color: var(--caution); }
-.lg__unread:hover { background: var(--caution-soft); }
+.lg__unread { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--target-min); padding: 0 var(--space-3); border-radius: var(--radius-md); color: var(--negative); }
+.lg__unread:hover { background: var(--negative-soft); }
 .lg__tools { flex-wrap: wrap; }
 .lg__select { width: calc(var(--field-width) * 0.75); }
 .lg__select select { height: var(--control-height); }

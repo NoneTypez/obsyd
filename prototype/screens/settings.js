@@ -106,11 +106,11 @@
   function security() {
     var S = D.settings;
     var lockSel = '<div class="select-wrap st__select"><select class="input" id="st-lock" aria-label="' + esc(t("st.sec.lock.label")) + '">' + S.autolockOptions.map(function (m) { return "<option" + (m === S.autolock ? " selected" : "") + ">" + esc(m % 60 ? t("st.lock.m", { n: m }) : t("st.lock.h", { n: m / 60 })) + "</option>"; }).join("") + "</select>" + u.ic("chevron-down", "icon--sm") + "</div>";
-    return '<section class="st__sec"><h3 class="sec__title">' + t("st.sec.lock.title") + '</h3><div class="st__rows">' + row(t("st.sec.lock.label"), t("st.sec.lock.hint"), lockSel) + "</div></section>" +
-      '<section class="st__sec"><h3 class="sec__title">' + t("st.sec.access.title") + '</h3><div class="st__rows">' +
+    return '<section class="st__sec"><h2 class="sec__title">' + t("st.sec.lock.title") + '</h2><div class="st__rows">' + row(t("st.sec.lock.label"), t("st.sec.lock.hint"), lockSel) + "</div></section>" +
+      '<section class="st__sec"><h2 class="sec__title">' + t("st.sec.access.title") + '</h2><div class="st__rows">' +
       row(t("st.sec.pw.label"), t("st.sec.pw.hint"), u.btn({ icon: "lock", text: t("st.sec.pw.action"), overlay: "st-password" })) +
       row(t("st.sec.key.label"), t("st.sec.key.hint"), u.btn({ icon: "key", text: t("st.sec.key.action"), overlay: "st-key" })) + "</div></section>" +
-      '<section class="st__sec"><h3 class="sec__title">' + t("st.sec.bk.title") + '</h3><div class="st__rows">' +
+      '<section class="st__sec"><h2 class="sec__title">' + t("st.sec.bk.title") + '</h2><div class="st__rows">' +
       row(t("st.sec.bk.label"), t("st.sec.bk.hint"), '<span class="row-actions">' + u.btn({ icon: "download", text: t("st.sec.bk.export"), overlay: "st-export" }) + u.btn({ icon: "file", text: t("st.sec.bk.restore"), overlay: "st-restore" }) + "</span>") + "</div></section>";
   }
 
@@ -121,7 +121,7 @@
       return '<tr data-row><td><span class="ellipsis">' + esc(l.name) + '</span></td><td class="muted"><span class="ellipsis">' + t("st.about.what." + l.id) + '</span></td><td class="mono"><span class="ellipsis">' + esc(l.license) + "</span></td></tr>";
     }).join("") + '<tr data-row><td><span class="ellipsis">' + esc(S.monograms.join(", ")) + '</span></td><td class="muted" colspan="2"><span class="ellipsis">' + t("st.about.what.mono") + "</span></td></tr>";
     return '<div class="st__rows">' + row(t("st.about.version"), t("st.about.data"), '<span class="mono">' + esc(S.version) + "</span>") + "</div>" +
-      '<section class="st__sec"><h3 class="sec__title">' + t("st.about.lic.title") + '</h3><table class="tbl tbl--rows tbl--fixed st__tbl">' + cols(["stc-lname", "stc-lwhat", "stc-llic"]) + th(["st.about.col.name", "st.about.col.what", "st.about.col.license"]) + "<tbody>" + lic + "</tbody></table>" +
+      '<section class="st__sec"><h2 class="sec__title">' + t("st.about.lic.title") + '</h2><table class="tbl tbl--rows tbl--fixed st__tbl">' + cols(["stc-lname", "stc-lwhat", "stc-llic"]) + th(["st.about.col.name", "st.about.col.what", "st.about.col.license"]) + "<tbody>" + lic + "</tbody></table>" +
       banner("warn", "alert", t("st.about.warn")) + "</section>";
   }
 
@@ -151,7 +151,7 @@
   };
   O.overlays["st-apikey-shown"] = function (c) {
     var n = findIn(D.networkSettings.normal, c.target || "ethereum");
-    return dlg({ icon: "lock", title: t("st.key.reveal.title"), body: t("st.key.shown.body", { service: n.service, name: n.name, s: 20 }), content: '<div class="keybox mono">' + esc(D.networkSettings.revealSample) + "</div>", footer: u.btn({ icon: "copy", text: t("common.button.copy") }) + u.btn({ kind: "primary", text: t("common.button.close"), close: true }) });
+    return dlg({ icon: "lock", title: t("st.key.reveal.title"), body: t("st.key.shown.body", { service: n.service, name: n.name, s: 20 }), content: u.drain(20) + '<div class="keybox mono">' + esc(D.networkSettings.revealSample) + "</div>", footer: u.btn({ kind: "ghost", text: t("common.button.close"), close: true }) + u.btn({ kind: "primary", icon: "copy", text: t("common.button.copy") }) });
   };
   function netEdit(c, result) {
     var n = findIn(D.networkSettings.normal, c.target || "ethereum");

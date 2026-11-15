@@ -58,7 +58,30 @@ for (const [w, h] of [[1440, 900], [1200, 800]]) {
     count++;
     errs.forEach((m) => bad(where, m));
     const r = await page.evaluate(() => {
-      const out = { scrollDoc: document.documentElement.scrollHeight > innerHeight + 1 || document.documentElement.scrollWidth > innerWidth + 1, missing: document.body.innerText.includes("⟦"), overflow: [], small: [], targets: [] };
+      const out = { scrollDoc: document.documentElement.scrollHeight > innerHeight + 1 || document.documentElement.scrollWidth > innerWidth + 1, missing: document.body.innerText.includes("⟦"), overflow: [], small: [], targets: [], clipped: [] };
+      /* a table cell whose content runs past its own box collides with the next cell */
+      document.querySelectorAll("#app td, #app th").forEach((c) => {
+        const cs = getComputedStyle(c);
+        if (c.scrollWidth > c.clientWidth + 1 && (cs.overflowX === "visible" || (cs.overflowX === "hidden" && !c.querySelector(".ellipsis, [class*=ellipsis]") && cs.textOverflow !== "ellipsis")) && c.getBoundingClientRect().width) out.clipped.push("cell content runs into the next cell or is cut: " + c.textContent.trim().slice(0, 30) + " (" + (c.scrollWidth - c.clientWidth) + "px)");
+      });
+      /* content cut off sideways by a container with overflow-x other than visible (the document-level check cannot see it) */
+      const nameOf = (el) => (typeof el.className === "string" && el.className ? "." + el.className.trim().split(/\s+/).join(".") : el.tagName);
+      document.querySelectorAll("#app *").forEach((el) => {
+        const b = el.getBoundingClientRect();
+        if (!b.width || !b.height || b.right < 0) return;
+        const own = getComputedStyle(el);
+        if (own.visibility === "hidden" || own.position === "fixed" || +own.opacity === 0) return;
+        for (let a = el.parentElement; a && a.id !== "app"; a = a.parentElement) {
+          const cs = getComputedStyle(a);
+          if (cs.position === "fixed") return;
+          if (cs.overflowX !== "visible") {
+            const ab = a.getBoundingClientRect();
+            if (+cs.opacity === 0 || cs.visibility === "hidden") return;
+            if (b.right > ab.right + 1.5 && b.left < ab.right) out.clipped.push(nameOf(el) + " cut by " + nameOf(a) + " (" + Math.round(b.right - ab.right) + "px): " + el.textContent.trim().slice(0, 30));
+            return;
+          }
+        }
+      });
       document.querySelectorAll("body *").forEach((el) => {
         const cs = getComputedStyle(el);
         if (cs.display === "none" || cs.visibility === "hidden") return;
@@ -75,6 +98,7 @@ for (const [w, h] of [[1440, 900], [1200, 800]]) {
     if (r.scrollDoc) bad(where, "document scrolls");
     if (r.missing) bad(where, "missing string key rendered");
     [...new Set(r.overflow)].forEach((m) => bad(where, "text overflows: " + m));
+    [...new Set(r.clipped)].forEach((m) => bad(where, "content clipped sideways: " + m));
     [...new Set(r.small)].forEach((m) => bad(where, "font below 11px: " + m));
     [...new Set(r.targets)].forEach((m) => bad(where, "target below 32px: " + m));
   }
@@ -82,5 +106,5 @@ for (const [w, h] of [[1440, 900], [1200, 800]]) {
 }
 await browser.close();
 console.log(`${count} page loads checked`);
-if (problems.length) { console.log(problems.length + " problems:\n" + problems.slice(0, 80).join("\n")); process.exit(1); }
+if (problems.length) { console.log(problems.length + " problems:\n" + problems.slice(0, Number(process.env.LIMIT || 80)).join("\n")); process.exit(1); }
 console.log("all checks passed");

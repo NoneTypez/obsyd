@@ -32,7 +32,7 @@
         '<div class="field"><span class="field__label">' + t("wl.batch.limits") + '</span><div class="form form--2">' + u.field({ id: "b-max", label: t("wl.batch.limit.max"), mono: true, value: f.usd(B.limits.maxCents) }) + u.field({ id: "b-ops", label: t("wl.batch.limit.ops"), mono: true, value: String(B.limits.maxOps) }) + '</div><p class="field__hint">' + t("wl.batch.limit.hint") + "</p></div></section></div>";
       foot = u.btn({ kind: "ghost", text: t("wl.gen.back"), go: "screen=wallets" }) + u.btn({ kind: "primary", text: t("wl.batch.next"), go: "screen=batch&state=preview" });
     } else if (st === "preview") {
-      body = '<div class="pf__sum">' + stat("ops", B.ops.length) + stat("total", esc(money(totalCents))) + stat("recipients", B.ops.length) + stat("gas", esc(money(gasCents))) + '</div><div class="bt__cols"><div class="bt__ops">' + opsTable(null) + '</div><aside class="bt__skipbox"><h3 class="sec__title">' + t("wl.batch.skipped") + '</h3><div class="rejects">' + B.skipped.map(function (s) { return '<div class="reject reject--stack"><b>' + esc(s.label) + "</b><span class=\"muted\">" + t("wl.batch.skip." + s.reason) + "</span></div>"; }).join("") + '</div><p class="muted">' + t("wl.batch.skipped.note") + "</p></aside></div>";
+      body = '<div class="pf__sum">' + stat("ops", B.ops.length) + stat("total", esc(money(totalCents))) + stat("recipients", B.ops.length) + stat("gas", esc(money(gasCents))) + '</div><div class="bt__cols"><div class="bt__ops">' + opsTable(null) + '</div><aside class="bt__skipbox"><h2 class="sec__title">' + t("wl.batch.skipped") + '</h2><div class="rejects">' + B.skipped.map(function (s) { return '<div class="reject reject--stack"><b>' + esc(s.label) + "</b><span class=\"muted\">" + t("wl.batch.skip." + s.reason) + "</span></div>"; }).join("") + '</div><p class="muted">' + t("wl.batch.skipped.note") + "</p></aside></div>";
       foot = u.btn({ kind: "ghost", text: t("wl.batch.back"), go: "screen=batch&state=config" }) + u.btn({ kind: "primary", text: t("wl.batch.dry"), go: "screen=batch&state=dryrun" });
     } else if (st === "dryrun") {
       body = '<div class="banner banner--ok">' + u.ic("check") + '<div class="banner__text"><p><b>' + esc(t("wl.batch.dry.result", { ok: 11, total: 12 })) + "</b></p><p>" + t("wl.batch.dry.note") + "</p></div></div>" + opsTable(function (i) { return i === 7 ? qStatus("failed", "wl.err.gas") : u.pill("done", t("wl.batch.sim"), "check"); });
@@ -59,7 +59,8 @@
   };
   O.overlays["batch-confirm"] = function () {
     var word = t("wl.batch.confirm.value");
-    return u.dialog({ icon: "send", title: t("wl.batch.confirm.title"), body: t("wl.batch.confirm.body"), content: '<div class="field"><label class="field__label" for="bc-input">' + t("wl.batch.confirm.prompt") + '</label><input class="input input--mono" id="bc-input" data-typed="' + esc(word) + '" data-gates="bc-go" autocomplete="off"></div>',
+    var sum = u.sumbox([[t("wl.batch.stat.total"), esc(money(totalCents))], [t("wl.batch.stat.gas"), esc(money(gasCents))], [t("wl.batch.limit.max"), esc(f.usd(B.limits.maxCents))]], t("wl.batch.confirm.fail", { ok: 11, total: 12, failed: 1 }));
+    return u.dialog({ icon: "send", title: t("wl.batch.confirm.title"), body: t("wl.batch.confirm.body"), content: sum + '<div class="field"><label class="field__label" for="bc-input">' + t("wl.batch.confirm.prompt") + '</label><input class="input input--mono" id="bc-input" data-typed="' + esc(word) + '" data-gates="bc-go" autocomplete="off"></div>',
       footer: u.btn({ kind: "ghost", text: t("common.button.cancel"), close: true }) + u.btn({ id: "bc-go", kind: "primary", text: t("wl.batch.confirm.action"), disabled: true, go: "screen=batch&state=queue-running" }) });
   };
 })();

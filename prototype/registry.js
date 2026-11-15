@@ -122,6 +122,8 @@
   add(8, "log", ["normal", "loading", "empty", "error", "many", "long"]);
   R.push({ module: 8, screen: "log", state: "normal", group: "error" });
   R.push({ module: 8, screen: "log", state: "normal", sort: "asc" });
+  R.push({ module: 8, screen: "log", state: "normal", run: "r1" });
+  R.push({ module: 8, screen: "log", state: "normal", run: "h6" });
   add(8, "log", ["normal", "loading", "empty", "error", "many"], { tab: "audit" });
   over(8, "log", "normal", ["log-event"], { target: "r1-5" });
   over(8, "log", "long", ["log-event"], { target: "r1-5" });
@@ -146,11 +148,11 @@
   so("security", "normal", ["st-password", "st-password-error", "st-key", "st-key-error", "st-key-shown", "st-export", "st-export-error", "st-export-done", "st-restore", "st-restore-error", "st-restore-done"]);
 
   R.forEach(function (e) {
-    e.name = e.screen + (e.overlay === "wallet-panel" && e.tab ? "-" + e.tab : "") + (e.group ? "-g" : "") + (e.tab && (e.screen === "profile" || e.screen === "exchange" || e.screen === "project") ? "-" + e.tab : "") + (e.ex ? "-" + e.ex : "") + (e.screen === "project" && e.owner ? "-" + e.owner : "") + (e.screen === "run-new" ? "-" + e.step + (e.target ? "-t" : "") : "") + (e.module === 6 && e.group ? "-" + e.group : "") + (e.module === 7 && e.screen === "plugins" && e.tab ? "-" + e.tab : "") + (e.module === 7 && e.screen === "plugin" ? "-" + e.target : "") + (e.module === 8 && e.tab ? "-" + e.tab : "") + (e.module === 8 && e.group ? "-" + e.group : "") + (e.module === 8 && e.sort ? "-" + e.sort : "") + (e.module === 8 && e.target ? "-" + e.target : "") + (e.module === 9 ? "-" + e.tab + (e.target ? "-" + e.target : "") : "") + "__" + e.state + (e.overlay && e.overlay !== "net" ? "-" + e.overlay : "") + (e.net ? "-net-" + e.net : "");
+    e.name = e.screen + (e.overlay === "wallet-panel" && e.tab ? "-" + e.tab : "") + (e.group ? "-g" : "") + (e.tab && (e.screen === "profile" || e.screen === "exchange" || e.screen === "project") ? "-" + e.tab : "") + (e.ex ? "-" + e.ex : "") + (e.screen === "project" && e.owner ? "-" + e.owner : "") + (e.screen === "run-new" ? "-" + e.step + (e.target ? "-t" : "") : "") + (e.module === 6 && e.group ? "-" + e.group : "") + (e.module === 7 && e.screen === "plugins" && e.tab ? "-" + e.tab : "") + (e.module === 7 && e.screen === "plugin" ? "-" + e.target : "") + (e.module === 8 && e.tab ? "-" + e.tab : "") + (e.module === 8 && e.group ? "-" + e.group : "") + (e.module === 8 && e.sort ? "-" + e.sort : "") + (e.module === 8 && e.run ? "-" + e.run : "") + (e.module === 8 && e.target ? "-" + e.target : "") + (e.module === 9 ? "-" + e.tab + (e.target ? "-" + e.target : "") : "") + "__" + e.state + (e.overlay && e.overlay !== "net" ? "-" + e.overlay : "") + (e.net ? "-net-" + e.net : "");
   });
   O.registry = R;
   O.urlFor = function (e, lang) {
-    var q = "?screen=" + e.screen + "&state=" + e.state + (e.overlay ? "&overlay=" + e.overlay : "") + (e.net ? "&net=" + e.net : "") + (e.target ? "&target=" + e.target : "") + (e.tab ? "&tab=" + e.tab : "") + (e.group ? "&group=" + e.group : "") + (e.ex ? "&ex=" + e.ex : "") + (e.owner ? "&owner=" + e.owner : "") + (e.step ? "&step=" + e.step : "") + (e.sort ? "&sort=" + e.sort : "") + "&lang=" + (lang || "en");
+    var q = "?screen=" + e.screen + "&state=" + e.state + (e.overlay ? "&overlay=" + e.overlay : "") + (e.net ? "&net=" + e.net : "") + (e.target ? "&target=" + e.target : "") + (e.tab ? "&tab=" + e.tab : "") + (e.group ? "&group=" + e.group : "") + (e.ex ? "&ex=" + e.ex : "") + (e.owner ? "&owner=" + e.owner : "") + (e.step ? "&step=" + e.step : "") + (e.sort ? "&sort=" + e.sort : "") + (e.run ? "&run=" + e.run : "") + "&lang=" + (lang || "en");
     return q;
   };
 })();
