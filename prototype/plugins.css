@@ -13,7 +13,7 @@
 
 /* switch: state is always a word next to the control, never colour alone */
 .switch { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--target-min); padding: 0 var(--space-1); border-radius: var(--radius-md); font-size: var(--text-sm); font-weight: var(--weight-medium); }
-.switch__track { position: relative; flex: none; width: var(--switch-width); height: var(--switch-height); border-radius: var(--radius-pill); background: var(--surface-sunken); border: var(--border-width) solid var(--border-strong); }
+.switch__track { position: relative; flex: none; width: var(--switch-width); height: var(--switch-height); border-radius: var(--radius-pill); background: var(--surface-sunken); border: var(--border-width) solid var(--control-border); }
 .switch__track::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--accent); opacity: 0; transition: opacity var(--dur-base) var(--ease-out); }
 .switch__thumb { position: absolute; top: var(--switch-pad); left: var(--switch-pad); width: var(--switch-thumb); height: var(--switch-thumb); border-radius: 50%; background: var(--text-secondary); transition: transform var(--dur-base) var(--ease-out); }
 .switch[aria-checked="true"] .switch__track::before { opacity: 1; }

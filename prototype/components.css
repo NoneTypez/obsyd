@@ -224,7 +224,7 @@
   height: var(--control-height-lg);
   padding: 0 var(--space-4);
   background: var(--surface-sunken);
-  border: var(--border-width) solid var(--border-subtle);
+  border: var(--border-width) solid var(--control-border);
   border-radius: var(--radius-md);
   color: var(--text-primary);
 }
@@ -246,7 +246,7 @@
   height: var(--icon-size);
   margin-top: calc(var(--border-width) * 1);
   background: var(--surface-sunken);
-  border: var(--border-width) solid var(--border-strong);
+  border: var(--border-width) solid var(--control-border);
   border-radius: var(--radius-sm);
   color: var(--on-accent);
 }
