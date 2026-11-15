@@ -1,40 +1,40 @@
-# Прототип интерфейса (P2): устройство и правила
+# Interface prototype (P2): structure and rules
 
-Прототип — эталон интерфейса для будущей реализации (Tauri 2 + React + TypeScript). Статический, без сборщика, с вымышленными данными. Каждый экран существует во всех нужных состояниях и на двух языках.
+The prototype is the interface reference for the future implementation (Tauri 2 + React + TypeScript). It is static, has no bundler, and uses fictional data. Every screen exists in all required states and in two languages.
 
-## Файлы `prototype/`
-| Файл | Роль |
+## `prototype/` files
+| File | Role |
 |---|---|
-| `index.html` | подключает всё; без параметров показывает индекс записей реестра |
-| `tokens.css` | **единственное** место литералов цвета, размера, тени, слоя, длительности |
-| `base.css`, `components.css`, `screens.css`, `<модуль>.css` | стили; только `var(--…)` |
-| `strings.js` | **единственное** место текстов, ключи `модуль.элемент.состояние`, EN и RU в паре |
-| `format.js` | числа, деньги (целые центы), даты, плюралы (`Intl`) |
-| `data.js` | вымышленные детерминированные данные |
-| `icons.js` | один набор иконок, штрих `--icon-stroke` |
-| `ui.js`, `layout.js` | общие построители разметки (кнопки, поля, диалоги, шкалы…) |
-| `screens/<модуль>.js` | экраны и оверлеи модуля |
-| `registry.js` | список всех экранов × состояний × оверлеев |
-| `app.js` | маршрутизация по URL, оболочка, оверлеи, делегирование событий |
+| `index.html` | loads everything; without parameters it shows an index of the registry entries |
+| `tokens.css` | the **only** place for colour, size, shadow, layer and duration literals |
+| `base.css`, `components.css`, `screens.css`, `<module>.css` | styles; `var(--...)` only |
+| `strings.js` | the **only** place for texts; keys `module.element.state`, EN and RU in pairs |
+| `format.js` | numbers, money (integer cents), dates, plurals (`Intl`) |
+| `data.js` | fictional deterministic data |
+| `icons.js` | one icon set, stroke `--icon-stroke` |
+| `ui.js`, `layout.js` | shared markup builders (buttons, fields, dialogs, meters, ...) |
+| `screens/<module>.js` | screens and overlays of a module |
+| `registry.js` | the list of all screens x states x overlays |
+| `app.js` | URL routing, shell, overlays, event delegation |
 
-## Контракт URL
-`?screen=&state=&overlay=&lang=&net=&freeze=` плюс `network, period, target, tab, group, owner, step, ex, sort`. Новый параметр добавляется в три места: `app.js` (`ctx`), `registry.js` (`urlFor`), `tools/p2/lib.mjs` (`urlFor`). У экрана с вкладками/шагами имя записи реестра дополняется в условии `e.name`, иначе снимки перезапишут друг друга.
+## URL contract
+`?screen=&state=&overlay=&lang=&net=&freeze=` plus `network, period, target, tab, group, owner, step, ex, sort`. A new parameter is added in three places: `app.js` (`ctx`), `registry.js` (`urlFor`), `tools/p2/lib.mjs` (`urlFor`). For a screen with tabs or steps the registry entry name is extended in the `e.name` condition, otherwise screenshots overwrite each other.
 
-## Правила кода
-- Ни одного `px`, `#hex`, `rgb()` вне `tokens.css`; нужен новый размер — новый токен.
-- Тексты только из `strings.js`; плюралы `ключ.one|few|many|other` (EN: one, other; RU: все четыре); склейка фраз запрещена. Собственные имена — в `data.js`.
-- Деньги — целые центы, форматирование при отрисовке (`f.usd`).
-- Движение — только `transform` и `opacity`; `prefers-reduced-motion` и `freeze` отключают.
-- Состояние не передаётся одним цветом (слово + иконка); опасное действие — диалог с подтверждением.
-- Функциональный текст ≥ 11 px, цели нажатия ≥ 32 px, контраст AA, видимый фокус, страница не скроллится (карточки скроллятся сами), на 1200×800 нет горизонтальных полос.
-- Запрещено: цветной `border-left` толще 1 px, глоу-тени, градиентный текст, эмодзи, вложенные карточки.
+## Code rules
+- No `px`, `#hex` or `rgb()` outside `tokens.css`; a new size means a new token.
+- Texts only from `strings.js`; plurals `key.one|few|many|other` (EN: one, other; RU: all four); building phrases from pieces is forbidden. Proper names live in `data.js`.
+- Money is integer cents, formatted at render time (`f.usd`).
+- Motion uses only `transform` and `opacity`; `prefers-reduced-motion` and `freeze` turn it off.
+- A state is never conveyed by colour alone (word + icon); a dangerous action opens a confirmation dialog.
+- Functional text at least 11 px, tap targets at least 32 px, AA contrast, visible focus, the page does not scroll (cards scroll themselves), no horizontal scrollbars at 1200x800.
+- Forbidden: a coloured `border-left` thicker than 1 px, glow shadows, gradient text, emoji, nested cards.
 
-## Инструменты (`tools/p2`)
-- `node check.mjs [--filter текст|номер модуля]` — все состояния × EN/RU × 1440×900 и 1200×800: литералы вне токенов, пары EN/RU и плюралы, скролл документа, переполнение текста, размеры шрифта и целей, ошибки консоли.
-- `node errcheck.mjs <screen> <state> [overlay] [lang]` — быстрая проверка одного состояния.
-- `node interact.mjs` — тест режима «Настроить» дашборда.
-- `node shoot.mjs [--filter …] [--lang en|ru|both]` — снимки 1440×900 в `.impeccable/review/shots/` (в git не попадают).
-- `node sheet.mjs <lang> <prefix,…> <out.png> <cols>` — контактный лист из снимков.
+## Tools (`tools/p2`)
+- `node check.mjs [--filter text|module number]`: every state x EN/RU x 1440x900 and 1200x800: literals outside tokens, EN/RU pairs and plurals, document scroll, text overflow, font and target sizes, console errors.
+- `node errcheck.mjs <screen> <state> [overlay] [lang]`: quick check of one state.
+- `node interact.mjs`: dashboard edit-mode test.
+- `node shoot.mjs [--filter ...] [--lang en|ru|both]`: 1440x900 screenshots into `.impeccable/review/shots/` (not in git).
+- `node sheet.mjs <lang> <prefix,...> <out.png> <cols>`: a contact sheet from screenshots.
 
-## Как добавить модуль
-Данные (`data.js`) → строки EN+RU (`strings.js`) → экраны (`screens/<модуль>.js`) → стили (`<модуль>.css`) → подключить в `index.html` → записи в `registry.js` → `errcheck` → `check.mjs` → `shoot` и просмотр снимков (EN и RU) → PR.
+## How to add a module
+Data (`data.js`) -> EN+RU strings (`strings.js`) -> screens (`screens/<module>.js`) -> styles (`<module>.css`) -> include in `index.html` -> entries in `registry.js` -> `errcheck` -> `check.mjs` -> `shoot` and review the screenshots (EN and RU) -> pull request.

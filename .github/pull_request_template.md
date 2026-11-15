@@ -1,17 +1,17 @@
-## Что сделано
-<!-- Кратко, по-русски. Закрывает задачу: Closes #N -->
+## What was done
+<!-- Short, in English. Closes the task: Closes #N -->
 
-## Как проверено
-- [ ] `node check.mjs` — all checks passed
-- [ ] `node interact.mjs` — passed
-- [ ] `impeccable detect --json prototype` → `[]`
-- [ ] снимки просмотрены (EN и RU, 1440×900)
+## How it was checked
+- [ ] `node check.mjs`: all checks passed
+- [ ] `node interact.mjs`: passed
+- [ ] `impeccable detect --json prototype` returns `[]`
+- [ ] screenshots reviewed (EN and RU, 1440x900)
 
-## Скриншоты
-<!-- контактные листы или ссылки на файлы в ветке -->
+## Screenshots
+<!-- contact sheets or links to files in the branch -->
 
-## Демо-предположения
-<!-- Всё, чего нет в источнике правды (vault/ADR). Если нет — «нет». -->
+## Demo assumptions
+<!-- Everything that is not in the source of truth (vault/ADR). If none: "none". -->
 
-## Вопросы к автору
-<!-- Решения, которые нужны от Владислава. Если нет — «нет». -->
+## Questions for the author
+<!-- Decisions needed from the owner. If none: "none". -->

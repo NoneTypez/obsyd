@@ -2,7 +2,7 @@
 
 <!-- impeccable:product-schema 1 -->
 
-Source of truth: the OBSYD vault (`~/OBSYD-Vault`, `Продукт/01–06`, ADR 0004–0015). This file records confirmed product facts only; open decisions are marked as such.
+Source of truth: the OBSYD vault (`~/OBSYD-Vault`, product documents 01–06, ADR 0004–0015). This file records confirmed product facts only; open decisions are marked as such.
 
 ## Platform
 
@@ -39,7 +39,7 @@ A local vault, not a service: keys and signing live only in the Rust core on the
 
 ## Capabilities and Constraints
 
-In scope for v1 (`Продукт/02-Объём-v1`): vault and master password (S1), recovery key (S2), encrypted backup (S3), key generation single/batch in six networks (S4), .txt key import with accepted/rejected report (S5); profiles and groups (P1), profile accounts (P2), proxies (P3), wallets with one wallet per (profile, network) plus an unassigned pool (P4), custom EVM networks (P5); data sources (D1), token balances (D2), transaction history (D3), rates and $ totals per wallet/profile/network/total (D4), connectivity indicator and offline mode (D5); single signing (R1), batches (R2), permissioned runs with limits (R3), run log with retry of failed items (R4), plugins (R5), plugin browser (B1), system notifications (R6); eight exchanges — Binance, Bybit, KuCoin, Gate, MEXC, OKX, BingX, HTX (E1), custom exchange adapter via SDK (E2), subaccounts and per-wallet deposit addresses (E3), deposit/withdraw (E4), minimal spot trading and mass sell (E5); projects with checklist and per-profile progress (J1), volumes and fees (J2), notes (J3); dashboard (O1, decision 0016): total balance in $, a portfolio-value-over-time chart with network selector (D6, titled "value change", not PnL), top wallets, quotes of assets held in wallets (D7), open futures positions block (shown only when positions exist; drawn in the reference, built after v1), current work progress (active runs, or a "To Do" panel of unfinished project tasks when no run is active), audit log (O2), settings (O3), CSV export (O4), EN+RU (O5), window and theme (O6).
+In scope for v1 (the v1 scope document of the vault): vault and master password (S1), recovery key (S2), encrypted backup (S3), key generation single/batch in six networks (S4), .txt key import with accepted/rejected report (S5); profiles and groups (P1), profile accounts (P2), proxies (P3), wallets with one wallet per (profile, network) plus an unassigned pool (P4), custom EVM networks (P5); data sources (D1), token balances (D2), transaction history (D3), rates and $ totals per wallet/profile/network/total (D4), connectivity indicator and offline mode (D5); single signing (R1), batches (R2), permissioned runs with limits (R3), run log with retry of failed items (R4), plugins (R5), plugin browser (B1), system notifications (R6); eight exchanges — Binance, Bybit, KuCoin, Gate, MEXC, OKX, BingX, HTX (E1), custom exchange adapter via SDK (E2), subaccounts and per-wallet deposit addresses (E3), deposit/withdraw (E4), minimal spot trading and mass sell (E5); projects with checklist and per-profile progress (J1), volumes and fees (J2), notes (J3); dashboard (O1, decision 0016): total balance in $, a portfolio-value-over-time chart with network selector (D6, titled "value change", not PnL), top wallets, quotes of assets held in wallets (D7), open futures positions block (shown only when positions exist; drawn in the reference, built after v1), current work progress (active runs, or a "To Do" panel of unfinished project tasks when no run is active), audit log (O2), settings (O3), CSV export (O4), EN+RU (O5), window and theme (O6).
 
 Explicitly **not** in v1 (must not appear in the interface): candlestick chart, order book, chart drawing, real PnL with entry price (the dashboard chart is portfolio value over time and must not be labelled PnL), activity charts, gas widget, futures trading and a user-editable watchlist (the dashboard futures block is a read-only display that exists in the reference but is built after v1), accent-color or light-theme switching, Excel export, Telegram bot or Telegram notifications, auto-update, any server/accounts/telemetry, auto-creation of exchange subaccounts, anti-detect browser, Research module.
 
@@ -57,8 +57,8 @@ Undecided (do not invent; label as demo values when shown): default auto-lock ti
 ## Evidence on Hand
 
 - No real production data or real addresses in any artifact: all demo data is fictional.
-- Old interface screenshots (vyre, 9 files) exist only as an anti-reference and as a hint of what data should be visible: `~/OBSYD-Vault/Наследие/источники/vyre/docs/design/screens/`.
-- No mood board exists (`Дизайн/мудборд/` absent). No customer, benchmark or pricing claims exist; none may be invented.
+- Old interface screenshots (vyre, 9 files) exist only as an anti-reference and as a hint of what data should be visible: the legacy folder of the vault (vyre sources, `docs/design/screens/`).
+- No mood board exists (the vault design mood-board folder is absent). No customer, benchmark or pricing claims exist; none may be invented.
 
 ## Product Principles
 

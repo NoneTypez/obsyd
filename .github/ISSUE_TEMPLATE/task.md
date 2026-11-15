@@ -1,13 +1,13 @@
 ---
-name: Задача
-about: Одна задача — один PR
+name: Task
+about: One task, one pull request
 labels: task
 ---
 
-## Что нужно сделать
+## What to do
 
-## Критерии готовности
+## Done criteria
 - [ ]
 
-## Ссылки
-<!-- экраны (ID из списка экранов), ADR, связанные Issues/PR -->
+## Links
+<!-- screens (IDs from the screen list), ADRs, related issues and pull requests -->
