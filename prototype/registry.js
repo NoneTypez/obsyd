@@ -129,8 +129,24 @@
   over(8, "log", "normal", ["log-export", "log-export-done"]);
   over(8, "log", "normal", ["log-export-audit", "log-export-done"], { tab: "audit" });
 
+  /* module 9: settings (section = tab). Networks and sources show Sui and OKX down, so the status bar says "partial". */
+  var se = function (tab, states, extra) { states.forEach(function (s) { R.push(Object.assign({ module: 9, screen: "settings", state: s, tab: tab }, extra || {})); }); };
+  var so = function (tab, state, overlays, extra) { overlays.forEach(function (o) { R.push(Object.assign({ module: 9, screen: "settings", state: state, tab: tab, overlay: o }, extra || {})); }); };
+  se("general", ["normal"]);
+  se("networks", ["normal", "loading", "error", "long"], { net: "partial" });
+  se("sources", ["normal", "loading", "error"], { net: "partial" }); se("sources", ["offline"], { net: "off" });
+  se("exchanges", ["normal"]);
+  se("proxies", ["normal", "loading", "empty", "error", "many", "long"]);
+  se("security", ["normal"]); se("about", ["normal"]);
+  so("networks", "normal", ["st-apikey-reveal", "st-apikey-shown", "st-net-edit", "st-net-checking", "st-net-ok", "st-net-fail", "evm-add"], { net: "partial", target: "ethereum" });
+  so("networks", "normal", ["st-check"], { net: "partial", target: "ethereum" }); so("networks", "normal", ["st-check"], { net: "partial", target: "sui" });
+  so("proxies", "normal", ["proxy-new", "proxy-check-fail"]);
+  so("proxies", "normal", ["st-px-menu", "st-px-edit", "st-px-check", "st-px-delete"], { target: "px1" });
+  so("proxies", "normal", ["st-px-check"], { target: "px3" }); so("proxies", "normal", ["st-px-delete-free"], { target: "px8" });
+  so("security", "normal", ["st-password", "st-password-error", "st-key", "st-key-error", "st-key-shown", "st-export", "st-export-error", "st-export-done", "st-restore", "st-restore-error", "st-restore-done"]);
+
   R.forEach(function (e) {
-    e.name = e.screen + (e.overlay === "wallet-panel" && e.tab ? "-" + e.tab : "") + (e.group ? "-g" : "") + (e.tab && (e.screen === "profile" || e.screen === "exchange" || e.screen === "project") ? "-" + e.tab : "") + (e.ex ? "-" + e.ex : "") + (e.screen === "project" && e.owner ? "-" + e.owner : "") + (e.screen === "run-new" ? "-" + e.step + (e.target ? "-t" : "") : "") + (e.module === 6 && e.group ? "-" + e.group : "") + (e.module === 7 && e.screen === "plugins" && e.tab ? "-" + e.tab : "") + (e.module === 7 && e.screen === "plugin" ? "-" + e.target : "") + (e.module === 8 && e.tab ? "-" + e.tab : "") + (e.module === 8 && e.group ? "-" + e.group : "") + (e.module === 8 && e.sort ? "-" + e.sort : "") + (e.module === 8 && e.target ? "-" + e.target : "") + "__" + e.state + (e.overlay && e.overlay !== "net" ? "-" + e.overlay : "") + (e.net ? "-net-" + e.net : "");
+    e.name = e.screen + (e.overlay === "wallet-panel" && e.tab ? "-" + e.tab : "") + (e.group ? "-g" : "") + (e.tab && (e.screen === "profile" || e.screen === "exchange" || e.screen === "project") ? "-" + e.tab : "") + (e.ex ? "-" + e.ex : "") + (e.screen === "project" && e.owner ? "-" + e.owner : "") + (e.screen === "run-new" ? "-" + e.step + (e.target ? "-t" : "") : "") + (e.module === 6 && e.group ? "-" + e.group : "") + (e.module === 7 && e.screen === "plugins" && e.tab ? "-" + e.tab : "") + (e.module === 7 && e.screen === "plugin" ? "-" + e.target : "") + (e.module === 8 && e.tab ? "-" + e.tab : "") + (e.module === 8 && e.group ? "-" + e.group : "") + (e.module === 8 && e.sort ? "-" + e.sort : "") + (e.module === 8 && e.target ? "-" + e.target : "") + (e.module === 9 ? "-" + e.tab + (e.target ? "-" + e.target : "") : "") + "__" + e.state + (e.overlay && e.overlay !== "net" ? "-" + e.overlay : "") + (e.net ? "-net-" + e.net : "");
   });
   O.registry = R;
   O.urlFor = function (e, lang) {
