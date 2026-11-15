@@ -22,7 +22,8 @@ The project is in stage **P2, the interface reference**: a clickable HTML protot
 | 7 Plugins | accepted |
 | 8 Log | accepted |
 | 9 Settings | accepted |
-| Critique, audit, polish, `DESIGN.md`, freeze | after module 9 |
+| Critique, audit, polish | done |
+| `DESIGN.md`, freeze | open |
 
 The current state of the work is in [Issues](../../issues) and [Pull requests](../../pulls).
 
