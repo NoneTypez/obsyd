@@ -20,7 +20,7 @@
 | 5 Проекты | принят |
 | 6 Запуски | принят |
 | 7 Плагины | принят |
-| 8 Журнал | не начат |
+| 8 Журнал | ждёт утверждения (PR) |
 | 9 Настройки | не начат |
 | Критика, аудит, полировка, `DESIGN.md`, заморозка | после модуля 9 |
 
@@ -36,7 +36,7 @@ open "prototype/index.html?screen=dashboard"    # конкретный экра�
 open "prototype/index.html?screen=plugin&target=claim&lang=ru"
 ```
 
-Параметры URL: `screen`, `state`, `overlay`, `lang` (`en`|`ru`), `tab`, `group`, `target`, `step` и др. — см. [`docs/PROTOTYPE.md`](docs/PROTOTYPE.md).
+Параметры URL: `screen`, `state`, `overlay`, `lang` (`en`|`ru`), `tab`, `group`, `target`, `step`, `sort` и др. — см. [`docs/PROTOTYPE.md`](docs/PROTOTYPE.md).
 
 ## Структура
 
