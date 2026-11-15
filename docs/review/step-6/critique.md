@@ -9,7 +9,7 @@ Target: `prototype/index.html`, all 10 modules, EN and RU, 1440x900 and 1200x800
 | # | Heuristic | Score | Key issue |
 |---|-----------|-------|-----------|
 | 1 | Visibility of system status | 3 | Offline states keep a green "Connected" indicator; the limit-reached state is weak in the meter |
-| 2 | Match with the real world | 3 | RU slips ("Упал", "Не начаты 32 цели"); two "actions" counters with different bases |
+| 2 | Match with the real world | 3 | RU copy slips (slang for "failed", wrong grammar in the "not started" counter); two "actions" counters with different bases |
 | 3 | User control and freedom | 3 | Profile deletion has no typed confirmation |
 | 4 | Consistency and standards | 2 | Blue means five things; header geometry shifts between modules; three status idioms |
 | 5 | Error prevention | 3 | Truncated recipient addresses; run-start confirmation hides the limits |
@@ -54,7 +54,7 @@ Type T = technical fix (no visible design change), D = visible design decision.
 | 12 | P2 | T | **Long content collides**: wallets long RU (profile runs into value), dashboard long RU (Top wallets loses the value column, status pill cut), log long (ellipsis hides the plugin suffix of the run name) | 1, 3, 5, 8 |
 | 13 | P2 | T | **Reduced motion**: infinite `pulse`/`spin` stay attached; set `animation-iteration-count: 1` in the reduce block | base.css |
 | 14 | P3 | T | Log 1200x800: the event message truncates (4 rows EN, 2 RU); the dashboard recent-log warning line is clipped | 8, 1 |
-| 15 | P3 | T | RU copy: "Упал / Упали / Запуск упал" is slang; "Не начаты 32 цели" is ungrammatical | RU strings |
+| 15 | P3 | T | RU copy: the colloquial verb for "failed" is used as a status, and the "not started" banner has a wrong plural agreement | RU strings |
 | 16 | P3 | D | Secret and key dialogs: Close is primary and Copy secondary; the 24 s timer has no drain bar and no live region | 3, 9 |
 | 17 | P3 | T | `profiles` empty state still shows group counts 52, 20, 14... next to "No profiles yet"; empty and error blocks are placed differently between modules; Settings > General is one row in a large card | 2, 9 |
 | 18 | P3 | D | Profile deletion has no typed confirmation and does not say how many stored passwords or tokens go with it | 2 |
