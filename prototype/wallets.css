@@ -1,6 +1,6 @@
 /* Wallets and batch. Only var(--...) values. */
 .wl__main .pr__toolbar { flex-wrap: wrap; }
-.col-profile { max-width: var(--toast-width); }
+.col-profile { max-width: var(--cell-max); }
 .col-upd { white-space: nowrap; }
 .checks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3) var(--space-4); }
 .rejects { display: grid; max-height: calc(var(--textarea-height) * 2); overflow: auto; border-top: var(--border-width) solid var(--border-subtle); }

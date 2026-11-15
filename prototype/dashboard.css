@@ -16,6 +16,9 @@
 .tbl th { position: sticky; top: 0; z-index: 1; padding: var(--space-1) 0 var(--space-2); background: var(--surface-card); color: var(--text-secondary); font-size: var(--text-xs); font-weight: var(--weight-medium); }
 .tbl td { padding: var(--space-1) var(--space-3) var(--space-1) 0; border-top: var(--border-width) solid var(--border-subtle); }
 .tbl td:last-child, .tbl th:last-child { padding-right: 0; }
+/* the name column takes the rest of the width and truncates, so the numbers on the right are never pushed out of the card */
+.tbl--rows td > .ellipsis { display: block; }
+.tbl--rows:not(.tbl--fixed) td:has(> .rowlink), .widget .tbl td:has(> .cell) { width: 100%; max-width: 0; }
 .tbl tbody tr:first-child td { border-top: 0; }
 .menu__title { padding: var(--space-2) var(--space-3) var(--space-1); color: var(--text-secondary); font-size: var(--text-xs); font-weight: var(--weight-medium); }
 .menu__item span:not(.check-slot):not(.muted) { flex: 1; }
@@ -90,7 +93,7 @@
 .todo:first-child { border-top: 0; }
 .todo__main { flex: 1; min-width: 0; }
 .todo__meta { display: flex; justify-content: space-between; gap: var(--space-3); font-size: var(--text-sm); }
-.proj { display: grid; gap: var(--space-1); padding: var(--space-2) 0; border-top: var(--border-width) solid var(--border-subtle); }
+.proj { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); padding: var(--space-2) 0; border-top: var(--border-width) solid var(--border-subtle); }
 .proj:first-child { border-top: 0; }
 .proj__row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .proj__name { flex: 1; }

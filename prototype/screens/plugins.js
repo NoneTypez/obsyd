@@ -85,7 +85,7 @@
   function runsTable(p) {
     var runs = D.runList.active.concat(D.runList.normal).filter(function (r) { return r.plugin === p.id; }).sort(function (a, b) { return b.startIso.localeCompare(a.startIso); }).slice(0, 5);
     if (!runs.length) { return '<div class="empty empty--inline">' + u.ic("runs") + '<p class="muted">' + t("pl.runs.empty") + "</p></div>"; }
-    return '<table class="tbl tbl--rows tbl--fixed pl__mini">' + cols(["44%", "30%", "26%"]) + th(["pl.runs.col.run", "pl.runs.col.status", "pl.runs.col.actions"]) + "<tbody>" + runs.map(function (r) {
+    return '<table class="tbl tbl--rows tbl--fixed pl__mini">' + cols(["40%", "36%", "24%"]) + th(["pl.runs.col.run", "pl.runs.col.status", "pl.runs.col.actions"]) + "<tbody>" + runs.map(function (r) {
       return '<tr data-row><td><button type="button" class="rowlink pl__name" data-go="screen=run&state=' + CARD[r.status] + '"><span class="ellipsis">' + esc(r.project) + '</span><span class="muted pl__desc"><span>' + esc(f.date(r.startIso)) + "</span> <span>" + esc(f.time(r.startIso)) + "</span></span></button></td><td>" + runPill(r.status) + '</td><td class="muted"><span class="ellipsis">' + esc(t("pl.runs.of", { done: f.number(r.done), total: f.number(r.total) })) + "</span></td></tr>";
     }).join("") + "</tbody></table>";
   }

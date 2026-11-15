@@ -40,10 +40,10 @@
 .st__grouprow td { height: auto; padding: var(--space-4) 0 var(--space-2); }
 .st__grouprow .sec__title { margin-right: var(--space-2); }
 .st__tbl .row-actions { justify-content: flex-end; }
-.stc-net { width: 22%; }
-.stc-rpc { width: 36%; }
+.stc-net { width: 20%; }
+.stc-rpc { width: 32%; }
 .stc-key { width: 18%; }
-.stc-stat { width: 14%; }
+.stc-stat { width: 18%; }
 .stc-act { width: calc(var(--control-height) * 2 + var(--space-4)); }
 .stc-src { width: 24%; }
 .stc-sst { width: 26%; }

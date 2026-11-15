@@ -122,9 +122,10 @@
   --toast-width: 380px;
   --tooltip-max-width: 260px;
   --field-width: 320px;
+  --cell-max: 200px;
   --wash-size: 720px;
   --dash-row-min: 96px;
-  --stat-min: 120px;
+  --stat-min: 96px;
   --skeleton-line: 14px;
   --card-gap: 8px;
   --drawer-width: 380px;
@@ -135,7 +136,7 @@
   --avatar-size: 28px;
   --meter-width-sm: 72px;
   --selbar-offset: 16px;
-  --chart-height-min: 120px;
+  --chart-height-min: 72px;
   --logo-size: 20px;
   --logo-size-lg: 28px;
   --handle-size: 28px;

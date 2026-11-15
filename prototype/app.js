@@ -7,7 +7,7 @@
     var p = new URLSearchParams(location.search);
     return {
       screen: p.get("screen") || "index", state: p.get("state") || "normal", overlay: p.get("overlay") || "",
-      lang: p.get("lang") === "ru" ? "ru" : "en", net: p.get("net") || "ok", freeze: p.has("freeze"),
+      lang: p.get("lang") === "ru" ? "ru" : "en", net: p.get("net") || (p.get("state") === "offline" ? "off" : "ok"), freeze: p.has("freeze"),
       network: p.get("network") || "all", period: p.get("period") || "30d", target: p.get("target") || "", tab: p.get("tab") || "overview", group: p.get("group") || "all", owner: p.get("owner") || "all", step: p.get("step") || "config", ex: p.get("ex") || "binance", sort: p.get("sort") || "desc", run: p.get("run") || ""
     };
   }

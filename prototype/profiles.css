@@ -30,7 +30,7 @@
 .status--fail .net__dot { background: var(--negative); }
 .status--unchecked .net__dot { background: var(--text-secondary); }
 .status--none { color: var(--text-secondary); }
-.tasks { display: grid; gap: var(--space-1); width: var(--toast-width); max-width: 100%; font-size: var(--text-sm); }
+.tasks { display: grid; gap: var(--space-1); width: max-content; max-width: 100%; font-size: var(--text-sm); }
 .tasks .meter { width: var(--meter-width-sm); }
 .skelrow { display: grid; grid-template-columns: 4% 34% 14% 20% 12%; gap: var(--space-5); align-items: center; height: calc(var(--control-height) + var(--space-3)); }
 .selbar { position: absolute; left: var(--space-5); right: var(--space-5); bottom: var(--selbar-offset); display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-4); background: var(--surface-raised); border: var(--border-width) solid var(--border-subtle); border-top-color: var(--border-card-top); border-radius: var(--radius-lg); box-shadow: var(--shadow-menu); opacity: 0; transform: translateY(var(--motion-shift)); pointer-events: none; transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-slow) var(--ease-out); }

@@ -301,9 +301,12 @@
   border-radius: var(--radius-pill);
   background: var(--caution);
 }
-.run { display: grid; gap: var(--space-2); padding: var(--space-3) 0; border-bottom: var(--border-width) solid var(--border-subtle); }
+.run { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-3) 0; border-bottom: var(--border-width) solid var(--border-subtle); }
 .run:last-child { border-bottom: 0; }
 .run__row { display: flex; justify-content: space-between; gap: var(--space-3); }
+.run__row > span { min-width: 0; white-space: nowrap; }
+.run__row > span:first-child { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.run__row > span:last-child { flex: none; }
 .run__meta { color: var(--text-secondary); font-size: var(--text-sm); }
 
 /* ---------- overlays ---------- */

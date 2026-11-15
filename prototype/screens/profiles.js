@@ -38,7 +38,7 @@
   O.screens.profiles = function (c) {
     var st = c.state, F = filtered(c), list = F.list, sel = st === "selected" ? 3 : 0;
     var groups = '<aside class="card pr__groups"><div class="pr__ghead"><h2 class="card__title">' + t("pr.groups.title") + "</h2>" + u.btn({ kind: "ghost", size: "sm", iconOnly: true, icon: "plus", aria: t("pr.action.newGroup"), overlay: "group-new" }) + "</div><nav class=\"grp-list\">" +
-      [["all", t("pr.groups.all"), 52]].concat(D.groups.map(function (g) { return [g.id, g.name, g.count]; })).concat([["none", t("pr.groups.none"), D.noGroupCount]]).map(function (g) {
+      [["all", t("pr.groups.all"), st === "empty" ? 0 : 52]].concat(D.groups.map(function (g) { return [g.id, g.name, st === "empty" ? 0 : g.count]; })).concat([["none", t("pr.groups.none"), st === "empty" ? 0 : D.noGroupCount]]).map(function (g) {
         var cur = F.group === g[0];
         return '<div class="grp' + (cur ? " is-current" : "") + '"><button type="button" class="grp__btn" data-param="group=' + g[0] + '"' + (cur ? ' aria-current="true"' : "") + '><span class="ellipsis">' + esc(g[1]) + '</span><span class="muted">' + f.number(g[2]) + "</span></button>" +
           (cur && g[0] !== "all" && g[0] !== "none" ? u.btn({ id: "grp-menu", kind: "ghost", size: "sm", iconOnly: true, icon: "more", aria: t("pr.groups.menu"), overlay: "group-menu" }) : "") + "</div>";
