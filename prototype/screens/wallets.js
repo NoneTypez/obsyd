@@ -135,8 +135,8 @@
   O.overlays["assign-error"] = function () { return assign(true); };
   O.overlays["key-reveal"] = function () { return dlg({ icon: "lock", title: t("wl.key.title"), body: t("wl.key.body"), content: u.field({ id: "kr-pw", label: t("access.unlock.field"), type: "password", toggle: true }), footer: foot(t("wl.key.action")) }); };
   O.overlays["key-shown"] = function () {
-    return dlg({ danger: true, icon: "key", title: t("wl.key.title"), body: t("wl.key.hide", { s: 24 }), content: '<div class="keybox mono">' + esc(D.privateKeySample) + '</div><div class="banner">' + u.ic("alert") + '<p class="banner__text">' + t("wl.key.warning") + "</p></div>",
-      footer: u.btn({ icon: "copy", text: t("common.button.copy") }) + u.btn({ kind: "primary", text: t("common.button.close"), close: true }) });
+    return dlg({ danger: true, icon: "key", title: t("wl.key.title"), body: t("wl.key.hide", { s: 24 }), content: u.drain(24) + '<div class="keybox mono">' + esc(D.privateKeySample) + '</div><div class="banner">' + u.ic("alert") + '<p class="banner__text">' + t("wl.key.warning") + "</p></div>",
+      footer: u.btn({ kind: "ghost", text: t("common.button.close"), close: true }) + u.btn({ kind: "primary", icon: "copy", text: t("common.button.copy") }) });
   };
   function evm(res) {
     var n = D.evmNetworks[0], banner = res === "error" ? '<div class="banner banner--bad">' + u.ic("alert") + '<p class="banner__text">' + t("wl.evm.error") + "</p></div>" : (res === "ok" ? '<div class="banner banner--ok">' + u.ic("check") + '<p class="banner__text">' + t("wl.evm.ok") + "</p></div>" : "");
@@ -149,7 +149,7 @@
   function send(step) {
     if (step === "done") { return dlg({ icon: "check", title: t("wl.send.done.title"), body: "", content: '<dl class="kv"><div><dt>' + t("wl.send.done.hash") + '</dt><dd class="mono">0x9c4e…71ab</dd></div><div><dt>' + t("wl.send.amount") + "</dt><dd>0.40 ETH</dd></div></dl>", footer: u.btn({ kind: "primary", text: t("common.button.close"), close: true }) }); }
     var err = step === "error", signing = step === "signing";
-    var form = '<div class="form">' + select("sd-from", t("wl.send.from"), [D.wallets[0].label], D.wallets[0].label) + u.field({ id: "sd-to", label: t("wl.send.to"), mono: true, value: err ? "0x12ab…zz" : "0x3f9d…2c18", error: err ? t("wl.send.error") : "", disabled: signing }) +
+    var form = '<div class="form">' + select("sd-from", t("wl.send.from"), [D.wallets[0].label], D.wallets[0].label) + u.field({ id: "sd-to", label: t("wl.send.to"), mono: true, value: err ? "0x12ab…zz" : "0x3f9d8e41b7a20c65f93d1a84e05b6c27d9f1c2e8", error: err ? t("wl.send.error") : "", disabled: signing }) +
       '<div class="form form--2">' + select("sd-asset", t("wl.send.asset"), ["ETH", "USDC", "ARB", "OP"], "ETH") + u.field({ id: "sd-amt", label: t("wl.send.amount"), mono: true, value: "0.40", disabled: signing }) + "</div>" +
       '<dl class="kv"><div><dt>' + t("wl.send.fee") + "</dt><dd>0.0004 ETH · " + esc(f.usd(137, { minimumFractionDigits: 2, maximumFractionDigits: 2 })) + "</dd></div><div><dt>" + t("wl.send.total") + "</dt><dd>0.4004 ETH</dd></div></dl></div>";
     return dlg({ wide: true, icon: "send", title: t("wl.send.title"), body: "", content: form, footer: u.btn({ kind: "ghost", text: t("common.button.cancel"), close: true }) + u.btn({ kind: "primary", text: signing ? t("wl.send.signing") : t("wl.send.action"), loading: signing, disabled: err }) });

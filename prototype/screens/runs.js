@@ -11,7 +11,7 @@
   var stat = function (k, v) { return '<div class="pf__stat"><span class="muted">' + t(k) + '</span><strong class="pf__big">' + v + "</strong></div>"; };
 
   /* status of a run, always word + icon, never colour alone */
-  var RUN = { running: ["run", "refresh"], paused: ["", "pause"], stopped: ["stopped", "stop"], limit: ["stopped", "alert"], done: ["done", "check"], doneErr: ["stopped", "alert"], failed: ["failed", "alert"] };
+  var RUN = { running: ["run", "refresh"], paused: ["", "pause"], stopped: ["", "stop"], limit: ["stopped", "alert"], done: ["done", "check"], doneErr: ["stopped", "alert"], failed: ["failed", "alert"] };
   var runPill = function (s) { return u.pill(RUN[s][0], t("rn.status." + s), RUN[s][1]); };
   var ITEM = { queued: ["", "clock"], running: ["run", "refresh"], done: ["done", "check"], failed: ["failed", "alert"], stopped: ["stopped", "stop"] };
   var itemPill = function (s) { return u.pill(ITEM[s][0], t("rn.item." + s), ITEM[s][1]); };
@@ -136,14 +136,16 @@
       body: '<section class="card bt">' + stepper(cur) + '<div class="card__scroll bt__body">' + r.body + '</div><div class="bt__foot">' + r.foot + "</div></section>" };
   };
   O.overlays["run-permit"] = function () {
-    return u.dialog({ icon: "key", title: t("rn.permit.title"), body: t("rn.permit.body"), content: '<div class="field"><label class="field__label" for="rp-input">' + t("rn.permit.prompt") + '</label><input class="input input--mono" id="rp-input" data-typed="' + esc(t("rn.permit.value")) + '" data-gates="rp-go" autocomplete="off"></div>',
+    var L = N.defaultLimits, sum = u.sumbox([[t("rn.perm.sum.targets"), esc(O.plural("rn.p.profiles", N.targets))], [t("rn.perm.sum.limits"), esc(t("rn.perm.limits", { spend: money(L.maxCents), actions: L.maxActions, hours: L.hours }))]]);
+    return u.dialog({ icon: "key", title: t("rn.permit.title"), body: t("rn.permit.body"), content: sum + '<div class="field"><label class="field__label" for="rp-input">' + t("rn.permit.prompt") + '</label><input class="input input--mono" id="rp-input" data-typed="' + esc(t("rn.permit.value")) + '" data-gates="rp-go" autocomplete="off"></div>',
       footer: u.btn({ kind: "ghost", text: t("common.button.cancel"), close: true }) + u.btn({ id: "rp-go", kind: "primary", text: t("rn.permit.action"), disabled: true, go: "screen=run&state=running" }) });
   };
 
   /* ---------- RN-03…05: run card ---------- */
   var TERMINAL = ["stopped-user", "stopped-limit", "done", "done-errors", "failed"];
   function limitBlock(label, value, limit, pct) {
-    return '<div class="rn__lim"><div class="run__row"><span class="muted">' + t(label) + "</span><strong>" + esc(t("rn.r.of", { value: value, limit: limit })) + "</strong></div>" + u.meter(Math.min(pct, 100)) + "</div>";
+    var full = pct >= 100;
+    return '<div class="rn__lim' + (full ? " rn__lim--full" : "") + '"><div class="run__row"><span class="muted">' + t(label) + "</span><strong>" + (full ? u.pill("stopped", t("rn.r.atLimit"), "alert") + " " : "") + esc(t("rn.r.of", { value: value, limit: limit })) + "</strong></div>" + u.meter(Math.min(pct, 100)) + "</div>";
   }
   function itemsTable(d, long) {
     return '<table class="tbl tbl--rows tbl--fixed"><thead><tr><th class="col-target">' + t("rn.r.col.target") + '</th><th class="col-istatus">' + t("rn.r.col.status") + '</th><th class="col-steps">' + t("rn.r.col.steps") + '</th><th class="col-tries">' + t("rn.r.col.tries") + "</th><th>" + t("rn.r.col.error") + "</th></tr></thead><tbody>" + d.items.map(function (x) {
@@ -175,7 +177,9 @@
     if (st === "paused") { return u.btn({ kind: "primary", icon: "arrow-right", text: t("rn.btn.resume"), go: "screen=run&state=running" }) + u.btn({ kind: "ghost", icon: "refresh", text: t("rn.btn.retry"), overlay: "run-retry" }) + u.btn({ kind: "danger", icon: "stop", text: t("rn.btn.stop"), overlay: "run-stop" }); }
     if (st === "done") { return log + u.btn({ kind: "primary", icon: "plus", text: t("rn.btn.new"), go: "screen=run-new&step=project" }); }
     if (st === "done-errors") { return log + u.btn({ kind: "primary", icon: "refresh", text: t("rn.btn.retry"), go: again }); }
-    return log + u.btn({ icon: "arrow-right", text: t("rn.btn.rest"), go: again }) + u.btn({ kind: "primary", icon: "refresh", text: t("rn.btn.retry"), go: again });
+    /* after a stop (limit or you) the continuation is the main action; after a crash the failed items are */
+    if (st === "failed") { return log + u.btn({ icon: "arrow-right", text: t("rn.btn.rest"), go: again }) + u.btn({ kind: "primary", icon: "refresh", text: t("rn.btn.retry"), go: again }); }
+    return log + u.btn({ icon: "refresh", text: t("rn.btn.retry"), go: again }) + u.btn({ kind: "primary", icon: "arrow-right", text: t("rn.btn.rest"), go: again });
   }
   O.screens.run = function (c) {
     var st = c.state, d = D.runDetail[RUN_STATE_OK(st) ? st : "running"];
@@ -189,7 +193,7 @@
       return { layout: "app", nav: "runs", titleText: titleText, crumb: crumb, actions: "", body: '<section class="card rn__run">' + errorBox("rn.err.run.title", "rn.err.run.text") + "</section>" };
     }
     var L = d.limits, isLive = st === "running" || st === "many" || st === "long", terminal = TERMINAL.indexOf(st) >= 0;
-    var runStatus = d.status, k = d.counts, c3 = function (key, n) { return '<span class="rn__cnt">' + t("rn.r.count." + key) + " <strong>" + f.number(n) + "</strong></span>"; };
+    var runStatus = d.status, k = d.counts, c3 = function (key, n) { return '<span class="rn__cnt' + (key === "failed" && n ? " rn__cnt--bad" : "") + '">' + t("rn.r.count." + key) + " <strong>" + f.number(n) + "</strong></span>"; };
     var counts = '<div class="rn__counts">' + runPill(runStatus) + c3("done", k.done) + c3("failed", k.failed) + (k.running ? c3("running", k.running) : "") + (k.queued ? c3("queued", k.queued) : "") + (k.stopped ? c3("stopped", k.stopped) : "") + '<span class="rn__cnt rn__cnt--end">' + t("rn.r.planned") + " <strong>" + esc(t("rn.r.of", { value: f.number(d.stepsDone), limit: f.number(d.planned) })) + "</strong></span></div>";
     var limits = '<div class="rn__limits">' + limitBlock("rn.r.spent", money(d.spentCents), money(L.maxCents), Math.round((d.spentCents / L.maxCents) * 100)) + limitBlock("rn.r.actions", f.number(d.attempts), f.number(L.maxActions), Math.round((d.attempts / L.maxActions) * 100)) + limitBlock("rn.r.time", f.duration(d.elapsed), f.duration(L.hours * 60), Math.round((d.elapsed / (L.hours * 60)) * 100)) + "</div>";
     body = '<section class="card rn__run">' + banner(st, d) + counts + limits + '<div class="rn__cols"><div class="card__scroll rn__items">' + itemsTable(d, st === "long") + "</div>" + log(d, st) + "</div></section>";

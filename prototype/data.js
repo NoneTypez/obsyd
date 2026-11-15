@@ -277,7 +277,7 @@
   var DEP_ROWS = [
     ["Farm 014 · EVM", "evm", "a1", "0x4b19…70ae", "", "manual"], ["Farm 007 · SOL", "solana", "a2", "9fRc…Xk2p", "", "csv"],
     ["Farm 022 · EVM", "evm", "a3", "0xc6a0…2e51", "", "csv"], ["Farm 031 · TON", "ton", "a4", "UQDp…k7Rw", "5092841", "api"],
-    ["Farm 009 · EVM", "evm", "a5", "0x81fd…b043", "", "api"], ["Farm 018 · ATOM", "cosmos", "a2", "cosmos…m4qt", "1184907", "manual"],
+    ["Farm 009 · EVM", "evm", "a5", "0x81fd…b043", "", "api"], ["Farm 009 · ATOM", "cosmos", "a5", "cosmos…m4qt", "1184907", "manual"],
     ["Farm 014 · SOL", "solana", "a1", "H3qW…p9Ne", "", "csv"], ["Farm 040 · SUI", "sui", "a6", "0x2e77…a9d1", "", "manual"],
     ["Farm 007 · EVM", "evm", "a2", "0x9a03…f5c8", "", "api"], ["Farm 040 · EVM", "evm", "a6", "", "", ""],
     ["Farm 043 · EVM", "evm", "a6", "", "", ""], ["Farm 051 · EVM", "evm", "a3", "", "", ""],
@@ -321,7 +321,7 @@
   O.data.exCsv = { file: "binance-deposit-addresses.csv", lines: 45, accepted: 41, rejected: [{ line: 7, reason: "format" }, { line: 19, reason: "duplicate" }, { line: 33, reason: "unknownWallet" }, { line: 36, reason: "shared" }] };
   O.data.exSharedWith = "Farm 007 · EVM";
   O.data.exPull = { done: 31, total: 64, found: 22 };
-  O.data.exWithdraw = { asset: "USDC", network: "Arbitrum One", amount: "500", feeCents: 100, available: 3619.99 };
+  O.data.exWithdraw = { asset: "USDC", network: "Arbitrum One", amount: "500", feeCents: 100, available: 3619.99, toAddr: "0x7a3e5c19d8b402f6a1e7c93d05bf2e84a6d1f21c" };
   O.data.exCounts = { sub: 6, without: 5, wallets: 14 };
 
   /* projects (module 5). List progress = profiles that finished every task / profiles in the project, matching the dashboard tile.

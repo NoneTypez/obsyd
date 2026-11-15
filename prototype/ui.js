@@ -65,5 +65,14 @@
       btn({ kind: "ghost", iconOnly: true, icon: "x", aria: O.t("common.button.close"), close: true }) + "</div>";
   }
 
-  O.ui = { esc: esc, ic: ic, btn: btn, field: field, check: check, pill: pill, meter: meter, run: run, dialog: dialog, toast: toast };
+  /* summary of what is about to happen, shown inside a confirmation: rows are [label, html, "addr"?]; "addr" shows the full address in mono */
+  function sumbox(rows, note) {
+    return '<dl class="sumbox">' + rows.map(function (r) { return '<div class="sumbox__row' + (r[2] === "addr" ? " sumbox__row--addr" : "") + '"><dt>' + r[0] + "</dt><dd>" + r[1] + "</dd></div>"; }).join("") + "</dl>" +
+      (note ? '<p class="sumbox__note">' + ic("alert", "icon--sm") + "<span>" + note + "</span></p>" : "");
+  }
+
+  /* a bar that runs down while a secret is shown (transform only; stays full under reduced motion and freeze) */
+  function drain(seconds) { return '<div class="drain" role="presentation" style="--drain: ' + seconds + 's"></div>'; }
+
+  O.ui = { drain: drain, esc: esc, ic: ic, btn: btn, field: field, check: check, pill: pill, meter: meter, run: run, dialog: dialog, toast: toast, sumbox: sumbox };
 })();

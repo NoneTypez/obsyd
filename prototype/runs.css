@@ -39,6 +39,8 @@
 .rn__cnt { color: var(--text-secondary); }
 .rn__cnt strong { color: var(--text-primary); margin-left: var(--space-1); }
 .rn__cnt--end { margin-left: auto; }
+.rn__cnt--bad strong { color: var(--negative); }
+.rn__lim--full .meter__fill { background: var(--caution); }
 .rn__limits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8); }
 .rn__lim { display: grid; gap: var(--space-2); }
 .rn__cols { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) var(--popover-width); gap: var(--space-6); }

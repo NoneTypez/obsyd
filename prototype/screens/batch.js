@@ -59,7 +59,8 @@
   };
   O.overlays["batch-confirm"] = function () {
     var word = t("wl.batch.confirm.value");
-    return u.dialog({ icon: "send", title: t("wl.batch.confirm.title"), body: t("wl.batch.confirm.body"), content: '<div class="field"><label class="field__label" for="bc-input">' + t("wl.batch.confirm.prompt") + '</label><input class="input input--mono" id="bc-input" data-typed="' + esc(word) + '" data-gates="bc-go" autocomplete="off"></div>',
+    var sum = u.sumbox([[t("wl.batch.stat.total"), esc(money(totalCents))], [t("wl.batch.stat.gas"), esc(money(gasCents))], [t("wl.batch.limit.max"), esc(f.usd(B.limits.maxCents))]], t("wl.batch.confirm.fail", { ok: 11, total: 12 }));
+    return u.dialog({ icon: "send", title: t("wl.batch.confirm.title"), body: t("wl.batch.confirm.body"), content: sum + '<div class="field"><label class="field__label" for="bc-input">' + t("wl.batch.confirm.prompt") + '</label><input class="input input--mono" id="bc-input" data-typed="' + esc(word) + '" data-gates="bc-go" autocomplete="off"></div>',
       footer: u.btn({ kind: "ghost", text: t("common.button.cancel"), close: true }) + u.btn({ id: "bc-go", kind: "primary", text: t("wl.batch.confirm.action"), disabled: true, go: "screen=batch&state=queue-running" }) });
   };
 })();

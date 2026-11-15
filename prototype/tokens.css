@@ -42,11 +42,18 @@
   --positive-soft: rgba(111, 191, 148, 0.14);
   --negative: #e08078;
   --negative-soft: rgba(224, 128, 120, 0.14);
+  --caution-wash: rgba(217, 173, 94, 0.07);
+  --positive-wash: rgba(111, 191, 148, 0.07);
+  --negative-wash: rgba(224, 128, 120, 0.07);
   --positive-line: rgba(111, 191, 148, 0.42);
   --negative-line: rgba(224, 128, 120, 0.42);
 
+  /* meter fill: graded grey, so blue stays for actions (the amber end-stop marks the limit) */
+  --meter-fill-start: #5d6674;
+  --meter-fill-end: #9aa4b2;
+
   /* chart */
-  --chart-line: #a9c2f2;
+  --chart-line: #b4bcc8;
   --chart-grid: #343a42;
 
   /* type */

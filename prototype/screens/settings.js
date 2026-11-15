@@ -151,7 +151,7 @@
   };
   O.overlays["st-apikey-shown"] = function (c) {
     var n = findIn(D.networkSettings.normal, c.target || "ethereum");
-    return dlg({ icon: "lock", title: t("st.key.reveal.title"), body: t("st.key.shown.body", { service: n.service, name: n.name, s: 20 }), content: '<div class="keybox mono">' + esc(D.networkSettings.revealSample) + "</div>", footer: u.btn({ icon: "copy", text: t("common.button.copy") }) + u.btn({ kind: "primary", text: t("common.button.close"), close: true }) });
+    return dlg({ icon: "lock", title: t("st.key.reveal.title"), body: t("st.key.shown.body", { service: n.service, name: n.name, s: 20 }), content: u.drain(20) + '<div class="keybox mono">' + esc(D.networkSettings.revealSample) + "</div>", footer: u.btn({ kind: "ghost", text: t("common.button.close"), close: true }) + u.btn({ kind: "primary", icon: "copy", text: t("common.button.copy") }) });
   };
   function netEdit(c, result) {
     var n = findIn(D.networkSettings.normal, c.target || "ethereum");
