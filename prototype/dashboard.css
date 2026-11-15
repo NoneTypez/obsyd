@@ -57,7 +57,7 @@
 [data-edit] .widget { cursor: default; }
 [data-edit] .widget__tools { display: inline-flex; }
 [data-edit] .widget__resize { display: grid; }
-[data-edit] .widget__body, [data-edit] .widget__foot { opacity: 0.55; pointer-events: none; }
+[data-edit] .widget__body, [data-edit] .widget__foot { opacity: 0.85; pointer-events: none; }
 [data-edit] [data-grip] { cursor: grab; touch-action: none; }
 .widget.is-dragging { z-index: var(--z-popover); box-shadow: var(--shadow-modal); transition: none; }
 .widget.is-dragging [data-grip] { cursor: grabbing; }

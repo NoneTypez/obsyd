@@ -87,11 +87,37 @@
       if (c.freeze) { open(el); } else { requestAnimationFrame(function () { requestAnimationFrame(function () { open(el); }); }); }
     });
     (O.afterRender || []).forEach(function (fn) { fn(c); });
-    if (ov && !c.freeze) { var f = document.querySelector("#overlay-root input, #overlay-root button:not([disabled])"); if (f) { f.focus(); } }
+    /* a truncated text always has its full text as a title */
+    document.querySelectorAll("#app .ellipsis, #app .evt__msg").forEach(function (el) {
+      if (!el.hasAttribute("title") && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1)) { el.setAttribute("title", el.textContent.trim()); }
+    });
+    if (c.state === "loading") {
+      var body = document.querySelector("#app .page__body");
+      if (body) { body.setAttribute("aria-busy", "true"); body.insertAdjacentHTML("afterbegin", '<span class="sr-only" role="status">' + t("common.loading") + "</span>"); }
+    }
+    /* focus: a modal takes focus (not a disabled field, not a toast); closing returns it to the opener; a re-render keeps it on the same control */
+    if (ov && !c.freeze && !document.querySelector("#overlay-root .toasts")) { var f = document.querySelector("#overlay-root input:not([disabled]), #overlay-root button:not([disabled])"); if (f) { f.focus(); } }
+    else if (!ov && !c.freeze) {
+      var back = (hadOverlay && openerKey) || (focusKey && document.activeElement === document.body ? focusKey : "");
+      var again = back ? document.querySelector(back) : null;
+      if (again) { again.focus(); }
+    }
+    hadOverlay = !!ov; focusKey = null;
+  }
+  /* selector of the control that was just used, to find it again after a re-render */
+  var focusKey = null, openerKey = null, hadOverlay = false;
+  function keyOf(el) {
+    var q = function (a) { return "[" + a + '="' + String(el.getAttribute(a)).replace(/"/g, '\\"') + '"]'; };
+    if (el.hasAttribute("data-param")) { return q("data-param"); }
+    if (el.hasAttribute("data-overlay")) { return q("data-overlay") + (el.hasAttribute("data-target") ? q("data-target") : ""); }
+    if (el.hasAttribute("data-go")) { return q("data-go"); }
+    return el.id ? "#" + el.id : "";
   }
 
   document.addEventListener("click", function (e) {
     var el = e.target;
+    var used = el.closest("[data-param],[data-overlay],[data-go]");
+    if (used && !used.closest("#overlay-root")) { focusKey = keyOf(used); if (used.hasAttribute("data-overlay")) { openerKey = focusKey; } }
     var lang = el.closest("[data-lang]");
     if (lang) { setParam("lang", lang.getAttribute("data-lang")); return; }
     var pr = el.closest("[data-param]");
@@ -115,7 +141,29 @@
     }
     if (ctx().overlay && !el.closest(".menu, .popover, .tooltip, .dialog, .toasts, .drawer")) { setParam("overlay", null); }
   });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && ctx().overlay) { setParam("overlay", null); } });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && ctx().overlay) { setParam("overlay", null); return; }
+    var el = document.activeElement;
+    /* focus stays inside an open modal */
+    if (e.key === "Tab") {
+      var modal = document.querySelector("#overlay-root .overlay[aria-modal=\"true\"]");
+      if (modal) {
+        var list = [].filter.call(modal.querySelectorAll("button, input, select, textarea, a[href], [tabindex]"), function (n) { return !n.disabled && n.tabIndex >= 0 && n.offsetParent !== null; });
+        if (list.length) {
+          var first = list[0], last = list[list.length - 1], inside = modal.contains(el);
+          if (e.shiftKey && (!inside || el === first)) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && (!inside || el === last)) { e.preventDefault(); first.focus(); }
+        }
+      }
+      return;
+    }
+    /* arrow keys inside menus and tab lists */
+    var group = el && el.closest && el.closest('[role="menu"], [role="tablist"]');
+    if (group && ["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight", "Home", "End"].indexOf(e.key) >= 0) {
+      var menu = group.getAttribute("role") === "menu", items = [].slice.call(group.querySelectorAll(menu ? '[role="menuitem"]' : '[role="tab"]')).filter(function (n) { return !n.disabled; });
+      var i = items.indexOf(el), next = e.key === "Home" ? 0 : (e.key === "End" ? items.length - 1 : (e.key === (menu ? "ArrowDown" : "ArrowRight") ? i + 1 : (e.key === (menu ? "ArrowUp" : "ArrowLeft") ? i - 1 : -2)));
+      if (next !== -2 && i >= 0) { e.preventDefault(); items[(next + items.length) % items.length].focus(); }
+    }
+  });
   document.addEventListener("input", function (e) {
     var el = e.target, typed = el.getAttribute && el.getAttribute("data-typed"), gate = el.getAttribute && el.getAttribute("data-gates");
     if (typed !== null && gate) { var b = document.getElementById(gate); if (b) { b.disabled = el.value !== typed; } }

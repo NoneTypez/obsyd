@@ -109,7 +109,7 @@
     var note = !e.run ? '<p class="muted">' + t("lg.ev.system") + "</p>" : (!e.item ? '<p class="muted">' + t("lg.ev.noItem") + "</p>" : "");
     var open = e.run ? '<div class="row-actions">' + u.btn({ icon: "runs", text: t("lg.ev.open"), go: "screen=run&state=" + cardOf(e.run) }) + "</div>" : "";
     return '<div class="overlay overlay--drawer" data-opening role="dialog" aria-modal="true" aria-label="' + esc(t("lg.ev.title")) + '"><div class="overlay__scrim" data-close></div><aside class="drawer drawer--wide"><header class="drawer__head"><div class="lg__dhead"><h2 class="dialog__title">' + t("lg.ev.title") + "</h2></div>" +
-      u.btn({ kind: "ghost", iconOnly: true, icon: "x", aria: t("common.button.close"), close: true }) + '</header><div class="drawer__body">' + fields + '<div class="lg__msgbox"><h3 class="sec__title">' + t("lg.ev.message") + '</h3><p class="lg__msg">' + esc(msg) + "</p></div>" + note + open + "</div></aside></div>";
+      u.btn({ kind: "ghost", iconOnly: true, icon: "x", aria: t("common.button.close"), close: true }) + '</header><div class="drawer__body">' + fields + '<div class="lg__msgbox"><h2 class="sec__title">' + t("lg.ev.message") + '</h2><p class="lg__msg">' + esc(msg) + "</p></div>" + note + open + "</div></aside></div>";
   }
   O.overlays["log-event"] = drawer;
 

@@ -40,9 +40,9 @@
 .st__grouprow td { height: auto; padding: var(--space-4) 0 var(--space-2); }
 .st__grouprow .sec__title { margin-right: var(--space-2); }
 .st__tbl .row-actions { justify-content: flex-end; }
-.stc-net { width: 20%; }
-.stc-rpc { width: 32%; }
-.stc-key { width: 18%; }
+.stc-net { width: 17%; }
+.stc-rpc { width: 28%; }
+.stc-key { width: 25%; }
 .stc-stat { width: 18%; }
 .stc-act { width: calc(var(--control-height) * 2 + var(--space-4)); }
 .stc-src { width: 24%; }

@@ -32,7 +32,7 @@
   }
 
   function check(o) {
-    return '<label class="check"><input type="checkbox" id="' + o.id + '"' + (o.checked ? " checked" : "") + (o.gates ? ' data-gates="' + o.gates + '"' : "") + (o.aria ? ' aria-label="' + esc(o.aria) + '"' : "") + (o.attrs ? " " + o.attrs : "") + '><span class="check__box">' + ic("check") + "</span>" + (o.label ? "<span>" + esc(o.label) + "</span>" : "") + "</label>";
+    return '<label class="check' + (o.label ? "" : " check--bare") + '"><input type="checkbox" id="' + o.id + '"' + (o.checked ? " checked" : "") + (o.gates ? ' data-gates="' + o.gates + '"' : "") + (o.aria ? ' aria-label="' + esc(o.aria) + '"' : "") + (o.attrs ? " " + o.attrs : "") + '><span class="check__box">' + ic("check") + "</span>" + (o.label ? "<span>" + esc(o.label) + "</span>" : "") + "</label>";
   }
 
   function pill(kind, text, icon) {
@@ -41,7 +41,7 @@
 
   /* meter with the limit drawn as an amber end-stop before anything runs */
   function meter(pct, withStop) {
-    return '<div class="meter" style="--fill:' + pct + '%"><div class="meter__fill"></div>' + (withStop === false ? "" : '<span class="meter__stop"></span>') + "</div>";
+    return '<div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.min(Math.round(pct), 100) + '" aria-label="' + esc(O.t("common.progress")) + '" style="--fill:' + pct + '%"><div class="meter__fill"></div>' + (withStop === false ? "" : '<span class="meter__stop"></span>') + "</div>";
   }
 
   function run(r) {

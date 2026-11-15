@@ -37,7 +37,7 @@
   }
   O.screens.profiles = function (c) {
     var st = c.state, F = filtered(c), list = F.list, sel = st === "selected" ? 3 : 0;
-    var groups = '<aside class="card pr__groups"><div class="pr__ghead"><h2 class="card__title">' + t("pr.groups.title") + "</h2>" + u.btn({ kind: "ghost", size: "sm", iconOnly: true, icon: "plus", aria: t("pr.action.newGroup"), overlay: "group-new" }) + "</div><nav class=\"grp-list\">" +
+    var groups = '<aside class="card pr__groups"><div class="pr__ghead"><h2 class="card__title">' + t("pr.groups.title") + "</h2>" + u.btn({ kind: "ghost", size: "sm", iconOnly: true, icon: "plus", aria: t("pr.action.newGroup"), overlay: "group-new" }) + "</div><nav class=\"grp-list\" aria-label=\"" + t("pr.groups.title") + "\">" +
       [["all", t("pr.groups.all"), st === "empty" ? 0 : 52]].concat(D.groups.map(function (g) { return [g.id, g.name, st === "empty" ? 0 : g.count]; })).concat([["none", t("pr.groups.none"), st === "empty" ? 0 : D.noGroupCount]]).map(function (g) {
         var cur = F.group === g[0];
         return '<div class="grp' + (cur ? " is-current" : "") + '"><button type="button" class="grp__btn" data-param="group=' + g[0] + '"' + (cur ? ' aria-current="true"' : "") + '><span class="ellipsis">' + esc(g[1]) + '</span><span class="muted">' + f.number(g[2]) + "</span></button>" +
@@ -52,7 +52,7 @@
       body = '<table class="tbl tbl--rows"><thead><tr><th class="col-check">' + u.check({ id: "sel-all", aria: t("pr.col.selectAll"), attrs: "data-select-all", checked: false }) + "</th><th>" + t("pr.col.profile") + '</th><th class="col-group">' + t("pr.col.group") + "</th><th>" + t("pr.col.wallets") + "</th><th>" + t("pr.col.proxy") + '</th><th class="col-tasks">' + t("pr.col.progress") + '</th><th class="right">' + t("pr.col.value") + '</th><th class="col-menu"></th></tr></thead><tbody>' +
         list.map(function (p, i) { return row(p, i < sel); }).join("") + "</tbody></table>";
     }
-    var bar = '<div class="selbar"' + (sel ? " data-open" : "") + ' role="toolbar"><span class="selbar__count">' + esc(t("pr.selected", { count: sel || 0 })) + '</span><span class="selbar__sp"></span>' +
+    var bar = '<div class="selbar"' + (sel ? " data-open" : "") + ' role="toolbar" aria-label="' + esc(t("common.selection")) + '"><span class="selbar__count">' + esc(t("pr.selected", { count: sel || 0 })) + '</span><span class="selbar__sp"></span>' +
       u.btn({ icon: "folder", text: t("pr.bar.move"), overlay: "move" }) + u.btn({ icon: "runs", text: t("pr.bar.run"), go: "screen=run-new&step=project" }) + u.btn({ icon: "download", text: t("pr.bar.export") }) +
       u.btn({ kind: "danger", icon: "trash", text: t("pr.bar.delete"), overlay: "delete-many" }) + u.btn({ kind: "ghost", iconOnly: true, icon: "x", aria: t("pr.bar.clear") }) + "</div>";
     var main = '<section class="card pr__main"><div class="pr__toolbar"><div class="input-wrap pr__search">' + u.ic("search", "icon--sm") + '<input class="input input--search" type="search" placeholder="' + esc(t("pr.search")) + '" aria-label="' + esc(t("pr.search")) + '"></div></div><div class="card__scroll pr__table">' + body + "</div>" + bar + "</section>";
@@ -86,7 +86,7 @@
       var proxy = empty ? '<div class="empty">' + u.ic("globe") + '<p class="empty__title">' + t("pr.px.none.title") + '</p><p class="muted">' + t("pr.px.none.text") + "</p>" + u.btn({ kind: "primary", text: t("pr.px.choose"), overlay: "proxy-pick" }) + "</div>"
         : '<dl class="kv"><div><dt>' + t("pr.px.scheme") + "</dt><dd>" + esc(px.scheme) + "</dd></div><div><dt>" + t("pr.px.host") + '</dt><dd class="mono">' + esc(px.host) + ":" + px.port + "</dd></div><div><dt>" + t("pr.px.login") + '</dt><dd class="mono">' + esc(px.login) + "</dd></div><div><dt>" + t("pr.px.password") + '</dt><dd class="mono">••••••••</dd></div></dl><div class="row-actions">' + status("ok") + '<span class="muted">' + esc(t("pr.px.reply", { ms: px.ms })) + "</span>" + '<span class="selbar__sp"></span>' + u.btn({ icon: "refresh", text: t("pr.px.check") }) + u.btn({ text: t("pr.px.change"), overlay: "proxy-pick" }) + "</div>";
       var browser = empty ? '<p class="muted">' + t("pr.br.none") + "</p>" : '<dl class="kv"><div><dt>' + t("pr.br.state") + "</dt><dd>" + u.pill("done", t("pr.br.active"), "check") + "</dd></div><div><dt>" + t("pr.br.size") + "</dt><dd>" + esc(t("pr.br.size.value", { mb: br.sizeMb })) + "</dd></div><div><dt>" + t("pr.br.used") + "</dt><dd>" + esc(f.time(br.lastUsed)) + "</dd></div></dl>";
-      return '<div class="split"><section><h3 class="sec__title">' + t("pr.px.title") + "</h3>" + proxy + '</section><section><h3 class="sec__title">' + t("pr.br.title") + "</h3>" + browser + '<div class="banner">' + u.ic("alert") + '<p class="banner__text">' + t("pr.br.warning") + "</p></div></section></div>";
+      return '<div class="split"><section><h2 class="sec__title">' + t("pr.px.title") + "</h2>" + proxy + '</section><section><h2 class="sec__title">' + t("pr.br.title") + "</h2>" + browser + '<div class="banner">' + u.ic("alert") + '<p class="banner__text">' + t("pr.br.warning") + "</p></div></section></div>";
     }
     if (tab === "projects") {
       if (empty) { return '<div class="empty empty--page">' + u.ic("projects") + '<p class="muted">' + t("pr.proj.empty") + "</p></div>"; }

@@ -192,7 +192,7 @@
 .btn:active::before { background: var(--overlay-press); opacity: 1; }
 .btn--primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: var(--weight-bold); }
 .btn--ghost { background: transparent; border-color: transparent; color: var(--text-secondary); }
-.btn--danger { background: var(--negative-soft); border-color: var(--negative); color: var(--negative); }
+.btn--danger { background: var(--negative-soft); border-color: var(--negative); color: var(--negative-text); }
 .btn--lg { height: var(--control-height-lg); padding: 0 var(--space-5); }
 .btn--block { width: 100%; }
 .btn--icon { width: var(--control-height); padding: 0; }
@@ -235,7 +235,8 @@
 .input-wrap .input { padding-right: calc(var(--control-height) + var(--space-2)); }
 .input-wrap .btn--icon { position: absolute; top: 50%; right: var(--space-1); transform: translateY(-50%); }
 .select { display: flex; align-items: center; justify-content: space-between; text-align: left; cursor: pointer; }
-.check { display: flex; align-items: flex-start; gap: var(--space-3); cursor: pointer; }
+.check { display: flex; align-items: flex-start; gap: var(--space-3); padding-block: calc((var(--target-min) - var(--icon-size)) / 2); cursor: pointer; }
+.check--bare { padding-inline: calc((var(--target-min) - var(--icon-size)) / 2); }
 .check input { position: absolute; opacity: 0; }
 .check__box {
   display: grid;
@@ -277,12 +278,13 @@
 .pill .icon { width: var(--icon-size-sm); height: var(--icon-size-sm); margin-left: calc(var(--space-1) * -0.5); }
 .pill--run { background: var(--surface-raised); color: var(--text-primary); }
 .pill--done { background: var(--positive-soft); color: var(--positive); }
-.pill--failed { background: var(--negative-soft); color: var(--negative); }
+.pill--failed { background: var(--negative-soft); color: var(--negative-text); }
 .pill--stopped { background: var(--caution-soft); color: var(--caution); }
 
 .drain { height: var(--meter-height); border-radius: var(--radius-pill); background: var(--surface-sunken); overflow: hidden; }
 .drain::after { content: ""; display: block; height: 100%; background: var(--caution); transform-origin: left center; animation: drain var(--drain) linear forwards; }
 @keyframes drain { to { transform: scaleX(0); } }
+.kv dd.mono { overflow-wrap: anywhere; }
 .sumbox { display: grid; gap: var(--space-2); margin: 0; padding: var(--space-3) var(--space-4); background: var(--surface-sunken); border-radius: var(--radius-md); }
 .sumbox__row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); font-size: var(--text-sm); }
 .sumbox__row dt { flex: none; color: var(--text-secondary); }
