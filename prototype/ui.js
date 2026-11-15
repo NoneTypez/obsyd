@@ -74,5 +74,27 @@
   /* a bar that runs down while a secret is shown (transform only; stays full under reduced motion and freeze) */
   function drain(seconds) { return '<div class="drain" role="presentation" style="--drain: ' + seconds + 's"></div>'; }
 
-  O.ui = { drain: drain, esc: esc, ic: ic, btn: btn, field: field, check: check, pill: pill, meter: meter, run: run, dialog: dialog, toast: toast, sumbox: sumbox };
+  /* sortable table headers. spec = { def: { key, dir }, text: [keys sorted as text], cols: { key: row => number | string } }.
+     The URL says which column (by) and which way (sort); an unknown or missing column falls back to the default. Stable, numbers as numbers. */
+  function sorter(c, spec) {
+    var known = c.by && spec.cols[c.by], key = known ? c.by : spec.def.key, dir = known ? (c.sort === "asc" ? "asc" : "desc") : spec.def.dir;
+    var isText = function (k) { return spec.text && spec.text.indexOf(k) >= 0; };
+    return {
+      key: key, dir: dir,
+      rows: function (list) {
+        if (!key) { return list.slice(); }
+        var get = spec.cols[key], sign = dir === "asc" ? 1 : -1, text = isText(key);
+        return list.map(function (r, i) { return { r: r, i: i, v: get(r) }; }).sort(function (x, y) {
+          var d = text ? String(x.v).localeCompare(String(y.v), O.lang, { numeric: true, sensitivity: "base" }) : x.v - y.v;
+          return d ? d * sign : x.i - y.i;
+        }).map(function (x) { return x.r; });
+      },
+      th: function (k, label, cls) {
+        var on = key === k, next = on ? (dir === "asc" ? "desc" : "asc") : (isText(k) ? "asc" : "desc");
+        return "<th" + (cls ? ' class="' + cls + '"' : "") + ' aria-sort="' + (on ? (dir === "asc" ? "ascending" : "descending") : "none") + '"><button type="button" class="sortbtn" id="sort-' + k + '" data-keep data-param="by=' + k + "&sort=" + next + '"' + (on ? ' data-dir="' + dir + '"' : "") + ">" + label + ic("chevron-down", "icon--sm") + "</button></th>";
+      }
+    };
+  }
+
+  O.ui = { sorter: sorter, drain: drain, esc: esc, ic: ic, btn: btn, field: field, check: check, pill: pill, meter: meter, run: run, dialog: dialog, toast: toast, sumbox: sumbox };
 })();

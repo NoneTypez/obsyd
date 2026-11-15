@@ -31,6 +31,7 @@
   --accent-wash-faint: rgba(126, 163, 234, 0.03);
   --accent-soft: rgba(126, 163, 234, 0.12);
   --accent-deep: #4f73c4;
+  --wash-bleed: linear-gradient(90deg, var(--accent-wash), var(--accent-wash-faint) 85%);
   --focus-ring: #a9c2f2;
   --overlay-hover: rgba(255, 255, 255, 0.06);
   --overlay-press: rgba(0, 0, 0, 0.14);

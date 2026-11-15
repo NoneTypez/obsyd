@@ -23,13 +23,14 @@
   }
   O.screens.projects = function (c) {
     var st = c.state, src = D.projectsList[st === "many" ? "many" : (st === "long" ? "long" : "normal")], filter = STATUSES.indexOf(c.group) >= 0 ? c.group : "all";
-    var list = filter === "all" ? src : src.filter(function (p) { return p.status === filter; }), body;
+    var S = u.sorter(c, { def: { key: "upd", dir: "desc" }, text: ["name"], cols: { name: function (p) { return p.name; }, progress: function (p) { return p.total ? p.done / p.total : -1; }, tasks: function (p) { return p.tasks; }, upd: function (p) { return Date.parse(p.upd); } } });
+    var list = S.rows(filter === "all" ? src : src.filter(function (p) { return p.status === filter; })), body;
     if (st === "loading") { body = skel(8); }
     else if (st === "error") { body = errorBox("pj.error.title", "pj.error.text"); }
     else if (st === "empty") { body = emptyBox("projects", "pj.empty.title", "pj.empty.text", u.btn({ kind: "primary", icon: "plus", text: t("pj.new"), overlay: "project-new" })); }
     else if (!list.length) { body = '<div class="empty empty--page">' + u.ic("projects") + '<p class="muted">' + t("pj.empty.filter") + "</p></div>"; }
     else {
-      body = '<table class="tbl tbl--rows"><thead><tr><th>' + t("pj.col.project") + "</th><th>" + t("pj.col.networks") + "</th><th>" + t("pj.col.status") + "</th><th>" + t("pj.col.progress") + "</th><th>" + t("pj.col.tasks") + '</th><th class="col-upd">' + t("pj.col.updated") + '</th><th class="col-menu"></th></tr></thead><tbody>' + list.map(listRow).join("") + "</tbody></table>";
+      body = '<table class="tbl tbl--rows"><thead><tr>' + S.th("name", t("pj.col.project")) + "<th>" + t("pj.col.networks") + "</th><th>" + t("pj.col.status") + "</th>" + S.th("progress", t("pj.col.progress")) + S.th("tasks", t("pj.col.tasks")) + S.th("upd", t("pj.col.updated"), "col-upd") + '<th class="col-menu"></th></tr></thead><tbody>' + list.map(listRow).join("") + "</tbody></table>";
     }
     var toolbar = '<div class="pr__toolbar">' + search("pj.search") + '<div class="seg" role="group" aria-label="' + esc(t("pj.filter.label")) + '">' + STATUSES.map(function (s) {
       return '<button type="button" class="seg__btn" data-param="group=' + s + '"' + (filter === s ? ' aria-pressed="true"' : "") + ">" + (s === "all" ? t("pj.filter.all") : (s === "ended" ? t("pj.status.ended") : t("dash.status." + s))) + "</button>";

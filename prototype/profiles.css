@@ -4,7 +4,7 @@
 .pr__ghead { display: flex; align-items: center; justify-content: space-between; }
 .grp-list { display: grid; gap: var(--space-1); overflow: auto; }
 .grp { position: relative; display: flex; align-items: center; border-radius: var(--radius-md); }
-.grp.is-current { background: linear-gradient(90deg, var(--accent-wash), var(--accent-wash-faint) 85%); }
+.grp.is-current { background: var(--wash-bleed); }
 .grp__btn { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-width: 0; height: var(--control-height); padding: 0 var(--space-3); border-radius: var(--radius-md); color: var(--text-secondary); text-align: left; font-weight: var(--weight-medium); }
 .grp.is-current .grp__btn { color: var(--text-primary); }
 .grp .btn { margin-right: var(--space-1); }
@@ -16,7 +16,17 @@
 .pr__table { flex: 1; padding: 0 var(--space-5) var(--space-4); }
 .tbl--rows th { padding: var(--space-3) var(--space-3) var(--space-2) 0; }
 .tbl--rows td { vertical-align: middle; padding: var(--space-2) var(--space-3) var(--space-2) 0; height: calc(var(--control-height) + var(--space-3)); }
-.tbl--rows tbody tr:hover td { background: var(--accent-wash-faint); }
+/* ink means selected or actionable: a hovered row is a neutral lift, a checked row bleeds ink from its checkbox */
+.tbl--rows tbody tr:hover td { background: var(--overlay-hover); }
+.tbl--rows tbody tr:has(.col-check input:checked) { background: var(--wash-bleed); }
+/* sortable header: the chevron holds its space, shows on hover and focus, stays on for the active column; ascending turns it over */
+.sortbtn { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--target-min); color: inherit; font: inherit; white-space: nowrap; }
+th.right .sortbtn { flex-direction: row-reverse; }
+.sortbtn:hover, th[aria-sort="ascending"] .sortbtn, th[aria-sort="descending"] .sortbtn { color: var(--text-primary); }
+.sortbtn .icon { opacity: 0; transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
+.sortbtn:hover .icon, .sortbtn:focus-visible .icon { opacity: 0.6; }
+th[aria-sort="ascending"] .sortbtn .icon, th[aria-sort="descending"] .sortbtn .icon { opacity: 1; }
+th[aria-sort="ascending"] .sortbtn .icon { transform: rotate(180deg); }
 .col-check { width: var(--space-10); }
 .col-menu { width: var(--control-height); }
 .rowlink { display: flex; align-items: center; min-height: var(--target-min); min-width: 0; max-width: 100%; color: var(--text-primary); font-weight: var(--weight-medium); text-align: left; }
@@ -49,7 +59,7 @@
 .tabs { display: inline-flex; gap: var(--space-1); }
 .tabs__tab { height: var(--control-height); padding: 0 var(--space-4); border-radius: var(--radius-md); color: var(--text-secondary); font-weight: var(--weight-medium); }
 .tabs__tab:hover { color: var(--text-primary); }
-.tabs__tab[aria-selected="true"] { color: var(--text-primary); background: linear-gradient(90deg, var(--accent-wash), var(--accent-wash-faint) 85%); }
+.tabs__tab[aria-selected="true"] { color: var(--text-primary); background: var(--wash-bleed); }
 .is-missing td { color: var(--text-secondary); }
 .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-10); }
 .split > section { display: grid; gap: var(--space-4); align-content: start; }
