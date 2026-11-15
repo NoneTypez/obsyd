@@ -55,7 +55,7 @@
   /* ---------- ST-03: data sources ---------- */
   function srcRow(s, kind, off) {
     var down = s.status === "down", none = s.status === "off";
-    var label = none ? t("st.status.off") : (off ? t("st.status.nonet") : null);
+    var label = none ? t("st.status.unchecked") : (off ? t("st.status.nonet") : null);
     var st = off ? "unchecked" : (none ? "unchecked" : s.status);
     var reason = !off && down ? '<span class="muted ellipsis">' + esc(t("st.src.reason." + s.reason)) + "</span>" : "";
     var last = off ? D.sources.lastOkOffline : (down ? D.sources.lastOk : D.now);

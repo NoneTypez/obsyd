@@ -93,7 +93,7 @@
     /* data sources for the connectivity popover: proper names, not UI text */
     sources: {
       networks: ["Ethereum", "Bitcoin", "Solana", "Cosmos Hub", "TON", "Sui"],
-      exchanges: ["Binance", "Bybit", "KuCoin", "Gate", "MEXC", "OKX", "BingX", "HTX"],
+      exchanges: ["Binance", "Bybit", "KuCoin", "Gate", "MEXC", "OKX"], /* connected exchanges only; BingX and HTX are not connected and are not counted */
       downPartial: ["Sui", "OKX"],
       lastOk: "2026-11-13T21:31:00Z",
       lastOkOffline: "2026-11-13T20:58:00Z"
