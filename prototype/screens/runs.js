@@ -66,7 +66,7 @@
   };
   O.overlays["run-menu"] = function (c) {
     var h = D.runList.normal.filter(function (x) { return x.id === (c.target || "h1"); })[0] || D.runList.normal[0];
-    return menu("rnrow-" + h.id, [["rn.menu.open", "runs", "screen=run&state=" + CARD[h.status]], ["rn.menu.log", "log", "screen=log"], ["rn.menu.again", "plus", "screen=run-new&step=limits"]]);
+    return menu("rnrow-" + h.id, [["rn.menu.open", "runs", "screen=run&state=" + CARD[h.status]], ["rn.menu.log", "log", "screen=log&run=" + h.id], ["rn.menu.again", "plus", "screen=run-new&step=limits"]]);
   };
   O.overlays["run-toasts"] = function () {
     return '<div class="toasts">' + u.toast("success", t("rn.toast.done.title"), t("rn.toast.done.text"), "check") + u.toast("error", t("rn.toast.failed.title"), t("rn.toast.failed.text"), "alert") + "</div>";
@@ -170,7 +170,7 @@
     return "";
   }
   function runActions(st, d) {
-    var log = u.btn({ kind: "ghost", icon: "log", text: t("rn.btn.log"), go: "screen=log" }), again = "screen=run-new&step=limits&target=nebula";
+    var log = u.btn({ kind: "ghost", icon: "log", text: t("rn.btn.log"), go: "screen=log&run=" + d.id }), again = "screen=run-new&step=limits&target=nebula";
     if (st === "running") { return u.btn({ icon: "pause", text: t("rn.btn.pause"), go: "screen=run&state=paused" }) + u.btn({ kind: "ghost", icon: "refresh", text: t("rn.btn.retry"), overlay: "run-retry" }) + u.btn({ kind: "danger", icon: "stop", text: t("rn.btn.stop"), overlay: "run-stop" }); }
     if (st === "paused") { return u.btn({ kind: "primary", icon: "arrow-right", text: t("rn.btn.resume"), go: "screen=run&state=running" }) + u.btn({ kind: "ghost", icon: "refresh", text: t("rn.btn.retry"), overlay: "run-retry" }) + u.btn({ kind: "danger", icon: "stop", text: t("rn.btn.stop"), overlay: "run-stop" }); }
     if (st === "done") { return log + u.btn({ kind: "primary", icon: "plus", text: t("rn.btn.new"), go: "screen=run-new&step=project" }); }

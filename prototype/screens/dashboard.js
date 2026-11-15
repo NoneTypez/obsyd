@@ -2,6 +2,12 @@
 (function () {
   var O = window.OBSYD, u = O.ui, D = O.data, f = O.format, t = function (k, v) { return O.t(k, v); };
   var esc = u.esc;
+  /* text of a log tile event; the journal (screens/log.js) uses the same function, so both show the same line */
+  O.tileText = function (key, runLabel, vars) {
+    var v = Object.assign({ run: runLabel || "" }, vars);
+    if (v.err) { v.err = t("rn.err." + v.err); }
+    return t("dash.log.evt." + key, v);
+  };
 
   /* ---------- widget specs: sizes are presets [name, w, h]; drag-resize snaps inside min/max ---------- */
   var SPEC = {
@@ -163,7 +169,7 @@
     var list = c.state === "many" ? D.log.concat(D.log, D.log, D.log) : D.log.slice(0, 6);
     return { body: list.map(function (e) {
       var icon = e.level === "info" ? "info" : "alert";
-      return '<div class="evt evt--' + e.level + '">' + u.ic(icon, "icon--sm") + '<div class="evt__main"><p class="evt__msg">' + esc(t("dash.log.evt." + e.key)) + '</p><p class="muted evt__meta">' + esc(t("dash.log.level." + e.level)) + " · " + esc(t("dash.log.src." + e.src)) + " · " + f.time(e.t) + "</p></div></div>";
+      return '<div class="evt evt--' + e.level + '">' + u.ic(icon, "icon--sm") + '<div class="evt__main"><p class="evt__msg">' + esc(O.tileText(e.key, e.runLabel, e.vars)) + '</p><p class="muted evt__meta">' + esc(t("dash.log.level." + e.level)) + " · " + esc(t("dash.log.src." + e.src)) + " · " + f.time(e.t) + "</p></div></div>";
     }).join(""), foot: link("dash.link.log", "screen=log") };
   };
 

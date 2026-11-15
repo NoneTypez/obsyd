@@ -147,11 +147,11 @@
     log: [
       { t: "2026-11-13T21:42:00Z", level: "error", src: "data", key: "rpc" },
       { t: "2026-11-13T21:31:00Z", level: "error", src: "run", key: "sign" },
-      { t: "2026-11-13T20:55:00Z", level: "warn", src: "run", key: "limit" },
-      { t: "2026-11-13T20:20:00Z", level: "info", src: "run", key: "run" },
+      { t: "2026-11-13T21:12:00Z", level: "info", src: "run", key: "run" },
+      { ref: "r2-3", src: "run", key: "retry" },
       { t: "2026-11-13T19:58:00Z", level: "info", src: "data", key: "sync" },
       { t: "2026-11-13T19:12:00Z", level: "info", src: "audit", key: "audit" },
-      { t: "2026-11-13T18:40:00Z", level: "info", src: "run", key: "run" },
+      { ref: "h1-5", src: "run", key: "limit" },
       { t: "2026-11-13T17:05:00Z", level: "warn", src: "data", key: "rpc" }
     ],
     stats: { profiles: 52, wallets: 112, networks: 6, exchanges: 6, runsDone: 31, runsFailed: 4 },
@@ -571,11 +571,24 @@
     h6: fromList("h6", "Aster Vault · form", "2026-11-11T21:15:00Z", [
       [0, "info", "run", "start", { limit: 20000, actions: 60, hours: 3 }], [9, "info", "form", "itemDone", { profile: "Farm 006" }, 1], [21, "error", "form", "failedItem", { profile: "Farm 040", err: "captcha" }, 4], [43, "error", "run", "crash", { plugin: "form" }]])
   };
-  /* tile events (D.log) become journal rows; data events have no run, audit events live on the audit tab */
-  var LG_TILE_RUN = { sign: ["r2", "Helix Lend · daily", "sign"], limit: ["h2", "Kite DEX · swap", "limit"], run: ["r1", "Nebula L2 · claim", "run"] };
-  var lgTile = O.data.log.filter(function (e) { return e.src !== "audit"; }).map(function (e, i) {
-    var r = e.src === "run" ? LG_TILE_RUN[e.key] : null;
-    return { id: "t" + i, iso: e.t, level: e.level, run: r ? r[0] : "", runLabel: r ? r[1] : "", step: r ? r[2] : "", key: e.key, vars: {}, tile: true, item: "", attempt: 0 };
+  /* dashboard tile (D.log) is built from the run data: an entry with `ref` IS a run event (time, level, run, step and values are copied from it,
+     so the tile and the journal cannot disagree); the progress entry takes its numbers from the active run list. Other tile events
+     (data sources, audit) have no run. Tile events that are not run events become journal rows; audit events live on the audit tab. */
+  var histAll = [].concat(LG_HIST.r2, LG_HIST.h1, LG_HIST.h2, LG_HIST.h6);
+  var tileRun = O.data.runList.active.filter(function (r) { return r.id === "r1"; })[0];
+  O.data.log.forEach(function (e) {
+    if (e.ref) {
+      var ev = histAll.filter(function (x) { return x.id === e.ref; })[0];
+      e.t = ev.iso; e.level = ev.level; e.run = ev.run; e.runLabel = ev.runLabel; e.step = ev.step; e.vars = ev.vars;
+    } else if (e.src === "run" && e.key === "run") {
+      e.run = tileRun.id; e.runLabel = tileRun.project + " · " + tileRun.plugin; e.step = "run"; e.vars = { done: tileRun.done, total: tileRun.total };
+    }
+  });
+  O.data.log.sort(function (a, b) { return a.t < b.t ? 1 : -1; });
+  var LG_TILE_RUN = { sign: ["r2", "Helix Lend · daily", "sign"] };
+  var lgTile = O.data.log.filter(function (e) { return e.src !== "audit" && !e.ref; }).map(function (e, i) {
+    var r = e.src === "run" ? (LG_TILE_RUN[e.key] || [e.run, e.runLabel, e.step]) : null;
+    return { id: "t" + i, iso: e.t, level: e.level, run: r ? r[0] : "", runLabel: r ? r[1] : "", step: r ? r[2] : "", key: e.key, vars: e.vars || {}, tile: true, item: "", attempt: 0 };
   });
   var lgSort = function (a) { return a.sort(function (x, y) { return x.iso < y.iso ? 1 : (x.iso > y.iso ? -1 : (x.id < y.id ? 1 : -1)); }); };
   var lgMark = function (a) { a.forEach(function (e) { e.unread = e.level === "error" && e.iso > LOG_SEEN; }); return a; };

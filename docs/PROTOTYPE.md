@@ -18,7 +18,7 @@ The prototype is the interface reference for the future implementation (Tauri 2 
 | `app.js` | URL routing, shell, overlays, event delegation |
 
 ## URL contract
-`?screen=&state=&overlay=&lang=&net=&freeze=` plus `network, period, target, tab, group, owner, step, ex, sort`. A new parameter is added in three places: `app.js` (`ctx`), `registry.js` (`urlFor`), `tools/p2/lib.mjs` (`urlFor`). For a screen with tabs or steps the registry entry name is extended in the `e.name` condition, otherwise screenshots overwrite each other.
+`?screen=&state=&overlay=&lang=&net=&freeze=` plus `network, period, target, tab, group, owner, step, ex, sort, run` (`run=<run id>` filters the log by one run). A new parameter is added in three places: `app.js` (`ctx`), `registry.js` (`urlFor`), `tools/p2/lib.mjs` (`urlFor`). For a screen with tabs or steps the registry entry name is extended in the `e.name` condition, otherwise screenshots overwrite each other.
 
 ## Code rules
 - No `px`, `#hex` or `rgb()` outside `tokens.css`; a new size means a new token.

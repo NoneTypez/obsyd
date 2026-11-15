@@ -8,7 +8,7 @@
     return {
       screen: p.get("screen") || "index", state: p.get("state") || "normal", overlay: p.get("overlay") || "",
       lang: p.get("lang") === "ru" ? "ru" : "en", net: p.get("net") || "ok", freeze: p.has("freeze"),
-      network: p.get("network") || "all", period: p.get("period") || "30d", target: p.get("target") || "", tab: p.get("tab") || "overview", group: p.get("group") || "all", owner: p.get("owner") || "all", step: p.get("step") || "config", ex: p.get("ex") || "binance", sort: p.get("sort") || "desc"
+      network: p.get("network") || "all", period: p.get("period") || "30d", target: p.get("target") || "", tab: p.get("tab") || "overview", group: p.get("group") || "all", owner: p.get("owner") || "all", step: p.get("step") || "config", ex: p.get("ex") || "binance", sort: p.get("sort") || "desc", run: p.get("run") || ""
     };
   }
   O.ctx = ctx;
@@ -123,6 +123,9 @@
   document.addEventListener("change", function (e) {
     var el = e.target, gate = el.getAttribute && el.getAttribute("data-gates");
     if (el.type === "checkbox" && gate) { var b = document.getElementById(gate); if (b) { b.disabled = !el.checked; } }
+    /* a select that filters through the URL: <select data-param-key="run"> with option values; the value "all" clears the parameter */
+    var key = el.getAttribute && el.getAttribute("data-param-key");
+    if (key) { setParam(key, el.value === "all" ? null : el.value); }
   });
   window.addEventListener("popstate", render);
 

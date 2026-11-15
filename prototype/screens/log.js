@@ -16,16 +16,28 @@
   var errorBox = function (title, text) { return '<div class="empty empty--page">' + u.ic("alert") + '<p class="empty__title">' + t(title) + '</p><p class="muted">' + t(text) + "</p>" + u.btn({ icon: "refresh", text: t("common.button.retry") }) + "</div>"; };
   var emptyBox = function (icon, title, text) { return '<div class="empty empty--page">' + u.ic(icon) + '<p class="empty__title">' + t(title) + '</p><p class="muted lg__emptytext">' + t(text) + "</p></div>"; };
   var search = function () { return '<div class="input-wrap pr__search">' + u.ic("search", "icon--sm") + '<input class="input input--search" type="search" placeholder="' + esc(t("lg.search")) + '" aria-label="' + esc(t("lg.search")) + '"></div>'; };
+  /* run filter: a real filter through the URL (`run=<id>`), the option "all" clears it */
+  var pickRun = function (label, ids, current, nameOf) {
+    return '<div class="select-wrap lg__select"><select class="input" data-param-key="run" aria-label="' + esc(label) + '"><option value="all">' + esc(t("lg.all.runs")) + "</option>" +
+      ids.map(function (id) { return '<option value="' + id + '"' + (id === current ? " selected" : "") + ">" + esc(nameOf(id)) + "</option>"; }).join("") + "</select>" + u.ic("chevron-down", "icon--sm") + "</div>";
+  };
   var pick = function (label, options) { return '<div class="select-wrap lg__select"><select class="input" aria-label="' + esc(label) + '">' + options.map(function (o) { return "<option>" + esc(o) + "</option>"; }).join("") + "</select>" + u.ic("chevron-down", "icon--sm") + "</div>"; };
 
   /* message of an event: run events use the strings of the run card, tile events use the dashboard strings (same text on both) */
   function text(e) {
-    if (e.tile) { return t("dash.log.evt." + e.key); }
+    if (e.tile) { return O.tileText(e.key, e.runLabel, e.vars); }
     var vars = Object.assign({}, e.vars);
     if (vars.err) { vars.err = t("rn.err." + vars.err); }
     ["limit", "spent"].forEach(function (k) { if (typeof vars[k] === "number") { vars[k] = money(vars[k]); } });
     return t("rn.ev." + e.key, vars);
   }
+  /* name of a run for the filter: from its events, else from the run list (a run with no events still can be opened from the runs screen) */
+  var runLabelOf = function (src) {
+    return function (id) {
+      var ev = src.filter(function (e) { return e.run === id; })[0], r = D.runList.active.concat(D.runList.normal).filter(function (x) { return x.id === id; })[0];
+      return ev ? ev.runLabel : (r ? r.project + " · " + r.plugin : id);
+    };
+  };
   var runName = function (e) { return e.run ? e.runLabel : t("lg.system"); };
 
   /* ---------- LG-01: run events ---------- */
@@ -55,18 +67,19 @@
   };
 
   O.screens.log = function (c) {
-    var tab = c.tab === "audit" ? "audit" : "runs", st = c.state, level = LEVELS.indexOf(c.group) >= 0 ? c.group : "all", dir = c.sort === "asc" ? "asc" : "desc";
+    var tab = c.tab === "audit" ? "audit" : "runs", st = c.state, level = LEVELS.indexOf(c.group) >= 0 ? c.group : "all", dir = c.sort === "asc" ? "asc" : "desc", run = c.run || "";
     var runsSrc = st === "many" ? L.many : (st === "long" ? L.long : L.normal), audSrc = st === "many" ? A.many : A.normal;
     var none = st === "empty", bare = none || st === "error";
-    var nRuns = none ? 0 : (st === "many" ? L.manyTotal : runsSrc.length), nAud = none ? 0 : (st === "many" ? A.manyTotal : audSrc.length);
-    var body = "", unread = bare || st === "loading" ? 0 : runsSrc.filter(function (e) { return e.unread; }).length;
+    var byRun = run ? runsSrc.filter(function (e) { return e.run === run; }) : runsSrc;
+    var nRuns = none ? 0 : (run ? byRun.length : (st === "many" ? L.manyTotal : runsSrc.length)), nAud = none ? 0 : (st === "many" ? A.manyTotal : audSrc.length);
+    var body = "", unread = bare || st === "loading" ? 0 : byRun.filter(function (e) { return e.unread; }).length;
     if (st === "loading") { body = skel(10); }
     else if (st === "error") { body = tab === "runs" ? errorBox("lg.error.title", "lg.error.text") : errorBox("lg.aud.error.title", "lg.aud.error.text"); }
     else if (none) { body = tab === "runs" ? emptyBox("log", "lg.empty.title", "lg.empty.text") : emptyBox("shield", "lg.aud.empty.title", "lg.aud.empty.text"); }
     else if (tab === "runs") {
-      var list = level === "all" ? runsSrc.slice() : runsSrc.filter(function (e) { return e.level === level; });
+      var list = level === "all" ? byRun.slice() : byRun.filter(function (e) { return e.level === level; });
       if (dir === "asc") { list.reverse(); }
-      body = list.length ? runsTable(list, dir) + (st === "many" && level === "all" ? more(list.length, L.manyTotal, "lg.shown") : "") : '<div class="empty empty--page">' + u.ic("log") + '<p class="muted">' + t("lg.filter.empty") + "</p></div>";
+      body = list.length ? runsTable(list, dir) + (st === "many" && level === "all" && !run ? more(list.length, L.manyTotal, "lg.shown") : "") : '<div class="empty empty--page">' + u.ic("log") + '<p class="muted">' + t("lg.filter.empty") + "</p></div>";
     } else {
       body = auditTable(dir === "asc" ? audSrc.slice().reverse() : audSrc) + (st === "many" ? more(audSrc.length, A.manyTotal, "lg.aud.shown") : "");
     }
@@ -76,7 +89,7 @@
     var flag = tab === "runs" && unread ? '<button type="button" class="lg__unread" data-param="group=error">' + u.ic("alert", "icon--sm") + "<strong>" + esc(O.plural("lg.unread", unread)) + "</strong></button>" : "";
     var tools = bare || st === "loading" ? "" : (tab === "runs"
       ? '<div class="pr__toolbar lg__tools">' + search() + '<div class="seg" role="group" aria-label="' + esc(t("lg.filter.label")) + '">' + LEVELS.map(function (s) { return '<button type="button" class="seg__btn" data-param="group=' + s + '"' + (level === s ? ' aria-pressed="true"' : "") + ">" + t("lg.filter." + s) + "</button>"; }).join("") + "</div>" +
-        pick(t("lg.select.run"), [t("lg.all.runs")].concat(D.logRuns.map(function (id) { return runsSrc.filter(function (e) { return e.run === id; })[0].runLabel; }))) + pick(t("lg.select.step"), [t("lg.all.steps"), "run", "check", "claim", "daily", "limit", "sign"]) + "</div>"
+        pickRun(t("lg.select.run"), D.logRuns.indexOf(run) >= 0 || !run ? D.logRuns : D.logRuns.concat(run), run, runLabelOf(runsSrc)) + pick(t("lg.select.step"), [t("lg.all.steps"), "run", "check", "claim", "daily", "limit", "sign"]) + "</div>"
       : '<div class="pr__toolbar lg__tools">' + search() + '<p class="muted lg__note">' + u.ic("lock", "icon--sm") + t("lg.aud.note") + "</p></div>");
     var action = u.btn({ icon: "download", text: t("lg.export"), overlay: tab === "audit" ? "log-export-audit" : "log-export" });
     return { layout: "app", nav: "log", title: "shell.nav.log", actions: bare ? "" : action,
