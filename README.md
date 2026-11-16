@@ -8,7 +8,7 @@ Product description: [`PRODUCT.md`](PRODUCT.md). How we work (branches, pull req
 
 ## Status
 
-The project is in stage **P2, the interface reference**: a clickable HTML prototype of every screen and state (the "Ink Wash" direction, dark theme, EN and RU). There is no application code yet; it starts after the reference is approved (stage P3a, the plan, then task T00).
+The interface reference (stage **P2**) is frozen: a clickable HTML prototype of every screen and state (the "Ink Wash" direction, dark theme, EN and RU). Implementation follows the task plan; the repository skeleton (task T00a) is a pnpm workspace with `apps/desktop` (Vite + React 19 placeholder page), `packages/sidecar` and `packages/plugin-sdk` (empty skeletons), and `prototype/` (the frozen reference, left as is).
 
 | Prototype module | Status |
 |---|---|
@@ -27,6 +27,18 @@ The project is in stage **P2, the interface reference**: a clickable HTML protot
 | Freeze | done (2026-11-16, commit `96fb06f`) |
 
 The current state of the work is in [Issues](../../issues) and [Pull requests](../../pulls).
+
+## Development
+
+Requirements: Node 26.13.1 (see `.nvmrc`) and pnpm 12.18.0. Every dependency is pinned to an exact version.
+
+```sh
+pnpm install
+pnpm dev      # the placeholder page at http://localhost:5173
+pnpm build    # production build of the interface
+pnpm test     # Vitest
+pnpm check    # Biome, tsc, Vitest: run before every commit
+```
 
 ## How to view the prototype
 
