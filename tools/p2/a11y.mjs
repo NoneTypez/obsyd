@@ -156,6 +156,96 @@ await page.click('.rail__item[data-go="screen=profiles"]');
 assert.equal((await anims()).length, 0, "freeze does not animate");
 ok("screen transitions");
 
+// 12. transfers: right click, selection in the URL, the exchange submenu, the keyboard, the live amount field
+const checked = () => page.locator("[data-select]:checked").count();
+const selParam = () => page.evaluate(() => new URLSearchParams(location.search).get("sel"));
+const menuOpen = () => page.waitForSelector("#overlay-root .menu");
+await open2({ screen: "wallets", state: "normal" });
+await page.locator("tbody tr[data-row]").nth(3).click({ button: "right", position: { x: 300, y: 10 } });
+await menuOpen();
+assert.equal(await checked(), 1, "right click on an unselected row selects it alone");
+assert.equal(await selParam(), "w3", "the selection is in the URL");
+const box = await page.locator("#overlay-root .menu").first().boundingBox();
+assert.ok(Math.abs(box.x - 300 - (await page.locator("tbody tr[data-row]").nth(3).boundingBox()).x) < 40, "the menu opens at the pointer");
+assert.ok((await page.locator("#overlay-root .menu").first().innerText()).includes("Farm 022") === false && (await page.locator("#overlay-root .menu:not(.menu--sub) .menu__item").count()) === 9, "a single wallet gets the full menu (open, copy, key, send, deposit, withdraw, assign, export, delete)");
+await page.keyboard.press("Escape");
+await page.waitForFunction(() => !document.querySelector("#overlay-root .overlay, #overlay-root .menu"));
+await open2({ screen: "wallets", state: "normal" });
+await page.locator("tbody tr[data-row]").nth(0).locator(".check").click();
+await page.locator("tbody tr[data-row]").nth(1).locator(".check").click();
+await page.locator("tbody tr[data-row]").nth(1).click({ button: "right", position: { x: 200, y: 10 } });
+await menuOpen();
+assert.equal(await checked(), 2, "right click on a selected row keeps the whole selection");
+assert.ok((await page.locator("#overlay-root .menu__head").innerText()).startsWith("2 wallets"), "the menu says what it acts on");
+assert.ok((await page.locator("#overlay-root .menu:not(.menu--sub) .menu__item").count()) === 5, "several wallets get the short menu");
+// the submenu: hover opens it, a disabled exchange says why, keys work
+await page.hover("#mi-deposit");
+await page.waitForSelector('#overlay-root .menu--sub[data-sub="deposit"][data-subopen]');
+assert.ok((await page.locator('.menu--sub[data-sub="deposit"] [aria-disabled="true"]').count()) > 0, "an exchange that cannot be used is listed but disabled");
+await page.mouse.move(5, 5);
+await page.focus("#mi-withdraw");
+await page.keyboard.press("ArrowRight");
+assert.equal(await page.evaluate(() => !!document.activeElement.closest('.menu--sub[data-sub="withdraw"]')), true, "ArrowRight opens the submenu and moves into it");
+await page.keyboard.press("ArrowLeft");
+assert.equal(await page.evaluate(() => document.activeElement.id), "mi-withdraw", "ArrowLeft goes back to the item");
+await page.keyboard.press("ArrowRight");
+await page.keyboard.press("Escape");
+assert.equal(await page.evaluate(() => !document.querySelector(".menu--sub[data-subopen]") && !!document.querySelector("#overlay-root .menu")), true, "Escape closes the submenu first and keeps the menu");
+await page.keyboard.press("Escape");
+await page.waitForFunction(() => !document.querySelector("#overlay-root .menu"));
+assert.equal(await page.evaluate(() => document.activeElement.id), "wrow-w1", "focus returns to the row button");
+// the Menu key opens the same menu from a focused row
+await page.focus('#ws-w3');
+await page.keyboard.press("ContextMenu");
+await menuOpen();
+assert.ok((await page.locator("#overlay-root .menu:not(.menu--sub) .menu__item").count()) === 9, "the Menu key opens the row menu");
+await page.keyboard.press("Escape");
+// the selection survives a sort (re-render)
+await page.waitForFunction(() => !document.querySelector("#overlay-root .menu"));
+const before = await checked();
+await page.locator(".sortbtn").first().click();
+assert.equal(await checked(), before, "the selection survives a re-render");
+// the transfer dialog: the live amount field
+await open2({ screen: "wallets", state: "normal", overlay: "transfer", dir: "deposit", ex: "binance", sel: "w0,w3,w5,w8", tok: "ETH" });
+const say = async (s) => { await page.fill("#tx-amt", s); return (await page.locator("#tx-status").innerText()).replace(/\s+/g, " "); };
+assert.ok(await page.isDisabled("#tx-go"), "an empty amount keeps the button disabled");
+assert.ok((await say("0.002 - 0.15")).includes("random amount from 0.002 to 0.15 ETH"), "a range is understood");
+assert.ok(!(await page.isDisabled("#tx-go")), "a valid range enables the button");
+assert.ok((await say("0,05")).includes("0.05 ETH from each wallet"), "a comma is a decimal separator");
+assert.ok((await say("25%")).includes("25% of the ETH balance of each wallet"), "a percent is understood");
+assert.ok((await say("all")).includes("whole ETH balance"), "all is understood");
+assert.ok((await say("5 - 10%")).includes("same unit"), "mixed units are explained");
+assert.ok(await page.isDisabled("#tx-go"), "an invalid text disables the button");
+assert.ok((await say("0.15 - 0.002")).includes("smaller than the second"), "a reversed range is explained");
+assert.ok((await say("abc")).includes("Not understood"), "garbage is explained");
+assert.ok((await say("101%")).includes("at most 100"), "a percent above 100 is explained");
+assert.ok((await say("0.0000000001")).includes("at most 8 decimals"), "too many decimals are explained");
+assert.equal(await page.evaluate(() => new URLSearchParams(location.search).get("amt")), "0.0000000001", "the typed text is kept in the URL");
+await say("0.002 - 0.15");
+assert.ok((await page.getAttribute("#tx-go", "data-go")).includes("amt=0.002%20-%200.15"), "the preview link carries the typed text");
+await page.click("#tx-go");
+await page.waitForSelector(".bt");
+const amounts = () => page.locator("tbody tr").evaluateAll((trs) => trs.map((tr) => tr.children[2].innerText.split(" ").slice(0, 2).join(" ")));
+const first = await amounts();
+assert.ok(first.length >= 2 && new Set(first).size === first.length, "every wallet gets its own random amount: " + first.join(", "));
+await page.click("#tx-reroll");
+assert.notDeepEqual(await amounts(), first, "Reroll gives other amounts");
+await page.goBack();
+assert.deepEqual(await amounts(), first, "the same URL gives the same amounts");
+ok("transfers: menu, selection in the URL, submenu, keyboard, live amount");
+
+// 13. profiles: a right click opens the profile menu with the same exchange submenus; the dialog counts the wallets of the profile
+await open2({ screen: "profiles", state: "normal" });
+await page.locator("tbody tr[data-row]").nth(1).click({ button: "right", position: { x: 300, y: 10 } });
+await page.waitForSelector("#overlay-root .menu");
+assert.equal(await page.evaluate(() => new URLSearchParams(location.search).get("sel")), "farm007", "a right click on a profile selects it");
+await page.hover("#mi-deposit");
+await page.waitForSelector('#overlay-root .menu--sub[data-sub="deposit"][data-subopen]');
+await page.locator('.menu--sub[data-sub="deposit"] [data-param*="ex=binance"]').click();
+await page.waitForSelector("#tx-amt");
+assert.ok((await page.locator(".tx .kv").innerText()).includes("4 wallets"), "the dialog counts the wallets of the profile (4 chains)");
+ok("profiles: right click and the transfer dialog");
+
 assert.equal(errs.length, 0, "no page errors: " + errs.join("; "));
 await browser.close();
 console.log("keyboard tests passed");

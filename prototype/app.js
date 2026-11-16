@@ -8,7 +8,9 @@
     return {
       screen: p.get("screen") || "index", state: p.get("state") || "normal", overlay: p.get("overlay") || "",
       lang: p.get("lang") === "ru" ? "ru" : "en", net: p.get("net") || (p.get("state") === "offline" ? "off" : "ok"), freeze: p.has("freeze"),
-      network: p.get("network") || "all", period: p.get("period") || "30d", target: p.get("target") || "", tab: p.get("tab") || "overview", group: p.get("group") || "all", owner: p.get("owner") || "all", step: p.get("step") || "config", ex: p.get("ex") || "binance", sort: p.get("sort") || "desc", by: p.get("by") || "", run: p.get("run") || ""
+      network: p.get("network") || "all", period: p.get("period") || "30d", target: p.get("target") || "", tab: p.get("tab") || "overview", group: p.get("group") || "all", owner: p.get("owner") || "all", step: p.get("step") || "config", ex: p.get("ex") || "binance", sort: p.get("sort") || "desc", by: p.get("by") || "", run: p.get("run") || "",
+      /* transfers: sel = ids of the checked rows ("*" = all rows, null = the demo default), src = wallets|profiles, dir = deposit|withdraw, tok = token, amt = the typed amount text, seed = random amounts, sub = open submenu, acc = source exchange account */
+      sel: p.get("sel"), src: p.get("src") || "wallets", dir: p.get("dir") || "deposit", tok: p.get("tok") || "", amt: p.get("amt") || "", seed: p.get("seed") || "1", sub: p.get("sub") || "", acc: p.get("acc") || ""
     };
   }
   O.ctx = ctx;
@@ -80,15 +82,21 @@
     prevNavKey = navKey;
     document.title = (res.titleText || t(res.title)) + " · OBSYD";
     var gap = parseFloat(getComputedStyle(root).getPropertyValue("--space-1")) || 0;
+    var edge = gap * 2, vw = window.innerWidth, vh = window.innerHeight, at = O.pointerAt;
     document.querySelectorAll("[data-anchor]").forEach(function (el) {
       var a = document.getElementById(el.getAttribute("data-anchor"));
       if (!a) { return; }
-      var r = a.getBoundingClientRect(), place = el.getAttribute("data-place") || "bottom-end";
+      var r = a.getBoundingClientRect(), place = el.getAttribute("data-place") || "bottom-end", w = el.offsetWidth, h = el.offsetHeight, left, top;
       el.style.position = "fixed";
       if (place.indexOf("fill") >= 0) { el.style.width = r.width + "px"; }
-      el.style.left = (place.indexOf("end") >= 0 ? r.right - el.offsetWidth : r.left) + "px";
-      el.style.top = (place.indexOf("bottom") === 0 ? r.bottom + gap : r.top - el.offsetHeight - gap) + "px";
+      if (place === "right-start") { left = r.right + gap; top = r.top - gap; if (left + w > vw - edge) { left = r.left - w - gap; } }
+      else { left = place.indexOf("end") >= 0 ? r.right - w : r.left; top = place.indexOf("bottom") === 0 ? r.bottom + gap : r.top - h - gap; }
+      if (el.hasAttribute("data-pointer") && at) { left = at.x; top = at.y; }
+      /* a menu or popover never leaves the window */
+      el.style.left = Math.min(Math.max(edge, left), Math.max(edge, vw - w - edge)) + "px";
+      el.style.top = Math.min(Math.max(edge, top), Math.max(edge, vh - h - edge)) + "px";
     });
+    if (at && at.overlay !== c.overlay) { O.pointerAt = null; }
     var open = function (el) { el.setAttribute("data-open", ""); };
     document.querySelectorAll("[data-opening]").forEach(function (el) {
       if (c.freeze) { open(el); } else { requestAnimationFrame(function () { requestAnimationFrame(function () { open(el); }); }); }
@@ -103,7 +111,7 @@
       if (body) { body.setAttribute("aria-busy", "true"); body.insertAdjacentHTML("afterbegin", '<span class="sr-only" role="status">' + t("common.loading") + "</span>"); }
     }
     /* focus: a modal takes focus (not a disabled field, not a toast); closing returns it to the opener; a re-render keeps it on the same control */
-    if (ov && !c.freeze && !document.querySelector("#overlay-root .toasts")) { var f = document.querySelector("#overlay-root input:not([disabled]), #overlay-root button:not([disabled])"); if (f) { f.focus(); } }
+    if (ov && !c.freeze && !document.querySelector("#overlay-root .toasts")) { var kept = focusKey && document.querySelector(focusKey), f = kept && kept.closest("#overlay-root") ? kept : document.querySelector("#overlay-root input:not([disabled]), #overlay-root button:not([disabled])"); if (f) { f.focus(); } }
     else if (!ov && !c.freeze) {
       var back = (hadOverlay && openerKey) || (focusKey && document.activeElement === document.body ? focusKey : "");
       var again = back ? document.querySelector(back) : null;
@@ -132,6 +140,15 @@
     if (pr) { setParams(pr.getAttribute("data-param")); return; }
     var g = el.closest("[data-go]");
     if (g && !g.disabled) { go(g.getAttribute("data-go")); return; }
+    var sp = el.closest(".menu__item--sub");
+    if (sp) { openSub(sp.getAttribute("data-sub-of"), true); return; }
+    var dis = el.closest('[aria-disabled="true"]');
+    if (dis && dis.closest("#overlay-root")) { return; }
+    var cb = el.closest("[data-ctx]");
+    if (cb && !cb.closest("#overlay-root")) {
+      if (ctx().overlay === cb.getAttribute("data-overlay") && ctx().target === cb.getAttribute("data-target")) { setParam("overlay", null); } else { openRowMenu(cb.closest("tr[data-row]"), null); }
+      return;
+    }
     var o = el.closest("[data-overlay]");
     if (o) {
       var cur = ctx().overlay, nm = o.getAttribute("data-overlay"), tgt = o.getAttribute("data-target");
@@ -150,8 +167,24 @@
     if (ctx().overlay && !el.closest(".menu, .popover, .tooltip, .dialog, .toasts, .drawer")) { setParam("overlay", null); }
   });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && ctx().overlay) { setParam("overlay", null); return; }
     var el = document.activeElement;
+    if (e.key === "Escape" && document.querySelector("#overlay-root .menu--sub[data-subopen]")) {
+      var openName = document.querySelector("#overlay-root .menu--sub[data-subopen]").getAttribute("data-sub"); closeSubs(null);
+      var par = document.getElementById("mi-" + openName); if (par) { par.focus(); }
+      return;
+    }
+    if (e.key === "Escape" && ctx().overlay) { setParam("overlay", null); return; }
+    /* the Menu key or Shift+F10 on a row opens the same menu as a right click */
+    if ((e.key === "ContextMenu" || (e.key === "F10" && e.shiftKey)) && el && el.closest) {
+      var crow = el.closest("tr[data-row][data-id]");
+      if (crow && crow.querySelector("[data-ctx]")) { e.preventDefault(); openRowMenu(crow, null); return; }
+    }
+    if (el && el.closest && e.key === "ArrowRight" && el.classList.contains("menu__item--sub")) { e.preventDefault(); openSub(el.getAttribute("data-sub-of"), true); return; }
+    if (el && el.closest && e.key === "ArrowLeft" && el.closest(".menu--sub")) {
+      var nm = el.closest(".menu--sub").getAttribute("data-sub"); e.preventDefault(); closeSubs(null);
+      var back = document.getElementById("mi-" + nm); if (back) { back.focus(); }
+      return;
+    }
     /* focus stays inside an open modal */
     if (e.key === "Tab") {
       var modal = document.querySelector("#overlay-root .overlay[aria-modal=\"true\"]");
@@ -175,13 +208,14 @@
   document.addEventListener("input", function (e) {
     var el = e.target, typed = el.getAttribute && el.getAttribute("data-typed"), gate = el.getAttribute && el.getAttribute("data-gates");
     if (typed !== null && gate) { var b = document.getElementById(gate); if (b) { b.disabled = el.value !== typed; } }
+    if (el.id === "tx-amt" && O.tx && O.tx.live) { O.tx.live(); }
   });
   document.addEventListener("change", function (e) {
     var el = e.target, gate = el.getAttribute && el.getAttribute("data-gates");
     if (el.type === "checkbox" && gate) { var b = document.getElementById(gate); if (b) { b.disabled = !el.checked; } }
     /* a select that filters through the URL: <select data-param-key="run"> with option values; the value "all" clears the parameter */
     var key = el.getAttribute && el.getAttribute("data-param-key");
-    if (key) { setParam(key, el.value === "all" ? null : el.value); }
+    if (key) { if (el.id && el.hasAttribute("data-keep")) { focusKey = "#" + el.id; } setParam(key, el.value === "all" ? null : el.value); }
     /* a radio that switches a dependent field in place (no re-render, so what was typed survives): the order type enables the price field */
     var dep = el.type === "radio" && el.getAttribute("data-price-toggle");
     if (dep) {
@@ -193,6 +227,65 @@
       }
       if (total) { total.textContent = total.getAttribute(lim ? "data-limit" : "data-market"); }
     }
+  });
+  /* ---------- selection in the URL ---------- */
+  /* the checked rows are written to sel (no re-render), so a menu, a dialog or any re-render sees what is selected; "*" = every row, empty = none */
+  function syncSel() {
+    var rows = document.querySelectorAll("tr[data-row][data-id]");
+    if (!rows.length) { return; }
+    var ids = [].filter.call(rows, function (tr) { return tr.querySelector("[data-select]:checked"); }).map(function (tr) { return tr.getAttribute("data-id"); });
+    var p = new URLSearchParams(location.search);
+    p.set("sel", ids.length === rows.length && rows.length > 1 ? "*" : ids.join(","));
+    history.replaceState(null, "", "?" + p.toString());
+  }
+  document.addEventListener("change", function (e) {
+    var el = e.target;
+    if (el.hasAttribute && (el.hasAttribute("data-select") || el.hasAttribute("data-select-all"))) { setTimeout(syncSel, 0); }
+  });
+  /* a right click, a "..." click, the Menu key: the same row menu; an unselected row is selected alone, a selected row keeps the selection */
+  function openRowMenu(row, at) {
+    var btn = row && row.querySelector("[data-ctx]");
+    if (!btn) { return; }
+    var chk = row.querySelector("[data-select]");
+    if (chk && !chk.checked) {
+      document.querySelectorAll("[data-select]:checked").forEach(function (x) { x.checked = false; });
+      chk.checked = true;
+      chk.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    syncSel();
+    var nm = btn.getAttribute("data-overlay");
+    O.pointerAt = at ? { x: at.x, y: at.y, overlay: nm } : null;
+    focusKey = "#" + btn.id; openerKey = focusKey;
+    setParams("overlay=" + nm + "&target=" + btn.getAttribute("data-target") + "&sub=");
+  }
+  document.addEventListener("contextmenu", function (e) {
+    var row = e.target.closest && e.target.closest("tr[data-row][data-id]");
+    if (!row || !row.querySelector("[data-ctx]") || e.target.closest("#overlay-root")) { return; }
+    e.preventDefault();
+    openRowMenu(row, { x: e.clientX, y: e.clientY });
+  });
+  /* ---------- exchange submenus ---------- */
+  function closeSubs(except) {
+    document.querySelectorAll("#overlay-root .menu--sub").forEach(function (p) {
+      if (p === except) { return; }
+      p.removeAttribute("data-subopen");
+      var it = document.getElementById("mi-" + p.getAttribute("data-sub")); if (it) { it.setAttribute("aria-expanded", "false"); }
+    });
+  }
+  function openSub(name, focusFirst) {
+    var p = document.querySelector('#overlay-root .menu--sub[data-sub="' + name + '"]'), it = document.getElementById("mi-" + name);
+    if (!p || !it) { return; }
+    closeSubs(p);
+    p.setAttribute("data-subopen", ""); it.setAttribute("aria-expanded", "true");
+    if (focusFirst) { var first = p.querySelector('[role="menuitem"]'); if (first) { first.focus(); } }
+  }
+  var subTimer = 0;
+  document.addEventListener("mouseover", function (e) {
+    var tg = e.target; if (!tg.closest) { return; }
+    var par = tg.closest("#overlay-root .menu__item--sub");
+    if (par) { clearTimeout(subTimer); openSub(par.getAttribute("data-sub-of"), false); return; }
+    if (tg.closest("#overlay-root .menu--sub")) { clearTimeout(subTimer); return; }
+    if (tg.closest("#overlay-root .menu")) { clearTimeout(subTimer); subTimer = setTimeout(function () { closeSubs(null); }, 160); }
   });
   window.addEventListener("popstate", render);
 

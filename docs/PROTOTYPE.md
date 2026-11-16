@@ -10,21 +10,31 @@ The prototype is the interface reference for the future implementation (Tauri 2 
 | `base.css`, `components.css`, `screens.css`, `<module>.css` | styles; `var(--...)` only |
 | `strings.js` | the **only** place for texts; keys `module.element.state`, EN and RU in pairs |
 | `format.js` | numbers, money (integer cents), dates, plurals (`Intl`) |
+| `amount.js` | the smart amount: parse one text (exact, percent, range, `all`), plan per-wallet amounts; pure functions, unit-tested (`tools/p2/amount.test.mjs`) |
+| `txdata.js` | deterministic demo helpers for transfers: wallet tokens and balances, which exchange holds an address for which wallet, exchange account balances |
 | `data.js` | fictional deterministic data |
 | `icons.js` | one icon set, stroke `--icon-stroke` |
 | `ui.js`, `layout.js` | shared markup builders (buttons, fields, dialogs, meters, ...) |
-| `screens/<module>.js` | screens and overlays of a module |
+| `screens/<module>.js` | screens and overlays of a module (`screens/transfer.js`: the row context menu, exchange submenus, the transfer dialog) |
 | `registry.js` | the list of all screens x states x overlays |
 | `app.js` | URL routing, shell, overlays, event delegation |
 
 ## URL contract
-`?screen=&state=&overlay=&lang=&net=&freeze=` plus `network, period, target, tab, group, owner, step, ex, sort, by, run` (`run=<run id>` filters the log by one run; `by=<column key>` with `sort=asc|desc` sorts a table, an unknown or missing `by` falls back to the table's default sort). A new parameter is added in three places: `app.js` (`ctx`), `registry.js` (`urlFor`), `tools/p2/lib.mjs` (`urlFor`). For a screen with tabs or steps the registry entry name is extended in the `e.name` condition, otherwise screenshots overwrite each other.
+`?screen=&state=&overlay=&lang=&net=&freeze=` plus `network, period, target, tab, group, owner, step, ex, sort, by, run` and the transfer parameters `sel, src, dir, tok, amt, seed, sub, acc` (`run=<run id>` filters the log by one run; `by=<column key>` with `sort=asc|desc` sorts a table, an unknown or missing `by` falls back to the table's default sort). A new parameter is added in three places: `app.js` (`ctx`), `registry.js` (`urlFor`), `tools/p2/lib.mjs` (`urlFor`). For a screen with tabs or steps the registry entry name is extended in the `e.name` condition, otherwise screenshots overwrite each other.
 
 ## Table sorting
 `u.sorter(c, spec)` in `ui.js` builds sortable headers (`th[aria-sort]` with a `.sortbtn` button, `data-keep` so focus survives the re-render) and sorts rows stably: numbers as numbers (money in cents, dates as timestamps), text with a natural, case-insensitive compare. `spec.def` is the default column and direction (the value column, descending, where a table has one). A new sortable table passes its getters in `spec.cols` and adds one registry entry.
 
 ## Screen transitions
 A change of screen, card tab, wizard step or exchange (the key `screen|tab|step|ex`) makes the page header and body enter like a modal: `opacity` and a `--motion-shift` translate over `--dur-slow` with `--ease-out` (`.is-entering`, `@keyframes screen-in` in `components.css`, set in `render()` in `app.js`). Filters, sorting, selection, language, `state=` and overlays keep the key and do not animate; the first render and an open overlay skip it (an overlay is anchored to the settled layout). `prefers-reduced-motion` and `freeze` switch it off. There is no exit animation, as for modals.
+
+## Transfers (wallets and profiles <-> exchanges)
+- **Selection lives in the URL.** `sel` holds the ids of the checked rows (`*` = every row, empty = none, absent = the demo default of the `selected` state). A checkbox change rewrites `sel` with `history.replaceState` (no re-render), so a menu, a dialog or any re-render sees the selection. Rows carry `data-id`; the "..." button of a row carries `data-ctx="wallets|profiles"`.
+- **One row menu, four ways in:** a right click on a row, its "..." button, the "Actions" button of the selection bar, and the Menu key or Shift+F10 on a focused row. A right click on an unselected row selects it alone; on a selected row it keeps the selection. A right click opens the menu at the pointer, the others anchor it to the button; a menu never leaves the window. The menu is the overlay `wallet-menu` (wallets) or `row-menu` (profiles); a muted header says what it acts on.
+- **Exchange submenus.** "Deposit to exchange" and "Withdraw from exchange" open a second `role=menu` beside the item (hover, ArrowRight or Enter; ArrowLeft closes it; Escape closes the submenu first, then the menu). It is shown by `data-subopen` in place, never by a re-render; `sub=deposit|withdraw` renders it open for captures. An exchange row is disabled, with the reason, when it is not connected, when it does not answer (withdrawal), or when none of the chosen wallets has a deposit address there; when only some have none, the row stays enabled and says how many are skipped.
+- **The transfer dialog** (`overlay=transfer&dir=deposit|withdraw&ex=<id>&src=wallets|profiles&sel=...`, optionally `tok`, `acc`, `amt`, `seed`) is the only deposit and withdrawal dialog; the Exchange screen buttons open it too (no `sel` = every wallet that has an address there). Exchange, source account and token are selects that write `ex`, `acc`, `tok` to the URL; the typed amount is kept in `amt`.
+- **The smart amount** (`amount.js`): `0.5` or `0,5` exact; `25%` of the balance of the transferred token at the source (the wallet for a deposit, the exchange account for a withdrawal); `0.002 - 0.15` or `10% - 30%` a range, every wallet gets its own random value; `all` (and the words from `tx.amount.words`) the whole balance minus the gas reserve of a native token. One regular expression checks the syntax on every keystroke; a line under the field says how the text is understood, the total, and which wallets are skipped (no address, not enough balance); a withdrawal whose total exceeds the account balance is blocked. Random values come from `seed` and the wallet id, so the same URL shows the same amounts; "Reroll amounts" in the preview raises `seed`.
+- **The batch preview** (`screens/batch.js`) builds its operations from the URL when `amt` is present (token amount and value, from, to, fee, skipped list) and keeps the old static demo otherwise; the dry-run and queue states adapt to any number of operations.
 
 ## Selection
 A checked row (`.col-check input:checked`) gets the ink wash (`--wash-bleed`) through CSS alone, so live checking works without script; row hover is a neutral lift (`--overlay-hover`).

@@ -30,14 +30,14 @@
     return { list: list, group: g };
   }
   function row(p, selected, menuFor) {
-    return '<tr data-row><td class="col-check">' + u.check({ id: "sel-" + p.id, aria: t("pr.col.select"), checked: selected, attrs: 'data-select' }) + '</td><td><button type="button" class="rowlink" data-go="screen=profile"><span class="cell"><span class="avatar">' + initials(p.name) + '</span><span class="ellipsis">' + esc(p.name) + "</span></span></button></td>" +
+    return '<tr data-row data-id="' + p.id + '"><td class="col-check">' + u.check({ id: "sel-" + p.id, aria: t("pr.col.select"), checked: selected, attrs: 'data-select' }) + '</td><td><button type="button" class="rowlink" data-go="screen=profile"><span class="cell"><span class="avatar">' + initials(p.name) + '</span><span class="ellipsis">' + esc(p.name) + "</span></span></button></td>" +
       '<td class="col-group muted"><span class="ellipsis">' + esc(groupName(p.group)) + "</span></td><td>" + stack(p.chains) + "</td><td>" + status(p.proxy) + "</td>" +
       '<td class="col-tasks">' + (p.total ? '<span class="tasks"><span class="muted">' + esc(O.plural("pr.tasks", p.total, { done: f.number(p.done) })) + "</span>" + u.meter(Math.round((p.done / p.total) * 100), false) + "</span>" : '<span class="muted">' + t("pr.tasks.none") + "</span>") + "</td>" +
-      '<td class="right">' + esc(f.usd(p.usd)) + '</td><td class="right">' + u.btn({ id: "row-" + p.id, kind: "ghost", size: "sm", iconOnly: true, icon: "more", aria: t("common.button.more"), overlay: "row-menu", target: p.id }) + "</td></tr>";
+      '<td class="right">' + esc(f.usd(p.usd)) + '</td><td class="right">' + u.btn({ id: "row-" + p.id, kind: "ghost", size: "sm", iconOnly: true, icon: "more", aria: t("common.button.more"), overlay: "row-menu", target: p.id, attrs: 'data-ctx="profiles" aria-haspopup="menu"' }) + "</td></tr>";
   }
   var sorting = function (c) { return u.sorter(c, { def: { key: "usd", dir: "desc" }, text: ["name"], cols: { name: function (p) { return p.name; }, progress: function (p) { return p.total ? p.done / p.total : -1; }, usd: function (p) { return p.usd; } } }); };
   O.screens.profiles = function (c) {
-    var st = c.state, F = filtered(c), S = sorting(c), list = S.rows(F.list), sel = st === "selected" ? 3 : 0;
+    var st = c.state, F = filtered(c), S = sorting(c), list = S.rows(F.list), ids = c.sel === null ? null : (c.sel === "*" ? "*" : (c.sel ? c.sel.split(",") : [])), demo = st === "selected" ? 3 : 0, isSel = function (p, i) { return ids === null ? i < demo : (ids === "*" || ids.indexOf(p.id) >= 0); }, sel = ids === null ? demo : (ids === "*" ? list.length : ids.length);
     var groups = '<aside class="card pr__groups"><div class="pr__ghead"><h2 class="card__title">' + t("pr.groups.title") + "</h2>" + u.btn({ kind: "ghost", size: "sm", iconOnly: true, icon: "plus", aria: t("pr.action.newGroup"), overlay: "group-new" }) + "</div><nav class=\"grp-list\" aria-label=\"" + t("pr.groups.title") + "\">" +
       [["all", t("pr.groups.all"), st === "empty" ? 0 : 52]].concat(D.groups.map(function (g) { return [g.id, g.name, st === "empty" ? 0 : g.count]; })).concat([["none", t("pr.groups.none"), st === "empty" ? 0 : D.noGroupCount]]).map(function (g) {
         var cur = F.group === g[0];
@@ -50,11 +50,11 @@
     else if (st === "empty") { body = '<div class="empty empty--page">' + u.ic("profiles") + '<p class="empty__title">' + t("pr.empty.title") + '</p><p class="muted">' + t("pr.empty.text") + "</p>" + u.btn({ kind: "primary", icon: "plus", text: t("pr.action.new"), overlay: "profile-new" }) + "</div>"; }
     else if (!list.length) { body = '<div class="empty empty--page">' + u.ic("folder") + '<p class="empty__title">' + t("pr.empty.group") + "</p>" + u.btn({ icon: "plus", text: t("pr.action.new"), overlay: "profile-new" }) + "</div>"; }
     else {
-      body = '<table class="tbl tbl--rows"><thead><tr><th class="col-check">' + u.check({ id: "sel-all", aria: t("pr.col.selectAll"), attrs: "data-select-all", checked: false }) + "</th>" + S.th("name", t("pr.col.profile")) + '<th class="col-group">' + t("pr.col.group") + "</th><th>" + t("pr.col.wallets") + "</th><th>" + t("pr.col.proxy") + "</th>" + S.th("progress", t("pr.col.progress"), "col-tasks") + S.th("usd", t("pr.col.value"), "right") + '<th class="col-menu"></th></tr></thead><tbody>' +
-        list.map(function (p, i) { return row(p, i < sel); }).join("") + "</tbody></table>";
+      body = '<table class="tbl tbl--rows"><thead><tr><th class="col-check">' + u.check({ id: "sel-all", aria: t("pr.col.selectAll"), attrs: "data-select-all", checked: ids === "*" }) + "</th>" + S.th("name", t("pr.col.profile")) + '<th class="col-group">' + t("pr.col.group") + "</th><th>" + t("pr.col.wallets") + "</th><th>" + t("pr.col.proxy") + "</th>" + S.th("progress", t("pr.col.progress"), "col-tasks") + S.th("usd", t("pr.col.value"), "right") + '<th class="col-menu"></th></tr></thead><tbody>' +
+        list.map(function (p, i) { return row(p, isSel(p, i)); }).join("") + "</tbody></table>";
     }
     var bar = '<div class="selbar"' + (sel ? " data-open" : "") + ' role="toolbar" aria-label="' + esc(t("common.selection")) + '"><span class="selbar__count">' + esc(t("pr.selected", { count: sel || 0 })) + '</span><span class="selbar__sp"></span>' +
-      u.btn({ icon: "folder", text: t("pr.bar.move"), overlay: "move" }) + u.btn({ icon: "runs", text: t("pr.bar.run"), go: "screen=run-new&step=project" }) + u.btn({ icon: "download", text: t("pr.bar.export") }) +
+      u.btn({ id: "bar-actions", iconOnly: true, icon: "more", aria: t("tx.menu.actions"), overlay: "row-menu", attrs: 'aria-haspopup="menu" title="' + esc(t("tx.menu.actions")) + '"' }) + u.btn({ icon: "folder", text: t("pr.bar.move"), overlay: "move" }) + u.btn({ icon: "runs", text: t("pr.bar.run"), go: "screen=run-new&step=project" }) + u.btn({ icon: "download", text: t("pr.bar.export") }) +
       u.btn({ kind: "danger", icon: "trash", text: t("pr.bar.delete"), overlay: "delete-many" }) + u.btn({ kind: "ghost", iconOnly: true, icon: "x", aria: t("pr.bar.clear") }) + "</div>";
     var main = '<section class="card pr__main"><div class="pr__toolbar"><div class="input-wrap pr__search">' + u.ic("search", "icon--sm") + '<input class="input input--search" type="search" placeholder="' + esc(t("pr.search")) + '" aria-label="' + esc(t("pr.search")) + '"></div></div><div class="card__scroll pr__table">' + body + "</div>" + bar + "</section>";
     var banner = st === "offline" ? '<div class="banner">' + u.ic("alert") + '<p class="banner__text">' + esc(t("shell.stale.banner", { time: f.time(D.portfolio.staleIso) })) + "</p>" + u.btn({ text: t("common.button.retry"), icon: "refresh" }) + "</div>" : "";
@@ -170,12 +170,6 @@
   O.overlays["proxy-checking"] = function () { return proxyNew("checking"); };
   O.overlays["proxy-check-ok"] = function () { return proxyNew("ok"); };
   O.overlays["proxy-check-fail"] = function () { return proxyNew("fail"); };
-  O.overlays["row-menu"] = function (c) {
-    var id = c.target || "farm014";
-    return '<div class="menu" role="menu" data-opening data-anchor="row-' + id + '" data-place="bottom-end">' + [["pr.menu.open", "profiles"], ["pr.menu.edit", "edit"], ["pr.menu.move", "folder"], ["pr.menu.run", "runs"]].map(function (m) {
-      return '<button type="button" class="menu__item" role="menuitem">' + u.ic(m[1], "icon--sm") + "<span>" + t(m[0]) + "</span></button>";
-    }).join("") + '<div class="menu__sep"></div><button type="button" class="menu__item menu__item--danger" role="menuitem">' + u.ic("trash", "icon--sm") + "<span>" + t("pr.menu.delete") + "</span></button></div>";
-  };
   O.overlays["group-menu"] = function () {
     return '<div class="menu" role="menu" data-opening data-anchor="grp-menu" data-place="bottom-end"><button type="button" class="menu__item" role="menuitem" data-overlay="group-rename">' + u.ic("edit", "icon--sm") + "<span>" + t("pr.groups.rename") + '</span></button><button type="button" class="menu__item menu__item--danger" role="menuitem" data-overlay="group-delete">' + u.ic("trash", "icon--sm") + "<span>" + t("pr.groups.delete") + "</span></button></div>";
   };

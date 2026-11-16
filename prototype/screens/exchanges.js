@@ -46,6 +46,8 @@
     return { layout: "app", nav: "exchanges", title: "shell.nav.exchanges", actions: actions, body: note + '<section class="card pr__main"><div class="card__scroll pr__table ex__list">' + body + "</div></section>" };
   };
 
+  /* the Deposit and Withdraw buttons open the one transfer dialog for this exchange; with no selection it acts on every wallet that has an address here */
+  var xfer = function (dir, id) { return 'data-param="overlay=transfer&amp;dir=' + dir + "&amp;ex=" + id + '&amp;src=wallets&amp;sel=&amp;target="'; };
   /* ---------- EX-03: exchange card ---------- */
   function accountsTab(c, e) {
     var st = c.state, list = accounts(c);
@@ -123,7 +125,7 @@
         '<div class="seg" role="group" aria-label="' + esc(t("ex.addr.show")) + '">' + ["all", "missing"].map(function (o) { return '<button type="button" class="seg__btn" data-param="owner=' + o + '"' + ((R.missing ? "missing" : "all") === o ? ' aria-pressed="true"' : "") + ">" + t("ex.addr.show." + o) + "</button>"; }).join("") + "</div>" +
         (st === "empty" || st === "loading" || st === "error" ? "" : '<button type="button" class="btn btn--sm" data-overlay="skipped">' + u.ic("alert", "icon--sm") + "<span>" + esc(O.plural("ex.addr.missingBtn", miss)) + "</span></button>") +
         '<span class="selbar__sp"></span>' + u.btn({ size: "sm", icon: "plus", text: t("ex.addr.set"), overlay: "addr-edit" }) + u.btn({ size: "sm", icon: "file", text: t("ex.addr.csv"), overlay: "csv-pick" }) + u.btn({ size: "sm", icon: "download", text: t("ex.addr.pull"), overlay: e.api === "yes" ? "pull-loading" : "pull-unsupported" }) + "</div>";
-      bar = '<div class="selbar"' + (sel ? " data-open" : "") + ' role="toolbar" aria-label="' + esc(t("common.selection")) + '"><span class="selbar__count">' + esc(t("pr.selected", { count: sel })) + '</span><span class="selbar__sp"></span>' + u.btn({ icon: "send", text: t("ex.bar.deposit"), overlay: "deposit" }) + u.btn({ kind: "danger", icon: "trash", text: t("ex.bar.clear"), overlay: "addr-clear" }) + u.btn({ kind: "ghost", iconOnly: true, icon: "x", aria: t("pr.bar.clear") }) + "</div>";
+      bar = '<div class="selbar"' + (sel ? " data-open" : "") + ' role="toolbar" aria-label="' + esc(t("common.selection")) + '"><span class="selbar__count">' + esc(t("pr.selected", { count: sel })) + '</span><span class="selbar__sp"></span>' + u.btn({ icon: "send", text: t("ex.bar.deposit"), attrs: xfer("deposit", c.ex) }) + u.btn({ kind: "danger", icon: "trash", text: t("ex.bar.clear"), overlay: "addr-clear" }) + u.btn({ kind: "ghost", iconOnly: true, icon: "x", aria: t("pr.bar.clear") }) + "</div>";
     } else {
       var S = spotTab(c); body = S.body; sel = S.sel;
       toolbar = '<div class="pr__toolbar">' + search("ex.spot.search") + '<span class="selbar__sp"></span>' + u.btn({ size: "sm", icon: "plus", text: t("ex.spot.order"), overlay: "order" }) + "</div>";
@@ -133,7 +135,7 @@
     var sum = '<div class="pf__sum"><div class="pf__stat"><span class="muted">' + t("ex.col.status") + "</span><span>" + statusPill(e.status) + '</span></div><div class="pf__stat"><span class="muted">' + t("ex.col.balance") + '</span><strong class="pf__big">' + esc(usd(e.usd)) + '</strong></div><div class="pf__stat"><span class="muted">' + t("ex.col.accounts") + "</span><strong>" + e.accounts + '</strong></div><div class="pf__stat"><span class="muted">' + t("ex.col.coverage") + "</span><strong>" + esc(t("ex.coverage", { done: e.withAddr, total: D.portfolio.walletCount })) + '</strong></div><div class="pf__stat"><span class="muted">' + t("ex.col.updated") + "</span><strong>" + esc(f.time(e.upd)) + "</strong></div></div>";
     var note = e.status === "down" || st === "offline" ? staleBanner(e.status === "down" ? t("ex.down.banner", { name: e.name, time: f.time(e.upd) }) : t("shell.stale.banner", { time: f.time(D.portfolio.staleIso) })) : "";
     return { layout: "app", nav: "exchanges", titleText: e.name, crumb: u.btn({ kind: "ghost", size: "sm", icon: "arrow-left", text: t("shell.nav.exchanges"), go: "screen=exchanges" }),
-      actions: u.btn({ icon: "download", text: t("ex.action.withdraw"), overlay: "withdraw" }) + u.btn({ kind: "primary", icon: "send", text: t("ex.action.deposit"), overlay: "deposit" }),
+      actions: u.btn({ icon: "download", text: t("ex.action.withdraw"), attrs: xfer("withdraw", c.ex) }) + u.btn({ kind: "primary", icon: "send", text: t("ex.action.deposit"), attrs: xfer("deposit", c.ex) }),
       body: note + '<section class="card pf ex">' + sum + tabs + toolbar + '<div class="card__scroll pr__table ex__table">' + body + "</div>" + bar + "</section>" };
   };
 
@@ -230,32 +232,6 @@
   }
   O.overlays.skipped = function () { return skipped(false); };
   O.overlays["skipped-empty"] = function () { return skipped(true); };
-
-  /* ---------- EX-08: deposit to exchange ---------- */
-  function deposit(err) {
-    var n = D.exCounts, withAddr = n.wallets - n.without;
-    var sk = D.exAddr.normal.filter(function (r) { return !r.addr; }).slice(0, 3);
-    var skipBox = '<div class="bt__skipbox"><h2 class="sec__title">' + t("wl.batch.skipped") + '</h2><div class="rejects">' + sk.map(function (s) { return '<div class="reject reject--stack"><b>' + esc(s.wallet) + '</b><span class="muted">' + t("wl.batch.skip.noAddress") + "</span></div>"; }).join("") + '</div><p class="muted">' + t("ex.dep.skipNote", { count: n.without - sk.length }) + "</p></div>";
-    var content = '<div class="form">' + select("dp-net", t("ex.dep.network"), D.networks.map(function (x) { return D.chainLabel[x]; }), "EVM") + '<div class="form form--2">' + select("dp-asset", t("wl.batch.asset"), ["USDC", "ETH"], "USDC") + select("dp-rule", t("wl.batch.rule"), [t("wl.batch.rule.fixed"), t("wl.batch.rule.all")], t("wl.batch.rule.fixed")) + "</div>" + '<dl class="kv"><div><dt>' + t("ex.dep.target") + "</dt><dd>" + t("ex.dep.target.own") + "</dd></div><div><dt>" + t("ex.dep.wallets") + "</dt><dd>" + (err ? 0 : withAddr) + " / " + n.wallets + "</dd></div></dl>" + (err ? banner("bad", t("ex.dep.error")) : skipBox) + "</div>";
-    return dlg({ wide: true, icon: "send", title: t("ex.dep.title"), body: t("ex.dep.lead"), content: content, footer: u.btn({ kind: "ghost", text: t("common.button.cancel"), close: true }) + (err ? u.btn({ kind: "primary", icon: "link", text: t("ex.addr.set"), overlay: "addr-edit" }) : u.btn({ kind: "primary", text: t("ex.dep.open"), go: "screen=batch&state=preview" })) });
-  }
-  O.overlays.deposit = function () { return deposit(false); };
-  O.overlays["deposit-error"] = function () { return deposit(true); };
-
-  /* ---------- EX-09: withdraw ---------- */
-  function withdraw(step) {
-    var W = D.exWithdraw, err = step === "error";
-    if (step === "confirm") { return dlg({ icon: "lock", title: t("ex.wd.confirm.title"), body: t("ex.wd.confirm.body", { amount: W.amount + " " + W.asset }), content: u.sumbox([[t("ex.wd.account"), esc(D.exAccounts.normal[0].label)], [t("wl.send.amount"), esc(W.amount + " " + W.asset)], [t("wl.send.fee"), esc(f.usd(W.feeCents))], [t("ex.dep.network"), esc(W.network)], [t("ex.wd.to"), esc(W.toAddr), "addr"]]) + u.field({ id: "wd-pw", label: t("access.unlock.field"), type: "password", toggle: true }), footer: foot(t("ex.wd.confirm.action"), "primary", { overlay: "withdraw-done" }) }); }
-    if (step === "done") { return dlg({ icon: "check", title: t("ex.wd.done.title"), body: "", content: '<dl class="kv"><div><dt>' + t("ex.wd.done.id") + '</dt><dd class="mono">TX-48217730</dd></div><div><dt>' + t("wl.send.amount") + "</dt><dd>" + esc(W.amount + " " + W.asset) + "</dd></div><div><dt>" + t("wl.send.to") + '</dt><dd class="mono">' + esc(W.toAddr) + '</dd></div></dl>', footer: u.btn({ kind: "primary", text: t("common.button.close"), close: true }) }); }
-    var form = '<div class="form">' + select("wd-acc", t("ex.wd.account"), [D.exAccounts.normal[0].label], D.exAccounts.normal[0].label) + '<div class="form form--2">' + select("wd-asset", t("wl.batch.asset"), ["USDC", "ETH"], "USDC") + select("wd-net", t("ex.dep.network"), [W.network, "Ethereum", "Base"], W.network) + "</div>" +
-      select("wd-to", t("ex.wd.to"), ["Farm 014 · EVM", "Farm 007 · EVM", "Farm 022 · EVM"], "Farm 014 · EVM") + u.field({ id: "wd-amt", label: t("wl.send.amount"), mono: true, value: W.amount, hint: t("ex.wd.available", { amount: num(W.available) + " " + W.asset }), disabled: err }) +
-      '<dl class="kv"><div><dt>' + t("wl.send.fee") + "</dt><dd>" + esc(usd2(W.feeCents)) + "</dd></div><div><dt>" + t("ex.wd.receive") + "</dt><dd>" + esc(num(Number(W.amount) - W.feeCents / 100) + " " + W.asset) + "</dd></div></dl>" + (err ? banner("bad", t("ex.wd.error"), t("ex.wd.error.title")) : "") + "</div>";
-    return dlg({ wide: true, icon: "download", title: t("ex.wd.title"), body: t("ex.wd.lead"), content: form, footer: foot(t("ex.wd.next"), "primary", { disabled: err, overlay: err ? "" : "withdraw-confirm" }) });
-  }
-  O.overlays.withdraw = function () { return withdraw("normal"); };
-  O.overlays["withdraw-error"] = function () { return withdraw("error"); };
-  O.overlays["withdraw-confirm"] = function () { return withdraw("confirm"); };
-  O.overlays["withdraw-done"] = function () { return withdraw("done"); };
 
   /* ---------- EX-10: spot order ---------- */
   function order(kind) {

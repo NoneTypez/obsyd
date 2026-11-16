@@ -15,6 +15,7 @@
     if (o.close) { a += " data-close"; }
     if (o.id) { a += ' id="' + o.id + '"'; }
     if (o.aria) { a += ' aria-label="' + esc(o.aria) + '"'; }
+    if (o.attrs) { a += " " + o.attrs; }
     if (o.disabled || o.loading) { a += " disabled"; }
     if (o.loading) { a += ' aria-busy="true"'; }
     var lead = o.loading ? '<span class="spinner" aria-hidden="true"></span>' : (o.icon ? ic(o.icon, o.iconOnly ? "" : "icon--sm") : "");
