@@ -1,0 +1,6 @@
+{
+  "name": "@obsyd/sidecar",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts"
+}

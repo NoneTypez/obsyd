@@ -9,3 +9,9 @@ node_modules/
 .impeccable/hook.cache.json
 .impeccable/decision-payload.json
 .impeccable/critique/
+
+# build output, test output
+dist/
+coverage/
+*.tsbuildinfo
+.vite/
