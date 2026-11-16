@@ -48,6 +48,13 @@ async function open(
   const page = await browser.newPage({ viewport: size });
   await page.goto(`${server.url}/${query}`);
   await page.waitForFunction(() => (window as { __ready?: boolean }).__ready === true);
+  // __ready can be set before the lazy page draws the rail; wait for all nine links with their icons.
+  await page.waitForFunction(
+    (count) =>
+      document.querySelectorAll("nav a").length === count &&
+      document.querySelectorAll("nav a svg").length === count,
+    SECTIONS.length,
+  );
   await page.evaluate(() => document.fonts.ready);
   return page;
 }
