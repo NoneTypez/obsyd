@@ -1,4 +1,5 @@
 import { createContext, type ReactNode, useContext } from "react";
+import type { RevealedSecret, VaultStatus } from "./bindings";
 import type { ScreenSelection } from "./stub/dev-params";
 
 /**
@@ -8,6 +9,23 @@ import type { ScreenSelection } from "./stub/dev-params";
 export interface CoreServices {
   dev: ScreenSelection;
   shell: ShellStatus;
+  vault: VaultService;
+}
+
+/**
+ * The vault of the core (K01). The calls and types mirror the generated Rust commands; a failed call
+ * rejects with a `VaultError`. `revealSecret` is the only call that returns a secret, after the password
+ * is entered again; the interface must drop the value after `hideAfterMs`.
+ */
+export interface VaultService {
+  status: () => Promise<VaultStatus>;
+  createVault: (password: string) => Promise<null>;
+  unlock: (password: string) => Promise<null>;
+  lock: () => Promise<null>;
+  /** Call on user input: restarts the auto-lock timer. */
+  touchActivity: () => Promise<null>;
+  setAutoLockMinutes: (minutes: number) => Promise<null>;
+  revealSecret: (id: number, password: string) => Promise<RevealedSecret>;
 }
 
 export type Connection = "ok" | "partial" | "off";
