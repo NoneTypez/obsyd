@@ -276,6 +276,14 @@ await open2({ screen: "wallets", state: "selected", overlay: "export", sel: "w0,
 assert.ok((await page.locator("#overlay-root .kv").innerText()).includes("3 selected wallets"), "the scope is the selection");
 ok("wallet export: columns, preview, key gate");
 
+// 15. brand preview: every svg id is unique (gradients and masks never collide); named marks have a label, the rest are hidden from assistive tech
+await open2({ screen: "brand", state: "normal" });
+const ids = await page.evaluate(() => [...document.querySelectorAll("svg [id]")].map((e) => e.id));
+assert.equal(new Set(ids).size, ids.length, "no duplicate ids among " + ids.length + " svg ids");
+assert.equal(await page.evaluate(() => [...document.querySelectorAll('svg[role="img"]')].filter((s) => !s.getAttribute("aria-label")).length), 0, "every named mark has an aria-label");
+assert.ok(await page.evaluate(() => document.querySelectorAll('svg[aria-hidden="true"]').length > 10), "the decorative marks are hidden from assistive tech");
+ok("brand preview: unique ids, names");
+
 assert.equal(errs.length, 0, "no page errors: " + errs.join("; "));
 await browser.close();
 console.log("keyboard tests passed");

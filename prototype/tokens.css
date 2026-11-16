@@ -131,6 +131,14 @@
   --menu-width: 232px;
   --menu-width-lg: 296px;
   --preview-height: 144px;
+  --brand-steel-light: #c5d2e4;
+  --brand-steel-mid: #a8bbd8;
+  --brand-steel-deep: #789de0;
+  --brand-ground-light: #eef1f5;
+  --brand-ink-on-light: #1b1e24;
+  --brand-ink-on-dark: #d8dde5;
+  --brand-ground-height: 168px;
+  --brand-ground-tall: 200px;
   --toast-width: 380px;
   --tooltip-max-width: 260px;
   --field-width: 320px;

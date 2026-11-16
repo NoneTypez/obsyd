@@ -1604,7 +1604,22 @@ window.STRINGS = {
     "wl.exp.done.wallets": "Wallets",
     "wl.exp.done.cols": "Columns",
     "wl.exp.done.keys": "The file contains private keys in plain text. Delete it when you no longer need it.",
-    "wl.exp.done.close": "Close"
+    "wl.exp.done.close": "Close",
+    "brand.title": "Brand marks",
+    "brand.name": "OBSYD",
+    "brand.symbols": "Symbol: three variants",
+    "brand.symbols.note": "Two interlaced ribbons with a real over-and-under weave and transparent gaps. Pick one.",
+    "brand.symbol.a": "Twist",
+    "brand.symbol.b": "Braid",
+    "brand.symbol.c": "Linked",
+    "brand.variant": "Variant {id}",
+    "brand.mono": "Mono",
+    "brand.words": "Wordmark: two variants",
+    "brand.words.note": "The letters are drawn as paths on one grid; this is not a font.",
+    "brand.word.1": "Round terminals",
+    "brand.word.2": "Cut corners",
+    "brand.lockups": "Lockups: symbol and wordmark",
+    "brand.rail": "In the side rail"
   },
   ru: {
     "common.button.cancel": "Отмена",
@@ -3301,6 +3316,21 @@ window.STRINGS = {
     "wl.exp.done.wallets": "Кошельки",
     "wl.exp.done.cols": "Столбцы",
     "wl.exp.done.keys": "В файле приватные ключи в открытом виде. Удалите его, когда он больше не нужен.",
-    "wl.exp.done.close": "Закрыть"
+    "wl.exp.done.close": "Закрыть",
+    "brand.title": "Знаки бренда",
+    "brand.name": "OBSYD",
+    "brand.symbols": "Знак: три варианта",
+    "brand.symbols.note": "Две переплетающиеся ленты, настоящее переплетение «сверху и снизу», прозрачные просветы. Выберите один.",
+    "brand.symbol.a": "Скрутка",
+    "brand.symbol.b": "Коса",
+    "brand.symbol.c": "Звенья",
+    "brand.variant": "Вариант {id}",
+    "brand.mono": "Моно",
+    "brand.words": "Вордмарк: два варианта",
+    "brand.words.note": "Буквы нарисованы контурами на одной сетке, это не шрифт.",
+    "brand.word.1": "Скруглённые концы",
+    "brand.word.2": "Срезанные углы",
+    "brand.lockups": "Связки: знак и вордмарк",
+    "brand.rail": "В боковой панели"
   }
 };
