@@ -8,7 +8,7 @@ Product description: [`PRODUCT.md`](PRODUCT.md). How we work (branches, pull req
 
 ## Status
 
-The project is in stage **P2, the interface reference**: a clickable HTML prototype of every screen and state (the "Ink Wash" direction, dark theme, EN and RU). There is no application code yet; it starts after the reference is approved (stage P3a, the plan, then task T00).
+Stage **P2, the interface reference**, is finished and frozen: a clickable HTML prototype of every screen and state (the "Ink Wash" direction, dark theme, EN and RU), approved by the author on 2026-11-16. The reference is the frozen snapshot of `prototype/` at commit `a6eb97a`; the live prototype changes only through a new freeze. There is no application code yet; the next stage is P3a (the plan), then task T00.
 
 | Prototype module | Status |
 |---|---|
@@ -24,7 +24,7 @@ The project is in stage **P2, the interface reference**: a clickable HTML protot
 | 9 Settings | accepted |
 | Critique, audit, polish | done |
 | `DESIGN.md` | done |
-| Freeze | open, waits for the owner's approval |
+| Freeze | done 2026-11-16 (snapshot kept in the author's vault) |
 
 The current state of the work is in [Issues](../../issues) and [Pull requests](../../pulls).
 
