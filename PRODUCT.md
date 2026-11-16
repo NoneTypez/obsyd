@@ -51,7 +51,7 @@ Undecided (do not invent; label as demo values when shown): default auto-lock ti
 
 - Name: **OBSYD**, always capitals, no dots or hyphens, in text and UI; `obsyd` lowercase in code and packages (ADR 0013). Recovery key prefix `OBSYD-`.
 - Voice: dry and precise, no jokes; short verbs, numbers and statuses; no emoji; errors say what happened and what to do.
-- Logo and visual identity: none exist yet — defined by P2. The old vyre/lynx look is an anti-reference, not a base.
+- Logo and visual identity: the Hex symbol (a hexagonal S of two folded ribbons) with the Metal wordmark, defined in P2 and recorded in `docs/BRAND.md`; colours follow the Ink Wash palette. The old vyre/lynx look is an anti-reference, not a base.
 - Network and exchange marks: real logos, one set, with source and licence recorded per logo (decision of 2026-11-13).
 
 ## Evidence on Hand

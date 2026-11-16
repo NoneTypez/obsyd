@@ -120,7 +120,7 @@
     var lic = S.licenses.map(function (l) {
       return '<tr data-row><td><span class="ellipsis">' + esc(l.name) + '</span></td><td class="muted"><span class="ellipsis">' + t("st.about.what." + l.id) + '</span></td><td class="mono"><span class="ellipsis">' + esc(l.license) + "</span></td></tr>";
     }).join("") + '<tr data-row><td><span class="ellipsis">' + esc(S.monograms.join(", ")) + '</span></td><td class="muted" colspan="2"><span class="ellipsis">' + t("st.about.what.mono") + "</span></td></tr>";
-    return '<div class="st__rows">' + row(t("st.about.version"), t("st.about.data"), '<span class="mono">' + esc(S.version) + "</span>") + "</div>" +
+    return '<div class="st__brand lockup" role="img" aria-label="' + esc(t("brand.name")) + '">' + O.brand.refSymbol("h") + O.brand.refWordmark("thin") + "</div>" + '<div class="st__rows">' + row(t("st.about.version"), t("st.about.data"), '<span class="mono">' + esc(S.version) + "</span>") + "</div>" +
       '<section class="st__sec"><h2 class="sec__title">' + t("st.about.lic.title") + '</h2><table class="tbl tbl--rows tbl--fixed st__tbl">' + cols(["stc-lname", "stc-lwhat", "stc-llic"]) + th(["st.about.col.name", "st.about.col.what", "st.about.col.license"]) + "<tbody>" + lic + "</tbody></table>" +
       banner("warn", "alert", t("st.about.warn")) + "</section>";
   }

@@ -276,6 +276,27 @@ await open2({ screen: "wallets", state: "selected", overlay: "export", sel: "w0,
 assert.ok((await page.locator("#overlay-root .kv").innerText()).includes("3 selected wallets"), "the scope is the selection");
 ok("wallet export: columns, preview, key gate");
 
+// 15. brand preview: every svg id is unique (gradients and masks never collide); named marks have a label, the rest are hidden from assistive tech
+await open2({ screen: "brand", state: "normal" });
+const ids = await page.evaluate(() => [...document.querySelectorAll("svg [id]")].map((e) => e.id));
+assert.equal(new Set(ids).size, ids.length, "no duplicate ids among " + ids.length + " svg ids");
+assert.equal(await page.evaluate(() => [...document.querySelectorAll('svg[role="img"]')].filter((s) => !s.getAttribute("aria-label")).length), 0, "every named mark has an aria-label");
+assert.ok(await page.evaluate(() => document.querySelectorAll('svg[aria-hidden="true"]').length > 10), "the decorative marks are hidden from assistive tech");
+ok("brand preview: unique ids, names");
+
+// 16. the brand in the app: the rail mark has a name and is not a control; the sign-in card and About show the lockup; the favicon is set
+await open2({ screen: "dashboard", state: "normal" });
+assert.equal(await page.getAttribute(".rail__brand", "aria-label"), "OBSYD", "the rail mark is named OBSYD");
+assert.equal(await page.evaluate(() => !!document.querySelector(".rail__brand button, .rail__brand a, .rail__brand [tabindex]")), false, "the rail mark is not a control");
+assert.ok(await page.evaluate(() => document.querySelector(".rail__brand svg").getBoundingClientRect().width >= 28), "the rail mark is at least 28 px wide");
+assert.ok(await page.evaluate(() => { const l = document.querySelector('link[rel="icon"]'); return !!l && /obsyd-ref-symbol-h\.svg$/.test(l.getAttribute("href")); }), "the favicon is the Hex symbol");
+await open2({ screen: "unlock", state: "normal" });
+assert.equal(await page.locator(".auth__brand svg").count(), 2, "the sign-in card shows the symbol and the wordmark");
+assert.equal(await page.getAttribute(".auth__brand", "aria-label"), "OBSYD", "the sign-in lockup is named OBSYD");
+await open2({ screen: "settings", state: "normal", tab: "about" });
+assert.equal(await page.locator(".st__brand svg").count(), 2, "About shows the lockup");
+ok("brand in the app: rail, sign-in, About, favicon");
+
 assert.equal(errs.length, 0, "no page errors: " + errs.join("; "));
 await browser.close();
 console.log("keyboard tests passed");

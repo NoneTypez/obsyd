@@ -1,0 +1,30 @@
+/* Brand preview: tiles of the symbol and wordmark variants on dark and light grounds. Tokens only. */
+.brand { min-height: 0; }
+.brand__scroll { display: grid; gap: var(--space-4); align-content: start; padding: var(--space-5); }
+.brand__grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+.brand__grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+.brand__tile { display: grid; gap: var(--space-2); align-content: start; }
+.brand__thead { display: flex; justify-content: space-between; align-items: baseline; }
+.brand__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.brand__ground { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--brand-ground-height); padding: var(--space-4); background: var(--surface-ground); border: var(--border-width) solid var(--border-subtle); border-radius: var(--radius-md); }
+.brand__ground--tall { min-height: var(--brand-ground-tall); }
+.brand__ground--light { background: var(--brand-ground-light); border-color: var(--brand-ground-light); }
+.brand__ink--on-dark { color: var(--brand-ink-on-dark); }
+.brand__ink--on-light { color: var(--brand-ink-on-light); }
+.brand__cap { font-size: var(--text-xs); font-weight: var(--weight-bold); }
+.brand__ladder { display: flex; align-items: flex-end; justify-content: center; flex-wrap: wrap; gap: var(--space-4); }
+.brand__size { display: grid; justify-items: center; gap: var(--space-1); }
+.brand__size small { font-size: var(--text-xs); color: var(--text-secondary); }
+.lockup { display: inline-flex; align-items: center; gap: var(--space-3); }
+.lockup--vertical { flex-direction: column; gap: var(--space-3); }
+.brand__rails { display: flex; flex-wrap: wrap; gap: var(--space-6); }
+.brandrail { display: grid; justify-items: center; gap: var(--space-1); width: var(--rail-width); padding: var(--space-2) 0 var(--space-3); background: var(--surface-card); border: var(--border-width) solid var(--border-subtle); border-radius: var(--radius-md); }
+.brandrail__cell { display: grid; place-items: center; height: var(--control-height-lg); margin-bottom: var(--space-2); }
+.brandrail__item { display: grid; place-items: center; width: 100%; height: var(--rail-item-height); color: var(--text-secondary); }
+.brandrail__item.is-current { color: var(--accent); background: var(--wash-bleed); }
+.brandrail__cap { font-size: var(--text-xs); margin-top: var(--space-2); }
+.brand__tile, .brand__ground { min-width: 0; }
+.brand__ground svg { max-width: 100%; height: auto; }
+.st__brand { margin-bottom: var(--space-4); gap: var(--space-4); }
+.st__brand svg:first-child { width: var(--brand-about-symbol); height: auto; }
+.st__brand svg:last-child { width: var(--brand-about-word); height: auto; }

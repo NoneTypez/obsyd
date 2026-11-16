@@ -21,6 +21,7 @@
   add(0, "new-password", ["normal"]);
   add(0, "new-key", ["normal", "confirmed"]);
   add(0, "kit", ["normal", "offline"]);
+  add(0, "brand", ["normal"]);
   ["ok", "partial", "off"].forEach(function (n) { R.push({ module: 0, screen: "kit", state: n === "off" ? "offline" : "normal", overlay: "net", net: n }); });
   over(0, "kit", "normal", ["menu-row", "menu-select", "tooltip", "dialog-confirm", "dialog-danger", "dialog-typed", "toasts"]);
 

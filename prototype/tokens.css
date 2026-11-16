@@ -131,6 +131,20 @@
   --menu-width: 232px;
   --menu-width-lg: 296px;
   --preview-height: 144px;
+  /* the brand marks live in the Ink Wash palette: graded steel grey with the blue ink as the deep shade */
+  --brand-steel-light: var(--text-primary);
+  --brand-steel-mid: var(--text-secondary);
+  --brand-steel-deep: var(--accent);
+  --brand-ground-light: #eef1f5;
+  --brand-ink-on-light: var(--surface-ground);
+  --brand-ink-on-dark: var(--text-primary);
+  --brand-rail-size: 32px;
+  --brand-auth-symbol: 28px;
+  --brand-auth-word: 112px;
+  --brand-about-symbol: 48px;
+  --brand-about-word: 190px;
+  --brand-ground-height: 168px;
+  --brand-ground-tall: 200px;
   --toast-width: 380px;
   --tooltip-max-width: 260px;
   --field-width: 320px;

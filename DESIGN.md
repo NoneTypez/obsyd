@@ -353,6 +353,9 @@ A raised, 16px-radius bar that rises (translateY 8px to 0, opacity) over the bot
 - **Secret dialogs:** show the secret in a key box with the amber `u.drain` timer bar and say whose secret it is.
 - **Behavior:** a scrim fades in over 180ms, the dialog eases in with opacity, translateY 8px and scale 0.98 (240ms, ease-out). Tab and Shift+Tab are trapped inside the modal, Escape closes, focus moves to the first control on open and returns to the opener on close.
 
+### Brand marks
+The mark is the **Hex symbol** (a hexagonal S of two folded ribbons) with the **Metal wordmark** (wide letters with flat ends; Thin from 150 px, Bold below). Both live in the Ink Wash palette through `--brand-steel-*` (text, secondary text and the blue ink as the deep shade) and are drawn as inline SVG with a transparent background. They show in the side rail (symbol, 32px), on the sign-in and vault card head (lockup, symbol 28px with the bold wordmark), in Settings > About (lockup, symbol 48px with the thin wordmark) and as the favicon. Rules: the symbol is never smaller than 16px; keep a quarter of the symbol height clear around it; on a light ground use the mono ink version; never add a frame, a glow or a shadow, and never recolour outside the tokens. Details: `docs/BRAND.md`.
+
 ### Row context menu and exchange submenus
 A row menu opens on a right click (at the pointer), on the row's "..." button, on the selection bar's "Actions" button, or from the keyboard (Menu key, Shift+F10); it is the same markup everywhere: a muted header that says what it acts on ("5 wallets"), then the actions, with the destructive one last and red. An item that leads to a list ("Deposit to exchange", "Withdraw from exchange") carries a chevron and opens a second menu beside it on hover or ArrowRight; ArrowLeft and Escape close it first. A right click on an unselected row selects that row alone; on a selected row it keeps the whole selection. In the submenu a choice that cannot be used stays listed in Text Disabled with the reason beside it ("Not connected", "No deposit address"); a choice that works for only some of the selected wallets stays active and says how many are skipped. The menu never leaves the window.
 
@@ -399,6 +402,7 @@ A 380px (520px large) panel from the right edge, Slate Card, 1px hairline on the
 - **Do** ease overlays in with transform and opacity only (160-240ms, ease-out) and honour `prefers-reduced-motion`.
 - **Do** make irreversible actions a typed gate that restates the scope in a summary box.
 - **Do** gate any export that can carry private keys behind the master password and a typed word, warn that the file is plain text, and never show a key in the preview.
+- **Do** use the brand marks only as the files and the inline builder in `brand.js` provide them (steel on dark, mono ink on light); keep the clear space and the minimum sizes.
 - **Do** put the same actions in the row menu, the "..." button and the selection bar, and keep the selection in the URL so a menu or a dialog knows what is selected.
 - **Do** keep icons to one 1.5 stroke, line style.
 

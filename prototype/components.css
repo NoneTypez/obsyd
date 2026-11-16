@@ -35,10 +35,8 @@
   place-items: center;
   height: var(--control-height-lg);
   margin-bottom: var(--space-2);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-bold);
-  letter-spacing: var(--tracking-wide);
 }
+.rail__brand svg { width: var(--brand-rail-size); height: auto; }
 .rail__spacer { flex: 1; }
 .rail__item {
   position: relative;
