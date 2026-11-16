@@ -1,0 +1,114 @@
+.rail {
+  z-index: var(--z-rail);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-1);
+  background: var(--surface-card);
+  border-right: var(--border-width) solid var(--border-subtle);
+}
+
+.brand {
+  display: grid;
+  place-items: center;
+  height: var(--control-height-lg);
+  margin-bottom: var(--space-2);
+}
+
+.symbol {
+  width: var(--brand-rail-size);
+  height: auto;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.item {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  height: var(--rail-item-height);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.item::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--overlay-hover);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.item:hover::before {
+  opacity: 1;
+}
+
+.item:hover {
+  text-decoration: none;
+  color: var(--text-primary);
+}
+
+/* two classes: the size of Icon.module.css (one class) must not win over the rail size */
+.item .icon {
+  width: var(--icon-size-rail);
+  height: var(--icon-size-rail);
+}
+
+.item[aria-current="page"] {
+  color: var(--text-primary);
+  background: var(--wash-bleed);
+}
+
+.item[aria-current="page"] .icon {
+  color: var(--accent);
+}
+
+.badge {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  min-width: var(--badge-size);
+  height: var(--badge-size);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--text-primary);
+  color: var(--surface-sunken);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  line-height: var(--badge-size);
+  text-align: center;
+}
+
+.tip {
+  z-index: var(--z-tooltip);
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-raised);
+  border: var(--border-width) solid var(--border-subtle);
+  border-top-color: var(--border-card-top);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-menu);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  animation: tip-in var(--dur-fast) var(--ease-out) both;
+}
+
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--motion-shift) * -1));
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

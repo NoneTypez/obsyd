@@ -1,14 +1,14 @@
 import { useEffect } from "react";
-import { useT } from "../core/i18n/I18nProvider";
+import { RouterProvider } from "react-router";
 import { useService } from "../core/services";
+import type { AppRouter } from "./router";
 
-export function App() {
-  const { t } = useT();
+export function App(props: { router: AppRouter }) {
   const dev = useService("dev");
 
   useEffect(() => {
     if (dev) window.__ready = true;
   }, [dev]);
 
-  return <h1>{t("shell.brand")}</h1>;
+  return <RouterProvider router={props.router} />;
 }
