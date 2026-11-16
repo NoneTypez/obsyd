@@ -32,15 +32,53 @@ const SHAPES = {
       <circle cx="12" cy="12" r="3" />
     </>
   ),
+  download: <path d="M12 4v11M7 11l5 5 5-5M5 20h14" />,
+  trash: <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />,
+  more: (
+    <>
+      <circle cx="5.5" cy="12" r="1" />
+      <circle cx="12" cy="12" r="1" />
+      <circle cx="18.5" cy="12" r="1" />
+    </>
+  ),
+  refresh: <path d="M20 11a8 8 0 00-14-4L4 9M4 4v5h5M4 13a8 8 0 0014 4l2-2M20 20v-5h-5" />,
+  eye: (
+    <>
+      <path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z" />
+      <circle cx="12" cy="12" r="3" />
+    </>
+  ),
+  "eye-off": (
+    <>
+      <path d="M3 3l18 18M10.6 6.2A9.7 9.7 0 0112 6c6.5 0 10 6 10 6a17 17 0 01-3.2 3.9M6.6 7.6A16.6 16.6 0 002 12s3.5 6 10 6c1.5 0 2.8-.3 4-.8" />
+      <path d="M9.9 9.9a3 3 0 004.2 4.2" />
+    </>
+  ),
+  "chevron-down": <path d="M6 9l6 6 6-6" />,
+  alert: (
+    <>
+      <path d="M12 4l9 16H3z" />
+      <path d="M12 10v4M12 17h.01" />
+    </>
+  ),
+  check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof SHAPES;
 
 export const ICON_NAMES = Object.keys(SHAPES) as IconName[];
 
-export function Icon(props: { name: IconName; className?: string | undefined }) {
+export function Icon(props: {
+  name: IconName;
+  size?: "md" | "sm";
+  className?: string | undefined;
+}) {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={cls(styles.icon, props.className)}>
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className={cls(styles.icon, props.size === "sm" && styles.sm, props.className)}
+    >
       {SHAPES[props.name]}
     </svg>
   );
