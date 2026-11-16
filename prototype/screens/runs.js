@@ -55,7 +55,7 @@
       return '<button type="button" class="seg__btn" data-param="group=' + s + '"' + (filter === s ? ' aria-pressed="true"' : "") + ">" + t("rn.filter." + s) + "</button>";
     }).join("") + "</div></div>";
     var full = st === "empty" || st === "error";
-    return { layout: "app", nav: "runs", title: "shell.nav.runs", actions: newBtn,
+    return { layout: "app", nav: "runs", title: "shell.nav.runs", actions: u.btn({ icon: "download", text: t("ex2.btn"), overlay: "run-export" }) + newBtn,
       body: (full ? "" : '<section class="card rn__active"><h2 class="card__title">' + t("rn.active.title") + "</h2>" + active + "</section>") +
         '<section class="card pr__main rn__hist">' + (full ? "" : '<h2 class="card__title rn__histtitle">' + t("rn.hist.title") + "</h2>" + toolbar) + '<div class="card__scroll pr__table rn__table">' + history + "</div></section>" };
   };

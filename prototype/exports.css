@@ -1,0 +1,37 @@
+/* The shared export dialog (decision 0022) and the Data tab of Settings. Only var(--...) values. */
+.dialog--xl { width: var(--modal-width-xl); }
+.xp__grid { display: grid; grid-template-columns: var(--export-list-width) minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+.xp__list { display: grid; gap: var(--space-2); min-width: 0; }
+.xp__listhead, .xp__listfoot { padding-inline: var(--space-1); }
+.xp__sets { list-style: none; margin: 0; padding: 0; max-height: calc(var(--control-height) * 6); overflow-y: auto; background: var(--surface-sunken); border: var(--border-width) solid var(--border-subtle); border-radius: var(--radius-md); }
+.xp__item { display: flex; align-items: center; border-bottom: var(--border-width) solid var(--border-subtle); }
+.xp__item:last-child { border-bottom: 0; }
+.xp__name { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: var(--target-min); padding: 0 var(--space-3) 0 0; background: none; border: 0; border-radius: var(--radius-sm); color: var(--text-primary); font: inherit; text-align: left; cursor: pointer; transition: background-color var(--dur-fast) var(--ease-out); }
+.xp__name:hover { background: var(--overlay-hover); }
+.xp__name[aria-pressed="true"] { background: var(--accent-soft); font-weight: var(--weight-bold); }
+.xp__n { flex: none; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.xp__panels { min-width: 0; }
+.xp__panel { display: grid; gap: var(--space-3); }
+.xp__phead .sec__title { margin: 0; }
+.xp__phead p { margin: var(--space-1) 0 0; }
+.xp__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.xp__lock { display: inline-flex; align-items: center; margin-left: auto; color: var(--text-secondary); }
+.xp__none { margin: 0; padding: var(--space-3) var(--space-4); }
+.xp__sum { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-bold); }
+.xp__place { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; font-size: var(--text-sm); }
+.xp__place .icon { flex: none; margin-top: var(--space-1); }
+.stc-dname { width: 24%; }
+.stc-dwhat { width: 44%; }
+.stc-drows { width: 12%; }
+.stc-dsec { width: 20%; }
+/* the preview: the header line, then one sample row as "column: value"; it never scrolls sideways */
+.xp .csvprev { max-height: calc(var(--preview-height) * 1.25); padding: var(--space-3); }
+.csvprev__head { margin: 0 0 var(--space-3); font-size: var(--text-sm); color: var(--text-secondary); overflow-wrap: anywhere; }
+.csvprev__rec { margin: 0; display: grid; gap: var(--space-1); }
+.csvprev__rec > div { display: grid; grid-template-columns: minmax(0, var(--export-key-width)) minmax(0, 1fr); gap: var(--space-3); font-size: var(--text-sm); }
+.csvprev__rec dt { color: var(--text-secondary); overflow-wrap: anywhere; }
+.csvprev__rec dd { margin: 0; min-width: 0; }
+.csvprev__rec .csvcell { white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--text-sm); }
+.xp__files { list-style: none; margin: 0; padding: var(--space-2) var(--space-3); max-height: var(--preview-height); overflow-y: auto; background: var(--surface-sunken); border: var(--border-width) solid var(--border-subtle); border-radius: var(--radius-md); font-size: var(--text-sm); display: grid; gap: var(--space-1); }
+.xp__list .exgate { margin-top: var(--space-2); }
+.dialog--tall .dialog__footer { z-index: var(--z-header); }

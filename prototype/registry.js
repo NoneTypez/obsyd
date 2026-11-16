@@ -61,7 +61,7 @@
 
   /* module 4: exchanges */
   add(4, "exchanges", ["normal", "loading", "empty", "error", "offline"]);
-  over(4, "exchanges", "normal", ["ex-menu", "connect", "connect-pass", "connect-checking", "connect-ok", "connect-withdraw", "connect-error", "disconnect"]);
+  over(4, "exchanges", "normal", ["exchange-export", "ex-menu", "connect", "connect-pass", "connect-checking", "connect-ok", "connect-withdraw", "connect-error", "disconnect"]);
   R.forEach(function (e) {
     if (e.module !== 4 || e.screen !== "exchanges") { return; }
     if (e.overlay === "ex-menu" || e.overlay === "disconnect") { e.target = "binance"; }
@@ -74,6 +74,7 @@
   xc("addresses", ["normal", "loading", "empty", "error", "offline", "many", "long", "selected", "missing"]);
   xc("spot", ["normal", "loading", "empty", "error", "offline", "selected"]);
   xc("accounts", ["normal"], "kucoin"); xc("addresses", ["normal"], "kucoin"); xc("accounts", ["normal"], "okx");
+  xo("accounts", "normal", ["exchange-export"]); xo("balances", "normal", ["exchange-export"]); xo("addresses", "normal", ["exchange-export"]);
   xo("accounts", "normal", ["account-add"]);
   xo("accounts", "normal", ["acc-menu", "acc-remove"], "", "a1"); xo("accounts", "normal", ["perm-info"], "", "a0");
   xo("addresses", "normal", ["addr-edit", "addr-edit-dup", "csv-pick", "csv-selected", "csv-loading", "csv-report", "csv-allrejected", "pull-loading", "pull-partial", "skipped", "skipped-empty"]);
@@ -84,10 +85,11 @@
   /* module 5: projects */
   add(5, "projects", ["normal", "loading", "empty", "error", "many", "long"]);
   R.push({ module: 5, screen: "projects", state: "long", group: "ended" });
-  over(5, "projects", "normal", ["project-new", "project-new-error", "project-menu", "project-delete"]);
+  over(5, "projects", "normal", ["project-export", "project-new", "project-new-error", "project-menu", "project-delete"]);
   R.forEach(function (e) { if (e.module === 5 && e.overlay === "project-menu") { e.target = "orbit"; } });
   var pc = function (tab, states, extra) { states.forEach(function (s) { R.push(Object.assign({ module: 5, screen: "project", state: s, tab: tab }, extra || {})); }); };
   var po = function (tab, overlays, target) { overlays.forEach(function (o) { var e = { module: 5, screen: "project", state: "normal", tab: tab, overlay: o }; if (target) { e.target = target; } R.push(e); }); };
+  po("checklist", ["project-export"]); po("volume", ["project-export"]);
   pc("checklist", ["normal", "loading", "empty", "error", "long"]);
   pc("progress", ["normal", "loading", "empty", "error", "many"]); pc("progress", ["normal"], { owner: "incomplete" });
   pc("volume", ["normal", "loading", "empty", "error", "many"]);
@@ -98,7 +100,7 @@
   /* module 6: runs */
   add(6, "runs", ["normal", "idle", "loading", "empty", "error", "many", "long"]);
   R.push({ module: 6, screen: "runs", state: "long", group: "stopped" });
-  over(6, "runs", "normal", ["run-menu", "run-toasts"]);
+  over(6, "runs", "normal", ["run-export", "run-menu", "run-toasts"]);
   R.forEach(function (e) { if (e.module === 6 && e.overlay === "run-menu") { e.target = "h1"; } });
   var wz = function (step, states, extra) { states.forEach(function (s) { R.push(Object.assign({ module: 6, screen: "run-new", state: s, step: step }, extra || {})); }); };
   wz("project", ["normal"]); wz("project", ["normal"], { target: "nebula" }); wz("targets", ["normal"], { target: "nebula" });
@@ -112,7 +114,7 @@
   add(7, "plugins", ["normal", "loading", "empty", "error", "long"]);
   R.push({ module: 7, screen: "plugins", state: "normal", group: "off" });
   add(7, "plugins", ["normal", "loading", "empty", "error"], { tab: "adapters" });
-  over(7, "plugins", "normal", ["plugin-menu", "plugin-off", "plugin-enabled", "plugin-delete", "plugin-install", "plugin-install-picked", "plugin-install-checking", "plugin-install-confirm", "plugin-install-error", "plugin-install-mismatch", "plugin-installed"]);
+  over(7, "plugins", "normal", ["plugin-export", "plugin-menu", "plugin-off", "plugin-enabled", "plugin-delete", "plugin-install", "plugin-install-picked", "plugin-install-checking", "plugin-install-confirm", "plugin-install-error", "plugin-install-mismatch", "plugin-installed"]);
   R.forEach(function (e) { if (e.module === 7 && /^plugin-(menu|off|delete)$/.test(e.overlay || "")) { e.target = "mint"; } if (e.module === 7 && e.overlay === "plugin-enabled") { e.target = "probe"; } });
   over(7, "plugins", "normal", ["adapter-menu", "adapter-off", "adapter-enabled", "adapter-delete", "adapter-install", "adapter-install-picked", "adapter-install-confirm", "adapter-installed"], { tab: "adapters" });
   var pl = function (target, states, extra) { states.forEach(function (s) { R.push(Object.assign({ module: 7, screen: "plugin", state: s, target: target }, extra || {})); }); };
@@ -140,6 +142,8 @@
   se("sources", ["normal", "loading", "error"], { net: "partial" }); se("sources", ["offline"], { net: "off" });
   se("exchanges", ["normal"]);
   se("proxies", ["normal", "loading", "empty", "error", "many", "long"]);
+  se("data", ["normal", "loading", "error"]); se("data", ["offline"], { net: "off" });
+  so("data", "normal", ["data-export", "data-export-all", "data-export-select", "data-export-keys", "data-export-keys-ready", "data-export-done", "data-export-done-keys"]);
   se("security", ["normal"]); se("about", ["normal"]);
   so("networks", "normal", ["st-apikey-reveal", "st-apikey-shown", "st-net-edit", "st-net-checking", "st-net-ok", "st-net-fail", "evm-add"], { net: "partial", target: "ethereum" });
   so("networks", "normal", ["st-check"], { net: "partial", target: "ethereum" }); so("networks", "normal", ["st-check"], { net: "partial", target: "sui" });
@@ -161,9 +165,7 @@
   /* transfers: the row menu of wallets and profiles, the exchange submenus, the transfer dialog, the dynamic batch preview.
      sel = checked rows, tag = a short name part so each variation keeps its own screenshot */
   var tx = function (module, screen, state, overlay, extra) { R.push(Object.assign({ module: module, screen: screen, state: state, overlay: overlay }, extra)); };
-  tx(3, "wallets", "normal", "export-ready", {});
   tx(2, "profiles", "normal", "profile-export", {});
-  tx(2, "profiles", "normal", "profile-export-ready", {});
   tx(2, "profiles", "selected", "profile-export", { sel: "farm014,farm007,farm022", tag: "selected" });
   tx(2, "profiles", "normal", "profile-export-keys", {});
   tx(2, "profiles", "normal", "profile-export-keys-ready", {});

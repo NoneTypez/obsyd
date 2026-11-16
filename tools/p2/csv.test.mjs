@@ -1,11 +1,14 @@
-// Unit test of the wallet CSV format (prototype/txdata.js): columns, the multi-line balances cell, floats, the key column.
+// Unit test of the CSV exports (prototype/txdata.js, exportdata.js): plain open files, every data set, columns, quoting, secret columns, no leak.
 import fs from "node:fs";
 import path from "node:path";
 import assert from "node:assert/strict";
 const root = path.resolve(import.meta.dirname, "../../prototype");
 const win = { OBSYD: { screens: {}, overlays: {} } };
-for (const f of ["format.js", "data.js", "txdata.js"]) { new Function("window", fs.readFileSync(path.join(root, f), "utf8"))(win); }
-const O = win.OBSYD, T = O.tx, D = O.data;
+for (const f of ["format.js", "data.js", "txdata.js", "exportdata.js"]) { new Function("window", fs.readFileSync(path.join(root, f), "utf8"))(win); }
+const O = win.OBSYD, T = O.tx, D = O.data, X = O.exp;
+// the log cells come from screens/log.js; a stand-in is enough for the file format
+O.logCells = { event: (e) => ({ time: e.iso, run: e.run || "", level: e.level, step: e.step || "", message: "m", item: e.item || "", attempt: "" }), audit: (a) => ({ time: a.iso, action: a.action, object: a.obj, result: a.result }) };
+const STR = {}; new Function("window", fs.readFileSync(path.join(root, "strings.js"), "utf8"))(STR);
 const ok = (m) => console.log("ok  " + m);
 const evm = D.wallets.filter((w) => w.chain === "evm" && w.id !== "w0")[0], sol = D.wallets.filter((w) => w.chain === "solana")[0], btc = D.wallets.filter((w) => w.chain === "bitcoin")[0];
 
@@ -36,37 +39,62 @@ assert.ok(/^[A-Z]+ \d+(\.\d+)?$/.test(lines[1]), "then a TOKEN amount line: " + 
 assert.equal(lines.filter((l) => !l.includes(" ")).length, nets.length, "one heading line per network");
 ok("the balances cell");
 
-// 4. the file: header in the author's order, RFC 4180 quoting of the multi-line cell, the key column only when asked
-const text = T.csv([evm, sol], ["private_key", "address", "balances"], { keys: (w) => "KEY-" + w.id });
+// 4. the wallet file: header in the data set order, RFC 4180 quoting of the multi-line cell, the key column only when asked and supplied
+const text = X.csv("wallets", [evm, sol], ["address", "balances", "private_key"], { secret: (id, col, w) => "KEY-" + w.id });
 const rows = text.trimEnd().split("\n");
-assert.equal(rows[0], "private_key,address,balances", "header order: private key, address, balances");
-assert.ok(rows[1].startsWith("KEY-" + evm.id + "," + T.walletAddress(evm) + ',"' + nets[0].net), "the balances cell is quoted and starts with the first network");
-assert.ok(text.includes('\n"Solana\n') === false && text.includes(',"Solana\nSOL '), "a Solana row has its own quoted cell");
-const noKey = T.csv([evm], ["address", "balances"]);
-assert.equal(noKey.split("\n")[0], "address,balances", "no key column unless asked");
-assert.ok(!noKey.includes("KEY-"), "no key text without the column");
-const extra = T.csv([evm], ["address", "balances", "label", "value_usd", "network", "profile"]);
-assert.equal(extra.split("\n")[0], "address,balances,network,label,profile,value_usd", "optional columns follow in a fixed order");
-assert.equal(T.csv([evm], ["address"], { keys: () => "SECRET" }).includes("SECRET"), false, "a key never leaks into a file that did not ask for it");
-// a cell with a quote or a comma is escaped
-assert.equal(T.csv([{ id: "x", chain: "evm", label: 'A "b", c', addr: "0xabc", usd: 100, profile: null }], ["label"]).split("\n")[1], '"A ""b"", c"', "quotes are doubled");
-ok("file format");
+assert.equal(rows[0], "address,balances,private_key", "header order follows the data set");
+assert.ok(rows[1].startsWith(T.walletAddress(evm) + ',"' + nets[0].net), "the balances cell is quoted and starts with the first network");
+assert.ok(text.includes(',"Solana\nSOL '), "a Solana row has its own quoted cell");
+assert.ok(text.includes("KEY-" + evm.id), "the secret column carries what the core supplies");
+assert.equal(X.csv("wallets", [evm], ["address", "balances"]).split("\n")[0], "address,balances", "no key column unless asked");
+assert.equal(X.csv("wallets", [evm], ["address"], { secret: () => "SECRET" }).includes("SECRET"), false, "a key never leaks into a file that did not ask for it");
+assert.equal(X.csv("wallets", [evm], ["private_key"]).split("\n")[1], "", "a secret cell is empty unless the core supplies it");
+assert.equal(X.csv("wallets", [{ id: "x", chain: "evm", label: 'A "b", c', addr: "0xabc", usd: 100, profile: null }], ["label"]).split("\n")[1], '"A ""b"", c"', "quotes are doubled");
+ok("wallet file");
 
-// 5. profile rows: one row per profile, multi-line cells, the secret column only when asked
+// 5. profile rows: one row per profile, multi-line cells, secret columns only when asked
 const prof = D.profiles.normal[0];
-assert.equal(T.CSV_PROFILE_COLUMNS[0], "name");
 const pc = T.profileCells(prof);
 assert.equal(pc.name, prof.name);
 assert.ok(pc.wallets.split("\n").length === prof.chains.length * 2, "wallets: a network line and an address line for each wallet of the profile");
-assert.ok(pc.balances.split("\n").some((l) => /^[A-Za-z]+$/.test(l)) && /\w+ \d/.test(pc.balances), "balances: networks with TOKEN amount lines");
 assert.ok(pc.accounts.split("\n").every((l) => l.includes(" ")), "accounts: service and login per line, no secrets");
-const ptext = T.csvProfiles([prof, D.profiles.normal[1]], ["name", "wallets", "balances"]);
-assert.equal(ptext.split("\n")[0], "name,wallets,balances", "header in the fixed order");
-assert.ok(!ptext.includes("SECRET"));
-const pkeys = T.csvProfiles([prof], ["name", "private_keys"], { keys: () => "evm\nSECRET" });
-assert.ok(pkeys.split("\n")[0] === "name,private_keys" && pkeys.includes("SECRET"), "the key column carries what the core supplies, only when asked");
-assert.equal(T.csvProfiles([prof], ["name"], { keys: () => "SECRET" }).includes("SECRET"), false, "keys never leak into a file that did not ask for them");
-assert.ok(T.csvProfileFile.endsWith(".csv.obsyd") && T.csvFile.endsWith(".csv.obsyd"), "exports are encrypted files");
+const prow = X.byId.profiles.cells(prof);
+assert.ok(prow.proxy.startsWith("socks5://") && prow.proxy_login && prow.proxy_password === "", "proxy: address and login are open, the password is a secret column");
+assert.ok(X.secretCols("profiles").join() === "proxy_password,account_secrets,private_keys", "profile secret columns: proxy password, account passwords and tokens, private keys");
+const ptext = X.csv("profiles", [prof, D.profiles.normal[1]], ["name", "wallets", "balances"]);
+assert.equal(ptext.split("\n")[0], "name,wallets,balances", "header in the data set order");
+assert.equal(X.csv("profiles", [prof], ["name"], { secret: () => "SECRET" }).includes("SECRET"), false, "secrets never leak into a file that did not ask for them");
 ok("profile rows");
+
+// 6. every data set: unique columns, a cell for each column, no secret in the sample, a file the parser can read back
+const parse = (txt) => { const out = []; let row = [], cell = "", q = false; for (let i = 0; i < txt.length; i++) { const ch = txt[i]; if (q) { if (ch === '"' && txt[i + 1] === '"') { cell += '"'; i++; } else if (ch === '"') { q = false; } else { cell += ch; } } else if (ch === '"') { q = true; } else if (ch === ",") { row.push(cell); cell = ""; } else if (ch === "\n") { row.push(cell); out.push(row); row = []; cell = ""; } else { cell += ch; } } return out; };
+assert.equal(X.sets.length, 17, "seventeen data sets: all the information the app holds");
+const everyCol = new Set();
+for (const s of X.sets) {
+  const keys = s.cols.map((c) => c.k);
+  assert.equal(new Set(keys).size, keys.length, s.id + ": unique columns");
+  const sm = X.sample(s.id, { state: "normal", sel: null });
+  assert.ok(sm.rows.length >= 1, s.id + ": has sample rows");
+  for (const r of sm.rows) for (const c of s.cols) { assert.ok(c.k in r, s.id + ": a cell for " + c.k); if (c.s) { assert.equal(r[c.k], "", s.id + "." + c.k + ": a secret is never in the interface data"); } }
+  const list = s.rows({ state: "normal", sel: null }).list;
+  const table = parse(X.csv(s.id, list, keys));
+  assert.equal(table[0].join(), keys.join(), s.id + ": the full header");
+  assert.ok(table.length === list.length + 1 && table.every((r) => r.length === keys.length), s.id + ": every row has every column (quoting round-trips)");
+  assert.ok(s.file.endsWith(".csv") && !s.file.includes("obsyd."), s.id + ": an open .csv file name");
+  for (const k of keys) everyCol.add(k);
+  assert.ok(STR.STRINGS.en["ex2.ds." + s.id] && STR.STRINGS.ru["ex2.ds." + s.id] && STR.STRINGS.en["ex2.ds." + s.id + ".note"], s.id + ": named in EN and RU");
+}
+for (const k of everyCol) { assert.ok(STR.STRINGS.en["ex2.col." + k] && STR.STRINGS.ru["ex2.col." + k], "column label in EN and RU: " + k); }
+ok("all data sets");
+
+// 7. secret columns of the whole app: keys, passwords, tokens, API secrets, none of them open by default
+const secretAll = X.sets.flatMap((s) => X.secretCols(s.id).map((k) => s.id + "." + k));
+for (const k of ["wallets.private_key", "profiles.private_keys", "profiles.proxy_password", "profiles.account_secrets", "exchanges.api_key", "exchanges.api_secret", "exchanges.passphrase", "settings.service_api_key"]) { assert.ok(secretAll.includes(k), "a secret column: " + k); }
+for (const s of X.sets) { for (const k of X.defaults(s.id)) { assert.ok(!X.secretCols(s.id).includes(k)); } }
+ok("secret columns");
+
+// 8. no encryption left in the sources
+for (const f of ["txdata.js", "exportdata.js", "strings.js", "screens/exports.js"]) { assert.ok(!/csv\.obsyd/.test(fs.readFileSync(path.join(root, f), "utf8")), f + " has no .csv.obsyd"); }
+ok("open files");
 
 console.log("csv tests passed");

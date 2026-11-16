@@ -162,6 +162,9 @@
   --groups-width: 232px;
   --drawer-width-lg: 520px;
   --modal-width-lg: 640px;
+  --modal-width-xl: 800px;
+  --export-list-width: 248px;
+  --export-key-width: 176px;
   --textarea-height: 96px;
   --avatar-size: 28px;
   --meter-width-sm: 72px;
