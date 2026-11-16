@@ -17,13 +17,16 @@
     "check:tokens": "node tools/checks/tokens-cli.ts",
     "check:size": "node tools/checks/size-cli.ts",
     "check:secrets": "node tools/checks/secrets-cli.ts",
-    "check:deps": "depcruise apps packages --config .dependency-cruiser.cjs"
+    "check:deps": "depcruise apps packages --config .dependency-cruiser.cjs",
+    "screenshot": "node tools/screenshot/cli.ts",
+    "screenshot:compare": "node tools/screenshot/compare-cli.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.7",
     "@swc/core": "1.16.22",
     "@types/node": "26.6.6",
     "dependency-cruiser": "18.7.2",
+    "playwright-core": "1.65.0",
     "typescript": "7.0.2",
     "vitest": "5.1.0"
   }
