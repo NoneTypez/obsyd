@@ -1,0 +1,45 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { listFiles } from "./files.ts";
+
+// check:secrets: class 1 secrets (keys, seed phrases, exchange API secrets) live only in the Rust core.
+// The interface, the sidecar and the plugin SDK must neither contain key-shaped literals nor
+// name things after a secret. The one command that returns a secret is reveal_secret.
+
+export type SecretRule = "key-literal" | "secret-identifier";
+
+export interface SecretFinding {
+  file: string;
+  line: number;
+  rule: SecretRule;
+  text: string;
+}
+
+const KEY_LITERAL = /\b(?:0x)?[0-9a-fA-F]{64}\b|-----BEGIN [A-Z ]*PRIVATE KEY-----/g;
+const SECRET_IDENTIFIER = /private_?key|seed_?phrase|mnemonic|secret_?key|api_?secret/gi;
+const ALLOW = /check:secrets-allow:\s*\S/;
+
+const SOURCE_DIRS = ["apps/desktop/src", "packages/sidecar/src", "packages/plugin-sdk/src"];
+
+export function scanSecrets(file: string, source: string): SecretFinding[] {
+  const lines = source.split("\n");
+  const findings: SecretFinding[] = [];
+  lines.forEach((code, index) => {
+    if (ALLOW.test(code) || ALLOW.test(lines[index - 1] ?? "")) return;
+    const rules: Array<[SecretRule, RegExp]> = [
+      ["key-literal", KEY_LITERAL],
+      ["secret-identifier", SECRET_IDENTIFIER],
+    ];
+    for (const [rule, pattern] of rules) {
+      for (const match of code.matchAll(pattern)) {
+        findings.push({ file, line: index + 1, rule, text: match[0] });
+      }
+    }
+  });
+  return findings;
+}
+
+export function checkSecrets(root: string): SecretFinding[] {
+  const files = SOURCE_DIRS.flatMap((dir) => listFiles(root, dir, [".ts", ".tsx"]));
+  return files.flatMap((file) => scanSecrets(file, readFileSync(join(root, file), "utf8")));
+}
