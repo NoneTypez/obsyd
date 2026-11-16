@@ -443,6 +443,7 @@
       "**Do** keep one header height across screens, 8px between cards and 12px page gutters; let cards scroll, never the page.",
       "**Do** ease overlays in with transform and opacity only (160-240ms, ease-out) and honour `prefers-reduced-motion`.",
       "**Do** make irreversible actions a typed gate that restates the scope in a summary box.",
+      "**Do** gate any export that can carry private keys behind the master password and a typed word, warn that the file is plain text, and never show a key in the preview.",
       "**Do** put the same actions in the row menu, the \"...\" button and the selection bar, and keep the selection in the URL so a menu or a dialog knows what is selected.",
       "**Do** keep icons to one 1.5 stroke, line style."
     ],

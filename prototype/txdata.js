@@ -6,14 +6,14 @@
 
   /* what a wallet of each chain holds: [symbol, logo, share of the wallet value] */
   var MIX = {
-    evm: [["ETH", "networks-ethereum", 0.62], ["USDC", "tokens-usdc", 0.26], ["ARB", "", 0.08], ["OP", "", 0.04]],
+    evm: [["ETH", "networks-ethereum", 0.58], ["USDC", "tokens-usdc", 0.26], ["BNB", "", 0.04], ["ARB", "", 0.08], ["OP", "", 0.04]],
     solana: [["SOL", "networks-solana", 0.7], ["USDC", "tokens-usdc", 0.3]],
     bitcoin: [["BTC", "networks-bitcoin", 1]],
     ton: [["TON", "networks-ton", 0.75], ["USDC", "tokens-usdc", 0.25]],
     sui: [["SUI", "networks-sui", 0.8], ["USDC", "tokens-usdc", 0.2]],
     cosmos: [["ATOM", "", 1]]
   };
-  var PRICE = { ETH: 341280, USDC: 100, ARB: 82, OP: 195, SOL: 21435, BTC: 9742000, TON: 612, SUI: 431, ATOM: 785 };
+  var PRICE = { ETH: 341280, USDC: 100, BNB: 61000, ARB: 82, OP: 195, SOL: 21435, BTC: 9742000, TON: 612, SUI: 431, ATOM: 785 };
   var NATIVE = { evm: "ETH", solana: "SOL", bitcoin: "BTC", ton: "TON", sui: "SUI", cosmos: "ATOM" };
   var RESERVE = { ETH: 0.002, SOL: 0.01, BTC: 0.0001, TON: 0.1, SUI: 0.05, ATOM: 0.01 };
   var DECIMALS = { ETH: 8, BTC: 8 };
@@ -120,6 +120,38 @@
   };
   /* gas per transfer in cents, by chain (demo values) */
   T.gas = function (chain) { return { evm: 240, solana: 2, bitcoin: 150, ton: 5, sui: 3, cosmos: 4 }[chain] || 100; };
+
+  /* ---------- wallet CSV export (demo): balances by network and token ---------- */
+  /* an EVM address exists on every EVM network, so its tokens are listed per network; the split is a fixed demo share */
+  var EVM_NETS = { ETH: [["Ethereum", 0.55], ["Arbitrum", 0.3], ["Optimism", 0.1], ["Base", 0.05]], USDC: [["Ethereum", 0.5], ["Arbitrum", 0.3], ["Base", 0.2]], ARB: [["Arbitrum", 1]], OP: [["Optimism", 1]], BNB: [["BSC", 1]] };
+  var EVM_ORDER = ["Ethereum", "BSC", "Arbitrum", "Optimism", "Base"];
+  var OWN_NET = { solana: "Solana", bitcoin: "Bitcoin", ton: "TON", sui: "Sui", cosmos: "Cosmos" };
+  /* [{ net, tokens: [{ sym, amount }] }] */
+  T.networkBalances = function (w) {
+    var toks = T.walletTokens(w);
+    if (w.chain !== "evm") { return [{ net: OWN_NET[w.chain] || w.chain, tokens: toks.map(function (x) { return { sym: x.sym, amount: x.balance }; }) }]; }
+    var by = {};
+    toks.forEach(function (x) { (EVM_NETS[x.sym] || []).forEach(function (n) { var a = floor6(x.balance * n[1]); if (a > 0) { (by[n[0]] = by[n[0]] || []).push({ sym: x.sym, amount: a }); } }); });
+    return EVM_ORDER.filter(function (n) { return by[n]; }).map(function (n) { return { net: n, tokens: by[n] }; });
+  };
+  /* a float as plain text: a dot, no grouping, no exponent, no trailing zeros */
+  T.plain = function (x) { var s = x.toFixed(8).replace(/\.?0+$/, ""); return s === "" ? "0" : s; };
+  /* the file format is a machine format and is not translated */
+  T.CSV_COLUMNS = ["private_key", "address", "balances", "network", "label", "profile", "value_usd"];
+  T.csvCells = function (w) {
+    return { private_key: "", address: T.walletAddress(w), balances: T.networkBalances(w).map(function (n) { return n.net + "\n" + n.tokens.map(function (x) { return x.sym + " " + T.plain(x.amount); }).join("\n"); }).join("\n"),
+      network: D.chainLabel[w.chain], label: w.label, profile: w.profile || "", value_usd: (w.usd / 100).toFixed(2) };
+  };
+  var quote = function (s) { return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  /* opts.keys: a function wallet -> private key text (the core supplies it; the interface and the preview never do) */
+  T.csv = function (wallets, cols, opts) {
+    var use = T.CSV_COLUMNS.filter(function (c) { return cols.indexOf(c) >= 0; }), keyOf = (opts && opts.keys) || function () { return ""; };
+    var lines = [use.join(",")];
+    wallets.forEach(function (w) { var cells = T.csvCells(w); cells.private_key = keyOf(w); lines.push(use.map(function (c) { return quote(cells[c]); }).join(",")); });
+    return lines.join("\n") + "\n";
+  };
+  T.csvFile = "obsyd-wallets-2026-11-13.csv";
+  T.csvPath = "~/Documents/" + T.csvFile;
 
   O.tx = T;
 })();

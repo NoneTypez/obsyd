@@ -209,6 +209,7 @@
     var el = e.target, typed = el.getAttribute && el.getAttribute("data-typed"), gate = el.getAttribute && el.getAttribute("data-gates");
     if (typed !== null && gate) { var b = document.getElementById(gate); if (b) { b.disabled = el.value !== typed; } }
     if (el.id === "tx-amt" && O.tx && O.tx.live) { O.tx.live(); }
+    if ((el.id === "ex-pw" || el.id === "ex-word") && O.tx.exportLive) { O.tx.exportLive(); }
   });
   document.addEventListener("change", function (e) {
     var el = e.target, gate = el.getAttribute && el.getAttribute("data-gates");
@@ -216,6 +217,7 @@
     /* a select that filters through the URL: <select data-param-key="run"> with option values; the value "all" clears the parameter */
     var key = el.getAttribute && el.getAttribute("data-param-key");
     if (key) { if (el.id && el.hasAttribute("data-keep")) { focusKey = "#" + el.id; } setParam(key, el.value === "all" ? null : el.value); }
+    if (el.hasAttribute && (el.hasAttribute("data-col") || el.name === "exwhat") && O.tx.exportLive) { O.tx.exportLive(); }
     /* a radio that switches a dependent field in place (no re-render, so what was typed survives): the order type enables the price field */
     var dep = el.type === "radio" && el.getAttribute("data-price-toggle");
     if (dep) {

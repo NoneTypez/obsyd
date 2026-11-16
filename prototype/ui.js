@@ -56,7 +56,7 @@
 
   function dialog(o) {
     return '<div class="overlay" data-opening role="dialog" aria-modal="true" aria-labelledby="dlg-title"><div class="overlay__scrim" data-close></div>' +
-      '<div class="dialog' + (o.wide ? " dialog--wide" : "") + '"><div class="dialog__icon' + (o.danger ? " dialog__icon--danger" : "") + '">' + ic(o.icon || "info") + "</div>" +
+      '<div class="dialog' + (o.wide ? " dialog--wide" : "") + (o.tall ? " dialog--tall" : "") + '"><div class="dialog__icon' + (o.danger ? " dialog__icon--danger" : "") + '">' + ic(o.icon || "info") + "</div>" +
       '<h2 class="dialog__title" id="dlg-title">' + esc(o.title) + '</h2><p class="dialog__body">' + esc(o.body) + "</p>" + (o.content || "") +
       '<div class="dialog__footer">' + o.footer + "</div></div></div>";
   }

@@ -246,6 +246,36 @@ await page.waitForSelector("#tx-amt");
 assert.ok((await page.locator(".tx .kv").innerText()).includes("4 wallets"), "the dialog counts the wallets of the profile (4 chains)");
 ok("profiles: right click and the transfer dialog");
 
+// 14. wallet export: the private key column asks for the password and a typed word; the preview shows the file
+await open2({ screen: "wallets", state: "normal", overlay: "export" });
+const heads = () => page.locator("#ex-prev th").evaluateAll((ths) => ths.map((x) => x.textContent.trim()));
+assert.ok(await page.isHidden("#ex-gate"), "no gate while the key column is off");
+assert.ok(!(await page.isDisabled("#ex-go")), "Export works without keys");
+assert.deepEqual(await heads(), ["address", "balances"], "the preview shows the columns that will be written");
+assert.ok((await page.locator("#ex-prev .csvcell").first().innerText()).split("\n")[0].length > 0 && (await page.locator("#ex-prev .csvcell").first().innerText()).includes("Arbitrum"), "the balances cell lists networks with tokens under them");
+await page.locator("label.check:has(#exc-private_key)").click();
+assert.ok(await page.isVisible("#ex-gate"), "ticking Private key shows the warning, the password and the word");
+assert.ok(await page.isDisabled("#ex-go"), "Export stays disabled until both are filled");
+assert.deepEqual(await heads(), ["private_key", "address", "balances"], "the key column comes first, as the author listed them");
+await page.fill("#ex-pw", "secret");
+assert.ok(await page.isDisabled("#ex-go"), "a password alone is not enough");
+await page.fill("#ex-word", "nope");
+assert.ok(await page.isDisabled("#ex-go"), "a wrong word is not enough");
+await page.fill("#ex-word", "EXPORT");
+assert.ok(!(await page.isDisabled("#ex-go")), "the password and the word enable Export");
+await page.click("#ex-go");
+await page.waitForSelector("#overlay-root .sumbox");
+assert.ok((await page.locator("#overlay-root .dialog").innerText()).includes("plain text"), "the result of a file with keys reminds to delete it");
+await open2({ screen: "wallets", state: "normal", overlay: "export" });
+await page.locator("label.check:has(#exc-private_key)").click();
+await page.locator("label.check:has(#exc-private_key)").click();
+assert.ok(await page.isHidden("#ex-gate") && !(await page.isDisabled("#ex-go")), "unticking the key column hides the gate again");
+await page.locator('label.choice:has(input[name="exwhat"][value="history"])').click();
+assert.ok(await page.isHidden("#ex-cols") && await page.isVisible("#ex-hist"), "the history set has no column choice");
+await open2({ screen: "wallets", state: "selected", overlay: "export", sel: "w0,w1,w2" });
+assert.ok((await page.locator("#overlay-root .kv").innerText()).includes("3 selected wallets"), "the scope is the selection");
+ok("wallet export: columns, preview, key gate");
+
 assert.equal(errs.length, 0, "no page errors: " + errs.join("; "));
 await browser.close();
 console.log("keyboard tests passed");
