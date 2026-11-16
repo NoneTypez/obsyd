@@ -22,3 +22,12 @@
 .amt-usd { margin-inline-start: var(--space-2); }
 .bt__head { display: grid; gap: var(--space-1); margin-bottom: var(--space-3); }
 .bt__head .sec__title { margin: 0; }
+
+/* the export dialog: the preview of the file, and the gate for private keys */
+[hidden] { display: none !important; }
+.csvprev { max-height: var(--preview-height); overflow: auto; background: var(--surface-sunken); border: var(--border-width) solid var(--border-subtle); border-radius: var(--radius-md); }
+.csvprev__t th { white-space: nowrap; }
+.csvprev__t td { vertical-align: top; }
+.csvcell { margin: 0; font-family: var(--font-mono); font-size: var(--text-sm); white-space: pre; color: var(--text-primary); }
+.exgate { display: grid; gap: var(--space-3); }
+.checks--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }

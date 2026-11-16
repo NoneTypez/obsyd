@@ -160,6 +160,12 @@
   /* transfers: the row menu of wallets and profiles, the exchange submenus, the transfer dialog, the dynamic batch preview.
      sel = checked rows, tag = a short name part so each variation keeps its own screenshot */
   var tx = function (module, screen, state, overlay, extra) { R.push(Object.assign({ module: module, screen: screen, state: state, overlay: overlay }, extra)); };
+  tx(3, "wallets", "selected", "export", { sel: "w0,w1,w2", tag: "selected" });
+  tx(3, "wallets", "many", "export", { tag: "many" });
+  tx(3, "wallets", "normal", "export-keys", {});
+  tx(3, "wallets", "normal", "export-keys-ready", {});
+  tx(3, "wallets", "normal", "export-done", {});
+  tx(3, "wallets", "normal", "export-done-keys", {});
   tx(3, "wallets", "normal", "wallet-menu", { target: "w3", tag: "single" });
   tx(3, "wallets", "selected", "wallet-menu", { target: "w1", sel: "w0,w1,w2", tag: "multi" });
   tx(3, "wallets", "selected", "wallet-menu", { target: "w1", sel: "w0,w1,w2", sub: "deposit", tag: "multi-deposit" });

@@ -152,9 +152,58 @@
   O.overlays["send-error"] = function () { return send("error"); };
   O.overlays["send-signing"] = function () { return send("signing"); };
   O.overlays["send-done"] = function () { return send("done"); };
-  O.overlays.export = function () {
-    return dlg({ icon: "download", title: t("wl.exp.title"), body: t("wl.exp.note"), content: '<div class="form"><div class="field"><span class="field__label">' + t("wl.exp.what") + '</span><div class="choices"><label class="choice"><input type="radio" name="ex" checked><span class="choice__mark"></span><span class="choice__text">' + t("wl.exp.balances") + '</span></label><label class="choice"><input type="radio" name="ex"><span class="choice__mark"></span><span class="choice__text">' + t("wl.exp.history") + "</span></label></div></div>" +
-      '<div class="field"><span class="field__label">' + t("wl.exp.columns") + "</span>" + checks([{ id: "ec1", label: t("wl.col.network"), on: true }, { id: "ec2", label: t("wl.col.label"), on: true }, { id: "ec3", label: t("wl.col.address"), on: true }, { id: "ec4", label: t("wl.col.profile"), on: true }, { id: "ec5", label: t("wl.col.value"), on: true }]) + "</div></div>", footer: foot(t("wl.exp.action")) });
+  /* ---------- export CSV (WL-11): address, balances by network and token, optional private key ---------- */
+  var EXP_COLS = ["address", "balances", "private_key", "network", "label", "profile", "value_usd"];
+  var EXP_LABEL = { address: "wl.col.address", balances: "wl.exp.col.balances", private_key: "wl.exp.col.key", network: "wl.col.network", label: "wl.col.label", profile: "wl.col.profile", value_usd: "wl.col.value" };
+  /* the header and sample rows exactly as the file will have them; the key cell is a placeholder, the core writes the real one */
+  function csvPreview(rows, cols) {
+    var shown = O.tx.CSV_COLUMNS.filter(function (k) { return cols.indexOf(k) >= 0; });
+    return '<table class="tbl csvprev__t"><thead><tr>' + shown.map(function (k) { return '<th class="mono">' + k + "</th>"; }).join("") + "</tr></thead><tbody>" + rows.map(function (r) {
+      return "<tr>" + shown.map(function (k) { return k === "private_key" ? '<td class="muted">' + esc(t("wl.exp.preview.key")) + "</td>" : (k === "balances" ? '<td><pre class="csvcell">' + esc(r[k]) + "</pre></td>" : '<td class="mono">' + esc(r[k]) + "</td>"); }).join("") + "</tr>";
+    }).join("") + "</tbody></table>";
+  }
+  O.tx.exportLive = function () {
+    var root = document.querySelector("[data-export]");
+    if (!root) { return; }
+    var data = JSON.parse(root.getAttribute("data-csv")), cols = [].map.call(root.querySelectorAll("[data-col]:checked"), function (x) { return x.getAttribute("data-col"); });
+    var hist = (root.querySelector('input[name="exwhat"]:checked') || {}).value === "history", keys = cols.indexOf("private_key") >= 0 && !hist;
+    root.querySelector("#ex-cols").hidden = hist; root.querySelector("#ex-hist").hidden = !hist; root.querySelector("#ex-gate").hidden = !keys;
+    root.querySelector("#ex-prev").innerHTML = csvPreview(data.rows, cols);
+    var pw = document.getElementById("ex-pw"), word = document.getElementById("ex-word"), go = document.getElementById("ex-go");
+    go.disabled = (keys && !(pw.value && word.value === root.getAttribute("data-word"))) || (!hist && !cols.length);
+    go.setAttribute("data-overlay", keys ? "export-done-keys" : "export-done");
   };
+  function exportScope(c) {
+    var rows = c.state === "many" ? D.walletsMany : (c.state === "long" ? D.walletsLong : D.wallets), all = c.sel === null || c.sel === "*" || c.sel === "";
+    var list = all ? rows : O.tx.selection(Object.assign({}, c, { src: "wallets" })).wallets;
+    return { list: list, text: O.plural(all ? "wl.exp.scope.all" : "wl.exp.scope.sel", list.length) };
+  }
+  function exportDialog(c, mode) {
+    var sc = exportScope(c), keysOn = mode === "keys" || mode === "ready", cols = ["address", "balances"].concat(keysOn ? ["private_key"] : []), word = t("wl.exp.keys.word");
+    if (mode === "done" || mode === "done-keys") {
+      var withKeys = mode === "done-keys", used = withKeys ? ["private_key", "address", "balances"] : ["address", "balances"];
+      return dlg({ icon: "check", title: t("wl.exp.done.title"), body: "", content: u.sumbox([[t("wl.exp.done.file"), esc(O.tx.csvPath), "addr"], [t("wl.exp.done.wallets"), esc(f.number(sc.list.length))], [t("wl.exp.done.cols"), esc(used.join(", ")), "addr"]]) +
+        (withKeys ? '<div class="banner">' + u.ic("alert") + '<p class="banner__text">' + esc(t("wl.exp.done.keys")) + "</p></div>" : ""), footer: u.btn({ kind: "primary", text: t("wl.exp.done.close"), close: true }) });
+    }
+    var rows = sc.list.slice(0, 2).map(O.tx.csvCells), data = JSON.stringify({ rows: rows });
+    var radio = function (v, label, on) { return '<label class="choice"><input type="radio" name="exwhat" value="' + v + '"' + (on ? " checked" : "") + '><span class="choice__mark"></span><span class="choice__text">' + label + "</span></label>"; };
+    var colCheck = function (k) { return u.check({ id: "exc-" + k, label: t(EXP_LABEL[k]), checked: cols.indexOf(k) >= 0, attrs: 'data-col="' + k + '"' }); };
+    var checksHtml = '<div class="checks">' + EXP_COLS.slice(0, 3).map(colCheck).join("") + '</div><div class="checks checks--4">' + EXP_COLS.slice(3).map(colCheck).join("") + "</div>";
+    var gate = '<div class="exgate" id="ex-gate"' + (keysOn ? "" : " hidden") + '><div class="banner">' + u.ic("alert") + '<p class="banner__text">' + esc(t("wl.exp.keys.warn")) + "</p></div>" +
+      '<div class="form form--2">' + u.field({ id: "ex-pw", label: t("access.unlock.field"), type: "password", toggle: true, value: mode === "ready" ? "harbor-lamp-4821" : "" }) +
+      u.field({ id: "ex-word", label: t("wl.exp.keys.prompt", { word: word }), mono: true, placeholder: word, value: mode === "ready" ? word : "" }) + "</div></div>";
+    var place = '<div class="field"><span class="field__label">' + t("st.exp.place") + '</span><div class="filerow">' + u.ic("file", "icon--sm") + '<span class="filerow__name mono" title="' + esc(O.tx.csvPath) + '">' + esc(O.tx.csvPath) + "</span>" + u.btn({ kind: "ghost", size: "sm", text: t("st.exp.choose") }) + "</div></div>";
+    var content = '<div class="form" data-export data-csv="' + esc(data) + '" data-word="' + esc(word) + '"><dl class="kv"><div><dt>' + t("wl.exp.scope") + "</dt><dd>" + esc(sc.text) + "</dd></div></dl>" +
+      '<div class="field"><span class="field__label">' + t("wl.exp.what") + '</span><div class="choices choices--row">' + radio("wallets", t("wl.exp.wallets"), true) + radio("history", t("wl.exp.history"), false) + "</div></div>" +
+      '<div id="ex-cols" class="form"><div class="field"><span class="field__label">' + t("wl.exp.columns") + "</span>" + checksHtml + '</div><div class="field"><span class="field__label">' + t("wl.exp.preview") + '</span><div class="csvprev" id="ex-prev">' + csvPreview(rows, cols) + "</div></div></div>" +
+      '<p class="muted" id="ex-hist" hidden>' + t("wl.exp.hist.note") + "</p>" + gate + place + "</div>";
+    return dlg({ wide: true, tall: true, icon: "download", title: t("wl.exp.title"), body: t("wl.exp.note"), content: content,
+      footer: u.btn({ kind: "ghost", text: t("common.button.cancel"), close: true }) + u.btn({ id: "ex-go", kind: "primary", text: t("wl.exp.action"), disabled: keysOn && mode !== "ready", overlay: keysOn ? "export-done-keys" : "export-done" }) });
+  }
+  O.overlays.export = function (c) { return exportDialog(c, "normal"); };
+  O.overlays["export-keys"] = function (c) { return exportDialog(c, "keys"); };
+  O.overlays["export-keys-ready"] = function (c) { return exportDialog(c, "ready"); };
+  O.overlays["export-done"] = function (c) { return exportDialog(c, "done"); };
+  O.overlays["export-done-keys"] = function (c) { return exportDialog(c, "done-keys"); };
   O.overlays["delete-wallets"] = function () { return dlg({ danger: true, icon: "trash", title: O.plural("wl.del.title", 3), body: t("wl.del.body"), footer: foot(O.plural("wl.del.action", 3), "danger") }); };
 })();
