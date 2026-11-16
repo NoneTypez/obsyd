@@ -57,3 +57,5 @@
 .tbl--fixed .col-istatus { width: 17%; }
 .tbl--fixed .col-steps { width: 10%; }
 .tbl--fixed .col-tries { width: 9%; }
+.rn__gauge { display: grid; gap: var(--space-2); }
+.rn__gauge p { font-size: var(--text-xs); }

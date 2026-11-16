@@ -106,10 +106,12 @@
     var st = c.state, L = N.defaultLimits, empty = st === "empty", ceil = st === "error", bad = empty || ceil;
     var banner = empty ? '<div class="banner">' + u.ic("alert") + '<p class="banner__text">' + t("rn.l.error.empty") + "</p></div>" : "";
     var maxVal = empty ? "" : (ceil ? money(600000) : money(L.maxCents));
+    /* each limit is drawn as an empty meter with its amber end-stop: the run stops when the fill reaches it */
+    var gauge = function (key, vars) { return bad ? "" : '<div class="rn__gauge">' + u.meter(0) + '<p class="muted">' + t(key, vars) + "</p></div>"; };
     var body = banner + '<p class="muted rn__intro">' + t("rn.l.intro") + " " + t("rn.l.ceiling", { limit: money(N.ceilingCents) }) + '</p><div class="rn__limits-form">' +
-      u.field({ id: "rl-max", label: t("rn.l.max"), mono: true, value: maxVal, placeholder: money(L.maxCents), hint: ceil ? "" : t("rn.l.max.hint"), error: empty ? t("rn.l.required") : (ceil ? t("rn.l.error.ceiling", { value: money(600000), ceiling: money(N.ceilingCents) }) : "") }) +
-      u.field({ id: "rl-act", label: t("rn.l.actions"), mono: true, value: empty ? "" : String(L.maxActions), placeholder: String(L.maxActions), hint: t("rn.l.actions.hint"), error: empty ? t("rn.l.required") : "" }) +
-      u.field({ id: "rl-time", label: t("rn.l.time"), mono: true, value: empty ? "" : String(L.hours), placeholder: String(L.hours), hint: t("rn.l.time.hint"), error: empty ? t("rn.l.required") : "" }) + "</div>";
+      u.field({ id: "rl-max", label: t("rn.l.max"), mono: true, value: maxVal, placeholder: money(L.maxCents), hint: ceil ? "" : t("rn.l.max.hint"), error: empty ? t("rn.l.required") : (ceil ? t("rn.l.error.ceiling", { value: money(600000), ceiling: money(N.ceilingCents) }) : "") }) + gauge("rn.l.gauge.max", { value: money(L.maxCents) }) +
+      u.field({ id: "rl-act", label: t("rn.l.actions"), mono: true, value: empty ? "" : String(L.maxActions), placeholder: String(L.maxActions), hint: t("rn.l.actions.hint"), error: empty ? t("rn.l.required") : "" }) + gauge("rn.l.gauge.actions", { value: O.format.number(L.maxActions) }) +
+      u.field({ id: "rl-time", label: t("rn.l.time"), mono: true, value: empty ? "" : String(L.hours), placeholder: String(L.hours), hint: t("rn.l.time.hint"), error: empty ? t("rn.l.required") : "" }) + gauge("rn.l.gauge.time", { value: L.hours }) + "</div>";
     return { body: body, foot: wizFoot(go("targets", c), t("rn.w.back"), u.btn({ kind: "primary", text: t("rn.w.next"), go: go("preview", c), disabled: bad })) };
   }
   function previewStep(c) {

@@ -15,7 +15,7 @@
 .input--search { height: var(--control-height); padding-left: calc(var(--space-3) + var(--icon-size-sm) + var(--space-2)); }
 .pr__table { flex: 1; padding: 0 var(--space-5) var(--space-4); }
 .tbl--rows th { padding: var(--space-3) var(--space-3) var(--space-2) 0; }
-.tbl--rows td { vertical-align: middle; padding: var(--space-2) var(--space-3) var(--space-2) 0; height: calc(var(--control-height) + var(--space-3)); }
+.tbl--rows td { vertical-align: middle; padding: var(--space-1) var(--space-3) var(--space-1) 0; height: var(--row-height); }
 /* ink means selected or actionable: a hovered row is a neutral lift, a checked row bleeds ink from its checkbox */
 .tbl--rows tbody tr:hover td { background: var(--overlay-hover); }
 .tbl--rows tbody tr:has(.col-check input:checked) { background: var(--wash-bleed); }
@@ -23,8 +23,8 @@
 .sortbtn { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--target-min); color: inherit; font: inherit; white-space: nowrap; }
 th.right .sortbtn { flex-direction: row-reverse; }
 .sortbtn:hover, th[aria-sort="ascending"] .sortbtn, th[aria-sort="descending"] .sortbtn { color: var(--text-primary); }
-.sortbtn .icon { opacity: 0; transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
-.sortbtn:hover .icon, .sortbtn:focus-visible .icon { opacity: 0.6; }
+.sortbtn .icon { opacity: var(--sort-hint); transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
+.sortbtn:hover .icon, .sortbtn:focus-visible .icon { opacity: 0.75; }
 th[aria-sort="ascending"] .sortbtn .icon, th[aria-sort="descending"] .sortbtn .icon { opacity: 1; }
 th[aria-sort="ascending"] .sortbtn .icon { transform: rotate(180deg); }
 .col-check { width: var(--space-10); }

@@ -101,8 +101,8 @@
   height: var(--badge-size);
   padding: 0 var(--space-1);
   border-radius: var(--radius-pill);
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--text-primary);
+  color: var(--surface-sunken);
   font-size: var(--text-xs);
   font-weight: var(--weight-bold);
   line-height: var(--badge-size);
@@ -169,6 +169,8 @@
 }
 .card__title { color: var(--text-secondary); font-size: var(--text-sm); font-weight: var(--weight-medium); }
 .card__scroll { min-height: 0; overflow: auto; }
+/* a card or widget that scrolls fades its last rows, so a cut row reads as "more below" and not as a defect; the class is set while there is more below */
+.card__scroll.is-more, .widget__body.is-more { -webkit-mask-image: linear-gradient(to bottom, var(--mask-solid) calc(100% - var(--fade-size)), transparent); mask-image: linear-gradient(to bottom, var(--mask-solid) calc(100% - var(--fade-size)), transparent); }
 
 /* ---------- buttons ---------- */
 .btn {
@@ -344,7 +346,7 @@
   transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-slow) var(--ease-out);
 }
 .overlay[data-open] .dialog { opacity: 1; transform: none; }
-.dialog__icon { display: grid; place-items: center; width: var(--control-height-lg); height: var(--control-height-lg); border-radius: var(--radius-md); background: var(--accent-soft); color: var(--accent); }
+.dialog__icon { display: grid; place-items: center; width: var(--control-height-lg); height: var(--control-height-lg); border-radius: var(--radius-md); background: var(--surface-raised); color: var(--text-secondary); }
 .dialog__icon--danger { background: var(--negative-soft); color: var(--negative); }
 .dialog__title { font-size: var(--text-lg); font-weight: var(--weight-bold); line-height: var(--leading-tight); }
 .dialog__body { color: var(--text-secondary); }
@@ -399,6 +401,6 @@
 .toast--success > .icon:first-child { color: var(--positive); }
 .toast--error > .icon:first-child { color: var(--negative); }
 .toast--warning > .icon:first-child { color: var(--caution); }
-.toast--info > .icon:first-child { color: var(--accent); }
+.toast--info > .icon:first-child { color: var(--text-secondary); }
 .toast__title { font-weight: var(--weight-bold); }
 .toast__text { color: var(--text-secondary); font-size: var(--text-sm); }

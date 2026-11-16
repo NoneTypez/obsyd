@@ -121,6 +121,10 @@
   --badge-size: 16px;
   --pill-height: 22px;
   --meter-height: 8px;
+  --row-height: 40px; /* a row of a data table: compact, controls inside stay at the touch minimum */
+  --fade-size: 28px; /* the soft edge at the bottom of a card that scrolls */
+  --sort-hint: 0.4; /* a sortable header shows a faint chevron at rest */
+  --mask-solid: #000; /* the opaque stop of a fade mask (alpha only, never painted) */
   --meter-stop-width: 2px;
   --meter-stop-overhang: 3px;
   --dot-size: 8px;

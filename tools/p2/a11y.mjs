@@ -328,6 +328,42 @@ await open2({ screen: "settings", state: "normal", tab: "about" });
 assert.equal(await page.locator(".st__brand svg").count(), 2, "About shows the lockup");
 ok("brand in the app: rail, sign-in, About, favicon");
 
+// 18. reference gaps: names for radio groups and tables, selection in the exchange tables, compact rows, end-stop meters, the scroll fade
+const unnamed = () => page.evaluate(() => {
+  const name = (el) => { const id = el.getAttribute("aria-labelledby"); const ref = id && document.getElementById(id); return (el.getAttribute("aria-label") || (ref && ref.textContent) || "").trim(); };
+  return {
+    groups: [...document.querySelectorAll(".choices")].filter((g) => g.getAttribute("role") !== "radiogroup" || !name(g)).length,
+    tables: [...document.querySelectorAll("table")].filter((tb) => !name(tb)).length
+  };
+});
+for (const e of [{ screen: "wallets", state: "normal", overlay: "export" }, { screen: "wallets", state: "normal", overlay: "transfer" }, { screen: "profiles", state: "normal" }, { screen: "wallets", state: "normal" }, { screen: "exchange", state: "normal", tab: "addresses" }, { screen: "exchange", state: "selected", tab: "spot", overlay: "sell-config" }, { screen: "dashboard", state: "normal" }]) {
+  await open2(e);
+  const u2 = await unnamed();
+  assert.deepEqual(u2, { groups: 0, tables: 0 }, "every radio group and table has a name on " + e.screen + "/" + (e.overlay || e.tab || e.state) + ": " + JSON.stringify(u2));
+}
+await open2({ screen: "exchange", state: "normal", tab: "spot" });
+await page.locator("label.check:has(#es-ETH)").click();
+await page.locator("label.check:has(#es-SOL)").click();
+assert.ok((await page.locator(".selbar__count").innerText()).includes("2"), "the spot table counts the checked rows");
+await page.waitForFunction(() => /[?&]sel=ETH(%2C|,)SOL/.test(location.search), null, { timeout: 2000 }).catch(() => {});
+assert.ok(/[?&]sel=ETH(%2C|,)SOL/.test(page.url()), "the checked spot rows are in the URL: " + page.url());
+await page.locator('.selbar [data-overlay="sell-config"]').click();
+await page.waitForSelector("#overlay-root .dialog");
+assert.equal(await page.locator("#overlay-root .dialog tbody tr").count(), 2, "the mass sell dialog lists the checked rows only");
+await open2({ screen: "exchange", state: "normal", tab: "addresses" });
+await page.locator("label.check:has(#ea-d0)").click();
+await page.locator('.selbar [data-overlay="addr-clear"]').click();
+await page.waitForSelector("#overlay-root .dialog");
+assert.ok((await page.locator("#overlay-root .dialog__title").innerText()).includes("1 wallet"), "the clear dialog counts the checked address rows");
+await open2({ screen: "profiles", state: "normal" });
+const rowH = await page.locator("tbody tr[data-row]").first().evaluate((tr) => tr.getBoundingClientRect().height);
+assert.ok(rowH <= 44, "table rows are compact: " + rowH);
+await open2({ screen: "run-new", state: "normal", step: "limits", target: "nebula" });
+assert.equal(await page.locator(".rn__gauge .meter__stop").count(), 3, "each limit has its end-stop meter");
+await open2({ screen: "dashboard", state: "normal" });
+assert.ok(await page.locator(".widget__body.is-more").count() > 0, "a widget whose list is cut shows the fade");
+ok("reference gaps: names, exchange selection, compact rows, end-stop meters, scroll fade");
+
 assert.equal(errs.length, 0, "no page errors: " + errs.join("; "));
 await browser.close();
 console.log("keyboard tests passed");
