@@ -114,18 +114,13 @@
   O.overlays["log-event"] = drawer;
 
   /* ---------- LG-04: CSV export ---------- */
-  function exportDialog(set) {
-    var runs = set === "runs", cols = runs ? ["time", "run", "level", "step", "message", "item", "attempt"] : ["time", "action", "object", "result"];
-    var radios = ["runs", "audit"].map(function (k) { return '<label class="choice"><input type="radio" name="lgx"' + (set === k ? " checked" : "") + '><span class="choice__mark"></span><span class="choice__text">' + t("lg.exp." + k) + "</span></label>"; }).join("");
-    var period = '<div class="field"><label class="field__label" for="lgx-period">' + t("lg.exp.period") + '</label><div class="select-wrap"><select class="input" id="lgx-period">' + ["p24", "p7", "p30", "pall"].map(function (p, i) { return "<option" + (i === 1 ? " selected" : "") + ">" + esc(t("lg.exp." + p)) + "</option>"; }).join("") + "</select>" + u.ic("chevron-down", "icon--sm") + "</div></div>";
-    var checks = '<div class="checks">' + cols.map(function (k, i) { return u.check({ id: "lgc" + i, label: t("lg.col." + k), checked: true }); }).join("") + "</div>";
-    return u.dialog({ icon: "download", title: t("lg.exp.title"), body: t("lg.exp.note"), content: '<div class="form"><div class="field"><span class="field__label">' + t("lg.exp.what") + '</span><div class="choices">' + radios + "</div></div>" + period +
-      '<div class="field"><span class="field__label">' + t("lg.exp.columns") + "</span>" + checks + "</div></div>",
-      footer: u.btn({ kind: "ghost", text: t("common.button.cancel"), close: true }) + u.btn({ kind: "primary", text: t("lg.exp.action"), overlay: "log-export-done" }) });
-  }
-  O.overlays["log-export"] = function () { return exportDialog("runs"); };
-  O.overlays["log-export-audit"] = function () { return exportDialog("audit"); };
-  O.overlays["log-export-done"] = function (c) {
-    return '<div class="toasts">' + u.toast("success", t("lg.exp.done.title"), t("lg.exp.done.text", { file: c.tab === "audit" ? D.logExport.auditFile : D.logExport.runsFile }), "check") + "</div>";
+  /* the cells of one log row as the export file has them (shared dialog in exports.js); the file is a machine format, the message is the app language */
+  O.logCells = {
+    event: function (e) { return { time: e.iso.replace(".000Z", "Z"), run: e.run ? runName(e) : "", level: e.level, step: e.step || "", message: text(e), item: e.item || "", attempt: e.attempt ? String(e.attempt) : "" }; },
+    audit: function (a) {
+      var vars = Object.assign({}, a.vars);
+      if (typeof vars.limit === "number") { vars.limit = money(vars.limit); }
+      return { time: a.iso, action: t("lg.aud.act." + a.action), object: t("lg.aud.obj." + a.obj, vars), result: a.result };
+    }
   };
 })();

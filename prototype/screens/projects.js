@@ -35,7 +35,7 @@
     var toolbar = '<div class="pr__toolbar">' + search("pj.search") + '<div class="seg" role="group" aria-label="' + esc(t("pj.filter.label")) + '">' + STATUSES.map(function (s) {
       return '<button type="button" class="seg__btn" data-param="group=' + s + '"' + (filter === s ? ' aria-pressed="true"' : "") + ">" + (s === "all" ? t("pj.filter.all") : (s === "ended" ? t("pj.status.ended") : t("dash.status." + s))) + "</button>";
     }).join("") + "</div></div>";
-    return { layout: "app", nav: "projects", title: "shell.nav.projects", actions: u.btn({ kind: "primary", icon: "plus", text: t("pj.new"), overlay: "project-new" }),
+    return { layout: "app", nav: "projects", title: "shell.nav.projects", actions: u.btn({ icon: "download", text: t("ex2.btn"), overlay: "project-export" }) + u.btn({ kind: "primary", icon: "plus", text: t("pj.new"), overlay: "project-new" }),
       body: '<section class="card pr__main">' + (st === "empty" || st === "error" ? "" : toolbar) + '<div class="card__scroll pr__table pj__list">' + body + "</div></section>" };
   };
 
@@ -101,7 +101,7 @@
     var plugins = noTasks ? 0 : PJ.tasks.filter(function (x, i, a) { return x.plugin && a.map(function (y) { return y.plugin; }).indexOf(x.plugin) === i; }).length;
     var head = '<div class="pf__sum"><div class="pf__stat"><span class="muted">' + t("pj.sum.status") + "</span><span>" + statusPill(PJ.status) + '</span></div><div class="pf__stat"><span class="muted">' + t("pj.sum.networks") + "</span>" + stack(nets) + '</div><div class="pf__stat"><span class="muted">' + t("pj.sum.profiles") + "</span><strong>" + PJ.profiles + '</strong></div><div class="pf__stat"><span class="muted">' + t("pj.sum.finished") + '</span><strong class="pf__big">' + esc(t("pj.progress", { done: PJ.done, total: PJ.profiles })) + '</strong></div><div class="pf__stat"><span class="muted">' + t("pj.sum.tasks") + "</span><strong>" + (noTasks ? 0 : PJ.tasks.length) + '</strong></div><div class="pf__stat"><span class="muted">' + t("pj.sum.plugins") + "</span><strong>" + plugins + "</strong></div></div>";
     return { layout: "app", nav: "projects", titleText: name, crumb: u.btn({ kind: "ghost", size: "sm", icon: "arrow-left", text: t("pj.back"), go: "screen=projects" }),
-      actions: u.btn({ icon: "edit", text: t("pj.edit"), overlay: "project-edit" }) + u.btn({ kind: "ghost", iconOnly: true, icon: "trash", aria: t("pj.menu.delete"), overlay: "project-delete" }) + u.btn({ kind: "primary", icon: "runs", text: t("pj.run"), go: "screen=run-new&step=targets&target=nebula" }),
+      actions: u.btn({ icon: "download", text: t("ex2.btn"), overlay: "project-export" }) + u.btn({ icon: "edit", text: t("pj.edit"), overlay: "project-edit" }) + u.btn({ kind: "ghost", iconOnly: true, icon: "trash", aria: t("pj.menu.delete"), overlay: "project-delete" }) + u.btn({ kind: "primary", icon: "runs", text: t("pj.run"), go: "screen=run-new&step=targets&target=nebula" }),
       body: '<section class="card pf">' + head + '<div class="pf__tabs">' + tabs + '<div class="row-actions">' + tools + '</div></div><div class="card__scroll pf__body">' + body + "</div></section>" };
   };
 

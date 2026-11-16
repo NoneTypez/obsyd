@@ -136,28 +136,12 @@
   };
   /* a float as plain text: a dot, no grouping, no exponent, no trailing zeros */
   T.plain = function (x) { var s = x.toFixed(8).replace(/\.?0+$/, ""); return s === "" ? "0" : s; };
-  /* the file format is a machine format and is not translated */
-  T.CSV_COLUMNS = ["private_key", "address", "balances", "network", "label", "profile", "value_usd"];
+  /* the file format is a machine format and is not translated; the files are built by exportdata.js */
   T.csvCells = function (w) {
     return { private_key: "", address: T.walletAddress(w), balances: T.networkBalances(w).map(function (n) { return n.net + "\n" + n.tokens.map(function (x) { return x.sym + " " + T.plain(x.amount); }).join("\n"); }).join("\n"),
       network: D.chainLabel[w.chain], label: w.label, profile: w.profile || "", value_usd: (w.usd / 100).toFixed(2) };
   };
-  var quote = function (s) { return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-  /* opts.keys: a function wallet -> private key text (the core supplies it; the interface and the preview never do) */
-  T.csv = function (wallets, cols, opts) {
-    var use = T.CSV_COLUMNS.filter(function (c) { return cols.indexOf(c) >= 0; }), keyOf = (opts && opts.keys) || function () { return ""; };
-    var lines = [use.join(",")];
-    wallets.forEach(function (w) { var cells = T.csvCells(w); cells.private_key = keyOf(w); lines.push(use.map(function (c) { return quote(cells[c]); }).join(",")); });
-    return lines.join("\n") + "\n";
-  };
-  /* a CSV export is encrypted with the master password: the file name says so */
-  T.csvFile = "obsyd-wallets-2026-11-13.csv.obsyd";
-  T.csvPath = "~/Documents/" + T.csvFile;
-
-  /* ---------- profile CSV export (demo): one row per profile ---------- */
-  T.CSV_PROFILE_COLUMNS = ["name", "group", "wallets", "balances", "private_keys", "proxy", "accounts", "progress", "value_usd"];
-  T.csvProfileFile = "obsyd-profiles-2026-11-13.csv.obsyd";
-  T.csvProfilePath = "~/Documents/" + T.csvProfileFile;
+  /* ---------- profile rows of the CSV export (demo): one row per profile ---------- */
   var SERVICES = ["x", "discord", "telegram", "email", "github"];
   /* login lines of a profile: the detailed profile uses its own accounts, the others get a stable set derived from the name */
   T.profileAccounts = function (p) {
@@ -176,11 +160,6 @@
   T.profileCells = function (p) {
     return { name: p.name, group: groupName(p.group), wallets: T.profileWallets(p).map(function (w) { return D.chainLabel[w.chain] + "\n" + T.walletAddress(w); }).join("\n"), balances: profileBalances(p), private_keys: "",
       proxy: p.host || "", accounts: T.profileAccounts(p).map(function (a) { return a.service + " " + a.login; }).join("\n"), progress: p.total ? p.done + "/" + p.total : "", value_usd: (p.usd / 100).toFixed(2) };
-  };
-  T.csvProfiles = function (profiles, cols, opts) {
-    var use = T.CSV_PROFILE_COLUMNS.filter(function (c) { return cols.indexOf(c) >= 0; }), keyOf = (opts && opts.keys) || function () { return ""; }, lines = [use.join(",")];
-    profiles.forEach(function (p) { var cells = T.profileCells(p); cells.private_keys = keyOf(p); lines.push(use.map(function (c) { return quote(cells[c]); }).join(",")); });
-    return lines.join("\n") + "\n";
   };
   /* the profiles an export refers to: the checked rows (sel), or every row when nothing is selected */
   T.selectedProfiles = function (c) {

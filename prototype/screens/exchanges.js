@@ -43,7 +43,7 @@
         '<tr class="is-missing"><td colspan="7"><button type="button" class="rowlink" data-go="screen=plugins&tab=adapters"><span class="cell"><span class="logo logo--mono" aria-hidden="true">' + u.ic("plugins", "icon--sm") + '</span><span>' + t("ex.custom") + "</span></span></button></td></tr></tbody></table>";
     }
     var note = st === "offline" ? staleBanner(t("shell.stale.banner", { time: f.time(D.portfolio.staleIso) })) : "";
-    return { layout: "app", nav: "exchanges", title: "shell.nav.exchanges", actions: actions, body: note + '<section class="card pr__main"><div class="card__scroll pr__table ex__list">' + body + "</div></section>" };
+    return { layout: "app", nav: "exchanges", title: "shell.nav.exchanges", actions: u.btn({ icon: "download", text: t("ex2.btn"), overlay: "exchange-export" }) + actions, body: note + '<section class="card pr__main"><div class="card__scroll pr__table ex__list">' + body + "</div></section>" };
   };
 
   /* the Deposit and Withdraw buttons open the one transfer dialog for this exchange; with no selection it acts on every wallet that has an address here */
@@ -138,7 +138,7 @@
     var sum = '<div class="pf__sum"><div class="pf__stat"><span class="muted">' + t("ex.col.status") + "</span><span>" + statusPill(e.status) + '</span></div><div class="pf__stat"><span class="muted">' + t("ex.col.balance") + '</span><strong class="pf__big">' + esc(usd(e.usd)) + '</strong></div><div class="pf__stat"><span class="muted">' + t("ex.col.accounts") + "</span><strong>" + e.accounts + '</strong></div><div class="pf__stat"><span class="muted">' + t("ex.col.coverage") + "</span><strong>" + esc(t("ex.coverage", { done: e.withAddr, total: D.portfolio.walletCount })) + '</strong></div><div class="pf__stat"><span class="muted">' + t("ex.col.updated") + "</span><strong>" + esc(f.time(e.upd)) + "</strong></div></div>";
     var note = e.status === "down" || st === "offline" ? staleBanner(e.status === "down" ? t("ex.down.banner", { name: e.name, time: f.time(e.upd) }) : t("shell.stale.banner", { time: f.time(D.portfolio.staleIso) })) : "";
     return { layout: "app", nav: "exchanges", titleText: e.name, crumb: u.btn({ kind: "ghost", size: "sm", icon: "arrow-left", text: t("shell.nav.exchanges"), go: "screen=exchanges" }),
-      actions: u.btn({ icon: "download", text: t("ex.action.withdraw"), attrs: xfer("withdraw", c.ex) }) + u.btn({ kind: "primary", icon: "send", text: t("ex.action.deposit"), attrs: xfer("deposit", c.ex) }),
+      actions: u.btn({ icon: "download", text: t("ex2.btn"), overlay: "exchange-export" }) + u.btn({ icon: "download", text: t("ex.action.withdraw"), attrs: xfer("withdraw", c.ex) }) + u.btn({ kind: "primary", icon: "send", text: t("ex.action.deposit"), attrs: xfer("deposit", c.ex) }),
       body: note + '<section class="card pf ex">' + sum + tabs + toolbar + '<div class="card__scroll pr__table ex__table">' + body + "</div>" + bar + "</section>" };
   };
 

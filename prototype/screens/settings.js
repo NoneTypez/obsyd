@@ -4,7 +4,7 @@
    Demo assumptions are listed in data.js (module 9 block). The language switch is here and only here (decision of 2026-11-13). */
 (function () {
   var O = window.OBSYD, u = O.ui, D = O.data, f = O.format, t = function (k, v) { return O.t(k, v); }, esc = u.esc;
-  var SECTIONS = [["general", "sliders"], ["networks", "link"], ["sources", "wifi"], ["exchanges", "exchanges"], ["proxies", "globe"], ["security", "shield"], ["about", "info"]];
+  var SECTIONS = [["general", "sliders"], ["networks", "link"], ["sources", "wifi"], ["exchanges", "exchanges"], ["proxies", "globe"], ["data", "download"], ["security", "shield"], ["about", "info"]];
   var chainLogo = function (c) { return '<img class="logo" src="assets/logos/' + D.chainLogo[c] + '.svg" alt="">'; };
   var exLogo = function (e) { return e.logo ? '<img class="logo" src="assets/logos/' + e.logo + '.svg" alt="">' : '<span class="logo logo--mono" aria-hidden="true">' + esc(e.mono) + "</span>"; };
   var skel = function (n) { var r = ""; for (var i = 0; i < n; i++) { r += '<div class="skelrow st__skel"><span class="skeleton" style="--sk:60%"></span><span class="skeleton" style="--sk:80%"></span><span class="skeleton" style="--sk:50%"></span><span class="skeleton" style="--sk:40%"></span></div>'; } return r; };
@@ -102,6 +102,19 @@
     return '<p class="muted st__lead">' + t("st.px.lead") + '</p><table class="tbl tbl--rows tbl--fixed st__tbl">' + cols(["stc-pscheme", "stc-phost", "stc-pport", "stc-pstat", "stc-pused", "stc-act1"]) + th(["st.px.col.scheme", "st.px.col.host", "st.px.col.port", "st.px.col.status", "st.px.col.used", ""]) + "<tbody>" + list.map(pxRow).join("") + "</tbody></table>";
   }
 
+  /* ---------- ST-10: data (export of everything, decision 0022) ---------- */
+  function dataTab(c) {
+    if (c.state === "loading") { return skel(8); }
+    if (c.state === "error") { return errorBox(); }
+    var sets = O.exp.sets;
+    var head = '<div class="st__rows">' + row(t("st.data.export.label"), t("st.data.export.hint"), '<span class="row-actions">' + u.btn({ icon: "download", text: t("st.data.choose"), overlay: "data-export" }) + u.btn({ kind: "primary", icon: "download", text: t("st.data.all"), overlay: "data-export-all" }) + "</span>") + "</div>";
+    var body = sets.map(function (s) {
+      var sec = s.cols.filter(function (col) { return col.s; }).length;
+      return '<tr data-row><td><span class="ellipsis" title="' + esc(t("ex2.ds." + s.id)) + '">' + esc(t("ex2.ds." + s.id)) + '</span></td><td class="muted"><span class="ellipsis" title="' + esc(t("ex2.ds." + s.id + ".note")) + '">' + esc(t("ex2.ds." + s.id + ".note")) + '</span></td><td class="right">' + esc(f.number(O.exp.total(s.id, c))) + '</td><td class="right">' + (sec ? u.pill("", O.plural("st.data.secret", sec), "lock") : '<span class="muted">' + t("st.data.none") + "</span>") + "</td></tr>";
+    }).join("");
+    return '<p class="muted st__lead">' + t("st.data.lead") + "</p>" + head + '<section class="st__sec"><h2 class="sec__title">' + t("st.data.sets") + '</h2><table class="tbl tbl--rows tbl--fixed st__tbl">' + cols(["stc-dname", "stc-dwhat", "stc-drows", "stc-dsec"]) + th(["st.data.col.set", "st.data.col.what", "st.data.col.rows", "st.data.col.secret"]) + "<tbody>" + body + "</tbody></table></section>";
+  }
+
   /* ---------- ST-06: security ---------- */
   function security() {
     var S = D.settings;
@@ -131,7 +144,7 @@
       var cur = tab === s[0];
       return '<div class="grp' + (cur ? " is-current" : "") + '"><button type="button" class="grp__btn" data-param="tab=' + s[0] + '&state=normal"' + (cur ? ' aria-current="true"' : "") + '><span class="cell">' + u.ic(s[1], "icon--sm") + '<span class="ellipsis">' + t("st.sec." + s[0]) + "</span></span></button></div>";
     }).join("") + "</nav></aside>";
-    var body = { general: general, networks: networks, sources: sources, exchanges: exchanges, proxies: proxies, security: security, about: about }[tab](c);
+    var body = { general: general, networks: networks, sources: sources, exchanges: exchanges, proxies: proxies, data: dataTab, security: security, about: about }[tab](c);
     var bare = st === "loading" || st === "error";
     var tools = "";
     if (tab === "networks" && !bare) { tools = u.btn({ kind: "primary", icon: "plus", text: t("st.net.addEvm"), overlay: "evm-add" }); }
@@ -221,9 +234,8 @@
   };
 
   /* ---------- ST-08: backup ---------- */
-  var path = function () { var b = D.settings.backupExport; return b.dir + "/" + b.name + b.ext; };
   function exportDialog(failed) {
-    var place = '<div class="field"><span class="field__label">' + t("st.exp.place") + '</span><div class="filerow">' + u.ic("file", "icon--sm") + '<span class="filerow__name mono" title="' + esc(path()) + '">' + esc(path()) + "</span>" + u.btn({ kind: "ghost", size: "sm", text: t("st.exp.choose") }) + "</div></div>";
+    var place = '<p class="muted xp__place">' + u.ic("folder", "icon--sm") + "<span>" + esc(t("st.exp.os", { file: D.settings.backupExport.name + D.settings.backupExport.ext })) + "</span></p>";
     var form = '<div class="form">' + u.field({ id: "ex-pw", label: t("access.unlock.field"), type: "password", toggle: true, value: "harbor-lamp-4821" }) + place + (failed ? banner("bad", "alert", t("st.exp.error")) : "") + "</div>";
     return dlg({ icon: "download", title: t("st.exp.title"), body: t("st.exp.body"), content: form, footer: foot(t("st.exp.action")) });
   }

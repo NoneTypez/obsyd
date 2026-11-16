@@ -60,7 +60,7 @@
     }).join("") + "</div>";
     var tools = tab === "plugins" && !bare ? search() + '<div class="seg" role="group" aria-label="' + esc(t("pl.filter.label")) + '">' + FILTERS.map(function (s) { return '<button type="button" class="seg__btn" data-param="group=' + s + '"' + (filter === s ? ' aria-pressed="true"' : "") + ">" + t("pl.filter." + s) + "</button>"; }).join("") + "</div>" : "";
     var action = tab === "plugins" ? u.btn({ kind: "primary", icon: "plus", text: t("pl.install"), overlay: "plugin-install" }) : u.btn({ kind: "primary", icon: "plus", text: t("pl.installAdapter"), overlay: "adapter-install" });
-    return { layout: "app", nav: "plugins", title: "shell.nav.plugins", actions: action,
+    return { layout: "app", nav: "plugins", title: "shell.nav.plugins", actions: u.btn({ icon: "download", text: t("ex2.btn"), overlay: "plugin-export" }) + action,
       body: '<section class="card pr__main"><div class="pr__toolbar pl__bar">' + tabs + '<div class="row-actions">' + tools + '</div></div><div class="card__scroll pr__table pl__list">' + lead + body + "</div></section>" };
   };
 
