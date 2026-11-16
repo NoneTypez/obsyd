@@ -54,6 +54,15 @@ jobs:
           rustc --version
           cargo --version
 
+      # `perl` in Git Bash is the MSYS Perl: it lacks modules and reports itself as VMS-like, so the OpenSSL
+      # configure script (built by openssl-src for SQLCipher) fails. openssl-src reads OPENSSL_SRC_PERL.
+      - name: Use the native Perl for OpenSSL (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          perl_path='C:\Strawberry\perl\bin\perl.exe'
+          "$perl_path" -v
+          echo "OPENSSL_SRC_PERL=$perl_path" >> "$GITHUB_ENV"
+
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
 
       - name: Install dependencies
