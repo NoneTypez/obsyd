@@ -1,0 +1,440 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-16T06:07:18Z",
+  "title": "Design System: OBSYD",
+  "extensions": {
+    "colorMeta": {
+      "graphite-ground": {
+        "role": "neutral",
+        "displayName": "Graphite Ground",
+        "canonical": "#1c1f24",
+        "tonalRamp": [
+          "#191c20",
+          "#1c1f24",
+          "#23272d",
+          "#272c33",
+          "#2a2f36",
+          "#2e343b",
+          "#343a42",
+          "#444c56"
+        ]
+      },
+      "slate-card": {
+        "role": "neutral",
+        "displayName": "Slate Card",
+        "canonical": "#23272d",
+        "tonalRamp": [
+          "#191c20",
+          "#1c1f24",
+          "#23272d",
+          "#272c33",
+          "#2a2f36",
+          "#2e343b",
+          "#343a42",
+          "#444c56"
+        ]
+      },
+      "raised-slate": {
+        "role": "neutral",
+        "displayName": "Raised Slate",
+        "canonical": "#2a2f36",
+        "tonalRamp": [
+          "#191c20",
+          "#1c1f24",
+          "#23272d",
+          "#272c33",
+          "#2a2f36",
+          "#2e343b",
+          "#343a42",
+          "#444c56"
+        ]
+      },
+      "sunken-well": {
+        "role": "neutral",
+        "displayName": "Sunken Well",
+        "canonical": "#191c20",
+        "tonalRamp": [
+          "#191c20",
+          "#1c1f24",
+          "#23272d",
+          "#272c33",
+          "#2a2f36",
+          "#2e343b",
+          "#343a42",
+          "#444c56"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#343a42",
+        "tonalRamp": [
+          "#191c20",
+          "#1c1f24",
+          "#23272d",
+          "#272c33",
+          "#2a2f36",
+          "#2e343b",
+          "#343a42",
+          "#444c56"
+        ]
+      },
+      "text-primary": {
+        "role": "neutral",
+        "displayName": "Text Primary",
+        "canonical": "#dfe3e8",
+        "tonalRamp": [
+          "#6a737e",
+          "#717b88",
+          "#98a1ab",
+          "#b4bcc8",
+          "#c4cad2",
+          "#dfe3e8",
+          "#eef0f3",
+          "#f7f8fa"
+        ]
+      },
+      "text-secondary": {
+        "role": "neutral",
+        "displayName": "Text Secondary",
+        "canonical": "#98a1ab",
+        "tonalRamp": [
+          "#6a737e",
+          "#717b88",
+          "#98a1ab",
+          "#b4bcc8",
+          "#c4cad2",
+          "#dfe3e8",
+          "#eef0f3",
+          "#f7f8fa"
+        ]
+      },
+      "ink-blue": {
+        "role": "primary",
+        "displayName": "Ink Blue",
+        "canonical": "#7ea3ea",
+        "tonalRamp": [
+          "#0d1626",
+          "#2b4070",
+          "#4f73c4",
+          "#6a91da",
+          "#7ea3ea",
+          "#93b2ee",
+          "#a9c2f2",
+          "#d3e0f8"
+        ]
+      },
+      "caution-amber": {
+        "role": "secondary",
+        "displayName": "Caution Amber",
+        "canonical": "#d9ad5e",
+        "tonalRamp": [
+          "#3a2d12",
+          "#5e4a22",
+          "#8f7138",
+          "#b8924a",
+          "#d9ad5e",
+          "#e4c283",
+          "#efd6a6",
+          "#f7e9cc"
+        ]
+      },
+      "positive-green": {
+        "role": "tertiary",
+        "displayName": "Positive Green",
+        "canonical": "#6fbf94",
+        "tonalRamp": [
+          "#16301f",
+          "#25503a",
+          "#3f7a5c",
+          "#58a07a",
+          "#6fbf94",
+          "#93d0ae",
+          "#b6e0c8",
+          "#daf0e4"
+        ]
+      },
+      "negative-red": {
+        "role": "tertiary",
+        "displayName": "Negative Red",
+        "canonical": "#e08078",
+        "tonalRamp": [
+          "#3d1d1b",
+          "#6b3532",
+          "#a2504a",
+          "#c96a63",
+          "#e08078",
+          "#ec9892",
+          "#f3b9b4",
+          "#f9dcd9"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Total balance on the dashboard only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page, auth and start titles; big stat values."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Dialog titles and settings section heads."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default UI text, buttons, inputs and table cells."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Card titles, field labels, hints, status bar."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Column heads, pills, menu titles, counters; the 11px floor."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Addresses, hashes, keys and typed gates in JetBrains Mono."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-card",
+        "value": "0 8px 24px -12px rgba(0, 0, 0, 0.5)",
+        "purpose": "Cards at rest."
+      },
+      {
+        "name": "shadow-menu",
+        "value": "0 12px 32px -8px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.3)",
+        "purpose": "Menus, popovers, tooltips, toasts, selection bar."
+      },
+      {
+        "name": "shadow-modal",
+        "value": "0 24px 64px -16px rgba(0, 0, 0, 0.65), 0 4px 12px rgba(0, 0, 0, 0.3)",
+        "purpose": "Dialogs, drawers, auth card."
+      }
+    ],
+    "motion": [
+      {
+        "name": "dur-fast",
+        "value": "120ms",
+        "purpose": "Hover layers, chevrons, rail tooltip."
+      },
+      {
+        "name": "dur-base",
+        "value": "180ms",
+        "purpose": "Opening menus, popovers, scrims, toasts (opacity)."
+      },
+      {
+        "name": "dur-slow",
+        "value": "240ms",
+        "purpose": "Dialog, drawer, toast and selection bar slides (transform)."
+      },
+      {
+        "name": "dur-delay",
+        "value": "280ms",
+        "purpose": "Delay before the rail tooltip shows."
+      },
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "All entrances."
+      },
+      {
+        "name": "ease-in",
+        "value": "cubic-bezier(0.4, 0, 1, 1)",
+        "purpose": "Defined for exits; not yet used in the stylesheets."
+      },
+      {
+        "name": "motion-shift",
+        "value": "8px",
+        "purpose": "Entrance translate distance."
+      },
+      {
+        "name": "motion-scale",
+        "value": "0.98",
+        "purpose": "Entrance scale for dialogs, menus and popovers."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "window-min",
+        "value": "1200x800"
+      },
+      {
+        "name": "window-reference",
+        "value": "1440x900"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one blue action on a view.",
+      "html": "<button class=\"ds-btn ds-btn-primary\" type=\"button\"><svg class=\"ds-i\" viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg><span>Save changes</span></button>",
+      "css": ".ds-i{flex:none}.ds-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 16px;border:1px solid var(--border-subtle,#343a42);border-radius:10px;font:600 14px/1 Manrope,system-ui,sans-serif;cursor:pointer;transition:opacity 120ms cubic-bezier(.16,1,.3,1)}.ds-btn:focus-visible{outline:2px solid var(--focus-ring,#a9c2f2);outline-offset:2px}.ds-btn-primary{background:#7ea3ea;border-color:#7ea3ea;color:#0d1626;font-weight:700}.ds-btn-primary:hover{background:#93b2ee;border-color:#93b2ee}.ds-btn-primary:active{background:#6a91da;border-color:#6a91da}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Default quiet action on a card or in a dialog footer.",
+      "html": "<button class=\"ds-btn ds-btn-secondary\" type=\"button\"><span>Cancel</span></button>",
+      "css": ".ds-i{flex:none}.ds-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 16px;border:1px solid var(--border-subtle,#343a42);border-radius:10px;font:600 14px/1 Manrope,system-ui,sans-serif;cursor:pointer;transition:opacity 120ms cubic-bezier(.16,1,.3,1)}.ds-btn:focus-visible{outline:2px solid var(--focus-ring,#a9c2f2);outline-offset:2px}.ds-btn-secondary{background:#23272d;color:#dfe3e8}.ds-btn-secondary:hover{background:#2e343b}.ds-btn-secondary:active{background:#1f2328}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "44px field on a sunken well with a 3:1 control edge and a blue focus edge.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Wallet address</span><input class=\"ds-input\" value=\"0x4b7d...e91a\" spellcheck=\"false\"><span class=\"ds-field-hint\">Mono, shown in full on confirmation.</span></label>",
+      "css": ".ds-i{flex:none}.ds-field{display:grid;gap:8px;width:320px}.ds-field-label{color:#98a1ab;font:600 12px/1.45 Manrope,system-ui,sans-serif}.ds-field-hint{color:#98a1ab;font:500 12px/1.45 Manrope,system-ui,sans-serif}.ds-input{height:44px;padding:0 16px;background:#191c20;border:1px solid #717b88;border-radius:10px;color:#dfe3e8;font:500 14px \"JetBrains Mono\",ui-monospace,monospace}.ds-input:hover{border-color:#98a1ab}.ds-input:focus{outline:none;border-color:#7ea3ea;box-shadow:0 0 0 2px rgba(126,163,234,.12)}.ds-input:focus-visible{outline:2px solid #a9c2f2;outline-offset:2px}"
+    },
+    {
+      "name": "Status Pill",
+      "kind": "chip",
+      "refersTo": "pill",
+      "description": "Run status as a word with an icon on a soft state tint.",
+      "html": "<span class=\"ds-pill ds-pill-done\"><svg class=\"ds-i\" viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg>Done</span> <span class=\"ds-pill ds-pill-stopped\"><svg class=\"ds-i\" viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 4l9 16H3z\"/><path d=\"M12 10v4M12 17v.5\"/></svg>Stopped</span> <span class=\"ds-pill ds-pill-failed\"><svg class=\"ds-i\" viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>Failed</span>",
+      "css": ".ds-i{flex:none}.ds-pill{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;background:#2a2f36;color:#98a1ab;font:600 11px/1 Manrope,system-ui,sans-serif;transition:opacity 120ms cubic-bezier(.16,1,.3,1)}.ds-pill:hover{opacity:.85}.ds-pill:focus-visible{outline:2px solid #a9c2f2;outline-offset:2px}.ds-pill-done{background:rgba(111,191,148,.14);color:#6fbf94}.ds-pill-stopped{background:rgba(217,173,94,.14);color:#d9ad5e}.ds-pill-failed{background:rgba(224,128,120,.14);color:#ec9892}"
+    },
+    {
+      "name": "Meter With Limit Stop",
+      "kind": "custom",
+      "refersTo": "meter",
+      "description": "Graded grey fill with the limit drawn as an amber end-stop before the run starts.",
+      "html": "<div class=\"ds-run\"><div class=\"ds-run-row\"><span>Season run</span><span class=\"ds-muted\">1,240 actions</span></div><div class=\"ds-meter\" role=\"progressbar\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-valuenow=\"52\" aria-label=\"Progress\" tabindex=\"0\"><div class=\"ds-meter-fill\"></div><span class=\"ds-meter-stop\"></span></div><div class=\"ds-run-row ds-muted\"><span>$412 of $800 limit</span><span>3h 20m left</span></div></div>",
+      "css": ".ds-i{flex:none}.ds-run{display:grid;gap:8px;width:320px;color:#dfe3e8;font:500 14px/1.45 Manrope,system-ui,sans-serif}.ds-run-row{display:flex;justify-content:space-between;gap:12px}.ds-muted{color:#98a1ab;font-size:12px}.ds-meter{position:relative;height:8px;border-radius:999px;background:#191c20}.ds-meter-fill{position:absolute;inset:0 auto 0 0;width:52%;border-radius:999px;background:linear-gradient(90deg,#6a7381,#9aa4b2)}.ds-meter-stop{position:absolute;top:-3px;bottom:-3px;right:0;width:2px;border-radius:999px;background:#d9ad5e}.ds-meter:hover .ds-meter-fill{filter:brightness(1.08)}.ds-meter:focus-visible{outline:2px solid #a9c2f2;outline-offset:4px}"
+    },
+    {
+      "name": "Sortable Header And Selected Row",
+      "kind": "custom",
+      "refersTo": "table-head",
+      "description": "Sort chevron shows on hover and focus, stays on the active column; the checked row bleeds ink from its leading edge.",
+      "html": "<table class=\"ds-tbl\"><thead><tr><th aria-sort=\"none\"><button class=\"ds-sort\" type=\"button\">Name<svg class=\"ds-i\" viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></th><th class=\"ds-right\" aria-sort=\"descending\"><button class=\"ds-sort\" type=\"button\">Balance<svg class=\"ds-i\" viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></th></tr></thead><tbody><tr><td>Profile 01</td><td class=\"ds-right\">$1,204.00</td></tr><tr class=\"ds-checked\"><td>Profile 02</td><td class=\"ds-right\">$864.50</td></tr></tbody></table>",
+      "css": ".ds-i{flex:none}.ds-tbl{width:320px;border-collapse:collapse;background:#23272d;color:#dfe3e8;font:500 14px/1.45 Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums}.ds-tbl th{padding:12px 12px 8px 0;color:#98a1ab;font-size:11px;font-weight:600;text-align:left}.ds-tbl th.ds-right,.ds-tbl td.ds-right{text-align:right}.ds-tbl td{height:48px;padding:8px 12px 8px 0;border-top:1px solid #343a42}.ds-sort{display:inline-flex;align-items:center;gap:4px;min-height:32px;background:none;border:0;color:inherit;font:inherit;cursor:pointer}.ds-right .ds-sort{flex-direction:row-reverse}.ds-sort .ds-i{opacity:0;transition:opacity 120ms cubic-bezier(.16,1,.3,1),transform 120ms cubic-bezier(.16,1,.3,1)}.ds-sort:hover,[aria-sort=descending] .ds-sort{color:#dfe3e8}.ds-sort:hover .ds-i,.ds-sort:focus-visible .ds-i{opacity:.6}[aria-sort=descending] .ds-sort .ds-i{opacity:1}.ds-sort:focus-visible{outline:2px solid #a9c2f2;outline-offset:2px}.ds-tbl tbody tr:hover td{background:rgba(255,255,255,.06)}.ds-tbl tbody tr.ds-checked{background:linear-gradient(90deg,rgba(126,163,234,.16),rgba(126,163,234,.03) 85%)}"
+    },
+    {
+      "name": "Rail Item",
+      "kind": "nav",
+      "refersTo": "rail-item",
+      "description": "Line icon in a 48px item; the current page takes the wash-bleed and an ink icon; counter is a small pill.",
+      "html": "<nav class=\"ds-rail\" aria-label=\"Main\"><button class=\"ds-rail-item\" type=\"button\" aria-label=\"Dashboard\" aria-current=\"page\"><svg class=\"ds-i\" viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"4\" y=\"4\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"13\" y=\"4\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"4\" y=\"13\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"13\" y=\"13\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg></button><button class=\"ds-rail-item\" type=\"button\" aria-label=\"Runs\"><svg class=\"ds-i\" viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z\"/></svg><span class=\"ds-badge\">3</span></button></nav>",
+      "css": ".ds-i{flex:none}.ds-rail{display:flex;flex-direction:column;gap:4px;width:64px;padding:12px 4px;background:#23272d;border-right:1px solid #343a42}.ds-rail-item{position:relative;display:grid;place-items:center;height:48px;border:0;border-radius:10px;background:none;color:#98a1ab;cursor:pointer}.ds-rail-item .ds-i{width:22px;height:22px}.ds-rail-item:hover{background:rgba(255,255,255,.06);color:#dfe3e8}.ds-rail-item:focus-visible{outline:2px solid #a9c2f2;outline-offset:2px}.ds-rail-item[aria-current=page]{color:#dfe3e8;background:linear-gradient(90deg,rgba(126,163,234,.16),rgba(126,163,234,.03) 85%)}.ds-rail-item[aria-current=page] .ds-i{color:#7ea3ea}.ds-badge{position:absolute;top:4px;right:4px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#7ea3ea;color:#0d1626;font:700 11px/16px Manrope,system-ui,sans-serif;text-align:center}"
+    },
+    {
+      "name": "Typed Confirmation Dialog",
+      "kind": "custom",
+      "refersTo": "dialog",
+      "description": "Heavy action: summary box restates scope and the confirm button waits for the typed number.",
+      "html": "<div class=\"ds-dialog\" role=\"dialog\" aria-labelledby=\"ds-dt\"><div class=\"ds-dialog-icon\"><svg class=\"ds-i\" viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 4l9 16H3z\"/><path d=\"M12 10v4M12 17v.5\"/></svg></div><h2 class=\"ds-dialog-title\" id=\"ds-dt\">Sell all selected assets</h2><p class=\"ds-dialog-body\">This places market orders and cannot be undone.</p><dl class=\"ds-sum\"><div><dt>Orders</dt><dd>12</dd></div><div><dt>Proceeds</dt><dd>$3,418.20</dd></div></dl><label class=\"ds-tl\"><span>Type 12 to confirm</span><input class=\"ds-ti\" value=\"\" spellcheck=\"false\"></label><div class=\"ds-foot\"><button class=\"ds-b\" type=\"button\">Cancel</button><button class=\"ds-b ds-b-go\" type=\"button\" disabled>Sell</button></div></div>",
+      "css": ".ds-i{flex:none}.ds-dialog{display:grid;gap:16px;width:440px;padding:24px;background:linear-gradient(180deg,#272c33,#23272d 60%);border:1px solid #343a42;border-top-color:#3d444d;border-radius:16px;box-shadow:0 24px 64px -16px rgba(0,0,0,.65),0 4px 12px rgba(0,0,0,.3);color:#dfe3e8;font:500 14px/1.45 Manrope,system-ui,sans-serif}.ds-dialog-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;background:rgba(224,128,120,.14);color:#e08078}.ds-dialog-title{margin:0;font-size:18px;font-weight:700;line-height:1.2}.ds-dialog-body{margin:0;color:#98a1ab}.ds-sum{display:grid;gap:8px;margin:0;padding:12px 16px;background:#191c20;border-radius:10px;font-size:12px}.ds-sum div{display:flex;justify-content:space-between}.ds-sum dt{color:#98a1ab}.ds-sum dd{margin:0;font-weight:700}.ds-tl{display:grid;gap:8px;color:#98a1ab;font-size:12px;font-weight:600}.ds-ti{height:44px;padding:0 16px;background:#191c20;border:1px solid #717b88;border-radius:10px;color:#dfe3e8;font:500 14px \"JetBrains Mono\",ui-monospace,monospace}.ds-ti:focus{outline:none;border-color:#7ea3ea;box-shadow:0 0 0 2px rgba(126,163,234,.12)}.ds-foot{display:flex;justify-content:flex-end;gap:8px}.ds-b{height:36px;padding:0 16px;border:1px solid #343a42;border-radius:10px;background:#23272d;color:#dfe3e8;font:600 14px/1 Manrope,system-ui,sans-serif;cursor:pointer}.ds-b:hover{background:#2e343b}.ds-b:focus-visible{outline:2px solid #a9c2f2;outline-offset:2px}.ds-b-go{background:rgba(224,128,120,.14);border-color:#e08078;color:#ec9892}.ds-b[disabled]{background:#2a2f36;border-color:#343a42;color:#6a737e;cursor:not-allowed}"
+    },
+    {
+      "name": "Toast",
+      "kind": "custom",
+      "refersTo": "toast",
+      "description": "Raised toast with a state icon, a bold title and secondary text.",
+      "html": "<div class=\"ds-toast\" role=\"status\"><svg class=\"ds-i ds-ok\" viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg><div><p class=\"ds-toast-t\">Backup saved</p><p class=\"ds-toast-x\">Encrypted file written to disk.</p></div><button class=\"ds-toast-c\" type=\"button\" aria-label=\"Close\"><svg class=\"ds-i\" viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button></div>",
+      "css": ".ds-i{flex:none}.ds-toast{display:grid;grid-template-columns:auto 1fr auto;align-items:start;gap:12px;width:380px;padding:16px;background:#2a2f36;border:1px solid #343a42;border-radius:10px;box-shadow:0 12px 32px -8px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.3);color:#dfe3e8;font:500 14px/1.45 Manrope,system-ui,sans-serif}.ds-ok{color:#6fbf94}.ds-toast p{margin:0}.ds-toast-t{font-weight:700}.ds-toast-x{color:#98a1ab;font-size:12px}.ds-toast-c{display:grid;place-items:center;width:32px;height:32px;margin:-6px -6px 0 0;border:0;border-radius:10px;background:none;color:#98a1ab;cursor:pointer}.ds-toast-c:hover{background:rgba(255,255,255,.06)}.ds-toast-c:focus-visible{outline:2px solid #a9c2f2;outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Ink Wash Console",
+    "overview": "OBSYD is a desktop operator console that reads like a sheet of sumi-ink gray paper. Every surface is one step on a single stepped gray ramp (Graphite Ground, then Slate Card, then Raised Slate), and hierarchy comes from that tone and from a feathered wash of blue ink, not from borders and not from glow. One indigo-blue ink marks only what the operator can act on or has selected. Amber appears only where a limit or a caution lives, green means ok, red means danger.\n\nThe density is that of a tool used for long sessions in a dark room: a 64px rail, 12px page gutters, 8px between cards, 36px controls, text from 11px up. The page never scrolls; each card scrolls itself. Numbers are tabular so columns of money and counts line up, and addresses and hashes are set in JetBrains Mono so they can be read character by character.\n\nThe system rejects the near-black glassy dashboard with neon halos, and the flat grey box wall with a lone blue button. The legacy vyre/lynx look is an anti-reference. The contract sketched a 76px rail with 10.5px labels beneath the icons; the build ships a 64px icon-only rail whose names appear as a tooltip on hover and focus (the 64px value in the tokens is normative).",
+    "keyCharacteristics": [
+      "One stepped gray ramp for surfaces; borders are hairlines, never the main device.",
+      "Blue ink only for actions and selection; the active or selected thing bleeds a feathered wash from its leading edge.",
+      "Every meter shows its limit as an amber end-stop, drawn before the run starts.",
+      "State is never colour alone: a word and an icon or dot always travel with it.",
+      "Soft neutral shadows (offset plus blur), no glow; motion is transform and opacity only.",
+      "Dark theme only; no accent-colour or light-theme switch."
+    ],
+    "rules": [
+      {
+        "name": "The One Ink Rule",
+        "body": "Blue marks what can be acted on or is selected, and nothing else. A hovered row is a neutral lift (Overlay Hover); a checked row bleeds ink.",
+        "section": "colors"
+      },
+      {
+        "name": "The Amber Is A Limit Rule",
+        "body": "Amber appears only for a limit or a caution. It is never decoration and never a second accent.",
+        "section": "colors"
+      },
+      {
+        "name": "The Word Beside The Colour Rule",
+        "body": "Success, failure, caution and connectivity are always a dot or icon plus a word. Colour alone never carries state.",
+        "section": "colors"
+      },
+      {
+        "name": "The Graded Meter Rule",
+        "body": "Meter fill is graded grey; the only coloured part of a meter is the amber end-stop.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Tabular figures are on for the whole interface; money and counts never use proportional digits.",
+        "section": "typography"
+      },
+      {
+        "name": "The Mono For Machine Strings Rule",
+        "body": "Addresses, hashes, keys and typed gates are mono; names and labels never are.",
+        "section": "typography"
+      },
+      {
+        "name": "The Eleven Pixel Floor Rule",
+        "body": "No functional text is smaller than 11px.",
+        "section": "typography"
+      },
+      {
+        "name": "The No Page Scroll Rule",
+        "body": "The page never scrolls; if content does not fit, the card that holds it scrolls.",
+        "section": "layout"
+      },
+      {
+        "name": "The One Header Height Rule",
+        "body": "Every screen's header occupies the same height.",
+        "section": "layout"
+      },
+      {
+        "name": "The Tone Before Border Rule",
+        "body": "Separate things by stepping the surface tone first; a hairline is the fallback, not the first move.",
+        "section": "elevation"
+      },
+      {
+        "name": "The No Glow Rule",
+        "body": "Shadows are black, offset and soft. A coloured or centred glow is never used.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** build hierarchy from the gray ramp and a feathered ink wash, then add a hairline only if tone is not enough.",
+      "**Do** use Ink Blue for actions and selection only; give the selected or active thing the wash-bleed from its leading edge.",
+      "**Do** draw every meter's limit as an amber end-stop before the run starts, with the numbers in words beside it.",
+      "**Do** pair every state colour with a word and an icon or dot.",
+      "**Do** keep controls at 36px (44px for fields and large buttons) and every pointer target at 32px or more.",
+      "**Do** keep text at 11px or larger, tabular figures on, and set addresses and hashes in JetBrains Mono.",
+      "**Do** keep one header height across screens, 8px between cards and 12px page gutters; let cards scroll, never the page.",
+      "**Do** ease overlays in with transform and opacity only (160-240ms, ease-out) and honour `prefers-reduced-motion`.",
+      "**Do** make irreversible actions a typed gate that restates the scope in a summary box.",
+      "**Do** keep icons to one 1.5 stroke, line style."
+    ],
+    "donts": [
+      "**Don't** use a coloured border-left or border-right wider than 1px as an accent.",
+      "**Don't** use glow shadows or any coloured halo around a surface.",
+      "**Don't** use gradient text.",
+      "**Don't** use emoji; icons are the inline line set.",
+      "**Don't** nest a card inside a card.",
+      "**Don't** add an accent-colour switch or a light theme.",
+      "**Don't** use blue for something that cannot be acted on, or amber for something that is not a limit or a caution.",
+      "**Don't** fill a meter with blue or amber; fill is graded grey.",
+      "**Don't** show a hovered row in blue; hover is a neutral lift.",
+      "**Don't** let the page scroll or put a surface at pure black."
+    ]
+  }
+}

@@ -23,7 +23,8 @@ The project is in stage **P2, the interface reference**: a clickable HTML protot
 | 8 Log | accepted |
 | 9 Settings | accepted |
 | Critique, audit, polish | done |
-| `DESIGN.md`, freeze | open |
+| `DESIGN.md` | done |
+| Freeze | open, waits for the owner's approval |
 
 The current state of the work is in [Issues](../../issues) and [Pull requests](../../pulls).
 
@@ -43,6 +44,7 @@ URL parameters: `screen`, `state`, `overlay`, `lang` (`en`|`ru`), `tab`, `group`
 
 ```
 PRODUCT.md            product facts
+DESIGN.md             design system recorded from the prototype (sidecar: .impeccable/design.json)
 prototype/            HTML interface reference (screens in prototype/screens/)
 tools/p2/             prototype checks and screenshots (Playwright); not part of the product
 .impeccable/surfaces/ visual direction contract
