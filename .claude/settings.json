@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "printf '%s\\n' 'OBSYD VAULT. The source of truth is /Users/vladislavtitov/OBSYD-Vault (not Theater-Vault). Before working read: 1) 00-README.md, 2) Handoff.md, 3) the working-rules note, 4) the diary entry for '\"$(date +%F)\"' (diary folder, file '\"$(date +%F)\"'.md; create it from the day template if missing). Take exactly one next step from Handoff.md and start in plan mode. Write events to the diary during the session and update Handoff.md at the end. Talk to the owner in Russian.'"
+          }
+        ]
+      }
+    ]
+  }
+}
