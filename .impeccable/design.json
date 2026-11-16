@@ -257,6 +257,11 @@
         "name": "motion-scale",
         "value": "0.98",
         "purpose": "Entrance scale for dialogs, menus and popovers."
+      },
+      {
+        "name": "screen-enter",
+        "value": "screen-in 240ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Page header and body enter on a change of screen, tab, step or exchange: opacity 0 to 1 and an 8px upward shift; not on filters, sorting or overlays."
       }
     ],
     "breakpoints": [

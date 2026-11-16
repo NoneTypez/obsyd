@@ -23,6 +23,9 @@ The prototype is the interface reference for the future implementation (Tauri 2 
 ## Table sorting
 `u.sorter(c, spec)` in `ui.js` builds sortable headers (`th[aria-sort]` with a `.sortbtn` button, `data-keep` so focus survives the re-render) and sorts rows stably: numbers as numbers (money in cents, dates as timestamps), text with a natural, case-insensitive compare. `spec.def` is the default column and direction (the value column, descending, where a table has one). A new sortable table passes its getters in `spec.cols` and adds one registry entry.
 
+## Screen transitions
+A change of screen, card tab, wizard step or exchange (the key `screen|tab|step|ex`) makes the page header and body enter like a modal: `opacity` and a `--motion-shift` translate over `--dur-slow` with `--ease-out` (`.is-entering`, `@keyframes screen-in` in `components.css`, set in `render()` in `app.js`). Filters, sorting, selection, language, `state=` and overlays keep the key and do not animate; the first render and an open overlay skip it (an overlay is anchored to the settled layout). `prefers-reduced-motion` and `freeze` switch it off. There is no exit animation, as for modals.
+
 ## Selection
 A checked row (`.col-check input:checked`) gets the ink wash (`--wash-bleed`) through CSS alone, so live checking works without script; row hover is a neutral lift (`--overlay-hover`).
 

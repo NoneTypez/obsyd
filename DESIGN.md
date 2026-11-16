@@ -375,7 +375,7 @@ A 380px (520px large) panel from the right edge, Slate Card, 1px hairline on the
 
 ### Behavior notes
 - **Focus model:** a modal takes focus; closing returns it to its opener; any control that causes a re-render is found again by `keyOf` (an id with `data-keep`, then `data-param`, `data-overlay`, `data-go`) so keyboard focus stays on it.
-- **Motion:** only transform and opacity, 120ms for small hovers, 180ms for opening, 240ms for larger slides, `cubic-bezier(0.16, 1, 0.3, 1)`. `prefers-reduced-motion` shrinks transitions to near zero; the `freeze` off-switch removes all transitions and animations for stable captures.
+- **Motion:** only transform and opacity, 120ms for small hovers, 180ms for opening, 240ms for larger slides, `cubic-bezier(0.16, 1, 0.3, 1)`. A change of screen, tab, wizard step or exchange enters like a modal: the page header and body fade in while shifting up 8px (240ms); filters, sorting, selection and overlays do not replay it. `prefers-reduced-motion` shrinks transitions to near zero; the `freeze` off-switch removes all transitions and animations for stable captures.
 
 ## Do's and Don'ts
 
