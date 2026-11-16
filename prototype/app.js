@@ -175,6 +175,17 @@
     /* a select that filters through the URL: <select data-param-key="run"> with option values; the value "all" clears the parameter */
     var key = el.getAttribute && el.getAttribute("data-param-key");
     if (key) { setParam(key, el.value === "all" ? null : el.value); }
+    /* a radio that switches a dependent field in place (no re-render, so what was typed survives): the order type enables the price field */
+    var dep = el.type === "radio" && el.getAttribute("data-price-toggle");
+    if (dep) {
+      var price = document.getElementById(dep), total = document.getElementById("or-total"), lim = el.value === "limit";
+      if (price) {
+        if (!lim && !price.disabled) { price.setAttribute("data-last", price.value); }
+        price.disabled = !lim;
+        price.value = lim ? (price.getAttribute("data-last") || price.getAttribute("data-limit-value")) : price.getAttribute("data-market-value");
+      }
+      if (total) { total.textContent = total.getAttribute(lim ? "data-limit" : "data-market"); }
+    }
   });
   window.addEventListener("popstate", render);
 
