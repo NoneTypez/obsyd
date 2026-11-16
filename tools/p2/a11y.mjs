@@ -125,6 +125,37 @@ await page.waitForSelector("#overlay-root .overlay");
 assert.ok((await page.locator("#overlay-root .dialog").innerText()).includes("Withdraw"), "the rights cell opens the rights dialog");
 ok("account menu and rights cell");
 
+// 11. screen transitions: a change of screen enters softly; filters, sorting, overlays, the first render, reduced motion and freeze do not animate
+const anims = () => page.evaluate(() => document.querySelector("#app .page__body").getAnimations().filter((a) => a.animationName === "screen-in").map((a) => a.effect.getTiming().duration));
+await open2({ screen: "dashboard", state: "normal" });
+assert.equal((await anims()).length, 0, "the first render does not animate");
+await page.click('.rail__item[data-go="screen=profiles"]');
+assert.equal((await anims()).length, 1, "navigating to another screen starts the enter animation");
+assert.ok((await anims())[0] > 100, "the enter animation has a real duration");
+await page.evaluate(() => Promise.all(document.querySelector("#app .page__body").getAnimations().map((a) => a.finished)));
+assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector("#app .page__body")).opacity), "1", "the body ends fully visible");
+await page.locator(".sortbtn").first().click();
+assert.equal((await anims()).length, 0, "sorting does not animate");
+await page.click('[data-overlay="profile-new"]');
+await page.waitForSelector("#overlay-root .overlay");
+assert.equal((await anims()).length, 0, "opening an overlay does not animate the page");
+await page.keyboard.press("Escape");
+await page.waitForFunction(() => !document.querySelector("#overlay-root .overlay"));
+assert.equal((await anims()).length, 0, "closing an overlay does not animate the page");
+await page.click('.rail__item[data-go="screen=wallets"]');
+await page.evaluate(() => Promise.all(document.querySelector("#app .page__body").getAnimations().map((a) => a.finished)));
+await page.goBack();
+assert.equal((await anims()).length, 1, "browser back animates too");
+await page.emulateMedia({ reducedMotion: "reduce" });
+await page.click('.rail__item[data-go="screen=log"]');
+const reduced = await anims();
+assert.ok(reduced.length === 0 || reduced[0] <= 1, "reduced motion shortens the animation to nothing");
+await page.emulateMedia({ reducedMotion: "no-preference" });
+await open(page, urlFor({ screen: "dashboard", state: "normal" }, "en"));
+await page.click('.rail__item[data-go="screen=profiles"]');
+assert.equal((await anims()).length, 0, "freeze does not animate");
+ok("screen transitions");
+
 assert.equal(errs.length, 0, "no page errors: " + errs.join("; "));
 await browser.close();
 console.log("keyboard tests passed");

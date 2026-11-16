@@ -61,6 +61,7 @@
     return { layout: "app", nav: c.screen, title: "shell.nav." + (O.icons.names.indexOf(c.screen) >= 0 ? c.screen : "dashboard"), body: '<section class="card"><p class="muted">' + t("dev.notBuilt") + "</p></section>" };
   }
 
+  var prevNavKey = null;
   function render() {
     var c = ctx();
     O.lang = c.lang;
@@ -71,6 +72,12 @@
     var html = res.layout === "app" ? shell(c, res) : res.html;
     var ov = O.overlays[c.overlay] ? O.overlays[c.overlay](c) : "";
     document.getElementById("app").innerHTML = html + '<div id="overlay-root">' + ov + "</div>";
+    /* a change of screen, card tab, wizard step or exchange enters softly (opacity + shift, like a modal); filters, sorting, selection, language and overlays keep the same key and do not animate; an open overlay is anchored to the settled layout, so it skips the entrance */
+    var navKey = [c.screen, c.tab, c.step, c.ex].join("|");
+    if (navKey !== prevNavKey && prevNavKey !== null && !c.freeze && !c.overlay) {
+      document.querySelectorAll("#app .page__head, #app .page__body").forEach(function (el) { el.classList.add("is-entering"); });
+    }
+    prevNavKey = navKey;
     document.title = (res.titleText || t(res.title)) + " · OBSYD";
     var gap = parseFloat(getComputedStyle(root).getPropertyValue("--space-1")) || 0;
     document.querySelectorAll("[data-anchor]").forEach(function (el) {
