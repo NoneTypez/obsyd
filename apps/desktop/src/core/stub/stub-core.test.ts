@@ -6,4 +6,29 @@ describe("createStubCore", () => {
     const services = createStubCore("?screen=unlock&state=error&lang=ru");
     expect(services.dev).toMatchObject({ screen: "unlock", state: "error", lang: "ru" });
   });
+
+  describe("shell status", () => {
+    it("shows two active runs, three log errors and a working connection by default", () => {
+      expect(createStubCore("?screen=kit&state=normal").shell).toEqual({
+        runsActive: 2,
+        logErrors: 3,
+        connection: "ok",
+      });
+    });
+
+    it("takes the connection from the net parameter", () => {
+      expect(createStubCore("?screen=kit&state=normal&net=partial").shell.connection).toBe(
+        "partial",
+      );
+      expect(createStubCore("?screen=kit&state=normal&net=off").shell.connection).toBe("off");
+    });
+
+    it("is not connected in the offline state", () => {
+      expect(createStubCore("?screen=kit&state=offline").shell.connection).toBe("off");
+    });
+
+    it("ignores an unknown net value", () => {
+      expect(createStubCore("?screen=kit&state=normal&net=weird").shell.connection).toBe("ok");
+    });
+  });
 });
