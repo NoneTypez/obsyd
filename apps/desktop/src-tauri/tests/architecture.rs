@@ -98,8 +98,9 @@ fn no_rust_file_is_longer_than_the_limit() {
 // ---- K01: the vault is the only module that decrypts and the only one that touches the crypto crates ----
 
 /// What no module outside `vault` may mention: the crypto crates and the decrypting functions.
-const VAULT_ONLY: [&str; 6] = [
+const VAULT_ONLY: [&str; 7] = [
     "argon2",
+    "blake2",
     "chacha20poly1305",
     "vault::cipher",
     "vault::decrypt",
@@ -163,16 +164,24 @@ fn the_decrypting_functions_are_visible_inside_the_vault_only() {
     let facade = fs::read_to_string(src().join("vault/mod.rs")).expect("mod.rs is readable");
     for leak in [
         "pub mod cipher",
-        "pub use cipher",
+        "pub use cipher::decrypt",
+        "pub use cipher::*",
+        "pub use cipher::{",
         "pub mod envelope",
         "pub use envelope::{",
     ] {
         assert!(!facade.contains(leak), "the vault facade exposes `{leak}`");
     }
+    // `Sealed` is plain data (nonce and ciphertext): the database stores it. Nothing else of `cipher` leaves.
+    let reexports: Vec<&str> = facade
+        .lines()
+        .filter(|line| line.starts_with("pub use cipher"))
+        .collect();
+    assert_eq!(reexports, ["pub use cipher::Sealed;"]);
 }
 
 #[test]
-fn the_vault_and_the_commands_never_print_or_log() {
+fn the_vault_the_database_and_the_commands_never_print_or_log() {
     let banned = [
         "println!",
         "eprintln!",
@@ -184,6 +193,7 @@ fn the_vault_and_the_commands_never_print_or_log() {
     ];
     let mut files = rust_files(&src().join("vault"));
     files.extend(rust_files(&src().join("commands")));
+    files.extend(rust_files(&src().join("db")));
     for file in files {
         let text = fs::read_to_string(&file).expect("source file is readable");
         let code = code_lines(&text).join("\n");
@@ -195,9 +205,21 @@ fn the_vault_and_the_commands_never_print_or_log() {
 
 #[test]
 fn secret_types_cannot_be_cloned_compared_serialized_or_displayed() {
-    let text = fs::read_to_string(src().join("vault/secret.rs")).expect("secret.rs is readable");
+    for (file, names) in [
+        (
+            "vault/secret.rs",
+            &["SecretBytes", "PasswordInput", "KeyBytes"][..],
+        ),
+        ("vault/dbkey.rs", &["DbKey"][..]),
+    ] {
+        let text = fs::read_to_string(src().join(file)).expect("source file is readable");
+        no_secret_derives(&text, names);
+    }
+}
+
+fn no_secret_derives(text: &str, names: &[&str]) {
     let lines: Vec<&str> = text.lines().collect();
-    for name in ["SecretBytes", "PasswordInput", "KeyBytes"] {
+    for name in names {
         let at = lines
             .iter()
             .position(|line| line.starts_with(&format!("pub struct {name}")))
@@ -235,4 +257,88 @@ fn the_secret_comparison_goes_through_the_constant_time_helper() {
     assert!(facade.contains("ct_eq(&candidate.0, &data_key.0)"));
     let secret = fs::read_to_string(src().join("vault/secret.rs")).expect("secret.rs is readable");
     assert!(secret.contains("ConstantTimeEq"));
+}
+
+// ---- K02: SQL and rusqlite live in `db` only; the database holds no floats ----
+
+/// What no module outside `db` may contain: the driver and the words of SQL statements.
+const DB_ONLY: [&str; 7] = [
+    "rusqlite",
+    "SELECT ",
+    "INSERT INTO",
+    "CREATE TABLE",
+    "PRAGMA ",
+    "DELETE FROM",
+    "UPDATE ",
+];
+
+fn db_only_uses(text: &str) -> Vec<&'static str> {
+    let code = code_lines(text).join("\n");
+    DB_ONLY
+        .into_iter()
+        .filter(|name| code.contains(name))
+        .collect()
+}
+
+#[test]
+fn the_check_for_sql_outside_the_database_module_catches_a_violation() {
+    assert_eq!(db_only_uses("use rusqlite::Connection;"), vec!["rusqlite"]);
+    assert_eq!(
+        db_only_uses("conn.execute(\"DELETE FROM wallets\", [])"),
+        vec!["DELETE FROM"]
+    );
+    assert!(db_only_uses("// rusqlite is used in db only").is_empty());
+    assert!(db_only_uses("use crate::db::Wallets;").is_empty());
+}
+
+#[test]
+fn rusqlite_and_sql_are_used_in_the_database_module_only() {
+    for file in rust_files(&src()) {
+        if file.starts_with(src().join("db")) {
+            continue;
+        }
+        let text = fs::read_to_string(&file).expect("source file is readable");
+        let found = db_only_uses(&text);
+        assert!(found.is_empty(), "{} uses {found:?}", file.display());
+    }
+}
+
+#[test]
+fn the_database_module_has_no_float_types() {
+    for file in rust_files(&src().join("db")) {
+        let text = fs::read_to_string(&file).expect("source file is readable");
+        let code = code_lines(&text).join("\n");
+        let floats = code
+            .split(|c: char| !c.is_alphanumeric() && c != '_')
+            .any(|word| word == "f32" || word == "f64");
+        assert!(!floats, "{} uses a float", file.display());
+    }
+}
+
+#[test]
+fn every_migration_is_a_numbered_file_listed_in_the_runner() {
+    let dir = src().join("db/migrations");
+    let mut names: Vec<String> = fs::read_dir(&dir)
+        .expect("migrations folder is readable")
+        .map(|entry| {
+            entry
+                .expect("entry")
+                .file_name()
+                .to_string_lossy()
+                .into_owned()
+        })
+        .collect();
+    names.sort();
+    let runner = fs::read_to_string(src().join("db/migrate.rs")).expect("migrate.rs is readable");
+    for (index, name) in names.iter().enumerate() {
+        assert!(
+            name.starts_with(&format!("{:04}_", index + 1)),
+            "{name} is out of order"
+        );
+        assert!(name.ends_with(".sql"));
+        assert!(
+            runner.contains(&format!("migrations/{name}")),
+            "{name} is not in MIGRATIONS"
+        );
+    }
 }

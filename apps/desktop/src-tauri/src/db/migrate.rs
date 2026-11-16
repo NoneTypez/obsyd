@@ -1,0 +1,170 @@
+//! The migration runner: numbered SQL files, applied in order, the applied number kept in `PRAGMA user_version`.
+//! Every migration runs in one transaction together with the version bump, so a failure leaves the database as it was.
+
+use rusqlite::Connection;
+
+use super::error::DbError;
+
+#[derive(Debug, Clone, Copy)]
+pub struct Migration {
+    pub version: u32,
+    pub name: &'static str,
+    pub sql: &'static str,
+}
+
+/// Every migration of the product, in order. A new one is a new file and a new line here, never an edit of an old one.
+pub const MIGRATIONS: &[Migration] = &[
+    Migration {
+        version: 1,
+        name: "core",
+        sql: include_str!("migrations/0001_core.sql"),
+    },
+    Migration {
+        version: 2,
+        name: "cache",
+        sql: include_str!("migrations/0002_cache.sql"),
+    },
+    Migration {
+        version: 3,
+        name: "projects_runs",
+        sql: include_str!("migrations/0003_projects_runs.sql"),
+    },
+];
+
+pub fn latest_version(migrations: &[Migration]) -> u32 {
+    migrations.last().map_or(0, |last| last.version)
+}
+
+pub fn current_version(conn: &Connection) -> Result<u32, DbError> {
+    Ok(conn.query_row("PRAGMA user_version", [], |row| row.get(0))?)
+}
+
+/// Brings the database to the last migration and returns its version.
+pub fn apply(conn: &mut Connection, migrations: &[Migration]) -> Result<u32, DbError> {
+    let numbered = migrations
+        .iter()
+        .zip(1u32..)
+        .all(|(migration, number)| migration.version == number);
+    if !numbered {
+        return Err(DbError::BadMigrationList);
+    }
+    let known = latest_version(migrations);
+    let found = current_version(conn)?;
+    if found > known {
+        return Err(DbError::FutureSchema { found, known });
+    }
+    for migration in migrations.iter().filter(|m| m.version > found) {
+        run_one(conn, migration)?;
+    }
+    Ok(known)
+}
+
+fn run_one(conn: &mut Connection, migration: &Migration) -> Result<(), DbError> {
+    let failed = |_| DbError::Migration {
+        version: migration.version,
+    };
+    let tx = conn.transaction().map_err(failed)?;
+    tx.execute_batch(migration.sql).map_err(failed)?;
+    // `user_version` takes a literal, not a parameter; the number is ours.
+    tx.execute_batch(&format!("PRAGMA user_version = {}", migration.version))
+        .map_err(failed)?;
+    tx.commit().map_err(failed)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const ONE: Migration = Migration {
+        version: 1,
+        name: "one",
+        sql: "CREATE TABLE a (id INTEGER PRIMARY KEY, note TEXT NOT NULL);",
+    };
+    const TWO: Migration = Migration {
+        version: 2,
+        name: "two",
+        sql: "CREATE TABLE b (id INTEGER PRIMARY KEY); ALTER TABLE a ADD COLUMN extra TEXT;",
+    };
+    const BROKEN: Migration = Migration {
+        version: 3,
+        name: "broken",
+        sql: "CREATE TABLE c (id INTEGER PRIMARY KEY); INSERT INTO missing_table VALUES (1);",
+    };
+
+    fn memory() -> Connection {
+        Connection::open_in_memory().expect("opens in memory")
+    }
+
+    fn has_table(conn: &Connection, name: &str) -> bool {
+        conn.query_row(
+            "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = ?1",
+            [name],
+            |row| row.get::<_, i64>(0),
+        )
+        .expect("reads the catalog")
+            == 1
+    }
+
+    #[test]
+    fn a_clean_database_gets_every_migration_and_the_last_version() {
+        let mut conn = memory();
+        assert_eq!(current_version(&conn), Ok(0));
+        assert_eq!(apply(&mut conn, &[ONE, TWO]), Ok(2));
+        assert_eq!(current_version(&conn), Ok(2));
+        assert!(has_table(&conn, "a") && has_table(&conn, "b"));
+    }
+
+    #[test]
+    fn a_database_of_the_previous_version_keeps_its_data_and_gets_the_rest() {
+        let mut conn = memory();
+        assert_eq!(apply(&mut conn, &[ONE]), Ok(1));
+        conn.execute("INSERT INTO a (note) VALUES ('fictional-row')", [])
+            .expect("writes");
+        assert_eq!(apply(&mut conn, &[ONE, TWO]), Ok(2));
+        let note: String = conn
+            .query_row("SELECT note FROM a", [], |row| row.get(0))
+            .expect("the row survived");
+        assert_eq!(note, "fictional-row");
+        assert!(has_table(&conn, "b"));
+    }
+
+    #[test]
+    fn applying_twice_changes_nothing() {
+        let mut conn = memory();
+        apply(&mut conn, &[ONE, TWO]).expect("first run");
+        assert_eq!(apply(&mut conn, &[ONE, TWO]), Ok(2));
+    }
+
+    #[test]
+    fn a_failing_migration_is_rolled_back_whole_and_keeps_the_old_version() {
+        let mut conn = memory();
+        let result = apply(&mut conn, &[ONE, TWO, BROKEN]);
+        assert_eq!(result, Err(DbError::Migration { version: 3 }));
+        assert_eq!(current_version(&conn), Ok(2));
+        assert!(!has_table(&conn, "c"), "the half-applied table stayed");
+    }
+
+    #[test]
+    fn a_database_newer_than_the_program_is_refused() {
+        let mut conn = memory();
+        apply(&mut conn, &[ONE, TWO]).expect("runs");
+        let result = apply(&mut conn, &[ONE]);
+        assert_eq!(result, Err(DbError::FutureSchema { found: 2, known: 1 }));
+    }
+
+    #[test]
+    fn migrations_must_be_numbered_one_two_three() {
+        let mut conn = memory();
+        for list in [&[TWO][..], &[ONE, ONE][..], &[ONE, BROKEN][..]] {
+            assert_eq!(apply(&mut conn, list), Err(DbError::BadMigrationList));
+        }
+        assert_eq!(current_version(&conn), Ok(0));
+    }
+
+    #[test]
+    fn the_product_migrations_are_numbered_from_one() {
+        for (index, migration) in MIGRATIONS.iter().enumerate() {
+            assert_eq!(migration.version as usize, index + 1, "{}", migration.name);
+        }
+    }
+}

@@ -4,6 +4,7 @@
 use std::collections::BTreeMap;
 
 use super::cipher::Sealed;
+use super::dbkey::DbKey;
 use super::envelope::KeyEnvelope;
 use super::error::VaultError;
 use super::secret::{SecretId, SecretKind};
@@ -16,7 +17,24 @@ pub struct EncryptedRecord {
     pub sealed: Sealed,
 }
 
+/// Whether opening may make a new database (only `Vault::create` does).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OpenMode {
+    Create,
+    Existing,
+}
+
 pub trait SecretStore {
+    /// Opens the storage with the database key. The vault calls it on create and unlock; a store that keeps
+    /// everything in memory has nothing to open.
+    fn open(&mut self, key: &DbKey, mode: OpenMode) -> Result<(), VaultError> {
+        let _ = (key, mode);
+        Ok(())
+    }
+
+    /// Closes the storage and forgets the key. The vault calls it on every lock.
+    fn close(&mut self) {}
+
     fn load_envelope(&self) -> Result<Option<KeyEnvelope>, VaultError>;
     fn save_envelope(&mut self, envelope: KeyEnvelope) -> Result<(), VaultError>;
     /// The next free identifier. It is needed before sealing, because the id is part of the authenticated data.

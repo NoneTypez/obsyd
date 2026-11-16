@@ -1,1 +1,36 @@
-//! The encrypted SQLCipher database and its migrations (K02).
+//! The encrypted SQLCipher database and its migrations (K02). SQL and `rusqlite` live here and nowhere else.
+
+mod connection;
+mod error;
+mod exchanges;
+mod handle;
+mod ids;
+mod keyfile;
+mod migrate;
+mod profiles;
+mod settings;
+mod store;
+mod wallets;
+
+pub use error::{DbError, Violation};
+pub use exchanges::{
+    DepositAddress, ExchangeKind, Exchanges, NewDepositAddress, NewExchangeAccount,
+};
+pub use handle::Database;
+pub use ids::new_id;
+pub use migrate::{
+    MIGRATIONS, Migration, apply as apply_migrations, current_version, latest_version,
+};
+pub use profiles::{NewProfile, Profile, Profiles};
+pub use settings::{ActivityEntry, ActivityLog, Settings};
+pub use store::{Paths, SqliteStore};
+pub use wallets::{NewWallet, Wallet, WalletOrigin, Wallets};
+
+#[cfg(test)]
+mod repo_tests;
+#[cfg(test)]
+mod schema_rules_tests;
+#[cfg(test)]
+mod schema_tests;
+#[cfg(test)]
+pub(crate) mod test_support;
