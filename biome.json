@@ -14,7 +14,10 @@
       "!**/*.md",
       "!apps/desktop/src/ui/tokens.css",
       "!apps/desktop/src/ui/fonts.css",
-      "!apps/desktop/src/core/i18n/strings.json"
+      "!apps/desktop/src/core/i18n/strings.json",
+      "!apps/desktop/src/core/stub/states.json",
+      "!**/dist-stub",
+      "!screenshots"
     ]
   },
   "formatter": {
