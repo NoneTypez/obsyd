@@ -1,0 +1,6405 @@
+[
+ {
+  "id": 1,
+  "module": 0,
+  "screen": "welcome",
+  "state": "normal",
+  "name": "welcome__normal",
+  "query": "?screen=welcome&state=normal",
+  "shots": {
+   "en": "welcome__normal__en.png",
+   "ru": "welcome__normal__ru.png"
+  }
+ },
+ {
+  "id": 2,
+  "module": 0,
+  "screen": "create-password",
+  "state": "normal",
+  "name": "create-password__normal",
+  "query": "?screen=create-password&state=normal",
+  "shots": {
+   "en": "create-password__normal__en.png",
+   "ru": "create-password__normal__ru.png"
+  }
+ },
+ {
+  "id": 3,
+  "module": 0,
+  "screen": "create-password",
+  "state": "weak",
+  "name": "create-password__weak",
+  "query": "?screen=create-password&state=weak",
+  "shots": {
+   "en": "create-password__weak__en.png",
+   "ru": "create-password__weak__ru.png"
+  }
+ },
+ {
+  "id": 4,
+  "module": 0,
+  "screen": "create-password",
+  "state": "mismatch",
+  "name": "create-password__mismatch",
+  "query": "?screen=create-password&state=mismatch",
+  "shots": {
+   "en": "create-password__mismatch__en.png",
+   "ru": "create-password__mismatch__ru.png"
+  }
+ },
+ {
+  "id": 5,
+  "module": 0,
+  "screen": "create-password",
+  "state": "ready",
+  "name": "create-password__ready",
+  "query": "?screen=create-password&state=ready",
+  "shots": {
+   "en": "create-password__ready__en.png",
+   "ru": "create-password__ready__ru.png"
+  }
+ },
+ {
+  "id": 6,
+  "module": 0,
+  "screen": "create-password",
+  "state": "loading",
+  "name": "create-password__loading",
+  "query": "?screen=create-password&state=loading",
+  "shots": {
+   "en": "create-password__loading__en.png",
+   "ru": "create-password__loading__ru.png"
+  }
+ },
+ {
+  "id": 7,
+  "module": 0,
+  "screen": "recovery-key",
+  "state": "normal",
+  "name": "recovery-key__normal",
+  "query": "?screen=recovery-key&state=normal",
+  "shots": {
+   "en": "recovery-key__normal__en.png",
+   "ru": "recovery-key__normal__ru.png"
+  }
+ },
+ {
+  "id": 8,
+  "module": 0,
+  "screen": "recovery-key",
+  "state": "confirmed",
+  "name": "recovery-key__confirmed",
+  "query": "?screen=recovery-key&state=confirmed",
+  "shots": {
+   "en": "recovery-key__confirmed__en.png",
+   "ru": "recovery-key__confirmed__ru.png"
+  }
+ },
+ {
+  "id": 9,
+  "module": 0,
+  "screen": "restore-backup",
+  "state": "normal",
+  "name": "restore-backup__normal",
+  "query": "?screen=restore-backup&state=normal",
+  "shots": {
+   "en": "restore-backup__normal__en.png",
+   "ru": "restore-backup__normal__ru.png"
+  }
+ },
+ {
+  "id": 10,
+  "module": 0,
+  "screen": "restore-backup",
+  "state": "selected",
+  "name": "restore-backup__selected",
+  "query": "?screen=restore-backup&state=selected",
+  "shots": {
+   "en": "restore-backup__selected__en.png",
+   "ru": "restore-backup__selected__ru.png"
+  }
+ },
+ {
+  "id": 11,
+  "module": 0,
+  "screen": "restore-backup",
+  "state": "wrong",
+  "name": "restore-backup__wrong",
+  "query": "?screen=restore-backup&state=wrong",
+  "shots": {
+   "en": "restore-backup__wrong__en.png",
+   "ru": "restore-backup__wrong__ru.png"
+  }
+ },
+ {
+  "id": 12,
+  "module": 0,
+  "screen": "restore-backup",
+  "state": "loading",
+  "name": "restore-backup__loading",
+  "query": "?screen=restore-backup&state=loading",
+  "shots": {
+   "en": "restore-backup__loading__en.png",
+   "ru": "restore-backup__loading__ru.png"
+  }
+ },
+ {
+  "id": 13,
+  "module": 0,
+  "screen": "restore-backup",
+  "state": "done",
+  "name": "restore-backup__done",
+  "query": "?screen=restore-backup&state=done",
+  "shots": {
+   "en": "restore-backup__done__en.png",
+   "ru": "restore-backup__done__ru.png"
+  }
+ },
+ {
+  "id": 14,
+  "module": 0,
+  "screen": "unlock",
+  "state": "normal",
+  "name": "unlock__normal",
+  "query": "?screen=unlock&state=normal",
+  "shots": {
+   "en": "unlock__normal__en.png",
+   "ru": "unlock__normal__ru.png"
+  }
+ },
+ {
+  "id": 15,
+  "module": 0,
+  "screen": "unlock",
+  "state": "error",
+  "name": "unlock__error",
+  "query": "?screen=unlock&state=error",
+  "shots": {
+   "en": "unlock__error__en.png",
+   "ru": "unlock__error__ru.png"
+  }
+ },
+ {
+  "id": 16,
+  "module": 0,
+  "screen": "unlock",
+  "state": "loading",
+  "name": "unlock__loading",
+  "query": "?screen=unlock&state=loading",
+  "shots": {
+   "en": "unlock__loading__en.png",
+   "ru": "unlock__loading__ru.png"
+  }
+ },
+ {
+  "id": 17,
+  "module": 0,
+  "screen": "unlock",
+  "state": "normal",
+  "overlay": "wipe",
+  "name": "unlock__normal-wipe",
+  "query": "?screen=unlock&state=normal&overlay=wipe",
+  "shots": {
+   "en": "unlock__normal-wipe__en.png",
+   "ru": "unlock__normal-wipe__ru.png"
+  }
+ },
+ {
+  "id": 18,
+  "module": 0,
+  "screen": "unlock",
+  "state": "normal",
+  "overlay": "wipe-ready",
+  "name": "unlock__normal-wipe-ready",
+  "query": "?screen=unlock&state=normal&overlay=wipe-ready",
+  "shots": {
+   "en": "unlock__normal-wipe-ready__en.png",
+   "ru": "unlock__normal-wipe-ready__ru.png"
+  }
+ },
+ {
+  "id": 19,
+  "module": 0,
+  "screen": "autolock",
+  "state": "normal",
+  "name": "autolock__normal",
+  "query": "?screen=autolock&state=normal",
+  "shots": {
+   "en": "autolock__normal__en.png",
+   "ru": "autolock__normal__ru.png"
+  }
+ },
+ {
+  "id": 20,
+  "module": 0,
+  "screen": "autolock",
+  "state": "error",
+  "name": "autolock__error",
+  "query": "?screen=autolock&state=error",
+  "shots": {
+   "en": "autolock__error__en.png",
+   "ru": "autolock__error__ru.png"
+  }
+ },
+ {
+  "id": 21,
+  "module": 0,
+  "screen": "forgot",
+  "state": "normal",
+  "name": "forgot__normal",
+  "query": "?screen=forgot&state=normal",
+  "shots": {
+   "en": "forgot__normal__en.png",
+   "ru": "forgot__normal__ru.png"
+  }
+ },
+ {
+  "id": 22,
+  "module": 0,
+  "screen": "forgot",
+  "state": "error",
+  "name": "forgot__error",
+  "query": "?screen=forgot&state=error",
+  "shots": {
+   "en": "forgot__error__en.png",
+   "ru": "forgot__error__ru.png"
+  }
+ },
+ {
+  "id": 23,
+  "module": 0,
+  "screen": "new-password",
+  "state": "normal",
+  "name": "new-password__normal",
+  "query": "?screen=new-password&state=normal",
+  "shots": {
+   "en": "new-password__normal__en.png",
+   "ru": "new-password__normal__ru.png"
+  }
+ },
+ {
+  "id": 24,
+  "module": 0,
+  "screen": "new-key",
+  "state": "normal",
+  "name": "new-key__normal",
+  "query": "?screen=new-key&state=normal",
+  "shots": {
+   "en": "new-key__normal__en.png",
+   "ru": "new-key__normal__ru.png"
+  }
+ },
+ {
+  "id": 25,
+  "module": 0,
+  "screen": "new-key",
+  "state": "confirmed",
+  "name": "new-key__confirmed",
+  "query": "?screen=new-key&state=confirmed",
+  "shots": {
+   "en": "new-key__confirmed__en.png",
+   "ru": "new-key__confirmed__ru.png"
+  }
+ },
+ {
+  "id": 26,
+  "module": 0,
+  "screen": "kit",
+  "state": "normal",
+  "name": "kit__normal",
+  "query": "?screen=kit&state=normal",
+  "shots": {
+   "en": "kit__normal__en.png",
+   "ru": "kit__normal__ru.png"
+  }
+ },
+ {
+  "id": 27,
+  "module": 0,
+  "screen": "kit",
+  "state": "offline",
+  "name": "kit__offline",
+  "query": "?screen=kit&state=offline",
+  "shots": {
+   "en": "kit__offline__en.png",
+   "ru": "kit__offline__ru.png"
+  }
+ },
+ {
+  "id": 28,
+  "module": 0,
+  "screen": "brand",
+  "state": "normal",
+  "name": "brand__normal",
+  "query": "?screen=brand&state=normal",
+  "shots": {
+   "en": "brand__normal__en.png",
+   "ru": "brand__normal__ru.png"
+  }
+ },
+ {
+  "id": 29,
+  "module": 0,
+  "screen": "kit",
+  "state": "normal",
+  "overlay": "net",
+  "net": "ok",
+  "name": "kit__normal-net-ok",
+  "query": "?screen=kit&state=normal&overlay=net&net=ok",
+  "shots": {
+   "en": "kit__normal-net-ok__en.png",
+   "ru": "kit__normal-net-ok__ru.png"
+  }
+ },
+ {
+  "id": 30,
+  "module": 0,
+  "screen": "kit",
+  "state": "normal",
+  "overlay": "net",
+  "net": "partial",
+  "name": "kit__normal-net-partial",
+  "query": "?screen=kit&state=normal&overlay=net&net=partial",
+  "shots": {
+   "en": "kit__normal-net-partial__en.png",
+   "ru": "kit__normal-net-partial__ru.png"
+  }
+ },
+ {
+  "id": 31,
+  "module": 0,
+  "screen": "kit",
+  "state": "offline",
+  "overlay": "net",
+  "net": "off",
+  "name": "kit__offline-net-off",
+  "query": "?screen=kit&state=offline&overlay=net&net=off",
+  "shots": {
+   "en": "kit__offline-net-off__en.png",
+   "ru": "kit__offline-net-off__ru.png"
+  }
+ },
+ {
+  "id": 32,
+  "module": 0,
+  "screen": "kit",
+  "state": "normal",
+  "overlay": "menu-row",
+  "name": "kit__normal-menu-row",
+  "query": "?screen=kit&state=normal&overlay=menu-row",
+  "shots": {
+   "en": "kit__normal-menu-row__en.png",
+   "ru": "kit__normal-menu-row__ru.png"
+  }
+ },
+ {
+  "id": 33,
+  "module": 0,
+  "screen": "kit",
+  "state": "normal",
+  "overlay": "menu-select",
+  "name": "kit__normal-menu-select",
+  "query": "?screen=kit&state=normal&overlay=menu-select",
+  "shots": {
+   "en": "kit__normal-menu-select__en.png",
+   "ru": "kit__normal-menu-select__ru.png"
+  }
+ },
+ {
+  "id": 34,
+  "module": 0,
+  "screen": "kit",
+  "state": "normal",
+  "overlay": "tooltip",
+  "name": "kit__normal-tooltip",
+  "query": "?screen=kit&state=normal&overlay=tooltip",
+  "shots": {
+   "en": "kit__normal-tooltip__en.png",
+   "ru": "kit__normal-tooltip__ru.png"
+  }
+ },
+ {
+  "id": 35,
+  "module": 0,
+  "screen": "kit",
+  "state": "normal",
+  "overlay": "dialog-confirm",
+  "name": "kit__normal-dialog-confirm",
+  "query": "?screen=kit&state=normal&overlay=dialog-confirm",
+  "shots": {
+   "en": "kit__normal-dialog-confirm__en.png",
+   "ru": "kit__normal-dialog-confirm__ru.png"
+  }
+ },
+ {
+  "id": 36,
+  "module": 0,
+  "screen": "kit",
+  "state": "normal",
+  "overlay": "dialog-danger",
+  "name": "kit__normal-dialog-danger",
+  "query": "?screen=kit&state=normal&overlay=dialog-danger",
+  "shots": {
+   "en": "kit__normal-dialog-danger__en.png",
+   "ru": "kit__normal-dialog-danger__ru.png"
+  }
+ },
+ {
+  "id": 37,
+  "module": 0,
+  "screen": "kit",
+  "state": "normal",
+  "overlay": "dialog-typed",
+  "name": "kit__normal-dialog-typed",
+  "query": "?screen=kit&state=normal&overlay=dialog-typed",
+  "shots": {
+   "en": "kit__normal-dialog-typed__en.png",
+   "ru": "kit__normal-dialog-typed__ru.png"
+  }
+ },
+ {
+  "id": 38,
+  "module": 0,
+  "screen": "kit",
+  "state": "normal",
+  "overlay": "toasts",
+  "name": "kit__normal-toasts",
+  "query": "?screen=kit&state=normal&overlay=toasts",
+  "shots": {
+   "en": "kit__normal-toasts__en.png",
+   "ru": "kit__normal-toasts__ru.png"
+  }
+ },
+ {
+  "id": 39,
+  "module": 0,
+  "screen": "kit",
+  "state": "normal",
+  "overlay": "rail-tip",
+  "name": "kit__normal-rail-tip",
+  "query": "?screen=kit&state=normal&overlay=rail-tip",
+  "shots": {
+   "en": "kit__normal-rail-tip__en.png",
+   "ru": "kit__normal-rail-tip__ru.png"
+  }
+ },
+ {
+  "id": 40,
+  "module": 1,
+  "screen": "dashboard",
+  "state": "normal",
+  "name": "dashboard__normal",
+  "query": "?screen=dashboard&state=normal",
+  "shots": {
+   "en": "dashboard__normal__en.png",
+   "ru": "dashboard__normal__ru.png"
+  }
+ },
+ {
+  "id": 41,
+  "module": 1,
+  "screen": "dashboard",
+  "state": "todo",
+  "name": "dashboard__todo",
+  "query": "?screen=dashboard&state=todo",
+  "shots": {
+   "en": "dashboard__todo__en.png",
+   "ru": "dashboard__todo__ru.png"
+  }
+ },
+ {
+  "id": 42,
+  "module": 1,
+  "screen": "dashboard",
+  "state": "futures",
+  "name": "dashboard__futures",
+  "query": "?screen=dashboard&state=futures",
+  "shots": {
+   "en": "dashboard__futures__en.png",
+   "ru": "dashboard__futures__ru.png"
+  }
+ },
+ {
+  "id": 43,
+  "module": 1,
+  "screen": "dashboard",
+  "state": "loading",
+  "name": "dashboard__loading",
+  "query": "?screen=dashboard&state=loading",
+  "shots": {
+   "en": "dashboard__loading__en.png",
+   "ru": "dashboard__loading__ru.png"
+  }
+ },
+ {
+  "id": 44,
+  "module": 1,
+  "screen": "dashboard",
+  "state": "empty",
+  "name": "dashboard__empty",
+  "query": "?screen=dashboard&state=empty",
+  "shots": {
+   "en": "dashboard__empty__en.png",
+   "ru": "dashboard__empty__ru.png"
+  }
+ },
+ {
+  "id": 45,
+  "module": 1,
+  "screen": "dashboard",
+  "state": "error",
+  "name": "dashboard__error",
+  "query": "?screen=dashboard&state=error",
+  "shots": {
+   "en": "dashboard__error__en.png",
+   "ru": "dashboard__error__ru.png"
+  }
+ },
+ {
+  "id": 46,
+  "module": 1,
+  "screen": "dashboard",
+  "state": "offline",
+  "name": "dashboard__offline",
+  "query": "?screen=dashboard&state=offline",
+  "shots": {
+   "en": "dashboard__offline__en.png",
+   "ru": "dashboard__offline__ru.png"
+  }
+ },
+ {
+  "id": 47,
+  "module": 1,
+  "screen": "dashboard",
+  "state": "many",
+  "name": "dashboard__many",
+  "query": "?screen=dashboard&state=many",
+  "shots": {
+   "en": "dashboard__many__en.png",
+   "ru": "dashboard__many__ru.png"
+  }
+ },
+ {
+  "id": 48,
+  "module": 1,
+  "screen": "dashboard",
+  "state": "long",
+  "name": "dashboard__long",
+  "query": "?screen=dashboard&state=long",
+  "shots": {
+   "en": "dashboard__long__en.png",
+   "ru": "dashboard__long__ru.png"
+  }
+ },
+ {
+  "id": 49,
+  "module": 1,
+  "screen": "dashboard",
+  "state": "nohistory",
+  "name": "dashboard__nohistory",
+  "query": "?screen=dashboard&state=nohistory",
+  "shots": {
+   "en": "dashboard__nohistory__en.png",
+   "ru": "dashboard__nohistory__ru.png"
+  }
+ },
+ {
+  "id": 50,
+  "module": 1,
+  "screen": "dashboard",
+  "state": "edit",
+  "name": "dashboard__edit",
+  "query": "?screen=dashboard&state=edit",
+  "shots": {
+   "en": "dashboard__edit__en.png",
+   "ru": "dashboard__edit__ru.png"
+  }
+ },
+ {
+  "id": 51,
+  "module": 1,
+  "screen": "dashboard",
+  "state": "edit-empty",
+  "name": "dashboard__edit-empty",
+  "query": "?screen=dashboard&state=edit-empty",
+  "shots": {
+   "en": "dashboard__edit-empty__en.png",
+   "ru": "dashboard__edit-empty__ru.png"
+  }
+ },
+ {
+  "id": 52,
+  "module": 1,
+  "screen": "dashboard",
+  "state": "normal",
+  "overlay": "network-menu",
+  "name": "dashboard__normal-network-menu",
+  "query": "?screen=dashboard&state=normal&overlay=network-menu",
+  "shots": {
+   "en": "dashboard__normal-network-menu__en.png",
+   "ru": "dashboard__normal-network-menu__ru.png"
+  }
+ },
+ {
+  "id": 53,
+  "module": 1,
+  "screen": "dashboard",
+  "state": "normal",
+  "overlay": "balance-info",
+  "name": "dashboard__normal-balance-info",
+  "query": "?screen=dashboard&state=normal&overlay=balance-info",
+  "shots": {
+   "en": "dashboard__normal-balance-info__en.png",
+   "ru": "dashboard__normal-balance-info__ru.png"
+  }
+ },
+ {
+  "id": 54,
+  "module": 1,
+  "screen": "dashboard",
+  "state": "normal",
+  "overlay": "chart-tip",
+  "name": "dashboard__normal-chart-tip",
+  "query": "?screen=dashboard&state=normal&overlay=chart-tip",
+  "shots": {
+   "en": "dashboard__normal-chart-tip__en.png",
+   "ru": "dashboard__normal-chart-tip__ru.png"
+  }
+ },
+ {
+  "id": 55,
+  "module": 1,
+  "screen": "dashboard",
+  "state": "edit",
+  "overlay": "size-menu",
+  "target": "balance",
+  "name": "dashboard__edit-size-menu",
+  "query": "?screen=dashboard&state=edit&overlay=size-menu&target=balance",
+  "shots": {
+   "en": "dashboard__edit-size-menu__en.png",
+   "ru": "dashboard__edit-size-menu__ru.png"
+  }
+ },
+ {
+  "id": 56,
+  "module": 1,
+  "screen": "dashboard",
+  "state": "edit-empty",
+  "overlay": "edit-add",
+  "name": "dashboard__edit-empty-edit-add",
+  "query": "?screen=dashboard&state=edit-empty&overlay=edit-add",
+  "shots": {
+   "en": "dashboard__edit-empty-edit-add__en.png",
+   "ru": "dashboard__edit-empty-edit-add__ru.png"
+  }
+ },
+ {
+  "id": 57,
+  "module": 2,
+  "screen": "profiles",
+  "state": "normal",
+  "name": "profiles__normal",
+  "query": "?screen=profiles&state=normal",
+  "shots": {
+   "en": "profiles__normal__en.png",
+   "ru": "profiles__normal__ru.png"
+  }
+ },
+ {
+  "id": 58,
+  "module": 2,
+  "screen": "profiles",
+  "state": "loading",
+  "name": "profiles__loading",
+  "query": "?screen=profiles&state=loading",
+  "shots": {
+   "en": "profiles__loading__en.png",
+   "ru": "profiles__loading__ru.png"
+  }
+ },
+ {
+  "id": 59,
+  "module": 2,
+  "screen": "profiles",
+  "state": "empty",
+  "name": "profiles__empty",
+  "query": "?screen=profiles&state=empty",
+  "shots": {
+   "en": "profiles__empty__en.png",
+   "ru": "profiles__empty__ru.png"
+  }
+ },
+ {
+  "id": 60,
+  "module": 2,
+  "screen": "profiles",
+  "state": "error",
+  "name": "profiles__error",
+  "query": "?screen=profiles&state=error",
+  "shots": {
+   "en": "profiles__error__en.png",
+   "ru": "profiles__error__ru.png"
+  }
+ },
+ {
+  "id": 61,
+  "module": 2,
+  "screen": "profiles",
+  "state": "offline",
+  "name": "profiles__offline",
+  "query": "?screen=profiles&state=offline",
+  "shots": {
+   "en": "profiles__offline__en.png",
+   "ru": "profiles__offline__ru.png"
+  }
+ },
+ {
+  "id": 62,
+  "module": 2,
+  "screen": "profiles",
+  "state": "many",
+  "name": "profiles__many",
+  "query": "?screen=profiles&state=many",
+  "shots": {
+   "en": "profiles__many__en.png",
+   "ru": "profiles__many__ru.png"
+  }
+ },
+ {
+  "id": 63,
+  "module": 2,
+  "screen": "profiles",
+  "state": "long",
+  "name": "profiles__long",
+  "query": "?screen=profiles&state=long",
+  "shots": {
+   "en": "profiles__long__en.png",
+   "ru": "profiles__long__ru.png"
+  }
+ },
+ {
+  "id": 64,
+  "module": 2,
+  "screen": "profiles",
+  "state": "selected",
+  "name": "profiles__selected",
+  "query": "?screen=profiles&state=selected",
+  "shots": {
+   "en": "profiles__selected__en.png",
+   "ru": "profiles__selected__ru.png"
+  }
+ },
+ {
+  "id": 65,
+  "module": 2,
+  "screen": "profiles",
+  "state": "group-empty",
+  "name": "profiles__group-empty",
+  "query": "?screen=profiles&state=group-empty",
+  "shots": {
+   "en": "profiles__group-empty__en.png",
+   "ru": "profiles__group-empty__ru.png"
+  }
+ },
+ {
+  "id": 66,
+  "module": 2,
+  "screen": "profiles",
+  "state": "normal",
+  "overlay": "profile-new",
+  "name": "profiles__normal-profile-new",
+  "query": "?screen=profiles&state=normal&overlay=profile-new",
+  "shots": {
+   "en": "profiles__normal-profile-new__en.png",
+   "ru": "profiles__normal-profile-new__ru.png"
+  }
+ },
+ {
+  "id": 67,
+  "module": 2,
+  "screen": "profiles",
+  "state": "normal",
+  "overlay": "profile-new-error",
+  "name": "profiles__normal-profile-new-error",
+  "query": "?screen=profiles&state=normal&overlay=profile-new-error",
+  "shots": {
+   "en": "profiles__normal-profile-new-error__en.png",
+   "ru": "profiles__normal-profile-new-error__ru.png"
+  }
+ },
+ {
+  "id": 68,
+  "module": 2,
+  "screen": "profiles",
+  "state": "normal",
+  "overlay": "group-new",
+  "name": "profiles__normal-group-new",
+  "query": "?screen=profiles&state=normal&overlay=group-new",
+  "shots": {
+   "en": "profiles__normal-group-new__en.png",
+   "ru": "profiles__normal-group-new__ru.png"
+  }
+ },
+ {
+  "id": 69,
+  "module": 2,
+  "screen": "profiles",
+  "state": "normal",
+  "overlay": "group-menu",
+  "group": "main",
+  "name": "profiles-g__normal-group-menu",
+  "query": "?screen=profiles&state=normal&overlay=group-menu&group=main",
+  "shots": {
+   "en": "profiles-g__normal-group-menu__en.png",
+   "ru": "profiles-g__normal-group-menu__ru.png"
+  }
+ },
+ {
+  "id": 70,
+  "module": 2,
+  "screen": "profiles",
+  "state": "normal",
+  "overlay": "group-rename",
+  "group": "main",
+  "name": "profiles-g__normal-group-rename",
+  "query": "?screen=profiles&state=normal&overlay=group-rename&group=main",
+  "shots": {
+   "en": "profiles-g__normal-group-rename__en.png",
+   "ru": "profiles-g__normal-group-rename__ru.png"
+  }
+ },
+ {
+  "id": 71,
+  "module": 2,
+  "screen": "profiles",
+  "state": "normal",
+  "overlay": "group-delete",
+  "group": "main",
+  "name": "profiles-g__normal-group-delete",
+  "query": "?screen=profiles&state=normal&overlay=group-delete&group=main",
+  "shots": {
+   "en": "profiles-g__normal-group-delete__en.png",
+   "ru": "profiles-g__normal-group-delete__ru.png"
+  }
+ },
+ {
+  "id": 72,
+  "module": 2,
+  "screen": "profiles",
+  "state": "selected",
+  "overlay": "move",
+  "name": "profiles__selected-move",
+  "query": "?screen=profiles&state=selected&overlay=move",
+  "shots": {
+   "en": "profiles__selected-move__en.png",
+   "ru": "profiles__selected-move__ru.png"
+  }
+ },
+ {
+  "id": 73,
+  "module": 2,
+  "screen": "profiles",
+  "state": "selected",
+  "overlay": "delete-many",
+  "name": "profiles__selected-delete-many",
+  "query": "?screen=profiles&state=selected&overlay=delete-many",
+  "shots": {
+   "en": "profiles__selected-delete-many__en.png",
+   "ru": "profiles__selected-delete-many__ru.png"
+  }
+ },
+ {
+  "id": 74,
+  "module": 2,
+  "screen": "profile",
+  "state": "normal",
+  "tab": "overview",
+  "name": "profile-overview__normal",
+  "query": "?screen=profile&state=normal&tab=overview",
+  "shots": {
+   "en": "profile-overview__normal__en.png",
+   "ru": "profile-overview__normal__ru.png"
+  }
+ },
+ {
+  "id": 75,
+  "module": 2,
+  "screen": "profile",
+  "state": "loading",
+  "tab": "overview",
+  "name": "profile-overview__loading",
+  "query": "?screen=profile&state=loading&tab=overview",
+  "shots": {
+   "en": "profile-overview__loading__en.png",
+   "ru": "profile-overview__loading__ru.png"
+  }
+ },
+ {
+  "id": 76,
+  "module": 2,
+  "screen": "profile",
+  "state": "error",
+  "tab": "overview",
+  "name": "profile-overview__error",
+  "query": "?screen=profile&state=error&tab=overview",
+  "shots": {
+   "en": "profile-overview__error__en.png",
+   "ru": "profile-overview__error__ru.png"
+  }
+ },
+ {
+  "id": 77,
+  "module": 2,
+  "screen": "profile",
+  "state": "long",
+  "tab": "overview",
+  "name": "profile-overview__long",
+  "query": "?screen=profile&state=long&tab=overview",
+  "shots": {
+   "en": "profile-overview__long__en.png",
+   "ru": "profile-overview__long__ru.png"
+  }
+ },
+ {
+  "id": 78,
+  "module": 2,
+  "screen": "profile",
+  "state": "normal",
+  "tab": "accounts",
+  "name": "profile-accounts__normal",
+  "query": "?screen=profile&state=normal&tab=accounts",
+  "shots": {
+   "en": "profile-accounts__normal__en.png",
+   "ru": "profile-accounts__normal__ru.png"
+  }
+ },
+ {
+  "id": 79,
+  "module": 2,
+  "screen": "profile",
+  "state": "empty",
+  "tab": "accounts",
+  "name": "profile-accounts__empty",
+  "query": "?screen=profile&state=empty&tab=accounts",
+  "shots": {
+   "en": "profile-accounts__empty__en.png",
+   "ru": "profile-accounts__empty__ru.png"
+  }
+ },
+ {
+  "id": 80,
+  "module": 2,
+  "screen": "profile",
+  "state": "normal",
+  "tab": "proxy",
+  "name": "profile-proxy__normal",
+  "query": "?screen=profile&state=normal&tab=proxy",
+  "shots": {
+   "en": "profile-proxy__normal__en.png",
+   "ru": "profile-proxy__normal__ru.png"
+  }
+ },
+ {
+  "id": 81,
+  "module": 2,
+  "screen": "profile",
+  "state": "empty",
+  "tab": "proxy",
+  "name": "profile-proxy__empty",
+  "query": "?screen=profile&state=empty&tab=proxy",
+  "shots": {
+   "en": "profile-proxy__empty__en.png",
+   "ru": "profile-proxy__empty__ru.png"
+  }
+ },
+ {
+  "id": 82,
+  "module": 2,
+  "screen": "profile",
+  "state": "normal",
+  "tab": "projects",
+  "name": "profile-projects__normal",
+  "query": "?screen=profile&state=normal&tab=projects",
+  "shots": {
+   "en": "profile-projects__normal__en.png",
+   "ru": "profile-projects__normal__ru.png"
+  }
+ },
+ {
+  "id": 83,
+  "module": 2,
+  "screen": "profile",
+  "state": "empty",
+  "tab": "projects",
+  "name": "profile-projects__empty",
+  "query": "?screen=profile&state=empty&tab=projects",
+  "shots": {
+   "en": "profile-projects__empty__en.png",
+   "ru": "profile-projects__empty__ru.png"
+  }
+ },
+ {
+  "id": 84,
+  "module": 2,
+  "screen": "profile",
+  "state": "normal",
+  "tab": "notes",
+  "name": "profile-notes__normal",
+  "query": "?screen=profile&state=normal&tab=notes",
+  "shots": {
+   "en": "profile-notes__normal__en.png",
+   "ru": "profile-notes__normal__ru.png"
+  }
+ },
+ {
+  "id": 85,
+  "module": 2,
+  "screen": "profile",
+  "state": "empty",
+  "tab": "notes",
+  "name": "profile-notes__empty",
+  "query": "?screen=profile&state=empty&tab=notes",
+  "shots": {
+   "en": "profile-notes__empty__en.png",
+   "ru": "profile-notes__empty__ru.png"
+  }
+ },
+ {
+  "id": 86,
+  "module": 2,
+  "screen": "profile",
+  "state": "normal",
+  "tab": "overview",
+  "overlay": "profile-edit",
+  "name": "profile-overview__normal-profile-edit",
+  "query": "?screen=profile&state=normal&overlay=profile-edit&tab=overview",
+  "shots": {
+   "en": "profile-overview__normal-profile-edit__en.png",
+   "ru": "profile-overview__normal-profile-edit__ru.png"
+  }
+ },
+ {
+  "id": 87,
+  "module": 2,
+  "screen": "profile",
+  "state": "normal",
+  "tab": "overview",
+  "overlay": "delete-one",
+  "name": "profile-overview__normal-delete-one",
+  "query": "?screen=profile&state=normal&overlay=delete-one&tab=overview",
+  "shots": {
+   "en": "profile-overview__normal-delete-one__en.png",
+   "ru": "profile-overview__normal-delete-one__ru.png"
+  }
+ },
+ {
+  "id": 88,
+  "module": 2,
+  "screen": "profile",
+  "state": "normal",
+  "tab": "accounts",
+  "overlay": "account-add",
+  "name": "profile-accounts__normal-account-add",
+  "query": "?screen=profile&state=normal&overlay=account-add&tab=accounts",
+  "shots": {
+   "en": "profile-accounts__normal-account-add__en.png",
+   "ru": "profile-accounts__normal-account-add__ru.png"
+  }
+ },
+ {
+  "id": 89,
+  "module": 2,
+  "screen": "profile",
+  "state": "normal",
+  "tab": "accounts",
+  "overlay": "account-edit",
+  "name": "profile-accounts__normal-account-edit",
+  "query": "?screen=profile&state=normal&overlay=account-edit&tab=accounts",
+  "shots": {
+   "en": "profile-accounts__normal-account-edit__en.png",
+   "ru": "profile-accounts__normal-account-edit__ru.png"
+  }
+ },
+ {
+  "id": 90,
+  "module": 2,
+  "screen": "profile",
+  "state": "normal",
+  "tab": "accounts",
+  "overlay": "secret-reveal",
+  "name": "profile-accounts__normal-secret-reveal",
+  "query": "?screen=profile&state=normal&overlay=secret-reveal&tab=accounts",
+  "shots": {
+   "en": "profile-accounts__normal-secret-reveal__en.png",
+   "ru": "profile-accounts__normal-secret-reveal__ru.png"
+  }
+ },
+ {
+  "id": 91,
+  "module": 2,
+  "screen": "profile",
+  "state": "normal",
+  "tab": "accounts",
+  "overlay": "secret-shown",
+  "name": "profile-accounts__normal-secret-shown",
+  "query": "?screen=profile&state=normal&overlay=secret-shown&tab=accounts",
+  "shots": {
+   "en": "profile-accounts__normal-secret-shown__en.png",
+   "ru": "profile-accounts__normal-secret-shown__ru.png"
+  }
+ },
+ {
+  "id": 92,
+  "module": 2,
+  "screen": "profile",
+  "state": "normal",
+  "tab": "proxy",
+  "overlay": "proxy-pick",
+  "name": "profile-proxy__normal-proxy-pick",
+  "query": "?screen=profile&state=normal&overlay=proxy-pick&tab=proxy",
+  "shots": {
+   "en": "profile-proxy__normal-proxy-pick__en.png",
+   "ru": "profile-proxy__normal-proxy-pick__ru.png"
+  }
+ },
+ {
+  "id": 93,
+  "module": 2,
+  "screen": "profile",
+  "state": "normal",
+  "tab": "proxy",
+  "overlay": "proxy-new",
+  "name": "profile-proxy__normal-proxy-new",
+  "query": "?screen=profile&state=normal&overlay=proxy-new&tab=proxy",
+  "shots": {
+   "en": "profile-proxy__normal-proxy-new__en.png",
+   "ru": "profile-proxy__normal-proxy-new__ru.png"
+  }
+ },
+ {
+  "id": 94,
+  "module": 2,
+  "screen": "profile",
+  "state": "normal",
+  "tab": "proxy",
+  "overlay": "proxy-checking",
+  "name": "profile-proxy__normal-proxy-checking",
+  "query": "?screen=profile&state=normal&overlay=proxy-checking&tab=proxy",
+  "shots": {
+   "en": "profile-proxy__normal-proxy-checking__en.png",
+   "ru": "profile-proxy__normal-proxy-checking__ru.png"
+  }
+ },
+ {
+  "id": 95,
+  "module": 2,
+  "screen": "profile",
+  "state": "normal",
+  "tab": "proxy",
+  "overlay": "proxy-check-ok",
+  "name": "profile-proxy__normal-proxy-check-ok",
+  "query": "?screen=profile&state=normal&overlay=proxy-check-ok&tab=proxy",
+  "shots": {
+   "en": "profile-proxy__normal-proxy-check-ok__en.png",
+   "ru": "profile-proxy__normal-proxy-check-ok__ru.png"
+  }
+ },
+ {
+  "id": 96,
+  "module": 2,
+  "screen": "profile",
+  "state": "normal",
+  "tab": "proxy",
+  "overlay": "proxy-check-fail",
+  "name": "profile-proxy__normal-proxy-check-fail",
+  "query": "?screen=profile&state=normal&overlay=proxy-check-fail&tab=proxy",
+  "shots": {
+   "en": "profile-proxy__normal-proxy-check-fail__en.png",
+   "ru": "profile-proxy__normal-proxy-check-fail__ru.png"
+  }
+ },
+ {
+  "id": 97,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "name": "wallets__normal",
+  "query": "?screen=wallets&state=normal",
+  "shots": {
+   "en": "wallets__normal__en.png",
+   "ru": "wallets__normal__ru.png"
+  }
+ },
+ {
+  "id": 98,
+  "module": 3,
+  "screen": "wallets",
+  "state": "loading",
+  "name": "wallets__loading",
+  "query": "?screen=wallets&state=loading",
+  "shots": {
+   "en": "wallets__loading__en.png",
+   "ru": "wallets__loading__ru.png"
+  }
+ },
+ {
+  "id": 99,
+  "module": 3,
+  "screen": "wallets",
+  "state": "empty",
+  "name": "wallets__empty",
+  "query": "?screen=wallets&state=empty",
+  "shots": {
+   "en": "wallets__empty__en.png",
+   "ru": "wallets__empty__ru.png"
+  }
+ },
+ {
+  "id": 100,
+  "module": 3,
+  "screen": "wallets",
+  "state": "error",
+  "name": "wallets__error",
+  "query": "?screen=wallets&state=error",
+  "shots": {
+   "en": "wallets__error__en.png",
+   "ru": "wallets__error__ru.png"
+  }
+ },
+ {
+  "id": 101,
+  "module": 3,
+  "screen": "wallets",
+  "state": "offline",
+  "name": "wallets__offline",
+  "query": "?screen=wallets&state=offline",
+  "shots": {
+   "en": "wallets__offline__en.png",
+   "ru": "wallets__offline__ru.png"
+  }
+ },
+ {
+  "id": 102,
+  "module": 3,
+  "screen": "wallets",
+  "state": "many",
+  "name": "wallets__many",
+  "query": "?screen=wallets&state=many",
+  "shots": {
+   "en": "wallets__many__en.png",
+   "ru": "wallets__many__ru.png"
+  }
+ },
+ {
+  "id": 103,
+  "module": 3,
+  "screen": "wallets",
+  "state": "long",
+  "name": "wallets__long",
+  "query": "?screen=wallets&state=long",
+  "shots": {
+   "en": "wallets__long__en.png",
+   "ru": "wallets__long__ru.png"
+  }
+ },
+ {
+  "id": 104,
+  "module": 3,
+  "screen": "wallets",
+  "state": "selected",
+  "name": "wallets__selected",
+  "query": "?screen=wallets&state=selected",
+  "shots": {
+   "en": "wallets__selected__en.png",
+   "ru": "wallets__selected__ru.png"
+  }
+ },
+ {
+  "id": 105,
+  "module": 3,
+  "screen": "wallets",
+  "state": "pool",
+  "name": "wallets__pool",
+  "query": "?screen=wallets&state=pool",
+  "shots": {
+   "en": "wallets__pool__en.png",
+   "ru": "wallets__pool__ru.png"
+  }
+ },
+ {
+  "id": 106,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "net-filter",
+  "name": "wallets__normal-net-filter",
+  "query": "?screen=wallets&state=normal&overlay=net-filter",
+  "shots": {
+   "en": "wallets__normal-net-filter__en.png",
+   "ru": "wallets__normal-net-filter__ru.png"
+  }
+ },
+ {
+  "id": 107,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "gen-config",
+  "name": "wallets__normal-gen-config",
+  "query": "?screen=wallets&state=normal&overlay=gen-config",
+  "shots": {
+   "en": "wallets__normal-gen-config__en.png",
+   "ru": "wallets__normal-gen-config__ru.png"
+  }
+ },
+ {
+  "id": 108,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "gen-preview",
+  "name": "wallets__normal-gen-preview",
+  "query": "?screen=wallets&state=normal&overlay=gen-preview",
+  "shots": {
+   "en": "wallets__normal-gen-preview__en.png",
+   "ru": "wallets__normal-gen-preview__ru.png"
+  }
+ },
+ {
+  "id": 109,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "gen-progress",
+  "name": "wallets__normal-gen-progress",
+  "query": "?screen=wallets&state=normal&overlay=gen-progress",
+  "shots": {
+   "en": "wallets__normal-gen-progress__en.png",
+   "ru": "wallets__normal-gen-progress__ru.png"
+  }
+ },
+ {
+  "id": 110,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "gen-done",
+  "name": "wallets__normal-gen-done",
+  "query": "?screen=wallets&state=normal&overlay=gen-done",
+  "shots": {
+   "en": "wallets__normal-gen-done__en.png",
+   "ru": "wallets__normal-gen-done__ru.png"
+  }
+ },
+ {
+  "id": 111,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "import-pick",
+  "name": "wallets__normal-import-pick",
+  "query": "?screen=wallets&state=normal&overlay=import-pick",
+  "shots": {
+   "en": "wallets__normal-import-pick__en.png",
+   "ru": "wallets__normal-import-pick__ru.png"
+  }
+ },
+ {
+  "id": 112,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "import-selected",
+  "name": "wallets__normal-import-selected",
+  "query": "?screen=wallets&state=normal&overlay=import-selected",
+  "shots": {
+   "en": "wallets__normal-import-selected__en.png",
+   "ru": "wallets__normal-import-selected__ru.png"
+  }
+ },
+ {
+  "id": 113,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "import-loading",
+  "name": "wallets__normal-import-loading",
+  "query": "?screen=wallets&state=normal&overlay=import-loading",
+  "shots": {
+   "en": "wallets__normal-import-loading__en.png",
+   "ru": "wallets__normal-import-loading__ru.png"
+  }
+ },
+ {
+  "id": 114,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "import-report",
+  "name": "wallets__normal-import-report",
+  "query": "?screen=wallets&state=normal&overlay=import-report",
+  "shots": {
+   "en": "wallets__normal-import-report__en.png",
+   "ru": "wallets__normal-import-report__ru.png"
+  }
+ },
+ {
+  "id": 115,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "import-allrejected",
+  "name": "wallets__normal-import-allrejected",
+  "query": "?screen=wallets&state=normal&overlay=import-allrejected",
+  "shots": {
+   "en": "wallets__normal-import-allrejected__en.png",
+   "ru": "wallets__normal-import-allrejected__ru.png"
+  }
+ },
+ {
+  "id": 116,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "evm-add",
+  "name": "wallets__normal-evm-add",
+  "query": "?screen=wallets&state=normal&overlay=evm-add",
+  "shots": {
+   "en": "wallets__normal-evm-add__en.png",
+   "ru": "wallets__normal-evm-add__ru.png"
+  }
+ },
+ {
+  "id": 117,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "evm-add-error",
+  "name": "wallets__normal-evm-add-error",
+  "query": "?screen=wallets&state=normal&overlay=evm-add-error",
+  "shots": {
+   "en": "wallets__normal-evm-add-error__en.png",
+   "ru": "wallets__normal-evm-add-error__ru.png"
+  }
+ },
+ {
+  "id": 118,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "evm-add-ok",
+  "name": "wallets__normal-evm-add-ok",
+  "query": "?screen=wallets&state=normal&overlay=evm-add-ok",
+  "shots": {
+   "en": "wallets__normal-evm-add-ok__en.png",
+   "ru": "wallets__normal-evm-add-ok__ru.png"
+  }
+ },
+ {
+  "id": 119,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "send",
+  "name": "wallets__normal-send",
+  "query": "?screen=wallets&state=normal&overlay=send",
+  "shots": {
+   "en": "wallets__normal-send__en.png",
+   "ru": "wallets__normal-send__ru.png"
+  }
+ },
+ {
+  "id": 120,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "send-error",
+  "name": "wallets__normal-send-error",
+  "query": "?screen=wallets&state=normal&overlay=send-error",
+  "shots": {
+   "en": "wallets__normal-send-error__en.png",
+   "ru": "wallets__normal-send-error__ru.png"
+  }
+ },
+ {
+  "id": 121,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "send-signing",
+  "name": "wallets__normal-send-signing",
+  "query": "?screen=wallets&state=normal&overlay=send-signing",
+  "shots": {
+   "en": "wallets__normal-send-signing__en.png",
+   "ru": "wallets__normal-send-signing__ru.png"
+  }
+ },
+ {
+  "id": 122,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "send-done",
+  "name": "wallets__normal-send-done",
+  "query": "?screen=wallets&state=normal&overlay=send-done",
+  "shots": {
+   "en": "wallets__normal-send-done__en.png",
+   "ru": "wallets__normal-send-done__ru.png"
+  }
+ },
+ {
+  "id": 123,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "key-reveal",
+  "name": "wallets__normal-key-reveal",
+  "query": "?screen=wallets&state=normal&overlay=key-reveal",
+  "shots": {
+   "en": "wallets__normal-key-reveal__en.png",
+   "ru": "wallets__normal-key-reveal__ru.png"
+  }
+ },
+ {
+  "id": 124,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "key-shown",
+  "name": "wallets__normal-key-shown",
+  "query": "?screen=wallets&state=normal&overlay=key-shown",
+  "shots": {
+   "en": "wallets__normal-key-shown__en.png",
+   "ru": "wallets__normal-key-shown__ru.png"
+  }
+ },
+ {
+  "id": 125,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "export",
+  "name": "wallets__normal-export",
+  "query": "?screen=wallets&state=normal&overlay=export",
+  "shots": {
+   "en": "wallets__normal-export__en.png",
+   "ru": "wallets__normal-export__ru.png"
+  }
+ },
+ {
+  "id": 126,
+  "module": 3,
+  "screen": "wallets",
+  "state": "selected",
+  "overlay": "assign",
+  "name": "wallets__selected-assign",
+  "query": "?screen=wallets&state=selected&overlay=assign",
+  "shots": {
+   "en": "wallets__selected-assign__en.png",
+   "ru": "wallets__selected-assign__ru.png"
+  }
+ },
+ {
+  "id": 127,
+  "module": 3,
+  "screen": "wallets",
+  "state": "selected",
+  "overlay": "assign-error",
+  "name": "wallets__selected-assign-error",
+  "query": "?screen=wallets&state=selected&overlay=assign-error",
+  "shots": {
+   "en": "wallets__selected-assign-error__en.png",
+   "ru": "wallets__selected-assign-error__ru.png"
+  }
+ },
+ {
+  "id": 128,
+  "module": 3,
+  "screen": "wallets",
+  "state": "selected",
+  "overlay": "delete-wallets",
+  "name": "wallets__selected-delete-wallets",
+  "query": "?screen=wallets&state=selected&overlay=delete-wallets",
+  "shots": {
+   "en": "wallets__selected-delete-wallets__en.png",
+   "ru": "wallets__selected-delete-wallets__ru.png"
+  }
+ },
+ {
+  "id": 129,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "wallet-panel",
+  "name": "wallets__normal-wallet-panel",
+  "query": "?screen=wallets&state=normal&overlay=wallet-panel",
+  "shots": {
+   "en": "wallets__normal-wallet-panel__en.png",
+   "ru": "wallets__normal-wallet-panel__ru.png"
+  }
+ },
+ {
+  "id": 130,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "wallet-panel-loading",
+  "name": "wallets__normal-wallet-panel-loading",
+  "query": "?screen=wallets&state=normal&overlay=wallet-panel-loading",
+  "shots": {
+   "en": "wallets__normal-wallet-panel-loading__en.png",
+   "ru": "wallets__normal-wallet-panel-loading__ru.png"
+  }
+ },
+ {
+  "id": 131,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "wallet-panel-error",
+  "name": "wallets__normal-wallet-panel-error",
+  "query": "?screen=wallets&state=normal&overlay=wallet-panel-error",
+  "shots": {
+   "en": "wallets__normal-wallet-panel-error__en.png",
+   "ru": "wallets__normal-wallet-panel-error__ru.png"
+  }
+ },
+ {
+  "id": 132,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "wallet-panel-empty",
+  "name": "wallets__normal-wallet-panel-empty",
+  "query": "?screen=wallets&state=normal&overlay=wallet-panel-empty",
+  "shots": {
+   "en": "wallets__normal-wallet-panel-empty__en.png",
+   "ru": "wallets__normal-wallet-panel-empty__ru.png"
+  }
+ },
+ {
+  "id": 133,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "wallet-panel",
+  "tab": "history",
+  "name": "wallets-history__normal-wallet-panel",
+  "query": "?screen=wallets&state=normal&overlay=wallet-panel&tab=history",
+  "shots": {
+   "en": "wallets-history__normal-wallet-panel__en.png",
+   "ru": "wallets-history__normal-wallet-panel__ru.png"
+  }
+ },
+ {
+  "id": 134,
+  "module": 3,
+  "screen": "batch",
+  "state": "config",
+  "name": "batch__config",
+  "query": "?screen=batch&state=config",
+  "shots": {
+   "en": "batch__config__en.png",
+   "ru": "batch__config__ru.png"
+  }
+ },
+ {
+  "id": 135,
+  "module": 3,
+  "screen": "batch",
+  "state": "preview",
+  "name": "batch__preview",
+  "query": "?screen=batch&state=preview",
+  "shots": {
+   "en": "batch__preview__en.png",
+   "ru": "batch__preview__ru.png"
+  }
+ },
+ {
+  "id": 136,
+  "module": 3,
+  "screen": "batch",
+  "state": "dryrun",
+  "name": "batch__dryrun",
+  "query": "?screen=batch&state=dryrun",
+  "shots": {
+   "en": "batch__dryrun__en.png",
+   "ru": "batch__dryrun__ru.png"
+  }
+ },
+ {
+  "id": 137,
+  "module": 3,
+  "screen": "batch",
+  "state": "queue-running",
+  "name": "batch__queue-running",
+  "query": "?screen=batch&state=queue-running",
+  "shots": {
+   "en": "batch__queue-running__en.png",
+   "ru": "batch__queue-running__ru.png"
+  }
+ },
+ {
+  "id": 138,
+  "module": 3,
+  "screen": "batch",
+  "state": "queue-partial",
+  "name": "batch__queue-partial",
+  "query": "?screen=batch&state=queue-partial",
+  "shots": {
+   "en": "batch__queue-partial__en.png",
+   "ru": "batch__queue-partial__ru.png"
+  }
+ },
+ {
+  "id": 139,
+  "module": 3,
+  "screen": "batch",
+  "state": "queue-cancelled",
+  "name": "batch__queue-cancelled",
+  "query": "?screen=batch&state=queue-cancelled",
+  "shots": {
+   "en": "batch__queue-cancelled__en.png",
+   "ru": "batch__queue-cancelled__ru.png"
+  }
+ },
+ {
+  "id": 140,
+  "module": 3,
+  "screen": "batch",
+  "state": "queue-done",
+  "name": "batch__queue-done",
+  "query": "?screen=batch&state=queue-done",
+  "shots": {
+   "en": "batch__queue-done__en.png",
+   "ru": "batch__queue-done__ru.png"
+  }
+ },
+ {
+  "id": 141,
+  "module": 3,
+  "screen": "batch",
+  "state": "dryrun",
+  "overlay": "batch-confirm",
+  "name": "batch__dryrun-batch-confirm",
+  "query": "?screen=batch&state=dryrun&overlay=batch-confirm",
+  "shots": {
+   "en": "batch__dryrun-batch-confirm__en.png",
+   "ru": "batch__dryrun-batch-confirm__ru.png"
+  }
+ },
+ {
+  "id": 142,
+  "module": 4,
+  "screen": "exchanges",
+  "state": "normal",
+  "name": "exchanges__normal",
+  "query": "?screen=exchanges&state=normal",
+  "shots": {
+   "en": "exchanges__normal__en.png",
+   "ru": "exchanges__normal__ru.png"
+  }
+ },
+ {
+  "id": 143,
+  "module": 4,
+  "screen": "exchanges",
+  "state": "loading",
+  "name": "exchanges__loading",
+  "query": "?screen=exchanges&state=loading",
+  "shots": {
+   "en": "exchanges__loading__en.png",
+   "ru": "exchanges__loading__ru.png"
+  }
+ },
+ {
+  "id": 144,
+  "module": 4,
+  "screen": "exchanges",
+  "state": "empty",
+  "name": "exchanges__empty",
+  "query": "?screen=exchanges&state=empty",
+  "shots": {
+   "en": "exchanges__empty__en.png",
+   "ru": "exchanges__empty__ru.png"
+  }
+ },
+ {
+  "id": 145,
+  "module": 4,
+  "screen": "exchanges",
+  "state": "error",
+  "name": "exchanges__error",
+  "query": "?screen=exchanges&state=error",
+  "shots": {
+   "en": "exchanges__error__en.png",
+   "ru": "exchanges__error__ru.png"
+  }
+ },
+ {
+  "id": 146,
+  "module": 4,
+  "screen": "exchanges",
+  "state": "offline",
+  "name": "exchanges__offline",
+  "query": "?screen=exchanges&state=offline",
+  "shots": {
+   "en": "exchanges__offline__en.png",
+   "ru": "exchanges__offline__ru.png"
+  }
+ },
+ {
+  "id": 147,
+  "module": 4,
+  "screen": "exchanges",
+  "state": "normal",
+  "overlay": "exchange-export",
+  "name": "exchanges__normal-exchange-export",
+  "query": "?screen=exchanges&state=normal&overlay=exchange-export",
+  "shots": {
+   "en": "exchanges__normal-exchange-export__en.png",
+   "ru": "exchanges__normal-exchange-export__ru.png"
+  }
+ },
+ {
+  "id": 148,
+  "module": 4,
+  "screen": "exchanges",
+  "state": "normal",
+  "overlay": "ex-menu",
+  "target": "binance",
+  "name": "exchanges__normal-ex-menu",
+  "query": "?screen=exchanges&state=normal&overlay=ex-menu&target=binance",
+  "shots": {
+   "en": "exchanges__normal-ex-menu__en.png",
+   "ru": "exchanges__normal-ex-menu__ru.png"
+  }
+ },
+ {
+  "id": 149,
+  "module": 4,
+  "screen": "exchanges",
+  "state": "normal",
+  "overlay": "connect",
+  "target": "bingx",
+  "name": "exchanges__normal-connect",
+  "query": "?screen=exchanges&state=normal&overlay=connect&target=bingx",
+  "shots": {
+   "en": "exchanges__normal-connect__en.png",
+   "ru": "exchanges__normal-connect__ru.png"
+  }
+ },
+ {
+  "id": 150,
+  "module": 4,
+  "screen": "exchanges",
+  "state": "normal",
+  "overlay": "connect-pass",
+  "target": "okx",
+  "name": "exchanges__normal-connect-pass",
+  "query": "?screen=exchanges&state=normal&overlay=connect-pass&target=okx",
+  "shots": {
+   "en": "exchanges__normal-connect-pass__en.png",
+   "ru": "exchanges__normal-connect-pass__ru.png"
+  }
+ },
+ {
+  "id": 151,
+  "module": 4,
+  "screen": "exchanges",
+  "state": "normal",
+  "overlay": "connect-checking",
+  "target": "bingx",
+  "name": "exchanges__normal-connect-checking",
+  "query": "?screen=exchanges&state=normal&overlay=connect-checking&target=bingx",
+  "shots": {
+   "en": "exchanges__normal-connect-checking__en.png",
+   "ru": "exchanges__normal-connect-checking__ru.png"
+  }
+ },
+ {
+  "id": 152,
+  "module": 4,
+  "screen": "exchanges",
+  "state": "normal",
+  "overlay": "connect-ok",
+  "target": "bingx",
+  "name": "exchanges__normal-connect-ok",
+  "query": "?screen=exchanges&state=normal&overlay=connect-ok&target=bingx",
+  "shots": {
+   "en": "exchanges__normal-connect-ok__en.png",
+   "ru": "exchanges__normal-connect-ok__ru.png"
+  }
+ },
+ {
+  "id": 153,
+  "module": 4,
+  "screen": "exchanges",
+  "state": "normal",
+  "overlay": "connect-withdraw",
+  "target": "bingx",
+  "name": "exchanges__normal-connect-withdraw",
+  "query": "?screen=exchanges&state=normal&overlay=connect-withdraw&target=bingx",
+  "shots": {
+   "en": "exchanges__normal-connect-withdraw__en.png",
+   "ru": "exchanges__normal-connect-withdraw__ru.png"
+  }
+ },
+ {
+  "id": 154,
+  "module": 4,
+  "screen": "exchanges",
+  "state": "normal",
+  "overlay": "connect-error",
+  "target": "bingx",
+  "name": "exchanges__normal-connect-error",
+  "query": "?screen=exchanges&state=normal&overlay=connect-error&target=bingx",
+  "shots": {
+   "en": "exchanges__normal-connect-error__en.png",
+   "ru": "exchanges__normal-connect-error__ru.png"
+  }
+ },
+ {
+  "id": 155,
+  "module": 4,
+  "screen": "exchanges",
+  "state": "normal",
+  "overlay": "disconnect",
+  "target": "binance",
+  "name": "exchanges__normal-disconnect",
+  "query": "?screen=exchanges&state=normal&overlay=disconnect&target=binance",
+  "shots": {
+   "en": "exchanges__normal-disconnect__en.png",
+   "ru": "exchanges__normal-disconnect__ru.png"
+  }
+ },
+ {
+  "id": 156,
+  "module": 4,
+  "screen": "exchange",
+  "state": "normal",
+  "tab": "accounts",
+  "name": "exchange-accounts__normal",
+  "query": "?screen=exchange&state=normal&tab=accounts",
+  "shots": {
+   "en": "exchange-accounts__normal__en.png",
+   "ru": "exchange-accounts__normal__ru.png"
+  }
+ },
+ {
+  "id": 157,
+  "module": 4,
+  "screen": "exchange",
+  "state": "loading",
+  "tab": "accounts",
+  "name": "exchange-accounts__loading",
+  "query": "?screen=exchange&state=loading&tab=accounts",
+  "shots": {
+   "en": "exchange-accounts__loading__en.png",
+   "ru": "exchange-accounts__loading__ru.png"
+  }
+ },
+ {
+  "id": 158,
+  "module": 4,
+  "screen": "exchange",
+  "state": "empty",
+  "tab": "accounts",
+  "name": "exchange-accounts__empty",
+  "query": "?screen=exchange&state=empty&tab=accounts",
+  "shots": {
+   "en": "exchange-accounts__empty__en.png",
+   "ru": "exchange-accounts__empty__ru.png"
+  }
+ },
+ {
+  "id": 159,
+  "module": 4,
+  "screen": "exchange",
+  "state": "error",
+  "tab": "accounts",
+  "name": "exchange-accounts__error",
+  "query": "?screen=exchange&state=error&tab=accounts",
+  "shots": {
+   "en": "exchange-accounts__error__en.png",
+   "ru": "exchange-accounts__error__ru.png"
+  }
+ },
+ {
+  "id": 160,
+  "module": 4,
+  "screen": "exchange",
+  "state": "offline",
+  "tab": "accounts",
+  "name": "exchange-accounts__offline",
+  "query": "?screen=exchange&state=offline&tab=accounts",
+  "shots": {
+   "en": "exchange-accounts__offline__en.png",
+   "ru": "exchange-accounts__offline__ru.png"
+  }
+ },
+ {
+  "id": 161,
+  "module": 4,
+  "screen": "exchange",
+  "state": "long",
+  "tab": "accounts",
+  "name": "exchange-accounts__long",
+  "query": "?screen=exchange&state=long&tab=accounts",
+  "shots": {
+   "en": "exchange-accounts__long__en.png",
+   "ru": "exchange-accounts__long__ru.png"
+  }
+ },
+ {
+  "id": 162,
+  "module": 4,
+  "screen": "exchange",
+  "state": "normal",
+  "tab": "balances",
+  "name": "exchange-balances__normal",
+  "query": "?screen=exchange&state=normal&tab=balances",
+  "shots": {
+   "en": "exchange-balances__normal__en.png",
+   "ru": "exchange-balances__normal__ru.png"
+  }
+ },
+ {
+  "id": 163,
+  "module": 4,
+  "screen": "exchange",
+  "state": "loading",
+  "tab": "balances",
+  "name": "exchange-balances__loading",
+  "query": "?screen=exchange&state=loading&tab=balances",
+  "shots": {
+   "en": "exchange-balances__loading__en.png",
+   "ru": "exchange-balances__loading__ru.png"
+  }
+ },
+ {
+  "id": 164,
+  "module": 4,
+  "screen": "exchange",
+  "state": "empty",
+  "tab": "balances",
+  "name": "exchange-balances__empty",
+  "query": "?screen=exchange&state=empty&tab=balances",
+  "shots": {
+   "en": "exchange-balances__empty__en.png",
+   "ru": "exchange-balances__empty__ru.png"
+  }
+ },
+ {
+  "id": 165,
+  "module": 4,
+  "screen": "exchange",
+  "state": "error",
+  "tab": "balances",
+  "name": "exchange-balances__error",
+  "query": "?screen=exchange&state=error&tab=balances",
+  "shots": {
+   "en": "exchange-balances__error__en.png",
+   "ru": "exchange-balances__error__ru.png"
+  }
+ },
+ {
+  "id": 166,
+  "module": 4,
+  "screen": "exchange",
+  "state": "offline",
+  "tab": "balances",
+  "name": "exchange-balances__offline",
+  "query": "?screen=exchange&state=offline&tab=balances",
+  "shots": {
+   "en": "exchange-balances__offline__en.png",
+   "ru": "exchange-balances__offline__ru.png"
+  }
+ },
+ {
+  "id": 167,
+  "module": 4,
+  "screen": "exchange",
+  "state": "many",
+  "tab": "balances",
+  "name": "exchange-balances__many",
+  "query": "?screen=exchange&state=many&tab=balances",
+  "shots": {
+   "en": "exchange-balances__many__en.png",
+   "ru": "exchange-balances__many__ru.png"
+  }
+ },
+ {
+  "id": 168,
+  "module": 4,
+  "screen": "exchange",
+  "state": "normal",
+  "tab": "addresses",
+  "name": "exchange-addresses__normal",
+  "query": "?screen=exchange&state=normal&tab=addresses",
+  "shots": {
+   "en": "exchange-addresses__normal__en.png",
+   "ru": "exchange-addresses__normal__ru.png"
+  }
+ },
+ {
+  "id": 169,
+  "module": 4,
+  "screen": "exchange",
+  "state": "loading",
+  "tab": "addresses",
+  "name": "exchange-addresses__loading",
+  "query": "?screen=exchange&state=loading&tab=addresses",
+  "shots": {
+   "en": "exchange-addresses__loading__en.png",
+   "ru": "exchange-addresses__loading__ru.png"
+  }
+ },
+ {
+  "id": 170,
+  "module": 4,
+  "screen": "exchange",
+  "state": "empty",
+  "tab": "addresses",
+  "name": "exchange-addresses__empty",
+  "query": "?screen=exchange&state=empty&tab=addresses",
+  "shots": {
+   "en": "exchange-addresses__empty__en.png",
+   "ru": "exchange-addresses__empty__ru.png"
+  }
+ },
+ {
+  "id": 171,
+  "module": 4,
+  "screen": "exchange",
+  "state": "error",
+  "tab": "addresses",
+  "name": "exchange-addresses__error",
+  "query": "?screen=exchange&state=error&tab=addresses",
+  "shots": {
+   "en": "exchange-addresses__error__en.png",
+   "ru": "exchange-addresses__error__ru.png"
+  }
+ },
+ {
+  "id": 172,
+  "module": 4,
+  "screen": "exchange",
+  "state": "offline",
+  "tab": "addresses",
+  "name": "exchange-addresses__offline",
+  "query": "?screen=exchange&state=offline&tab=addresses",
+  "shots": {
+   "en": "exchange-addresses__offline__en.png",
+   "ru": "exchange-addresses__offline__ru.png"
+  }
+ },
+ {
+  "id": 173,
+  "module": 4,
+  "screen": "exchange",
+  "state": "many",
+  "tab": "addresses",
+  "name": "exchange-addresses__many",
+  "query": "?screen=exchange&state=many&tab=addresses",
+  "shots": {
+   "en": "exchange-addresses__many__en.png",
+   "ru": "exchange-addresses__many__ru.png"
+  }
+ },
+ {
+  "id": 174,
+  "module": 4,
+  "screen": "exchange",
+  "state": "long",
+  "tab": "addresses",
+  "name": "exchange-addresses__long",
+  "query": "?screen=exchange&state=long&tab=addresses",
+  "shots": {
+   "en": "exchange-addresses__long__en.png",
+   "ru": "exchange-addresses__long__ru.png"
+  }
+ },
+ {
+  "id": 175,
+  "module": 4,
+  "screen": "exchange",
+  "state": "selected",
+  "tab": "addresses",
+  "name": "exchange-addresses__selected",
+  "query": "?screen=exchange&state=selected&tab=addresses",
+  "shots": {
+   "en": "exchange-addresses__selected__en.png",
+   "ru": "exchange-addresses__selected__ru.png"
+  }
+ },
+ {
+  "id": 176,
+  "module": 4,
+  "screen": "exchange",
+  "state": "missing",
+  "tab": "addresses",
+  "name": "exchange-addresses__missing",
+  "query": "?screen=exchange&state=missing&tab=addresses",
+  "shots": {
+   "en": "exchange-addresses__missing__en.png",
+   "ru": "exchange-addresses__missing__ru.png"
+  }
+ },
+ {
+  "id": 177,
+  "module": 4,
+  "screen": "exchange",
+  "state": "normal",
+  "tab": "spot",
+  "name": "exchange-spot__normal",
+  "query": "?screen=exchange&state=normal&tab=spot",
+  "shots": {
+   "en": "exchange-spot__normal__en.png",
+   "ru": "exchange-spot__normal__ru.png"
+  }
+ },
+ {
+  "id": 178,
+  "module": 4,
+  "screen": "exchange",
+  "state": "loading",
+  "tab": "spot",
+  "name": "exchange-spot__loading",
+  "query": "?screen=exchange&state=loading&tab=spot",
+  "shots": {
+   "en": "exchange-spot__loading__en.png",
+   "ru": "exchange-spot__loading__ru.png"
+  }
+ },
+ {
+  "id": 179,
+  "module": 4,
+  "screen": "exchange",
+  "state": "empty",
+  "tab": "spot",
+  "name": "exchange-spot__empty",
+  "query": "?screen=exchange&state=empty&tab=spot",
+  "shots": {
+   "en": "exchange-spot__empty__en.png",
+   "ru": "exchange-spot__empty__ru.png"
+  }
+ },
+ {
+  "id": 180,
+  "module": 4,
+  "screen": "exchange",
+  "state": "error",
+  "tab": "spot",
+  "name": "exchange-spot__error",
+  "query": "?screen=exchange&state=error&tab=spot",
+  "shots": {
+   "en": "exchange-spot__error__en.png",
+   "ru": "exchange-spot__error__ru.png"
+  }
+ },
+ {
+  "id": 181,
+  "module": 4,
+  "screen": "exchange",
+  "state": "offline",
+  "tab": "spot",
+  "name": "exchange-spot__offline",
+  "query": "?screen=exchange&state=offline&tab=spot",
+  "shots": {
+   "en": "exchange-spot__offline__en.png",
+   "ru": "exchange-spot__offline__ru.png"
+  }
+ },
+ {
+  "id": 182,
+  "module": 4,
+  "screen": "exchange",
+  "state": "selected",
+  "tab": "spot",
+  "name": "exchange-spot__selected",
+  "query": "?screen=exchange&state=selected&tab=spot",
+  "shots": {
+   "en": "exchange-spot__selected__en.png",
+   "ru": "exchange-spot__selected__ru.png"
+  }
+ },
+ {
+  "id": 183,
+  "module": 4,
+  "screen": "exchange",
+  "state": "normal",
+  "tab": "accounts",
+  "ex": "kucoin",
+  "name": "exchange-accounts-kucoin__normal",
+  "query": "?screen=exchange&state=normal&tab=accounts&ex=kucoin",
+  "shots": {
+   "en": "exchange-accounts-kucoin__normal__en.png",
+   "ru": "exchange-accounts-kucoin__normal__ru.png"
+  }
+ },
+ {
+  "id": 184,
+  "module": 4,
+  "screen": "exchange",
+  "state": "normal",
+  "tab": "addresses",
+  "ex": "kucoin",
+  "name": "exchange-addresses-kucoin__normal",
+  "query": "?screen=exchange&state=normal&tab=addresses&ex=kucoin",
+  "shots": {
+   "en": "exchange-addresses-kucoin__normal__en.png",
+   "ru": "exchange-addresses-kucoin__normal__ru.png"
+  }
+ },
+ {
+  "id": 185,
+  "module": 4,
+  "screen": "exchange",
+  "state": "normal",
+  "tab": "accounts",
+  "ex": "okx",
+  "name": "exchange-accounts-okx__normal",
+  "query": "?screen=exchange&state=normal&tab=accounts&ex=okx",
+  "shots": {
+   "en": "exchange-accounts-okx__normal__en.png",
+   "ru": "exchange-accounts-okx__normal__ru.png"
+  }
+ },
+ {
+  "id": 186,
+  "module": 4,
+  "screen": "exchange",
+  "state": "normal",
+  "tab": "accounts",
+  "overlay": "exchange-export",
+  "name": "exchange-accounts__normal-exchange-export",
+  "query": "?screen=exchange&state=normal&overlay=exchange-export&tab=accounts",
+  "shots": {
+   "en": "exchange-accounts__normal-exchange-export__en.png",
+   "ru": "exchange-accounts__normal-exchange-export__ru.png"
+  }
+ },
+ {
+  "id": 187,
+  "module": 4,
+  "screen": "exchange",
+  "state": "normal",
+  "tab": "balances",
+  "overlay": "exchange-export",
+  "name": "exchange-balances__normal-exchange-export",
+  "query": "?screen=exchange&state=normal&overlay=exchange-export&tab=balances",
+  "shots": {
+   "en": "exchange-balances__normal-exchange-export__en.png",
+   "ru": "exchange-balances__normal-exchange-export__ru.png"
+  }
+ },
+ {
+  "id": 188,
+  "module": 4,
+  "screen": "exchange",
+  "state": "normal",
+  "tab": "addresses",
+  "overlay": "exchange-export",
+  "name": "exchange-addresses__normal-exchange-export",
+  "query": "?screen=exchange&state=normal&overlay=exchange-export&tab=addresses",
+  "shots": {
+   "en": "exchange-addresses__normal-exchange-export__en.png",
+   "ru": "exchange-addresses__normal-exchange-export__ru.png"
+  }
+ },
+ {
+  "id": 189,
+  "module": 4,
+  "screen": "exchange",
+  "state": "normal",
+  "tab": "accounts",
+  "overlay": "account-add",
+  "name": "exchange-accounts__normal-account-add",
+  "query": "?screen=exchange&state=normal&overlay=account-add&tab=accounts",
+  "shots": {
+   "en": "exchange-accounts__normal-account-add__en.png",
+   "ru": "exchange-accounts__normal-account-add__ru.png"
+  }
+ },
+ {
+  "id": 190,
+  "module": 4,
+  "screen": "exchange",
+  "state": "normal",
+  "tab": "accounts",
+  "overlay": "acc-menu",
+  "target": "a1",
+  "name": "exchange-accounts__normal-acc-menu",
+  "query": "?screen=exchange&state=normal&overlay=acc-menu&target=a1&tab=accounts",
+  "shots": {
+   "en": "exchange-accounts__normal-acc-menu__en.png",
+   "ru": "exchange-accounts__normal-acc-menu__ru.png"
+  }
+ },
+ {
+  "id": 191,
+  "module": 4,
+  "screen": "exchange",
+  "state": "normal",
+  "tab": "accounts",
+  "overlay": "acc-remove",
+  "target": "a1",
+  "name": "exchange-accounts__normal-acc-remove",
+  "query": "?screen=exchange&state=normal&overlay=acc-remove&target=a1&tab=accounts",
+  "shots": {
+   "en": "exchange-accounts__normal-acc-remove__en.png",
+   "ru": "exchange-accounts__normal-acc-remove__ru.png"
+  }
+ },
+ {
+  "id": 192,
+  "module": 4,
+  "screen": "exchange",
+  "state": "normal",
+  "tab": "accounts",
+  "overlay": "perm-info",
+  "target": "a0",
+  "name": "exchange-accounts__normal-perm-info",
+  "query": "?screen=exchange&state=normal&overlay=perm-info&target=a0&tab=accounts",
+  "shots": {
+   "en": "exchange-accounts__normal-perm-info__en.png",
+   "ru": "exchange-accounts__normal-perm-info__ru.png"
+  }
+ },
+ {
+  "id": 193,
+  "module": 4,
+  "screen": "exchange",
+  "state": "normal",
+  "tab": "addresses",
+  "overlay": "addr-edit",
+  "name": "exchange-addresses__normal-addr-edit",
+  "query": "?screen=exchange&state=normal&overlay=addr-edit&tab=addresses",
+  "shots": {
+   "en": "exchange-addresses__normal-addr-edit__en.png",
+   "ru": "exchange-addresses__normal-addr-edit__ru.png"
+  }
+ },
+ {
+  "id": 194,
+  "module": 4,
+  "screen": "exchange",
+  "state": "normal",
+  "tab": "addresses",
+  "overlay": "addr-edit-dup",
+  "name": "exchange-addresses__normal-addr-edit-dup",
+  "query": "?screen=exchange&state=normal&overlay=addr-edit-dup&tab=addresses",
+  "shots": {
+   "en": "exchange-addresses__normal-addr-edit-dup__en.png",
+   "ru": "exchange-addresses__normal-addr-edit-dup__ru.png"
+  }
+ },
+ {
+  "id": 195,
+  "module": 4,
+  "screen": "exchange",
+  "state": "normal",
+  "tab": "addresses",
+  "overlay": "csv-pick",
+  "name": "exchange-addresses__normal-csv-pick",
+  "query": "?screen=exchange&state=normal&overlay=csv-pick&tab=addresses",
+  "shots": {
+   "en": "exchange-addresses__normal-csv-pick__en.png",
+   "ru": "exchange-addresses__normal-csv-pick__ru.png"
+  }
+ },
+ {
+  "id": 196,
+  "module": 4,
+  "screen": "exchange",
+  "state": "normal",
+  "tab": "addresses",
+  "overlay": "csv-selected",
+  "name": "exchange-addresses__normal-csv-selected",
+  "query": "?screen=exchange&state=normal&overlay=csv-selected&tab=addresses",
+  "shots": {
+   "en": "exchange-addresses__normal-csv-selected__en.png",
+   "ru": "exchange-addresses__normal-csv-selected__ru.png"
+  }
+ },
+ {
+  "id": 197,
+  "module": 4,
+  "screen": "exchange",
+  "state": "normal",
+  "tab": "addresses",
+  "overlay": "csv-loading",
+  "name": "exchange-addresses__normal-csv-loading",
+  "query": "?screen=exchange&state=normal&overlay=csv-loading&tab=addresses",
+  "shots": {
+   "en": "exchange-addresses__normal-csv-loading__en.png",
+   "ru": "exchange-addresses__normal-csv-loading__ru.png"
+  }
+ },
+ {
+  "id": 198,
+  "module": 4,
+  "screen": "exchange",
+  "state": "normal",
+  "tab": "addresses",
+  "overlay": "csv-report",
+  "name": "exchange-addresses__normal-csv-report",
+  "query": "?screen=exchange&state=normal&overlay=csv-report&tab=addresses",
+  "shots": {
+   "en": "exchange-addresses__normal-csv-report__en.png",
+   "ru": "exchange-addresses__normal-csv-report__ru.png"
+  }
+ },
+ {
+  "id": 199,
+  "module": 4,
+  "screen": "exchange",
+  "state": "normal",
+  "tab": "addresses",
+  "overlay": "csv-allrejected",
+  "name": "exchange-addresses__normal-csv-allrejected",
+  "query": "?screen=exchange&state=normal&overlay=csv-allrejected&tab=addresses",
+  "shots": {
+   "en": "exchange-addresses__normal-csv-allrejected__en.png",
+   "ru": "exchange-addresses__normal-csv-allrejected__ru.png"
+  }
+ },
+ {
+  "id": 200,
+  "module": 4,
+  "screen": "exchange",
+  "state": "normal",
+  "tab": "addresses",
+  "overlay": "pull-loading",
+  "name": "exchange-addresses__normal-pull-loading",
+  "query": "?screen=exchange&state=normal&overlay=pull-loading&tab=addresses",
+  "shots": {
+   "en": "exchange-addresses__normal-pull-loading__en.png",
+   "ru": "exchange-addresses__normal-pull-loading__ru.png"
+  }
+ },
+ {
+  "id": 201,
+  "module": 4,
+  "screen": "exchange",
+  "state": "normal",
+  "tab": "addresses",
+  "overlay": "pull-partial",
+  "name": "exchange-addresses__normal-pull-partial",
+  "query": "?screen=exchange&state=normal&overlay=pull-partial&tab=addresses",
+  "shots": {
+   "en": "exchange-addresses__normal-pull-partial__en.png",
+   "ru": "exchange-addresses__normal-pull-partial__ru.png"
+  }
+ },
+ {
+  "id": 202,
+  "module": 4,
+  "screen": "exchange",
+  "state": "normal",
+  "tab": "addresses",
+  "overlay": "skipped",
+  "name": "exchange-addresses__normal-skipped",
+  "query": "?screen=exchange&state=normal&overlay=skipped&tab=addresses",
+  "shots": {
+   "en": "exchange-addresses__normal-skipped__en.png",
+   "ru": "exchange-addresses__normal-skipped__ru.png"
+  }
+ },
+ {
+  "id": 203,
+  "module": 4,
+  "screen": "exchange",
+  "state": "normal",
+  "tab": "addresses",
+  "overlay": "skipped-empty",
+  "name": "exchange-addresses__normal-skipped-empty",
+  "query": "?screen=exchange&state=normal&overlay=skipped-empty&tab=addresses",
+  "shots": {
+   "en": "exchange-addresses__normal-skipped-empty__en.png",
+   "ru": "exchange-addresses__normal-skipped-empty__ru.png"
+  }
+ },
+ {
+  "id": 204,
+  "module": 4,
+  "screen": "exchange",
+  "state": "normal",
+  "tab": "addresses",
+  "overlay": "addr-menu",
+  "target": "d0",
+  "name": "exchange-addresses__normal-addr-menu",
+  "query": "?screen=exchange&state=normal&overlay=addr-menu&target=d0&tab=addresses",
+  "shots": {
+   "en": "exchange-addresses__normal-addr-menu__en.png",
+   "ru": "exchange-addresses__normal-addr-menu__ru.png"
+  }
+ },
+ {
+  "id": 205,
+  "module": 4,
+  "screen": "exchange",
+  "state": "selected",
+  "tab": "addresses",
+  "overlay": "addr-clear",
+  "name": "exchange-addresses__selected-addr-clear",
+  "query": "?screen=exchange&state=selected&overlay=addr-clear&tab=addresses",
+  "shots": {
+   "en": "exchange-addresses__selected-addr-clear__en.png",
+   "ru": "exchange-addresses__selected-addr-clear__ru.png"
+  }
+ },
+ {
+  "id": 206,
+  "module": 4,
+  "screen": "exchange",
+  "state": "normal",
+  "tab": "addresses",
+  "overlay": "pull-unsupported",
+  "ex": "kucoin",
+  "name": "exchange-addresses-kucoin__normal-pull-unsupported",
+  "query": "?screen=exchange&state=normal&overlay=pull-unsupported&tab=addresses&ex=kucoin",
+  "shots": {
+   "en": "exchange-addresses-kucoin__normal-pull-unsupported__en.png",
+   "ru": "exchange-addresses-kucoin__normal-pull-unsupported__ru.png"
+  }
+ },
+ {
+  "id": 207,
+  "module": 4,
+  "screen": "exchange",
+  "state": "normal",
+  "tab": "spot",
+  "overlay": "order",
+  "name": "exchange-spot__normal-order",
+  "query": "?screen=exchange&state=normal&overlay=order&tab=spot",
+  "shots": {
+   "en": "exchange-spot__normal-order__en.png",
+   "ru": "exchange-spot__normal-order__ru.png"
+  }
+ },
+ {
+  "id": 208,
+  "module": 4,
+  "screen": "exchange",
+  "state": "normal",
+  "tab": "spot",
+  "overlay": "order-limit",
+  "name": "exchange-spot__normal-order-limit",
+  "query": "?screen=exchange&state=normal&overlay=order-limit&tab=spot",
+  "shots": {
+   "en": "exchange-spot__normal-order-limit__en.png",
+   "ru": "exchange-spot__normal-order-limit__ru.png"
+  }
+ },
+ {
+  "id": 209,
+  "module": 4,
+  "screen": "exchange",
+  "state": "normal",
+  "tab": "spot",
+  "overlay": "order-error",
+  "name": "exchange-spot__normal-order-error",
+  "query": "?screen=exchange&state=normal&overlay=order-error&tab=spot",
+  "shots": {
+   "en": "exchange-spot__normal-order-error__en.png",
+   "ru": "exchange-spot__normal-order-error__ru.png"
+  }
+ },
+ {
+  "id": 210,
+  "module": 4,
+  "screen": "exchange",
+  "state": "normal",
+  "tab": "spot",
+  "overlay": "order-done",
+  "name": "exchange-spot__normal-order-done",
+  "query": "?screen=exchange&state=normal&overlay=order-done&tab=spot",
+  "shots": {
+   "en": "exchange-spot__normal-order-done__en.png",
+   "ru": "exchange-spot__normal-order-done__ru.png"
+  }
+ },
+ {
+  "id": 211,
+  "module": 4,
+  "screen": "exchange",
+  "state": "normal",
+  "tab": "spot",
+  "overlay": "spot-menu",
+  "target": "ARB",
+  "name": "exchange-spot__normal-spot-menu",
+  "query": "?screen=exchange&state=normal&overlay=spot-menu&target=ARB&tab=spot",
+  "shots": {
+   "en": "exchange-spot__normal-spot-menu__en.png",
+   "ru": "exchange-spot__normal-spot-menu__ru.png"
+  }
+ },
+ {
+  "id": 212,
+  "module": 4,
+  "screen": "exchange",
+  "state": "selected",
+  "tab": "spot",
+  "overlay": "sell-config",
+  "name": "exchange-spot__selected-sell-config",
+  "query": "?screen=exchange&state=selected&overlay=sell-config&tab=spot",
+  "shots": {
+   "en": "exchange-spot__selected-sell-config__en.png",
+   "ru": "exchange-spot__selected-sell-config__ru.png"
+  }
+ },
+ {
+  "id": 213,
+  "module": 4,
+  "screen": "exchange",
+  "state": "selected",
+  "tab": "spot",
+  "overlay": "sell-preview",
+  "name": "exchange-spot__selected-sell-preview",
+  "query": "?screen=exchange&state=selected&overlay=sell-preview&tab=spot",
+  "shots": {
+   "en": "exchange-spot__selected-sell-preview__en.png",
+   "ru": "exchange-spot__selected-sell-preview__ru.png"
+  }
+ },
+ {
+  "id": 214,
+  "module": 4,
+  "screen": "exchange",
+  "state": "selected",
+  "tab": "spot",
+  "overlay": "sell-confirm",
+  "name": "exchange-spot__selected-sell-confirm",
+  "query": "?screen=exchange&state=selected&overlay=sell-confirm&tab=spot",
+  "shots": {
+   "en": "exchange-spot__selected-sell-confirm__en.png",
+   "ru": "exchange-spot__selected-sell-confirm__ru.png"
+  }
+ },
+ {
+  "id": 215,
+  "module": 4,
+  "screen": "exchange",
+  "state": "selected",
+  "tab": "spot",
+  "overlay": "sell-progress",
+  "name": "exchange-spot__selected-sell-progress",
+  "query": "?screen=exchange&state=selected&overlay=sell-progress&tab=spot",
+  "shots": {
+   "en": "exchange-spot__selected-sell-progress__en.png",
+   "ru": "exchange-spot__selected-sell-progress__ru.png"
+  }
+ },
+ {
+  "id": 216,
+  "module": 4,
+  "screen": "exchange",
+  "state": "selected",
+  "tab": "spot",
+  "overlay": "sell-partial",
+  "name": "exchange-spot__selected-sell-partial",
+  "query": "?screen=exchange&state=selected&overlay=sell-partial&tab=spot",
+  "shots": {
+   "en": "exchange-spot__selected-sell-partial__en.png",
+   "ru": "exchange-spot__selected-sell-partial__ru.png"
+  }
+ },
+ {
+  "id": 217,
+  "module": 4,
+  "screen": "exchange",
+  "state": "selected",
+  "tab": "spot",
+  "overlay": "sell-done",
+  "name": "exchange-spot__selected-sell-done",
+  "query": "?screen=exchange&state=selected&overlay=sell-done&tab=spot",
+  "shots": {
+   "en": "exchange-spot__selected-sell-done__en.png",
+   "ru": "exchange-spot__selected-sell-done__ru.png"
+  }
+ },
+ {
+  "id": 218,
+  "module": 5,
+  "screen": "projects",
+  "state": "normal",
+  "name": "projects__normal",
+  "query": "?screen=projects&state=normal",
+  "shots": {
+   "en": "projects__normal__en.png",
+   "ru": "projects__normal__ru.png"
+  }
+ },
+ {
+  "id": 219,
+  "module": 5,
+  "screen": "projects",
+  "state": "loading",
+  "name": "projects__loading",
+  "query": "?screen=projects&state=loading",
+  "shots": {
+   "en": "projects__loading__en.png",
+   "ru": "projects__loading__ru.png"
+  }
+ },
+ {
+  "id": 220,
+  "module": 5,
+  "screen": "projects",
+  "state": "empty",
+  "name": "projects__empty",
+  "query": "?screen=projects&state=empty",
+  "shots": {
+   "en": "projects__empty__en.png",
+   "ru": "projects__empty__ru.png"
+  }
+ },
+ {
+  "id": 221,
+  "module": 5,
+  "screen": "projects",
+  "state": "error",
+  "name": "projects__error",
+  "query": "?screen=projects&state=error",
+  "shots": {
+   "en": "projects__error__en.png",
+   "ru": "projects__error__ru.png"
+  }
+ },
+ {
+  "id": 222,
+  "module": 5,
+  "screen": "projects",
+  "state": "many",
+  "name": "projects__many",
+  "query": "?screen=projects&state=many",
+  "shots": {
+   "en": "projects__many__en.png",
+   "ru": "projects__many__ru.png"
+  }
+ },
+ {
+  "id": 223,
+  "module": 5,
+  "screen": "projects",
+  "state": "long",
+  "name": "projects__long",
+  "query": "?screen=projects&state=long",
+  "shots": {
+   "en": "projects__long__en.png",
+   "ru": "projects__long__ru.png"
+  }
+ },
+ {
+  "id": 224,
+  "module": 5,
+  "screen": "projects",
+  "state": "long",
+  "group": "ended",
+  "name": "projects-g__long",
+  "query": "?screen=projects&state=long&group=ended",
+  "shots": {
+   "en": "projects-g__long__en.png",
+   "ru": "projects-g__long__ru.png"
+  }
+ },
+ {
+  "id": 225,
+  "module": 5,
+  "screen": "projects",
+  "state": "normal",
+  "overlay": "project-export",
+  "name": "projects__normal-project-export",
+  "query": "?screen=projects&state=normal&overlay=project-export",
+  "shots": {
+   "en": "projects__normal-project-export__en.png",
+   "ru": "projects__normal-project-export__ru.png"
+  }
+ },
+ {
+  "id": 226,
+  "module": 5,
+  "screen": "projects",
+  "state": "normal",
+  "overlay": "project-new",
+  "name": "projects__normal-project-new",
+  "query": "?screen=projects&state=normal&overlay=project-new",
+  "shots": {
+   "en": "projects__normal-project-new__en.png",
+   "ru": "projects__normal-project-new__ru.png"
+  }
+ },
+ {
+  "id": 227,
+  "module": 5,
+  "screen": "projects",
+  "state": "normal",
+  "overlay": "project-new-error",
+  "name": "projects__normal-project-new-error",
+  "query": "?screen=projects&state=normal&overlay=project-new-error",
+  "shots": {
+   "en": "projects__normal-project-new-error__en.png",
+   "ru": "projects__normal-project-new-error__ru.png"
+  }
+ },
+ {
+  "id": 228,
+  "module": 5,
+  "screen": "projects",
+  "state": "normal",
+  "overlay": "project-menu",
+  "target": "orbit",
+  "name": "projects__normal-project-menu",
+  "query": "?screen=projects&state=normal&overlay=project-menu&target=orbit",
+  "shots": {
+   "en": "projects__normal-project-menu__en.png",
+   "ru": "projects__normal-project-menu__ru.png"
+  }
+ },
+ {
+  "id": 229,
+  "module": 5,
+  "screen": "projects",
+  "state": "normal",
+  "overlay": "project-delete",
+  "name": "projects__normal-project-delete",
+  "query": "?screen=projects&state=normal&overlay=project-delete",
+  "shots": {
+   "en": "projects__normal-project-delete__en.png",
+   "ru": "projects__normal-project-delete__ru.png"
+  }
+ },
+ {
+  "id": 230,
+  "module": 5,
+  "screen": "project",
+  "state": "normal",
+  "tab": "checklist",
+  "overlay": "project-export",
+  "name": "project-checklist__normal-project-export",
+  "query": "?screen=project&state=normal&overlay=project-export&tab=checklist",
+  "shots": {
+   "en": "project-checklist__normal-project-export__en.png",
+   "ru": "project-checklist__normal-project-export__ru.png"
+  }
+ },
+ {
+  "id": 231,
+  "module": 5,
+  "screen": "project",
+  "state": "normal",
+  "tab": "volume",
+  "overlay": "project-export",
+  "name": "project-volume__normal-project-export",
+  "query": "?screen=project&state=normal&overlay=project-export&tab=volume",
+  "shots": {
+   "en": "project-volume__normal-project-export__en.png",
+   "ru": "project-volume__normal-project-export__ru.png"
+  }
+ },
+ {
+  "id": 232,
+  "module": 5,
+  "screen": "project",
+  "state": "normal",
+  "tab": "checklist",
+  "name": "project-checklist__normal",
+  "query": "?screen=project&state=normal&tab=checklist",
+  "shots": {
+   "en": "project-checklist__normal__en.png",
+   "ru": "project-checklist__normal__ru.png"
+  }
+ },
+ {
+  "id": 233,
+  "module": 5,
+  "screen": "project",
+  "state": "loading",
+  "tab": "checklist",
+  "name": "project-checklist__loading",
+  "query": "?screen=project&state=loading&tab=checklist",
+  "shots": {
+   "en": "project-checklist__loading__en.png",
+   "ru": "project-checklist__loading__ru.png"
+  }
+ },
+ {
+  "id": 234,
+  "module": 5,
+  "screen": "project",
+  "state": "empty",
+  "tab": "checklist",
+  "name": "project-checklist__empty",
+  "query": "?screen=project&state=empty&tab=checklist",
+  "shots": {
+   "en": "project-checklist__empty__en.png",
+   "ru": "project-checklist__empty__ru.png"
+  }
+ },
+ {
+  "id": 235,
+  "module": 5,
+  "screen": "project",
+  "state": "error",
+  "tab": "checklist",
+  "name": "project-checklist__error",
+  "query": "?screen=project&state=error&tab=checklist",
+  "shots": {
+   "en": "project-checklist__error__en.png",
+   "ru": "project-checklist__error__ru.png"
+  }
+ },
+ {
+  "id": 236,
+  "module": 5,
+  "screen": "project",
+  "state": "long",
+  "tab": "checklist",
+  "name": "project-checklist__long",
+  "query": "?screen=project&state=long&tab=checklist",
+  "shots": {
+   "en": "project-checklist__long__en.png",
+   "ru": "project-checklist__long__ru.png"
+  }
+ },
+ {
+  "id": 237,
+  "module": 5,
+  "screen": "project",
+  "state": "normal",
+  "tab": "progress",
+  "name": "project-progress__normal",
+  "query": "?screen=project&state=normal&tab=progress",
+  "shots": {
+   "en": "project-progress__normal__en.png",
+   "ru": "project-progress__normal__ru.png"
+  }
+ },
+ {
+  "id": 238,
+  "module": 5,
+  "screen": "project",
+  "state": "loading",
+  "tab": "progress",
+  "name": "project-progress__loading",
+  "query": "?screen=project&state=loading&tab=progress",
+  "shots": {
+   "en": "project-progress__loading__en.png",
+   "ru": "project-progress__loading__ru.png"
+  }
+ },
+ {
+  "id": 239,
+  "module": 5,
+  "screen": "project",
+  "state": "empty",
+  "tab": "progress",
+  "name": "project-progress__empty",
+  "query": "?screen=project&state=empty&tab=progress",
+  "shots": {
+   "en": "project-progress__empty__en.png",
+   "ru": "project-progress__empty__ru.png"
+  }
+ },
+ {
+  "id": 240,
+  "module": 5,
+  "screen": "project",
+  "state": "error",
+  "tab": "progress",
+  "name": "project-progress__error",
+  "query": "?screen=project&state=error&tab=progress",
+  "shots": {
+   "en": "project-progress__error__en.png",
+   "ru": "project-progress__error__ru.png"
+  }
+ },
+ {
+  "id": 241,
+  "module": 5,
+  "screen": "project",
+  "state": "many",
+  "tab": "progress",
+  "name": "project-progress__many",
+  "query": "?screen=project&state=many&tab=progress",
+  "shots": {
+   "en": "project-progress__many__en.png",
+   "ru": "project-progress__many__ru.png"
+  }
+ },
+ {
+  "id": 242,
+  "module": 5,
+  "screen": "project",
+  "state": "normal",
+  "tab": "progress",
+  "owner": "incomplete",
+  "name": "project-progress-incomplete__normal",
+  "query": "?screen=project&state=normal&tab=progress&owner=incomplete",
+  "shots": {
+   "en": "project-progress-incomplete__normal__en.png",
+   "ru": "project-progress-incomplete__normal__ru.png"
+  }
+ },
+ {
+  "id": 243,
+  "module": 5,
+  "screen": "project",
+  "state": "normal",
+  "tab": "volume",
+  "name": "project-volume__normal",
+  "query": "?screen=project&state=normal&tab=volume",
+  "shots": {
+   "en": "project-volume__normal__en.png",
+   "ru": "project-volume__normal__ru.png"
+  }
+ },
+ {
+  "id": 244,
+  "module": 5,
+  "screen": "project",
+  "state": "loading",
+  "tab": "volume",
+  "name": "project-volume__loading",
+  "query": "?screen=project&state=loading&tab=volume",
+  "shots": {
+   "en": "project-volume__loading__en.png",
+   "ru": "project-volume__loading__ru.png"
+  }
+ },
+ {
+  "id": 245,
+  "module": 5,
+  "screen": "project",
+  "state": "empty",
+  "tab": "volume",
+  "name": "project-volume__empty",
+  "query": "?screen=project&state=empty&tab=volume",
+  "shots": {
+   "en": "project-volume__empty__en.png",
+   "ru": "project-volume__empty__ru.png"
+  }
+ },
+ {
+  "id": 246,
+  "module": 5,
+  "screen": "project",
+  "state": "error",
+  "tab": "volume",
+  "name": "project-volume__error",
+  "query": "?screen=project&state=error&tab=volume",
+  "shots": {
+   "en": "project-volume__error__en.png",
+   "ru": "project-volume__error__ru.png"
+  }
+ },
+ {
+  "id": 247,
+  "module": 5,
+  "screen": "project",
+  "state": "many",
+  "tab": "volume",
+  "name": "project-volume__many",
+  "query": "?screen=project&state=many&tab=volume",
+  "shots": {
+   "en": "project-volume__many__en.png",
+   "ru": "project-volume__many__ru.png"
+  }
+ },
+ {
+  "id": 248,
+  "module": 5,
+  "screen": "project",
+  "state": "normal",
+  "tab": "notes",
+  "name": "project-notes__normal",
+  "query": "?screen=project&state=normal&tab=notes",
+  "shots": {
+   "en": "project-notes__normal__en.png",
+   "ru": "project-notes__normal__ru.png"
+  }
+ },
+ {
+  "id": 249,
+  "module": 5,
+  "screen": "project",
+  "state": "loading",
+  "tab": "notes",
+  "name": "project-notes__loading",
+  "query": "?screen=project&state=loading&tab=notes",
+  "shots": {
+   "en": "project-notes__loading__en.png",
+   "ru": "project-notes__loading__ru.png"
+  }
+ },
+ {
+  "id": 250,
+  "module": 5,
+  "screen": "project",
+  "state": "empty",
+  "tab": "notes",
+  "name": "project-notes__empty",
+  "query": "?screen=project&state=empty&tab=notes",
+  "shots": {
+   "en": "project-notes__empty__en.png",
+   "ru": "project-notes__empty__ru.png"
+  }
+ },
+ {
+  "id": 251,
+  "module": 5,
+  "screen": "project",
+  "state": "error",
+  "tab": "notes",
+  "name": "project-notes__error",
+  "query": "?screen=project&state=error&tab=notes",
+  "shots": {
+   "en": "project-notes__error__en.png",
+   "ru": "project-notes__error__ru.png"
+  }
+ },
+ {
+  "id": 252,
+  "module": 5,
+  "screen": "project",
+  "state": "normal",
+  "tab": "checklist",
+  "overlay": "project-edit",
+  "name": "project-checklist__normal-project-edit",
+  "query": "?screen=project&state=normal&overlay=project-edit&tab=checklist",
+  "shots": {
+   "en": "project-checklist__normal-project-edit__en.png",
+   "ru": "project-checklist__normal-project-edit__ru.png"
+  }
+ },
+ {
+  "id": 253,
+  "module": 5,
+  "screen": "project",
+  "state": "normal",
+  "tab": "checklist",
+  "overlay": "project-delete",
+  "name": "project-checklist__normal-project-delete",
+  "query": "?screen=project&state=normal&overlay=project-delete&tab=checklist",
+  "shots": {
+   "en": "project-checklist__normal-project-delete__en.png",
+   "ru": "project-checklist__normal-project-delete__ru.png"
+  }
+ },
+ {
+  "id": 254,
+  "module": 5,
+  "screen": "project",
+  "state": "normal",
+  "tab": "checklist",
+  "overlay": "task-add",
+  "name": "project-checklist__normal-task-add",
+  "query": "?screen=project&state=normal&overlay=task-add&tab=checklist",
+  "shots": {
+   "en": "project-checklist__normal-task-add__en.png",
+   "ru": "project-checklist__normal-task-add__ru.png"
+  }
+ },
+ {
+  "id": 255,
+  "module": 5,
+  "screen": "project",
+  "state": "normal",
+  "tab": "checklist",
+  "overlay": "task-add-error",
+  "name": "project-checklist__normal-task-add-error",
+  "query": "?screen=project&state=normal&overlay=task-add-error&tab=checklist",
+  "shots": {
+   "en": "project-checklist__normal-task-add-error__en.png",
+   "ru": "project-checklist__normal-task-add-error__ru.png"
+  }
+ },
+ {
+  "id": 256,
+  "module": 5,
+  "screen": "project",
+  "state": "normal",
+  "tab": "checklist",
+  "overlay": "task-edit",
+  "name": "project-checklist__normal-task-edit",
+  "query": "?screen=project&state=normal&overlay=task-edit&tab=checklist",
+  "shots": {
+   "en": "project-checklist__normal-task-edit__en.png",
+   "ru": "project-checklist__normal-task-edit__ru.png"
+  }
+ },
+ {
+  "id": 257,
+  "module": 5,
+  "screen": "project",
+  "state": "normal",
+  "tab": "checklist",
+  "overlay": "task-delete",
+  "name": "project-checklist__normal-task-delete",
+  "query": "?screen=project&state=normal&overlay=task-delete&tab=checklist",
+  "shots": {
+   "en": "project-checklist__normal-task-delete__en.png",
+   "ru": "project-checklist__normal-task-delete__ru.png"
+  }
+ },
+ {
+  "id": 258,
+  "module": 5,
+  "screen": "project",
+  "state": "normal",
+  "tab": "checklist",
+  "overlay": "mark-done",
+  "name": "project-checklist__normal-mark-done",
+  "query": "?screen=project&state=normal&overlay=mark-done&tab=checklist",
+  "shots": {
+   "en": "project-checklist__normal-mark-done__en.png",
+   "ru": "project-checklist__normal-mark-done__ru.png"
+  }
+ },
+ {
+  "id": 259,
+  "module": 5,
+  "screen": "project",
+  "state": "normal",
+  "tab": "checklist",
+  "overlay": "mark-done-wallet",
+  "name": "project-checklist__normal-mark-done-wallet",
+  "query": "?screen=project&state=normal&overlay=mark-done-wallet&tab=checklist",
+  "shots": {
+   "en": "project-checklist__normal-mark-done-wallet__en.png",
+   "ru": "project-checklist__normal-mark-done-wallet__ru.png"
+  }
+ },
+ {
+  "id": 260,
+  "module": 5,
+  "screen": "project",
+  "state": "normal",
+  "tab": "checklist",
+  "overlay": "task-menu",
+  "target": "t3",
+  "name": "project-checklist__normal-task-menu",
+  "query": "?screen=project&state=normal&overlay=task-menu&target=t3&tab=checklist",
+  "shots": {
+   "en": "project-checklist__normal-task-menu__en.png",
+   "ru": "project-checklist__normal-task-menu__ru.png"
+  }
+ },
+ {
+  "id": 261,
+  "module": 5,
+  "screen": "project",
+  "state": "normal",
+  "tab": "progress",
+  "overlay": "mark-done",
+  "name": "project-progress__normal-mark-done",
+  "query": "?screen=project&state=normal&overlay=mark-done&tab=progress",
+  "shots": {
+   "en": "project-progress__normal-mark-done__en.png",
+   "ru": "project-progress__normal-mark-done__ru.png"
+  }
+ },
+ {
+  "id": 262,
+  "module": 6,
+  "screen": "runs",
+  "state": "normal",
+  "name": "runs__normal",
+  "query": "?screen=runs&state=normal",
+  "shots": {
+   "en": "runs__normal__en.png",
+   "ru": "runs__normal__ru.png"
+  }
+ },
+ {
+  "id": 263,
+  "module": 6,
+  "screen": "runs",
+  "state": "idle",
+  "name": "runs__idle",
+  "query": "?screen=runs&state=idle",
+  "shots": {
+   "en": "runs__idle__en.png",
+   "ru": "runs__idle__ru.png"
+  }
+ },
+ {
+  "id": 264,
+  "module": 6,
+  "screen": "runs",
+  "state": "loading",
+  "name": "runs__loading",
+  "query": "?screen=runs&state=loading",
+  "shots": {
+   "en": "runs__loading__en.png",
+   "ru": "runs__loading__ru.png"
+  }
+ },
+ {
+  "id": 265,
+  "module": 6,
+  "screen": "runs",
+  "state": "empty",
+  "name": "runs__empty",
+  "query": "?screen=runs&state=empty",
+  "shots": {
+   "en": "runs__empty__en.png",
+   "ru": "runs__empty__ru.png"
+  }
+ },
+ {
+  "id": 266,
+  "module": 6,
+  "screen": "runs",
+  "state": "error",
+  "name": "runs__error",
+  "query": "?screen=runs&state=error",
+  "shots": {
+   "en": "runs__error__en.png",
+   "ru": "runs__error__ru.png"
+  }
+ },
+ {
+  "id": 267,
+  "module": 6,
+  "screen": "runs",
+  "state": "many",
+  "name": "runs__many",
+  "query": "?screen=runs&state=many",
+  "shots": {
+   "en": "runs__many__en.png",
+   "ru": "runs__many__ru.png"
+  }
+ },
+ {
+  "id": 268,
+  "module": 6,
+  "screen": "runs",
+  "state": "long",
+  "name": "runs__long",
+  "query": "?screen=runs&state=long",
+  "shots": {
+   "en": "runs__long__en.png",
+   "ru": "runs__long__ru.png"
+  }
+ },
+ {
+  "id": 269,
+  "module": 6,
+  "screen": "runs",
+  "state": "long",
+  "group": "stopped",
+  "name": "runs-g-stopped__long",
+  "query": "?screen=runs&state=long&group=stopped",
+  "shots": {
+   "en": "runs-g-stopped__long__en.png",
+   "ru": "runs-g-stopped__long__ru.png"
+  }
+ },
+ {
+  "id": 270,
+  "module": 6,
+  "screen": "runs",
+  "state": "normal",
+  "overlay": "run-export",
+  "name": "runs__normal-run-export",
+  "query": "?screen=runs&state=normal&overlay=run-export",
+  "shots": {
+   "en": "runs__normal-run-export__en.png",
+   "ru": "runs__normal-run-export__ru.png"
+  }
+ },
+ {
+  "id": 271,
+  "module": 6,
+  "screen": "runs",
+  "state": "normal",
+  "overlay": "run-menu",
+  "target": "h1",
+  "name": "runs__normal-run-menu",
+  "query": "?screen=runs&state=normal&overlay=run-menu&target=h1",
+  "shots": {
+   "en": "runs__normal-run-menu__en.png",
+   "ru": "runs__normal-run-menu__ru.png"
+  }
+ },
+ {
+  "id": 272,
+  "module": 6,
+  "screen": "runs",
+  "state": "normal",
+  "overlay": "run-toasts",
+  "name": "runs__normal-run-toasts",
+  "query": "?screen=runs&state=normal&overlay=run-toasts",
+  "shots": {
+   "en": "runs__normal-run-toasts__en.png",
+   "ru": "runs__normal-run-toasts__ru.png"
+  }
+ },
+ {
+  "id": 273,
+  "module": 6,
+  "screen": "run-new",
+  "state": "normal",
+  "step": "project",
+  "name": "run-new-project__normal",
+  "query": "?screen=run-new&state=normal&step=project",
+  "shots": {
+   "en": "run-new-project__normal__en.png",
+   "ru": "run-new-project__normal__ru.png"
+  }
+ },
+ {
+  "id": 274,
+  "module": 6,
+  "screen": "run-new",
+  "state": "normal",
+  "step": "project",
+  "target": "nebula",
+  "name": "run-new-project-t__normal",
+  "query": "?screen=run-new&state=normal&target=nebula&step=project",
+  "shots": {
+   "en": "run-new-project-t__normal__en.png",
+   "ru": "run-new-project-t__normal__ru.png"
+  }
+ },
+ {
+  "id": 275,
+  "module": 6,
+  "screen": "run-new",
+  "state": "normal",
+  "step": "targets",
+  "target": "nebula",
+  "name": "run-new-targets-t__normal",
+  "query": "?screen=run-new&state=normal&target=nebula&step=targets",
+  "shots": {
+   "en": "run-new-targets-t__normal__en.png",
+   "ru": "run-new-targets-t__normal__ru.png"
+  }
+ },
+ {
+  "id": 276,
+  "module": 6,
+  "screen": "run-new",
+  "state": "normal",
+  "step": "limits",
+  "target": "nebula",
+  "name": "run-new-limits-t__normal",
+  "query": "?screen=run-new&state=normal&target=nebula&step=limits",
+  "shots": {
+   "en": "run-new-limits-t__normal__en.png",
+   "ru": "run-new-limits-t__normal__ru.png"
+  }
+ },
+ {
+  "id": 277,
+  "module": 6,
+  "screen": "run-new",
+  "state": "empty",
+  "step": "limits",
+  "target": "nebula",
+  "name": "run-new-limits-t__empty",
+  "query": "?screen=run-new&state=empty&target=nebula&step=limits",
+  "shots": {
+   "en": "run-new-limits-t__empty__en.png",
+   "ru": "run-new-limits-t__empty__ru.png"
+  }
+ },
+ {
+  "id": 278,
+  "module": 6,
+  "screen": "run-new",
+  "state": "error",
+  "step": "limits",
+  "target": "nebula",
+  "name": "run-new-limits-t__error",
+  "query": "?screen=run-new&state=error&target=nebula&step=limits",
+  "shots": {
+   "en": "run-new-limits-t__error__en.png",
+   "ru": "run-new-limits-t__error__ru.png"
+  }
+ },
+ {
+  "id": 279,
+  "module": 6,
+  "screen": "run-new",
+  "state": "normal",
+  "step": "preview",
+  "target": "nebula",
+  "name": "run-new-preview-t__normal",
+  "query": "?screen=run-new&state=normal&target=nebula&step=preview",
+  "shots": {
+   "en": "run-new-preview-t__normal__en.png",
+   "ru": "run-new-preview-t__normal__ru.png"
+  }
+ },
+ {
+  "id": 280,
+  "module": 6,
+  "screen": "run-new",
+  "state": "loading",
+  "step": "preview",
+  "target": "nebula",
+  "name": "run-new-preview-t__loading",
+  "query": "?screen=run-new&state=loading&target=nebula&step=preview",
+  "shots": {
+   "en": "run-new-preview-t__loading__en.png",
+   "ru": "run-new-preview-t__loading__ru.png"
+  }
+ },
+ {
+  "id": 281,
+  "module": 6,
+  "screen": "run-new",
+  "state": "normal",
+  "step": "permit",
+  "target": "nebula",
+  "name": "run-new-permit-t__normal",
+  "query": "?screen=run-new&state=normal&target=nebula&step=permit",
+  "shots": {
+   "en": "run-new-permit-t__normal__en.png",
+   "ru": "run-new-permit-t__normal__ru.png"
+  }
+ },
+ {
+  "id": 282,
+  "module": 6,
+  "screen": "run-new",
+  "state": "normal",
+  "step": "permit",
+  "target": "nebula",
+  "overlay": "run-permit",
+  "name": "run-new-permit-t__normal-run-permit",
+  "query": "?screen=run-new&state=normal&overlay=run-permit&target=nebula&step=permit",
+  "shots": {
+   "en": "run-new-permit-t__normal-run-permit__en.png",
+   "ru": "run-new-permit-t__normal-run-permit__ru.png"
+  }
+ },
+ {
+  "id": 283,
+  "module": 6,
+  "screen": "run",
+  "state": "running",
+  "name": "run__running",
+  "query": "?screen=run&state=running",
+  "shots": {
+   "en": "run__running__en.png",
+   "ru": "run__running__ru.png"
+  }
+ },
+ {
+  "id": 284,
+  "module": 6,
+  "screen": "run",
+  "state": "paused",
+  "name": "run__paused",
+  "query": "?screen=run&state=paused",
+  "shots": {
+   "en": "run__paused__en.png",
+   "ru": "run__paused__ru.png"
+  }
+ },
+ {
+  "id": 285,
+  "module": 6,
+  "screen": "run",
+  "state": "stopped-user",
+  "name": "run__stopped-user",
+  "query": "?screen=run&state=stopped-user",
+  "shots": {
+   "en": "run__stopped-user__en.png",
+   "ru": "run__stopped-user__ru.png"
+  }
+ },
+ {
+  "id": 286,
+  "module": 6,
+  "screen": "run",
+  "state": "stopped-limit",
+  "name": "run__stopped-limit",
+  "query": "?screen=run&state=stopped-limit",
+  "shots": {
+   "en": "run__stopped-limit__en.png",
+   "ru": "run__stopped-limit__ru.png"
+  }
+ },
+ {
+  "id": 287,
+  "module": 6,
+  "screen": "run",
+  "state": "done",
+  "name": "run__done",
+  "query": "?screen=run&state=done",
+  "shots": {
+   "en": "run__done__en.png",
+   "ru": "run__done__ru.png"
+  }
+ },
+ {
+  "id": 288,
+  "module": 6,
+  "screen": "run",
+  "state": "done-errors",
+  "name": "run__done-errors",
+  "query": "?screen=run&state=done-errors",
+  "shots": {
+   "en": "run__done-errors__en.png",
+   "ru": "run__done-errors__ru.png"
+  }
+ },
+ {
+  "id": 289,
+  "module": 6,
+  "screen": "run",
+  "state": "failed",
+  "name": "run__failed",
+  "query": "?screen=run&state=failed",
+  "shots": {
+   "en": "run__failed__en.png",
+   "ru": "run__failed__ru.png"
+  }
+ },
+ {
+  "id": 290,
+  "module": 6,
+  "screen": "run",
+  "state": "loading",
+  "name": "run__loading",
+  "query": "?screen=run&state=loading",
+  "shots": {
+   "en": "run__loading__en.png",
+   "ru": "run__loading__ru.png"
+  }
+ },
+ {
+  "id": 291,
+  "module": 6,
+  "screen": "run",
+  "state": "error",
+  "name": "run__error",
+  "query": "?screen=run&state=error",
+  "shots": {
+   "en": "run__error__en.png",
+   "ru": "run__error__ru.png"
+  }
+ },
+ {
+  "id": 292,
+  "module": 6,
+  "screen": "run",
+  "state": "many",
+  "name": "run__many",
+  "query": "?screen=run&state=many",
+  "shots": {
+   "en": "run__many__en.png",
+   "ru": "run__many__ru.png"
+  }
+ },
+ {
+  "id": 293,
+  "module": 6,
+  "screen": "run",
+  "state": "long",
+  "name": "run__long",
+  "query": "?screen=run&state=long",
+  "shots": {
+   "en": "run__long__en.png",
+   "ru": "run__long__ru.png"
+  }
+ },
+ {
+  "id": 294,
+  "module": 6,
+  "screen": "run",
+  "state": "running",
+  "overlay": "run-stop",
+  "name": "run__running-run-stop",
+  "query": "?screen=run&state=running&overlay=run-stop",
+  "shots": {
+   "en": "run__running-run-stop__en.png",
+   "ru": "run__running-run-stop__ru.png"
+  }
+ },
+ {
+  "id": 295,
+  "module": 6,
+  "screen": "run",
+  "state": "running",
+  "overlay": "run-retry",
+  "name": "run__running-run-retry",
+  "query": "?screen=run&state=running&overlay=run-retry",
+  "shots": {
+   "en": "run__running-run-retry__en.png",
+   "ru": "run__running-run-retry__ru.png"
+  }
+ },
+ {
+  "id": 296,
+  "module": 7,
+  "screen": "plugins",
+  "state": "normal",
+  "name": "plugins__normal",
+  "query": "?screen=plugins&state=normal",
+  "shots": {
+   "en": "plugins__normal__en.png",
+   "ru": "plugins__normal__ru.png"
+  }
+ },
+ {
+  "id": 297,
+  "module": 7,
+  "screen": "plugins",
+  "state": "loading",
+  "name": "plugins__loading",
+  "query": "?screen=plugins&state=loading",
+  "shots": {
+   "en": "plugins__loading__en.png",
+   "ru": "plugins__loading__ru.png"
+  }
+ },
+ {
+  "id": 298,
+  "module": 7,
+  "screen": "plugins",
+  "state": "empty",
+  "name": "plugins__empty",
+  "query": "?screen=plugins&state=empty",
+  "shots": {
+   "en": "plugins__empty__en.png",
+   "ru": "plugins__empty__ru.png"
+  }
+ },
+ {
+  "id": 299,
+  "module": 7,
+  "screen": "plugins",
+  "state": "error",
+  "name": "plugins__error",
+  "query": "?screen=plugins&state=error",
+  "shots": {
+   "en": "plugins__error__en.png",
+   "ru": "plugins__error__ru.png"
+  }
+ },
+ {
+  "id": 300,
+  "module": 7,
+  "screen": "plugins",
+  "state": "long",
+  "name": "plugins__long",
+  "query": "?screen=plugins&state=long",
+  "shots": {
+   "en": "plugins__long__en.png",
+   "ru": "plugins__long__ru.png"
+  }
+ },
+ {
+  "id": 301,
+  "module": 7,
+  "screen": "plugins",
+  "state": "normal",
+  "group": "off",
+  "name": "plugins-g__normal",
+  "query": "?screen=plugins&state=normal&group=off",
+  "shots": {
+   "en": "plugins-g__normal__en.png",
+   "ru": "plugins-g__normal__ru.png"
+  }
+ },
+ {
+  "id": 302,
+  "module": 7,
+  "screen": "plugins",
+  "state": "normal",
+  "tab": "adapters",
+  "name": "plugins-adapters__normal",
+  "query": "?screen=plugins&state=normal&tab=adapters",
+  "shots": {
+   "en": "plugins-adapters__normal__en.png",
+   "ru": "plugins-adapters__normal__ru.png"
+  }
+ },
+ {
+  "id": 303,
+  "module": 7,
+  "screen": "plugins",
+  "state": "loading",
+  "tab": "adapters",
+  "name": "plugins-adapters__loading",
+  "query": "?screen=plugins&state=loading&tab=adapters",
+  "shots": {
+   "en": "plugins-adapters__loading__en.png",
+   "ru": "plugins-adapters__loading__ru.png"
+  }
+ },
+ {
+  "id": 304,
+  "module": 7,
+  "screen": "plugins",
+  "state": "empty",
+  "tab": "adapters",
+  "name": "plugins-adapters__empty",
+  "query": "?screen=plugins&state=empty&tab=adapters",
+  "shots": {
+   "en": "plugins-adapters__empty__en.png",
+   "ru": "plugins-adapters__empty__ru.png"
+  }
+ },
+ {
+  "id": 305,
+  "module": 7,
+  "screen": "plugins",
+  "state": "error",
+  "tab": "adapters",
+  "name": "plugins-adapters__error",
+  "query": "?screen=plugins&state=error&tab=adapters",
+  "shots": {
+   "en": "plugins-adapters__error__en.png",
+   "ru": "plugins-adapters__error__ru.png"
+  }
+ },
+ {
+  "id": 306,
+  "module": 7,
+  "screen": "plugins",
+  "state": "normal",
+  "overlay": "plugin-export",
+  "name": "plugins__normal-plugin-export",
+  "query": "?screen=plugins&state=normal&overlay=plugin-export",
+  "shots": {
+   "en": "plugins__normal-plugin-export__en.png",
+   "ru": "plugins__normal-plugin-export__ru.png"
+  }
+ },
+ {
+  "id": 307,
+  "module": 7,
+  "screen": "plugins",
+  "state": "normal",
+  "overlay": "plugin-menu",
+  "target": "mint",
+  "name": "plugins__normal-plugin-menu",
+  "query": "?screen=plugins&state=normal&overlay=plugin-menu&target=mint",
+  "shots": {
+   "en": "plugins__normal-plugin-menu__en.png",
+   "ru": "plugins__normal-plugin-menu__ru.png"
+  }
+ },
+ {
+  "id": 308,
+  "module": 7,
+  "screen": "plugins",
+  "state": "normal",
+  "overlay": "plugin-off",
+  "target": "mint",
+  "name": "plugins__normal-plugin-off",
+  "query": "?screen=plugins&state=normal&overlay=plugin-off&target=mint",
+  "shots": {
+   "en": "plugins__normal-plugin-off__en.png",
+   "ru": "plugins__normal-plugin-off__ru.png"
+  }
+ },
+ {
+  "id": 309,
+  "module": 7,
+  "screen": "plugins",
+  "state": "normal",
+  "overlay": "plugin-enabled",
+  "target": "probe",
+  "name": "plugins__normal-plugin-enabled",
+  "query": "?screen=plugins&state=normal&overlay=plugin-enabled&target=probe",
+  "shots": {
+   "en": "plugins__normal-plugin-enabled__en.png",
+   "ru": "plugins__normal-plugin-enabled__ru.png"
+  }
+ },
+ {
+  "id": 310,
+  "module": 7,
+  "screen": "plugins",
+  "state": "normal",
+  "overlay": "plugin-delete",
+  "target": "mint",
+  "name": "plugins__normal-plugin-delete",
+  "query": "?screen=plugins&state=normal&overlay=plugin-delete&target=mint",
+  "shots": {
+   "en": "plugins__normal-plugin-delete__en.png",
+   "ru": "plugins__normal-plugin-delete__ru.png"
+  }
+ },
+ {
+  "id": 311,
+  "module": 7,
+  "screen": "plugins",
+  "state": "normal",
+  "overlay": "plugin-install",
+  "name": "plugins__normal-plugin-install",
+  "query": "?screen=plugins&state=normal&overlay=plugin-install",
+  "shots": {
+   "en": "plugins__normal-plugin-install__en.png",
+   "ru": "plugins__normal-plugin-install__ru.png"
+  }
+ },
+ {
+  "id": 312,
+  "module": 7,
+  "screen": "plugins",
+  "state": "normal",
+  "overlay": "plugin-install-picked",
+  "name": "plugins__normal-plugin-install-picked",
+  "query": "?screen=plugins&state=normal&overlay=plugin-install-picked",
+  "shots": {
+   "en": "plugins__normal-plugin-install-picked__en.png",
+   "ru": "plugins__normal-plugin-install-picked__ru.png"
+  }
+ },
+ {
+  "id": 313,
+  "module": 7,
+  "screen": "plugins",
+  "state": "normal",
+  "overlay": "plugin-install-checking",
+  "name": "plugins__normal-plugin-install-checking",
+  "query": "?screen=plugins&state=normal&overlay=plugin-install-checking",
+  "shots": {
+   "en": "plugins__normal-plugin-install-checking__en.png",
+   "ru": "plugins__normal-plugin-install-checking__ru.png"
+  }
+ },
+ {
+  "id": 314,
+  "module": 7,
+  "screen": "plugins",
+  "state": "normal",
+  "overlay": "plugin-install-confirm",
+  "name": "plugins__normal-plugin-install-confirm",
+  "query": "?screen=plugins&state=normal&overlay=plugin-install-confirm",
+  "shots": {
+   "en": "plugins__normal-plugin-install-confirm__en.png",
+   "ru": "plugins__normal-plugin-install-confirm__ru.png"
+  }
+ },
+ {
+  "id": 315,
+  "module": 7,
+  "screen": "plugins",
+  "state": "normal",
+  "overlay": "plugin-install-error",
+  "name": "plugins__normal-plugin-install-error",
+  "query": "?screen=plugins&state=normal&overlay=plugin-install-error",
+  "shots": {
+   "en": "plugins__normal-plugin-install-error__en.png",
+   "ru": "plugins__normal-plugin-install-error__ru.png"
+  }
+ },
+ {
+  "id": 316,
+  "module": 7,
+  "screen": "plugins",
+  "state": "normal",
+  "overlay": "plugin-install-mismatch",
+  "name": "plugins__normal-plugin-install-mismatch",
+  "query": "?screen=plugins&state=normal&overlay=plugin-install-mismatch",
+  "shots": {
+   "en": "plugins__normal-plugin-install-mismatch__en.png",
+   "ru": "plugins__normal-plugin-install-mismatch__ru.png"
+  }
+ },
+ {
+  "id": 317,
+  "module": 7,
+  "screen": "plugins",
+  "state": "normal",
+  "overlay": "plugin-installed",
+  "name": "plugins__normal-plugin-installed",
+  "query": "?screen=plugins&state=normal&overlay=plugin-installed",
+  "shots": {
+   "en": "plugins__normal-plugin-installed__en.png",
+   "ru": "plugins__normal-plugin-installed__ru.png"
+  }
+ },
+ {
+  "id": 318,
+  "module": 7,
+  "screen": "plugins",
+  "state": "normal",
+  "overlay": "adapter-menu",
+  "tab": "adapters",
+  "name": "plugins-adapters__normal-adapter-menu",
+  "query": "?screen=plugins&state=normal&overlay=adapter-menu&tab=adapters",
+  "shots": {
+   "en": "plugins-adapters__normal-adapter-menu__en.png",
+   "ru": "plugins-adapters__normal-adapter-menu__ru.png"
+  }
+ },
+ {
+  "id": 319,
+  "module": 7,
+  "screen": "plugins",
+  "state": "normal",
+  "overlay": "adapter-off",
+  "tab": "adapters",
+  "name": "plugins-adapters__normal-adapter-off",
+  "query": "?screen=plugins&state=normal&overlay=adapter-off&tab=adapters",
+  "shots": {
+   "en": "plugins-adapters__normal-adapter-off__en.png",
+   "ru": "plugins-adapters__normal-adapter-off__ru.png"
+  }
+ },
+ {
+  "id": 320,
+  "module": 7,
+  "screen": "plugins",
+  "state": "normal",
+  "overlay": "adapter-enabled",
+  "tab": "adapters",
+  "name": "plugins-adapters__normal-adapter-enabled",
+  "query": "?screen=plugins&state=normal&overlay=adapter-enabled&tab=adapters",
+  "shots": {
+   "en": "plugins-adapters__normal-adapter-enabled__en.png",
+   "ru": "plugins-adapters__normal-adapter-enabled__ru.png"
+  }
+ },
+ {
+  "id": 321,
+  "module": 7,
+  "screen": "plugins",
+  "state": "normal",
+  "overlay": "adapter-delete",
+  "tab": "adapters",
+  "name": "plugins-adapters__normal-adapter-delete",
+  "query": "?screen=plugins&state=normal&overlay=adapter-delete&tab=adapters",
+  "shots": {
+   "en": "plugins-adapters__normal-adapter-delete__en.png",
+   "ru": "plugins-adapters__normal-adapter-delete__ru.png"
+  }
+ },
+ {
+  "id": 322,
+  "module": 7,
+  "screen": "plugins",
+  "state": "normal",
+  "overlay": "adapter-install",
+  "tab": "adapters",
+  "name": "plugins-adapters__normal-adapter-install",
+  "query": "?screen=plugins&state=normal&overlay=adapter-install&tab=adapters",
+  "shots": {
+   "en": "plugins-adapters__normal-adapter-install__en.png",
+   "ru": "plugins-adapters__normal-adapter-install__ru.png"
+  }
+ },
+ {
+  "id": 323,
+  "module": 7,
+  "screen": "plugins",
+  "state": "normal",
+  "overlay": "adapter-install-picked",
+  "tab": "adapters",
+  "name": "plugins-adapters__normal-adapter-install-picked",
+  "query": "?screen=plugins&state=normal&overlay=adapter-install-picked&tab=adapters",
+  "shots": {
+   "en": "plugins-adapters__normal-adapter-install-picked__en.png",
+   "ru": "plugins-adapters__normal-adapter-install-picked__ru.png"
+  }
+ },
+ {
+  "id": 324,
+  "module": 7,
+  "screen": "plugins",
+  "state": "normal",
+  "overlay": "adapter-install-confirm",
+  "tab": "adapters",
+  "name": "plugins-adapters__normal-adapter-install-confirm",
+  "query": "?screen=plugins&state=normal&overlay=adapter-install-confirm&tab=adapters",
+  "shots": {
+   "en": "plugins-adapters__normal-adapter-install-confirm__en.png",
+   "ru": "plugins-adapters__normal-adapter-install-confirm__ru.png"
+  }
+ },
+ {
+  "id": 325,
+  "module": 7,
+  "screen": "plugins",
+  "state": "normal",
+  "overlay": "adapter-installed",
+  "tab": "adapters",
+  "name": "plugins-adapters__normal-adapter-installed",
+  "query": "?screen=plugins&state=normal&overlay=adapter-installed&tab=adapters",
+  "shots": {
+   "en": "plugins-adapters__normal-adapter-installed__en.png",
+   "ru": "plugins-adapters__normal-adapter-installed__ru.png"
+  }
+ },
+ {
+  "id": 326,
+  "module": 7,
+  "screen": "plugin",
+  "state": "normal",
+  "target": "claim",
+  "name": "plugin-claim__normal",
+  "query": "?screen=plugin&state=normal&target=claim",
+  "shots": {
+   "en": "plugin-claim__normal__en.png",
+   "ru": "plugin-claim__normal__ru.png"
+  }
+ },
+ {
+  "id": 327,
+  "module": 7,
+  "screen": "plugin",
+  "state": "loading",
+  "target": "claim",
+  "name": "plugin-claim__loading",
+  "query": "?screen=plugin&state=loading&target=claim",
+  "shots": {
+   "en": "plugin-claim__loading__en.png",
+   "ru": "plugin-claim__loading__ru.png"
+  }
+ },
+ {
+  "id": 328,
+  "module": 7,
+  "screen": "plugin",
+  "state": "error",
+  "target": "claim",
+  "name": "plugin-claim__error",
+  "query": "?screen=plugin&state=error&target=claim",
+  "shots": {
+   "en": "plugin-claim__error__en.png",
+   "ru": "plugin-claim__error__ru.png"
+  }
+ },
+ {
+  "id": 329,
+  "module": 7,
+  "screen": "plugin",
+  "state": "long",
+  "target": "bridge",
+  "name": "plugin-bridge__long",
+  "query": "?screen=plugin&state=long&target=bridge",
+  "shots": {
+   "en": "plugin-bridge__long__en.png",
+   "ru": "plugin-bridge__long__ru.png"
+  }
+ },
+ {
+  "id": 330,
+  "module": 7,
+  "screen": "plugin",
+  "state": "normal",
+  "target": "form",
+  "name": "plugin-form__normal",
+  "query": "?screen=plugin&state=normal&target=form",
+  "shots": {
+   "en": "plugin-form__normal__en.png",
+   "ru": "plugin-form__normal__ru.png"
+  }
+ },
+ {
+  "id": 331,
+  "module": 7,
+  "screen": "plugin",
+  "state": "normal",
+  "target": "probe",
+  "name": "plugin-probe__normal",
+  "query": "?screen=plugin&state=normal&target=probe",
+  "shots": {
+   "en": "plugin-probe__normal__en.png",
+   "ru": "plugin-probe__normal__ru.png"
+  }
+ },
+ {
+  "id": 332,
+  "module": 7,
+  "screen": "plugin",
+  "state": "normal",
+  "overlay": "plugin-off",
+  "target": "mint",
+  "name": "plugin-mint__normal-plugin-off",
+  "query": "?screen=plugin&state=normal&overlay=plugin-off&target=mint",
+  "shots": {
+   "en": "plugin-mint__normal-plugin-off__en.png",
+   "ru": "plugin-mint__normal-plugin-off__ru.png"
+  }
+ },
+ {
+  "id": 333,
+  "module": 7,
+  "screen": "plugin",
+  "state": "normal",
+  "overlay": "plugin-delete",
+  "target": "mint",
+  "name": "plugin-mint__normal-plugin-delete",
+  "query": "?screen=plugin&state=normal&overlay=plugin-delete&target=mint",
+  "shots": {
+   "en": "plugin-mint__normal-plugin-delete__en.png",
+   "ru": "plugin-mint__normal-plugin-delete__ru.png"
+  }
+ },
+ {
+  "id": 334,
+  "module": 7,
+  "screen": "plugin",
+  "state": "normal",
+  "overlay": "plugin-delete",
+  "target": "probe",
+  "name": "plugin-probe__normal-plugin-delete",
+  "query": "?screen=plugin&state=normal&overlay=plugin-delete&target=probe",
+  "shots": {
+   "en": "plugin-probe__normal-plugin-delete__en.png",
+   "ru": "plugin-probe__normal-plugin-delete__ru.png"
+  }
+ },
+ {
+  "id": 335,
+  "module": 8,
+  "screen": "log",
+  "state": "normal",
+  "name": "log__normal",
+  "query": "?screen=log&state=normal",
+  "shots": {
+   "en": "log__normal__en.png",
+   "ru": "log__normal__ru.png"
+  }
+ },
+ {
+  "id": 336,
+  "module": 8,
+  "screen": "log",
+  "state": "loading",
+  "name": "log__loading",
+  "query": "?screen=log&state=loading",
+  "shots": {
+   "en": "log__loading__en.png",
+   "ru": "log__loading__ru.png"
+  }
+ },
+ {
+  "id": 337,
+  "module": 8,
+  "screen": "log",
+  "state": "empty",
+  "name": "log__empty",
+  "query": "?screen=log&state=empty",
+  "shots": {
+   "en": "log__empty__en.png",
+   "ru": "log__empty__ru.png"
+  }
+ },
+ {
+  "id": 338,
+  "module": 8,
+  "screen": "log",
+  "state": "error",
+  "name": "log__error",
+  "query": "?screen=log&state=error",
+  "shots": {
+   "en": "log__error__en.png",
+   "ru": "log__error__ru.png"
+  }
+ },
+ {
+  "id": 339,
+  "module": 8,
+  "screen": "log",
+  "state": "many",
+  "name": "log__many",
+  "query": "?screen=log&state=many",
+  "shots": {
+   "en": "log__many__en.png",
+   "ru": "log__many__ru.png"
+  }
+ },
+ {
+  "id": 340,
+  "module": 8,
+  "screen": "log",
+  "state": "long",
+  "name": "log__long",
+  "query": "?screen=log&state=long",
+  "shots": {
+   "en": "log__long__en.png",
+   "ru": "log__long__ru.png"
+  }
+ },
+ {
+  "id": 341,
+  "module": 8,
+  "screen": "log",
+  "state": "normal",
+  "group": "error",
+  "name": "log-g-error__normal",
+  "query": "?screen=log&state=normal&group=error",
+  "shots": {
+   "en": "log-g-error__normal__en.png",
+   "ru": "log-g-error__normal__ru.png"
+  }
+ },
+ {
+  "id": 342,
+  "module": 8,
+  "screen": "log",
+  "state": "normal",
+  "sort": "asc",
+  "name": "log-asc__normal",
+  "query": "?screen=log&state=normal&sort=asc",
+  "shots": {
+   "en": "log-asc__normal__en.png",
+   "ru": "log-asc__normal__ru.png"
+  }
+ },
+ {
+  "id": 343,
+  "module": 8,
+  "screen": "log",
+  "state": "normal",
+  "run": "r1",
+  "name": "log-r1__normal",
+  "query": "?screen=log&state=normal&run=r1",
+  "shots": {
+   "en": "log-r1__normal__en.png",
+   "ru": "log-r1__normal__ru.png"
+  }
+ },
+ {
+  "id": 344,
+  "module": 8,
+  "screen": "log",
+  "state": "normal",
+  "run": "h6",
+  "name": "log-h6__normal",
+  "query": "?screen=log&state=normal&run=h6",
+  "shots": {
+   "en": "log-h6__normal__en.png",
+   "ru": "log-h6__normal__ru.png"
+  }
+ },
+ {
+  "id": 345,
+  "module": 8,
+  "screen": "log",
+  "state": "normal",
+  "tab": "audit",
+  "name": "log-audit__normal",
+  "query": "?screen=log&state=normal&tab=audit",
+  "shots": {
+   "en": "log-audit__normal__en.png",
+   "ru": "log-audit__normal__ru.png"
+  }
+ },
+ {
+  "id": 346,
+  "module": 8,
+  "screen": "log",
+  "state": "loading",
+  "tab": "audit",
+  "name": "log-audit__loading",
+  "query": "?screen=log&state=loading&tab=audit",
+  "shots": {
+   "en": "log-audit__loading__en.png",
+   "ru": "log-audit__loading__ru.png"
+  }
+ },
+ {
+  "id": 347,
+  "module": 8,
+  "screen": "log",
+  "state": "empty",
+  "tab": "audit",
+  "name": "log-audit__empty",
+  "query": "?screen=log&state=empty&tab=audit",
+  "shots": {
+   "en": "log-audit__empty__en.png",
+   "ru": "log-audit__empty__ru.png"
+  }
+ },
+ {
+  "id": 348,
+  "module": 8,
+  "screen": "log",
+  "state": "error",
+  "tab": "audit",
+  "name": "log-audit__error",
+  "query": "?screen=log&state=error&tab=audit",
+  "shots": {
+   "en": "log-audit__error__en.png",
+   "ru": "log-audit__error__ru.png"
+  }
+ },
+ {
+  "id": 349,
+  "module": 8,
+  "screen": "log",
+  "state": "many",
+  "tab": "audit",
+  "name": "log-audit__many",
+  "query": "?screen=log&state=many&tab=audit",
+  "shots": {
+   "en": "log-audit__many__en.png",
+   "ru": "log-audit__many__ru.png"
+  }
+ },
+ {
+  "id": 350,
+  "module": 8,
+  "screen": "log",
+  "state": "normal",
+  "overlay": "log-event",
+  "target": "r1-5",
+  "name": "log-r1-5__normal-log-event",
+  "query": "?screen=log&state=normal&overlay=log-event&target=r1-5",
+  "shots": {
+   "en": "log-r1-5__normal-log-event__en.png",
+   "ru": "log-r1-5__normal-log-event__ru.png"
+  }
+ },
+ {
+  "id": 351,
+  "module": 8,
+  "screen": "log",
+  "state": "long",
+  "overlay": "log-event",
+  "target": "r1-5",
+  "name": "log-r1-5__long-log-event",
+  "query": "?screen=log&state=long&overlay=log-event&target=r1-5",
+  "shots": {
+   "en": "log-r1-5__long-log-event__en.png",
+   "ru": "log-r1-5__long-log-event__ru.png"
+  }
+ },
+ {
+  "id": 352,
+  "module": 8,
+  "screen": "log",
+  "state": "normal",
+  "overlay": "log-event",
+  "target": "t0",
+  "name": "log-t0__normal-log-event",
+  "query": "?screen=log&state=normal&overlay=log-event&target=t0",
+  "shots": {
+   "en": "log-t0__normal-log-event__en.png",
+   "ru": "log-t0__normal-log-event__ru.png"
+  }
+ },
+ {
+  "id": 353,
+  "module": 8,
+  "screen": "log",
+  "state": "normal",
+  "overlay": "log-export",
+  "name": "log__normal-log-export",
+  "query": "?screen=log&state=normal&overlay=log-export",
+  "shots": {
+   "en": "log__normal-log-export__en.png",
+   "ru": "log__normal-log-export__ru.png"
+  }
+ },
+ {
+  "id": 354,
+  "module": 8,
+  "screen": "log",
+  "state": "normal",
+  "overlay": "log-export-done",
+  "name": "log__normal-log-export-done",
+  "query": "?screen=log&state=normal&overlay=log-export-done",
+  "shots": {
+   "en": "log__normal-log-export-done__en.png",
+   "ru": "log__normal-log-export-done__ru.png"
+  }
+ },
+ {
+  "id": 355,
+  "module": 8,
+  "screen": "log",
+  "state": "normal",
+  "overlay": "log-export-audit",
+  "tab": "audit",
+  "name": "log-audit__normal-log-export-audit",
+  "query": "?screen=log&state=normal&overlay=log-export-audit&tab=audit",
+  "shots": {
+   "en": "log-audit__normal-log-export-audit__en.png",
+   "ru": "log-audit__normal-log-export-audit__ru.png"
+  }
+ },
+ {
+  "id": 356,
+  "module": 8,
+  "screen": "log",
+  "state": "normal",
+  "overlay": "log-export-done",
+  "tab": "audit",
+  "name": "log-audit__normal-log-export-done",
+  "query": "?screen=log&state=normal&overlay=log-export-done&tab=audit",
+  "shots": {
+   "en": "log-audit__normal-log-export-done__en.png",
+   "ru": "log-audit__normal-log-export-done__ru.png"
+  }
+ },
+ {
+  "id": 357,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "general",
+  "name": "settings-general__normal",
+  "query": "?screen=settings&state=normal&tab=general",
+  "shots": {
+   "en": "settings-general__normal__en.png",
+   "ru": "settings-general__normal__ru.png"
+  }
+ },
+ {
+  "id": 358,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "networks",
+  "net": "partial",
+  "name": "settings-networks__normal-net-partial",
+  "query": "?screen=settings&state=normal&net=partial&tab=networks",
+  "shots": {
+   "en": "settings-networks__normal-net-partial__en.png",
+   "ru": "settings-networks__normal-net-partial__ru.png"
+  }
+ },
+ {
+  "id": 359,
+  "module": 9,
+  "screen": "settings",
+  "state": "loading",
+  "tab": "networks",
+  "net": "partial",
+  "name": "settings-networks__loading-net-partial",
+  "query": "?screen=settings&state=loading&net=partial&tab=networks",
+  "shots": {
+   "en": "settings-networks__loading-net-partial__en.png",
+   "ru": "settings-networks__loading-net-partial__ru.png"
+  }
+ },
+ {
+  "id": 360,
+  "module": 9,
+  "screen": "settings",
+  "state": "error",
+  "tab": "networks",
+  "net": "partial",
+  "name": "settings-networks__error-net-partial",
+  "query": "?screen=settings&state=error&net=partial&tab=networks",
+  "shots": {
+   "en": "settings-networks__error-net-partial__en.png",
+   "ru": "settings-networks__error-net-partial__ru.png"
+  }
+ },
+ {
+  "id": 361,
+  "module": 9,
+  "screen": "settings",
+  "state": "long",
+  "tab": "networks",
+  "net": "partial",
+  "name": "settings-networks__long-net-partial",
+  "query": "?screen=settings&state=long&net=partial&tab=networks",
+  "shots": {
+   "en": "settings-networks__long-net-partial__en.png",
+   "ru": "settings-networks__long-net-partial__ru.png"
+  }
+ },
+ {
+  "id": 362,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "sources",
+  "net": "partial",
+  "name": "settings-sources__normal-net-partial",
+  "query": "?screen=settings&state=normal&net=partial&tab=sources",
+  "shots": {
+   "en": "settings-sources__normal-net-partial__en.png",
+   "ru": "settings-sources__normal-net-partial__ru.png"
+  }
+ },
+ {
+  "id": 363,
+  "module": 9,
+  "screen": "settings",
+  "state": "loading",
+  "tab": "sources",
+  "net": "partial",
+  "name": "settings-sources__loading-net-partial",
+  "query": "?screen=settings&state=loading&net=partial&tab=sources",
+  "shots": {
+   "en": "settings-sources__loading-net-partial__en.png",
+   "ru": "settings-sources__loading-net-partial__ru.png"
+  }
+ },
+ {
+  "id": 364,
+  "module": 9,
+  "screen": "settings",
+  "state": "error",
+  "tab": "sources",
+  "net": "partial",
+  "name": "settings-sources__error-net-partial",
+  "query": "?screen=settings&state=error&net=partial&tab=sources",
+  "shots": {
+   "en": "settings-sources__error-net-partial__en.png",
+   "ru": "settings-sources__error-net-partial__ru.png"
+  }
+ },
+ {
+  "id": 365,
+  "module": 9,
+  "screen": "settings",
+  "state": "offline",
+  "tab": "sources",
+  "net": "off",
+  "name": "settings-sources__offline-net-off",
+  "query": "?screen=settings&state=offline&net=off&tab=sources",
+  "shots": {
+   "en": "settings-sources__offline-net-off__en.png",
+   "ru": "settings-sources__offline-net-off__ru.png"
+  }
+ },
+ {
+  "id": 366,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "exchanges",
+  "name": "settings-exchanges__normal",
+  "query": "?screen=settings&state=normal&tab=exchanges",
+  "shots": {
+   "en": "settings-exchanges__normal__en.png",
+   "ru": "settings-exchanges__normal__ru.png"
+  }
+ },
+ {
+  "id": 367,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "proxies",
+  "name": "settings-proxies__normal",
+  "query": "?screen=settings&state=normal&tab=proxies",
+  "shots": {
+   "en": "settings-proxies__normal__en.png",
+   "ru": "settings-proxies__normal__ru.png"
+  }
+ },
+ {
+  "id": 368,
+  "module": 9,
+  "screen": "settings",
+  "state": "loading",
+  "tab": "proxies",
+  "name": "settings-proxies__loading",
+  "query": "?screen=settings&state=loading&tab=proxies",
+  "shots": {
+   "en": "settings-proxies__loading__en.png",
+   "ru": "settings-proxies__loading__ru.png"
+  }
+ },
+ {
+  "id": 369,
+  "module": 9,
+  "screen": "settings",
+  "state": "empty",
+  "tab": "proxies",
+  "name": "settings-proxies__empty",
+  "query": "?screen=settings&state=empty&tab=proxies",
+  "shots": {
+   "en": "settings-proxies__empty__en.png",
+   "ru": "settings-proxies__empty__ru.png"
+  }
+ },
+ {
+  "id": 370,
+  "module": 9,
+  "screen": "settings",
+  "state": "error",
+  "tab": "proxies",
+  "name": "settings-proxies__error",
+  "query": "?screen=settings&state=error&tab=proxies",
+  "shots": {
+   "en": "settings-proxies__error__en.png",
+   "ru": "settings-proxies__error__ru.png"
+  }
+ },
+ {
+  "id": 371,
+  "module": 9,
+  "screen": "settings",
+  "state": "many",
+  "tab": "proxies",
+  "name": "settings-proxies__many",
+  "query": "?screen=settings&state=many&tab=proxies",
+  "shots": {
+   "en": "settings-proxies__many__en.png",
+   "ru": "settings-proxies__many__ru.png"
+  }
+ },
+ {
+  "id": 372,
+  "module": 9,
+  "screen": "settings",
+  "state": "long",
+  "tab": "proxies",
+  "name": "settings-proxies__long",
+  "query": "?screen=settings&state=long&tab=proxies",
+  "shots": {
+   "en": "settings-proxies__long__en.png",
+   "ru": "settings-proxies__long__ru.png"
+  }
+ },
+ {
+  "id": 373,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "data",
+  "name": "settings-data__normal",
+  "query": "?screen=settings&state=normal&tab=data",
+  "shots": {
+   "en": "settings-data__normal__en.png",
+   "ru": "settings-data__normal__ru.png"
+  }
+ },
+ {
+  "id": 374,
+  "module": 9,
+  "screen": "settings",
+  "state": "loading",
+  "tab": "data",
+  "name": "settings-data__loading",
+  "query": "?screen=settings&state=loading&tab=data",
+  "shots": {
+   "en": "settings-data__loading__en.png",
+   "ru": "settings-data__loading__ru.png"
+  }
+ },
+ {
+  "id": 375,
+  "module": 9,
+  "screen": "settings",
+  "state": "error",
+  "tab": "data",
+  "name": "settings-data__error",
+  "query": "?screen=settings&state=error&tab=data",
+  "shots": {
+   "en": "settings-data__error__en.png",
+   "ru": "settings-data__error__ru.png"
+  }
+ },
+ {
+  "id": 376,
+  "module": 9,
+  "screen": "settings",
+  "state": "offline",
+  "tab": "data",
+  "net": "off",
+  "name": "settings-data__offline-net-off",
+  "query": "?screen=settings&state=offline&net=off&tab=data",
+  "shots": {
+   "en": "settings-data__offline-net-off__en.png",
+   "ru": "settings-data__offline-net-off__ru.png"
+  }
+ },
+ {
+  "id": 377,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "data",
+  "overlay": "data-export",
+  "name": "settings-data__normal-data-export",
+  "query": "?screen=settings&state=normal&overlay=data-export&tab=data",
+  "shots": {
+   "en": "settings-data__normal-data-export__en.png",
+   "ru": "settings-data__normal-data-export__ru.png"
+  }
+ },
+ {
+  "id": 378,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "data",
+  "overlay": "data-export-all",
+  "name": "settings-data__normal-data-export-all",
+  "query": "?screen=settings&state=normal&overlay=data-export-all&tab=data",
+  "shots": {
+   "en": "settings-data__normal-data-export-all__en.png",
+   "ru": "settings-data__normal-data-export-all__ru.png"
+  }
+ },
+ {
+  "id": 379,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "data",
+  "overlay": "data-export-select",
+  "name": "settings-data__normal-data-export-select",
+  "query": "?screen=settings&state=normal&overlay=data-export-select&tab=data",
+  "shots": {
+   "en": "settings-data__normal-data-export-select__en.png",
+   "ru": "settings-data__normal-data-export-select__ru.png"
+  }
+ },
+ {
+  "id": 380,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "data",
+  "overlay": "data-export-keys",
+  "name": "settings-data__normal-data-export-keys",
+  "query": "?screen=settings&state=normal&overlay=data-export-keys&tab=data",
+  "shots": {
+   "en": "settings-data__normal-data-export-keys__en.png",
+   "ru": "settings-data__normal-data-export-keys__ru.png"
+  }
+ },
+ {
+  "id": 381,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "data",
+  "overlay": "data-export-keys-ready",
+  "name": "settings-data__normal-data-export-keys-ready",
+  "query": "?screen=settings&state=normal&overlay=data-export-keys-ready&tab=data",
+  "shots": {
+   "en": "settings-data__normal-data-export-keys-ready__en.png",
+   "ru": "settings-data__normal-data-export-keys-ready__ru.png"
+  }
+ },
+ {
+  "id": 382,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "data",
+  "overlay": "data-export-done",
+  "name": "settings-data__normal-data-export-done",
+  "query": "?screen=settings&state=normal&overlay=data-export-done&tab=data",
+  "shots": {
+   "en": "settings-data__normal-data-export-done__en.png",
+   "ru": "settings-data__normal-data-export-done__ru.png"
+  }
+ },
+ {
+  "id": 383,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "data",
+  "overlay": "data-export-done-keys",
+  "name": "settings-data__normal-data-export-done-keys",
+  "query": "?screen=settings&state=normal&overlay=data-export-done-keys&tab=data",
+  "shots": {
+   "en": "settings-data__normal-data-export-done-keys__en.png",
+   "ru": "settings-data__normal-data-export-done-keys__ru.png"
+  }
+ },
+ {
+  "id": 384,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "security",
+  "name": "settings-security__normal",
+  "query": "?screen=settings&state=normal&tab=security",
+  "shots": {
+   "en": "settings-security__normal__en.png",
+   "ru": "settings-security__normal__ru.png"
+  }
+ },
+ {
+  "id": 385,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "about",
+  "name": "settings-about__normal",
+  "query": "?screen=settings&state=normal&tab=about",
+  "shots": {
+   "en": "settings-about__normal__en.png",
+   "ru": "settings-about__normal__ru.png"
+  }
+ },
+ {
+  "id": 386,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "networks",
+  "overlay": "st-apikey-reveal",
+  "net": "partial",
+  "target": "ethereum",
+  "name": "settings-networks-ethereum__normal-st-apikey-reveal-net-partial",
+  "query": "?screen=settings&state=normal&overlay=st-apikey-reveal&net=partial&target=ethereum&tab=networks",
+  "shots": {
+   "en": "settings-networks-ethereum__normal-st-apikey-reveal-net-partial__en.png",
+   "ru": "settings-networks-ethereum__normal-st-apikey-reveal-net-partial__ru.png"
+  }
+ },
+ {
+  "id": 387,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "networks",
+  "overlay": "st-apikey-shown",
+  "net": "partial",
+  "target": "ethereum",
+  "name": "settings-networks-ethereum__normal-st-apikey-shown-net-partial",
+  "query": "?screen=settings&state=normal&overlay=st-apikey-shown&net=partial&target=ethereum&tab=networks",
+  "shots": {
+   "en": "settings-networks-ethereum__normal-st-apikey-shown-net-partial__en.png",
+   "ru": "settings-networks-ethereum__normal-st-apikey-shown-net-partial__ru.png"
+  }
+ },
+ {
+  "id": 388,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "networks",
+  "overlay": "st-net-edit",
+  "net": "partial",
+  "target": "ethereum",
+  "name": "settings-networks-ethereum__normal-st-net-edit-net-partial",
+  "query": "?screen=settings&state=normal&overlay=st-net-edit&net=partial&target=ethereum&tab=networks",
+  "shots": {
+   "en": "settings-networks-ethereum__normal-st-net-edit-net-partial__en.png",
+   "ru": "settings-networks-ethereum__normal-st-net-edit-net-partial__ru.png"
+  }
+ },
+ {
+  "id": 389,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "networks",
+  "overlay": "st-net-checking",
+  "net": "partial",
+  "target": "ethereum",
+  "name": "settings-networks-ethereum__normal-st-net-checking-net-partial",
+  "query": "?screen=settings&state=normal&overlay=st-net-checking&net=partial&target=ethereum&tab=networks",
+  "shots": {
+   "en": "settings-networks-ethereum__normal-st-net-checking-net-partial__en.png",
+   "ru": "settings-networks-ethereum__normal-st-net-checking-net-partial__ru.png"
+  }
+ },
+ {
+  "id": 390,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "networks",
+  "overlay": "st-net-ok",
+  "net": "partial",
+  "target": "ethereum",
+  "name": "settings-networks-ethereum__normal-st-net-ok-net-partial",
+  "query": "?screen=settings&state=normal&overlay=st-net-ok&net=partial&target=ethereum&tab=networks",
+  "shots": {
+   "en": "settings-networks-ethereum__normal-st-net-ok-net-partial__en.png",
+   "ru": "settings-networks-ethereum__normal-st-net-ok-net-partial__ru.png"
+  }
+ },
+ {
+  "id": 391,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "networks",
+  "overlay": "st-net-fail",
+  "net": "partial",
+  "target": "ethereum",
+  "name": "settings-networks-ethereum__normal-st-net-fail-net-partial",
+  "query": "?screen=settings&state=normal&overlay=st-net-fail&net=partial&target=ethereum&tab=networks",
+  "shots": {
+   "en": "settings-networks-ethereum__normal-st-net-fail-net-partial__en.png",
+   "ru": "settings-networks-ethereum__normal-st-net-fail-net-partial__ru.png"
+  }
+ },
+ {
+  "id": 392,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "networks",
+  "overlay": "evm-add",
+  "net": "partial",
+  "target": "ethereum",
+  "name": "settings-networks-ethereum__normal-evm-add-net-partial",
+  "query": "?screen=settings&state=normal&overlay=evm-add&net=partial&target=ethereum&tab=networks",
+  "shots": {
+   "en": "settings-networks-ethereum__normal-evm-add-net-partial__en.png",
+   "ru": "settings-networks-ethereum__normal-evm-add-net-partial__ru.png"
+  }
+ },
+ {
+  "id": 393,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "networks",
+  "overlay": "st-check",
+  "net": "partial",
+  "target": "ethereum",
+  "name": "settings-networks-ethereum__normal-st-check-net-partial",
+  "query": "?screen=settings&state=normal&overlay=st-check&net=partial&target=ethereum&tab=networks",
+  "shots": {
+   "en": "settings-networks-ethereum__normal-st-check-net-partial__en.png",
+   "ru": "settings-networks-ethereum__normal-st-check-net-partial__ru.png"
+  }
+ },
+ {
+  "id": 394,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "networks",
+  "overlay": "st-check",
+  "net": "partial",
+  "target": "sui",
+  "name": "settings-networks-sui__normal-st-check-net-partial",
+  "query": "?screen=settings&state=normal&overlay=st-check&net=partial&target=sui&tab=networks",
+  "shots": {
+   "en": "settings-networks-sui__normal-st-check-net-partial__en.png",
+   "ru": "settings-networks-sui__normal-st-check-net-partial__ru.png"
+  }
+ },
+ {
+  "id": 395,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "proxies",
+  "overlay": "proxy-new",
+  "name": "settings-proxies__normal-proxy-new",
+  "query": "?screen=settings&state=normal&overlay=proxy-new&tab=proxies",
+  "shots": {
+   "en": "settings-proxies__normal-proxy-new__en.png",
+   "ru": "settings-proxies__normal-proxy-new__ru.png"
+  }
+ },
+ {
+  "id": 396,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "proxies",
+  "overlay": "proxy-check-fail",
+  "name": "settings-proxies__normal-proxy-check-fail",
+  "query": "?screen=settings&state=normal&overlay=proxy-check-fail&tab=proxies",
+  "shots": {
+   "en": "settings-proxies__normal-proxy-check-fail__en.png",
+   "ru": "settings-proxies__normal-proxy-check-fail__ru.png"
+  }
+ },
+ {
+  "id": 397,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "proxies",
+  "overlay": "st-px-menu",
+  "target": "px1",
+  "name": "settings-proxies-px1__normal-st-px-menu",
+  "query": "?screen=settings&state=normal&overlay=st-px-menu&target=px1&tab=proxies",
+  "shots": {
+   "en": "settings-proxies-px1__normal-st-px-menu__en.png",
+   "ru": "settings-proxies-px1__normal-st-px-menu__ru.png"
+  }
+ },
+ {
+  "id": 398,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "proxies",
+  "overlay": "st-px-edit",
+  "target": "px1",
+  "name": "settings-proxies-px1__normal-st-px-edit",
+  "query": "?screen=settings&state=normal&overlay=st-px-edit&target=px1&tab=proxies",
+  "shots": {
+   "en": "settings-proxies-px1__normal-st-px-edit__en.png",
+   "ru": "settings-proxies-px1__normal-st-px-edit__ru.png"
+  }
+ },
+ {
+  "id": 399,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "proxies",
+  "overlay": "st-px-check",
+  "target": "px1",
+  "name": "settings-proxies-px1__normal-st-px-check",
+  "query": "?screen=settings&state=normal&overlay=st-px-check&target=px1&tab=proxies",
+  "shots": {
+   "en": "settings-proxies-px1__normal-st-px-check__en.png",
+   "ru": "settings-proxies-px1__normal-st-px-check__ru.png"
+  }
+ },
+ {
+  "id": 400,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "proxies",
+  "overlay": "st-px-delete",
+  "target": "px1",
+  "name": "settings-proxies-px1__normal-st-px-delete",
+  "query": "?screen=settings&state=normal&overlay=st-px-delete&target=px1&tab=proxies",
+  "shots": {
+   "en": "settings-proxies-px1__normal-st-px-delete__en.png",
+   "ru": "settings-proxies-px1__normal-st-px-delete__ru.png"
+  }
+ },
+ {
+  "id": 401,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "proxies",
+  "overlay": "st-px-check",
+  "target": "px3",
+  "name": "settings-proxies-px3__normal-st-px-check",
+  "query": "?screen=settings&state=normal&overlay=st-px-check&target=px3&tab=proxies",
+  "shots": {
+   "en": "settings-proxies-px3__normal-st-px-check__en.png",
+   "ru": "settings-proxies-px3__normal-st-px-check__ru.png"
+  }
+ },
+ {
+  "id": 402,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "proxies",
+  "overlay": "st-px-delete-free",
+  "target": "px8",
+  "name": "settings-proxies-px8__normal-st-px-delete-free",
+  "query": "?screen=settings&state=normal&overlay=st-px-delete-free&target=px8&tab=proxies",
+  "shots": {
+   "en": "settings-proxies-px8__normal-st-px-delete-free__en.png",
+   "ru": "settings-proxies-px8__normal-st-px-delete-free__ru.png"
+  }
+ },
+ {
+  "id": 403,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "security",
+  "overlay": "st-password",
+  "name": "settings-security__normal-st-password",
+  "query": "?screen=settings&state=normal&overlay=st-password&tab=security",
+  "shots": {
+   "en": "settings-security__normal-st-password__en.png",
+   "ru": "settings-security__normal-st-password__ru.png"
+  }
+ },
+ {
+  "id": 404,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "security",
+  "overlay": "st-password-error",
+  "name": "settings-security__normal-st-password-error",
+  "query": "?screen=settings&state=normal&overlay=st-password-error&tab=security",
+  "shots": {
+   "en": "settings-security__normal-st-password-error__en.png",
+   "ru": "settings-security__normal-st-password-error__ru.png"
+  }
+ },
+ {
+  "id": 405,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "security",
+  "overlay": "st-key",
+  "name": "settings-security__normal-st-key",
+  "query": "?screen=settings&state=normal&overlay=st-key&tab=security",
+  "shots": {
+   "en": "settings-security__normal-st-key__en.png",
+   "ru": "settings-security__normal-st-key__ru.png"
+  }
+ },
+ {
+  "id": 406,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "security",
+  "overlay": "st-key-error",
+  "name": "settings-security__normal-st-key-error",
+  "query": "?screen=settings&state=normal&overlay=st-key-error&tab=security",
+  "shots": {
+   "en": "settings-security__normal-st-key-error__en.png",
+   "ru": "settings-security__normal-st-key-error__ru.png"
+  }
+ },
+ {
+  "id": 407,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "security",
+  "overlay": "st-key-shown",
+  "name": "settings-security__normal-st-key-shown",
+  "query": "?screen=settings&state=normal&overlay=st-key-shown&tab=security",
+  "shots": {
+   "en": "settings-security__normal-st-key-shown__en.png",
+   "ru": "settings-security__normal-st-key-shown__ru.png"
+  }
+ },
+ {
+  "id": 408,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "security",
+  "overlay": "st-export",
+  "name": "settings-security__normal-st-export",
+  "query": "?screen=settings&state=normal&overlay=st-export&tab=security",
+  "shots": {
+   "en": "settings-security__normal-st-export__en.png",
+   "ru": "settings-security__normal-st-export__ru.png"
+  }
+ },
+ {
+  "id": 409,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "security",
+  "overlay": "st-export-error",
+  "name": "settings-security__normal-st-export-error",
+  "query": "?screen=settings&state=normal&overlay=st-export-error&tab=security",
+  "shots": {
+   "en": "settings-security__normal-st-export-error__en.png",
+   "ru": "settings-security__normal-st-export-error__ru.png"
+  }
+ },
+ {
+  "id": 410,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "security",
+  "overlay": "st-export-done",
+  "name": "settings-security__normal-st-export-done",
+  "query": "?screen=settings&state=normal&overlay=st-export-done&tab=security",
+  "shots": {
+   "en": "settings-security__normal-st-export-done__en.png",
+   "ru": "settings-security__normal-st-export-done__ru.png"
+  }
+ },
+ {
+  "id": 411,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "security",
+  "overlay": "st-restore",
+  "name": "settings-security__normal-st-restore",
+  "query": "?screen=settings&state=normal&overlay=st-restore&tab=security",
+  "shots": {
+   "en": "settings-security__normal-st-restore__en.png",
+   "ru": "settings-security__normal-st-restore__ru.png"
+  }
+ },
+ {
+  "id": 412,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "security",
+  "overlay": "st-restore-error",
+  "name": "settings-security__normal-st-restore-error",
+  "query": "?screen=settings&state=normal&overlay=st-restore-error&tab=security",
+  "shots": {
+   "en": "settings-security__normal-st-restore-error__en.png",
+   "ru": "settings-security__normal-st-restore-error__ru.png"
+  }
+ },
+ {
+  "id": 413,
+  "module": 9,
+  "screen": "settings",
+  "state": "normal",
+  "tab": "security",
+  "overlay": "st-restore-done",
+  "name": "settings-security__normal-st-restore-done",
+  "query": "?screen=settings&state=normal&overlay=st-restore-done&tab=security",
+  "shots": {
+   "en": "settings-security__normal-st-restore-done__en.png",
+   "ru": "settings-security__normal-st-restore-done__ru.png"
+  }
+ },
+ {
+  "id": 414,
+  "module": 2,
+  "screen": "profiles",
+  "state": "normal",
+  "by": "name",
+  "sort": "asc",
+  "name": "profiles-by-name-asc__normal",
+  "query": "?screen=profiles&state=normal&sort=asc&by=name",
+  "shots": {
+   "en": "profiles-by-name-asc__normal__en.png",
+   "ru": "profiles-by-name-asc__normal__ru.png"
+  }
+ },
+ {
+  "id": 415,
+  "module": 2,
+  "screen": "profiles",
+  "state": "many",
+  "by": "usd",
+  "sort": "asc",
+  "name": "profiles-by-usd-asc__many",
+  "query": "?screen=profiles&state=many&sort=asc&by=usd",
+  "shots": {
+   "en": "profiles-by-usd-asc__many__en.png",
+   "ru": "profiles-by-usd-asc__many__ru.png"
+  }
+ },
+ {
+  "id": 416,
+  "module": 2,
+  "screen": "profiles",
+  "state": "selected",
+  "by": "progress",
+  "sort": "desc",
+  "name": "profiles-by-progress-desc__selected",
+  "query": "?screen=profiles&state=selected&sort=desc&by=progress",
+  "shots": {
+   "en": "profiles-by-progress-desc__selected__en.png",
+   "ru": "profiles-by-progress-desc__selected__ru.png"
+  }
+ },
+ {
+  "id": 417,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "by": "label",
+  "sort": "asc",
+  "name": "wallets-by-label-asc__normal",
+  "query": "?screen=wallets&state=normal&sort=asc&by=label",
+  "shots": {
+   "en": "wallets-by-label-asc__normal__en.png",
+   "ru": "wallets-by-label-asc__normal__ru.png"
+  }
+ },
+ {
+  "id": 418,
+  "module": 3,
+  "screen": "wallets",
+  "state": "many",
+  "by": "upd",
+  "sort": "desc",
+  "name": "wallets-by-upd-desc__many",
+  "query": "?screen=wallets&state=many&sort=desc&by=upd",
+  "shots": {
+   "en": "wallets-by-upd-desc__many__en.png",
+   "ru": "wallets-by-upd-desc__many__ru.png"
+  }
+ },
+ {
+  "id": 419,
+  "module": 5,
+  "screen": "projects",
+  "state": "normal",
+  "by": "name",
+  "sort": "asc",
+  "name": "projects-by-name-asc__normal",
+  "query": "?screen=projects&state=normal&sort=asc&by=name",
+  "shots": {
+   "en": "projects-by-name-asc__normal__en.png",
+   "ru": "projects-by-name-asc__normal__ru.png"
+  }
+ },
+ {
+  "id": 420,
+  "module": 5,
+  "screen": "projects",
+  "state": "many",
+  "by": "progress",
+  "sort": "desc",
+  "name": "projects-by-progress-desc__many",
+  "query": "?screen=projects&state=many&sort=desc&by=progress",
+  "shots": {
+   "en": "projects-by-progress-desc__many__en.png",
+   "ru": "projects-by-progress-desc__many__ru.png"
+  }
+ },
+ {
+  "id": 421,
+  "module": 6,
+  "screen": "runs",
+  "state": "normal",
+  "by": "acts",
+  "sort": "desc",
+  "name": "runs-by-acts-desc__normal",
+  "query": "?screen=runs&state=normal&sort=desc&by=acts",
+  "shots": {
+   "en": "runs-by-acts-desc__normal__en.png",
+   "ru": "runs-by-acts-desc__normal__ru.png"
+  }
+ },
+ {
+  "id": 422,
+  "module": 6,
+  "screen": "runs",
+  "state": "long",
+  "by": "spent",
+  "sort": "asc",
+  "name": "runs-by-spent-asc__long",
+  "query": "?screen=runs&state=long&sort=asc&by=spent",
+  "shots": {
+   "en": "runs-by-spent-asc__long__en.png",
+   "ru": "runs-by-spent-asc__long__ru.png"
+  }
+ },
+ {
+  "id": 423,
+  "module": 4,
+  "screen": "exchange",
+  "state": "normal",
+  "tab": "accounts",
+  "by": "label",
+  "sort": "asc",
+  "name": "exchange-accounts-by-label-asc__normal",
+  "query": "?screen=exchange&state=normal&tab=accounts&sort=asc&by=label",
+  "shots": {
+   "en": "exchange-accounts-by-label-asc__normal__en.png",
+   "ru": "exchange-accounts-by-label-asc__normal__ru.png"
+  }
+ },
+ {
+  "id": 424,
+  "module": 4,
+  "screen": "exchange",
+  "state": "long",
+  "tab": "accounts",
+  "by": "usd",
+  "sort": "asc",
+  "name": "exchange-accounts-by-usd-asc__long",
+  "query": "?screen=exchange&state=long&tab=accounts&sort=asc&by=usd",
+  "shots": {
+   "en": "exchange-accounts-by-usd-asc__long__en.png",
+   "ru": "exchange-accounts-by-usd-asc__long__ru.png"
+  }
+ },
+ {
+  "id": 425,
+  "module": 4,
+  "screen": "exchange",
+  "state": "normal",
+  "tab": "balances",
+  "by": "free",
+  "sort": "desc",
+  "name": "exchange-balances-by-free-desc__normal",
+  "query": "?screen=exchange&state=normal&tab=balances&sort=desc&by=free",
+  "shots": {
+   "en": "exchange-balances-by-free-desc__normal__en.png",
+   "ru": "exchange-balances-by-free-desc__normal__ru.png"
+  }
+ },
+ {
+  "id": 426,
+  "module": 4,
+  "screen": "exchange",
+  "state": "many",
+  "tab": "balances",
+  "by": "sym",
+  "sort": "asc",
+  "name": "exchange-balances-by-sym-asc__many",
+  "query": "?screen=exchange&state=many&tab=balances&sort=asc&by=sym",
+  "shots": {
+   "en": "exchange-balances-by-sym-asc__many__en.png",
+   "ru": "exchange-balances-by-sym-asc__many__ru.png"
+  }
+ },
+ {
+  "id": 427,
+  "module": 4,
+  "screen": "exchange",
+  "state": "normal",
+  "tab": "addresses",
+  "by": "wallet",
+  "sort": "asc",
+  "name": "exchange-addresses-by-wallet-asc__normal",
+  "query": "?screen=exchange&state=normal&tab=addresses&sort=asc&by=wallet",
+  "shots": {
+   "en": "exchange-addresses-by-wallet-asc__normal__en.png",
+   "ru": "exchange-addresses-by-wallet-asc__normal__ru.png"
+  }
+ },
+ {
+  "id": 428,
+  "module": 4,
+  "screen": "exchange",
+  "state": "selected",
+  "tab": "addresses",
+  "by": "wallet",
+  "sort": "desc",
+  "name": "exchange-addresses-by-wallet-desc__selected",
+  "query": "?screen=exchange&state=selected&tab=addresses&sort=desc&by=wallet",
+  "shots": {
+   "en": "exchange-addresses-by-wallet-desc__selected__en.png",
+   "ru": "exchange-addresses-by-wallet-desc__selected__ru.png"
+  }
+ },
+ {
+  "id": 429,
+  "module": 4,
+  "screen": "exchange",
+  "state": "normal",
+  "tab": "spot",
+  "by": "amount",
+  "sort": "asc",
+  "name": "exchange-spot-by-amount-asc__normal",
+  "query": "?screen=exchange&state=normal&tab=spot&sort=asc&by=amount",
+  "shots": {
+   "en": "exchange-spot-by-amount-asc__normal__en.png",
+   "ru": "exchange-spot-by-amount-asc__normal__ru.png"
+  }
+ },
+ {
+  "id": 430,
+  "module": 4,
+  "screen": "exchange",
+  "state": "selected",
+  "tab": "spot",
+  "by": "accounts",
+  "sort": "desc",
+  "name": "exchange-spot-by-accounts-desc__selected",
+  "query": "?screen=exchange&state=selected&tab=spot&sort=desc&by=accounts",
+  "shots": {
+   "en": "exchange-spot-by-accounts-desc__selected__en.png",
+   "ru": "exchange-spot-by-accounts-desc__selected__ru.png"
+  }
+ },
+ {
+  "id": 431,
+  "module": 2,
+  "screen": "profiles",
+  "state": "normal",
+  "overlay": "profile-export",
+  "name": "profiles__normal-profile-export",
+  "query": "?screen=profiles&state=normal&overlay=profile-export",
+  "shots": {
+   "en": "profiles__normal-profile-export__en.png",
+   "ru": "profiles__normal-profile-export__ru.png"
+  }
+ },
+ {
+  "id": 432,
+  "module": 2,
+  "screen": "profiles",
+  "state": "selected",
+  "overlay": "profile-export",
+  "sel": "farm014,farm007,farm022",
+  "tag": "selected",
+  "name": "profiles-selected__selected-profile-export",
+  "query": "?screen=profiles&state=selected&overlay=profile-export&sel=farm014%2Cfarm007%2Cfarm022",
+  "shots": {
+   "en": "profiles-selected__selected-profile-export__en.png",
+   "ru": "profiles-selected__selected-profile-export__ru.png"
+  }
+ },
+ {
+  "id": 433,
+  "module": 2,
+  "screen": "profiles",
+  "state": "normal",
+  "overlay": "profile-export-keys",
+  "name": "profiles__normal-profile-export-keys",
+  "query": "?screen=profiles&state=normal&overlay=profile-export-keys",
+  "shots": {
+   "en": "profiles__normal-profile-export-keys__en.png",
+   "ru": "profiles__normal-profile-export-keys__ru.png"
+  }
+ },
+ {
+  "id": 434,
+  "module": 2,
+  "screen": "profiles",
+  "state": "normal",
+  "overlay": "profile-export-keys-ready",
+  "name": "profiles__normal-profile-export-keys-ready",
+  "query": "?screen=profiles&state=normal&overlay=profile-export-keys-ready",
+  "shots": {
+   "en": "profiles__normal-profile-export-keys-ready__en.png",
+   "ru": "profiles__normal-profile-export-keys-ready__ru.png"
+  }
+ },
+ {
+  "id": 435,
+  "module": 2,
+  "screen": "profiles",
+  "state": "normal",
+  "overlay": "profile-export-done",
+  "name": "profiles__normal-profile-export-done",
+  "query": "?screen=profiles&state=normal&overlay=profile-export-done",
+  "shots": {
+   "en": "profiles__normal-profile-export-done__en.png",
+   "ru": "profiles__normal-profile-export-done__ru.png"
+  }
+ },
+ {
+  "id": 436,
+  "module": 2,
+  "screen": "profiles",
+  "state": "normal",
+  "overlay": "profile-export-done-keys",
+  "name": "profiles__normal-profile-export-done-keys",
+  "query": "?screen=profiles&state=normal&overlay=profile-export-done-keys",
+  "shots": {
+   "en": "profiles__normal-profile-export-done-keys__en.png",
+   "ru": "profiles__normal-profile-export-done-keys__ru.png"
+  }
+ },
+ {
+  "id": 437,
+  "module": 2,
+  "screen": "profiles",
+  "state": "many",
+  "overlay": "profile-export",
+  "tag": "many",
+  "name": "profiles-many__many-profile-export",
+  "query": "?screen=profiles&state=many&overlay=profile-export",
+  "shots": {
+   "en": "profiles-many__many-profile-export__en.png",
+   "ru": "profiles-many__many-profile-export__ru.png"
+  }
+ },
+ {
+  "id": 438,
+  "module": 3,
+  "screen": "wallets",
+  "state": "selected",
+  "overlay": "export",
+  "sel": "w0,w1,w2",
+  "tag": "selected",
+  "name": "wallets-selected__selected-export",
+  "query": "?screen=wallets&state=selected&overlay=export&sel=w0%2Cw1%2Cw2",
+  "shots": {
+   "en": "wallets-selected__selected-export__en.png",
+   "ru": "wallets-selected__selected-export__ru.png"
+  }
+ },
+ {
+  "id": 439,
+  "module": 3,
+  "screen": "wallets",
+  "state": "many",
+  "overlay": "export",
+  "tag": "many",
+  "name": "wallets-many__many-export",
+  "query": "?screen=wallets&state=many&overlay=export",
+  "shots": {
+   "en": "wallets-many__many-export__en.png",
+   "ru": "wallets-many__many-export__ru.png"
+  }
+ },
+ {
+  "id": 440,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "export-keys",
+  "name": "wallets__normal-export-keys",
+  "query": "?screen=wallets&state=normal&overlay=export-keys",
+  "shots": {
+   "en": "wallets__normal-export-keys__en.png",
+   "ru": "wallets__normal-export-keys__ru.png"
+  }
+ },
+ {
+  "id": 441,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "export-keys-ready",
+  "name": "wallets__normal-export-keys-ready",
+  "query": "?screen=wallets&state=normal&overlay=export-keys-ready",
+  "shots": {
+   "en": "wallets__normal-export-keys-ready__en.png",
+   "ru": "wallets__normal-export-keys-ready__ru.png"
+  }
+ },
+ {
+  "id": 442,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "export-done",
+  "name": "wallets__normal-export-done",
+  "query": "?screen=wallets&state=normal&overlay=export-done",
+  "shots": {
+   "en": "wallets__normal-export-done__en.png",
+   "ru": "wallets__normal-export-done__ru.png"
+  }
+ },
+ {
+  "id": 443,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "export-done-keys",
+  "name": "wallets__normal-export-done-keys",
+  "query": "?screen=wallets&state=normal&overlay=export-done-keys",
+  "shots": {
+   "en": "wallets__normal-export-done-keys__en.png",
+   "ru": "wallets__normal-export-done-keys__ru.png"
+  }
+ },
+ {
+  "id": 444,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "wallet-menu",
+  "target": "w3",
+  "tag": "single",
+  "name": "wallets-single__normal-wallet-menu",
+  "query": "?screen=wallets&state=normal&overlay=wallet-menu&target=w3",
+  "shots": {
+   "en": "wallets-single__normal-wallet-menu__en.png",
+   "ru": "wallets-single__normal-wallet-menu__ru.png"
+  }
+ },
+ {
+  "id": 445,
+  "module": 3,
+  "screen": "wallets",
+  "state": "selected",
+  "overlay": "wallet-menu",
+  "target": "w1",
+  "sel": "w0,w1,w2",
+  "tag": "multi",
+  "name": "wallets-multi__selected-wallet-menu",
+  "query": "?screen=wallets&state=selected&overlay=wallet-menu&target=w1&sel=w0%2Cw1%2Cw2",
+  "shots": {
+   "en": "wallets-multi__selected-wallet-menu__en.png",
+   "ru": "wallets-multi__selected-wallet-menu__ru.png"
+  }
+ },
+ {
+  "id": 446,
+  "module": 3,
+  "screen": "wallets",
+  "state": "selected",
+  "overlay": "wallet-menu",
+  "target": "w1",
+  "sel": "w0,w1,w2",
+  "sub": "deposit",
+  "tag": "multi-deposit",
+  "name": "wallets-multi-deposit__selected-wallet-menu",
+  "query": "?screen=wallets&state=selected&overlay=wallet-menu&target=w1&sel=w0%2Cw1%2Cw2&sub=deposit",
+  "shots": {
+   "en": "wallets-multi-deposit__selected-wallet-menu__en.png",
+   "ru": "wallets-multi-deposit__selected-wallet-menu__ru.png"
+  }
+ },
+ {
+  "id": 447,
+  "module": 3,
+  "screen": "wallets",
+  "state": "selected",
+  "overlay": "wallet-menu",
+  "target": "w1",
+  "sel": "w0,w1,w2",
+  "sub": "withdraw",
+  "tag": "multi-withdraw",
+  "name": "wallets-multi-withdraw__selected-wallet-menu",
+  "query": "?screen=wallets&state=selected&overlay=wallet-menu&target=w1&sel=w0%2Cw1%2Cw2&sub=withdraw",
+  "shots": {
+   "en": "wallets-multi-withdraw__selected-wallet-menu__en.png",
+   "ru": "wallets-multi-withdraw__selected-wallet-menu__ru.png"
+  }
+ },
+ {
+  "id": 448,
+  "module": 3,
+  "screen": "wallets",
+  "state": "selected",
+  "overlay": "wallet-menu",
+  "sel": "w0,w1,w2",
+  "tag": "bar",
+  "name": "wallets-bar__selected-wallet-menu",
+  "query": "?screen=wallets&state=selected&overlay=wallet-menu&sel=w0%2Cw1%2Cw2",
+  "shots": {
+   "en": "wallets-bar__selected-wallet-menu__en.png",
+   "ru": "wallets-bar__selected-wallet-menu__ru.png"
+  }
+ },
+ {
+  "id": 449,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "transfer",
+  "dir": "deposit",
+  "ex": "binance",
+  "sel": "w0",
+  "tok": "ETH",
+  "amt": "0.05",
+  "tag": "dep-one",
+  "name": "wallets-binance-dep-one__normal-transfer",
+  "query": "?screen=wallets&state=normal&overlay=transfer&ex=binance&sel=w0&dir=deposit&tok=ETH&amt=0.05",
+  "shots": {
+   "en": "wallets-binance-dep-one__normal-transfer__en.png",
+   "ru": "wallets-binance-dep-one__normal-transfer__ru.png"
+  }
+ },
+ {
+  "id": 450,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "transfer",
+  "dir": "deposit",
+  "ex": "binance",
+  "sel": "w0,w3,w5",
+  "tok": "USDC",
+  "amt": "25%",
+  "tag": "dep-percent",
+  "name": "wallets-binance-dep-percent__normal-transfer",
+  "query": "?screen=wallets&state=normal&overlay=transfer&ex=binance&sel=w0%2Cw3%2Cw5&dir=deposit&tok=USDC&amt=25%25",
+  "shots": {
+   "en": "wallets-binance-dep-percent__normal-transfer__en.png",
+   "ru": "wallets-binance-dep-percent__normal-transfer__ru.png"
+  }
+ },
+ {
+  "id": 451,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "transfer",
+  "dir": "deposit",
+  "ex": "binance",
+  "sel": "w0,w3,w5,w8",
+  "tok": "ETH",
+  "amt": "0.002 - 0.15",
+  "tag": "dep-range",
+  "name": "wallets-binance-dep-range__normal-transfer",
+  "query": "?screen=wallets&state=normal&overlay=transfer&ex=binance&sel=w0%2Cw3%2Cw5%2Cw8&dir=deposit&tok=ETH&amt=0.002%20-%200.15",
+  "shots": {
+   "en": "wallets-binance-dep-range__normal-transfer__en.png",
+   "ru": "wallets-binance-dep-range__normal-transfer__ru.png"
+  }
+ },
+ {
+  "id": 452,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "transfer",
+  "dir": "deposit",
+  "ex": "binance",
+  "sel": "w0,w3,w5",
+  "tok": "ETH",
+  "amt": "all",
+  "tag": "dep-all",
+  "name": "wallets-binance-dep-all__normal-transfer",
+  "query": "?screen=wallets&state=normal&overlay=transfer&ex=binance&sel=w0%2Cw3%2Cw5&dir=deposit&tok=ETH&amt=all",
+  "shots": {
+   "en": "wallets-binance-dep-all__normal-transfer__en.png",
+   "ru": "wallets-binance-dep-all__normal-transfer__ru.png"
+  }
+ },
+ {
+  "id": 453,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "transfer",
+  "dir": "deposit",
+  "ex": "binance",
+  "sel": "w0,w3,w5",
+  "tok": "ETH",
+  "amt": "5 - 10%",
+  "tag": "dep-mixed",
+  "name": "wallets-binance-dep-mixed__normal-transfer",
+  "query": "?screen=wallets&state=normal&overlay=transfer&ex=binance&sel=w0%2Cw3%2Cw5&dir=deposit&tok=ETH&amt=5%20-%2010%25",
+  "shots": {
+   "en": "wallets-binance-dep-mixed__normal-transfer__en.png",
+   "ru": "wallets-binance-dep-mixed__normal-transfer__ru.png"
+  }
+ },
+ {
+  "id": 454,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "transfer",
+  "dir": "deposit",
+  "ex": "binance",
+  "sel": "w0,w3,w5",
+  "tok": "ETH",
+  "amt": "0.15 - 0.002",
+  "tag": "dep-order",
+  "name": "wallets-binance-dep-order__normal-transfer",
+  "query": "?screen=wallets&state=normal&overlay=transfer&ex=binance&sel=w0%2Cw3%2Cw5&dir=deposit&tok=ETH&amt=0.15%20-%200.002",
+  "shots": {
+   "en": "wallets-binance-dep-order__normal-transfer__en.png",
+   "ru": "wallets-binance-dep-order__normal-transfer__ru.png"
+  }
+ },
+ {
+  "id": 455,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "transfer",
+  "dir": "deposit",
+  "ex": "binance",
+  "sel": "w0,w3,w5",
+  "tok": "ETH",
+  "amt": "abc",
+  "tag": "dep-syntax",
+  "name": "wallets-binance-dep-syntax__normal-transfer",
+  "query": "?screen=wallets&state=normal&overlay=transfer&ex=binance&sel=w0%2Cw3%2Cw5&dir=deposit&tok=ETH&amt=abc",
+  "shots": {
+   "en": "wallets-binance-dep-syntax__normal-transfer__en.png",
+   "ru": "wallets-binance-dep-syntax__normal-transfer__ru.png"
+  }
+ },
+ {
+  "id": 456,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "transfer",
+  "dir": "deposit",
+  "ex": "binance",
+  "sel": "w0,w3,w5",
+  "tok": "ETH",
+  "amt": "400",
+  "tag": "dep-low",
+  "name": "wallets-binance-dep-low__normal-transfer",
+  "query": "?screen=wallets&state=normal&overlay=transfer&ex=binance&sel=w0%2Cw3%2Cw5&dir=deposit&tok=ETH&amt=400",
+  "shots": {
+   "en": "wallets-binance-dep-low__normal-transfer__en.png",
+   "ru": "wallets-binance-dep-low__normal-transfer__ru.png"
+  }
+ },
+ {
+  "id": 457,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "transfer",
+  "dir": "deposit",
+  "ex": "binance",
+  "sel": "w0,w2,w7",
+  "tok": "ETH",
+  "amt": "0.1",
+  "tag": "dep-noaddr",
+  "name": "wallets-binance-dep-noaddr__normal-transfer",
+  "query": "?screen=wallets&state=normal&overlay=transfer&ex=binance&sel=w0%2Cw2%2Cw7&dir=deposit&tok=ETH&amt=0.1",
+  "shots": {
+   "en": "wallets-binance-dep-noaddr__normal-transfer__en.png",
+   "ru": "wallets-binance-dep-noaddr__normal-transfer__ru.png"
+  }
+ },
+ {
+  "id": 458,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "transfer",
+  "dir": "withdraw",
+  "ex": "binance",
+  "sel": "w0,w3",
+  "tok": "USDC",
+  "amt": "500",
+  "tag": "wd-exact",
+  "name": "wallets-binance-wd-exact__normal-transfer",
+  "query": "?screen=wallets&state=normal&overlay=transfer&ex=binance&sel=w0%2Cw3&dir=withdraw&tok=USDC&amt=500",
+  "shots": {
+   "en": "wallets-binance-wd-exact__normal-transfer__en.png",
+   "ru": "wallets-binance-wd-exact__normal-transfer__ru.png"
+  }
+ },
+ {
+  "id": 459,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "transfer",
+  "dir": "withdraw",
+  "ex": "binance",
+  "sel": "w0,w3,w5",
+  "tok": "USDC",
+  "amt": "100 - 400",
+  "tag": "wd-range",
+  "name": "wallets-binance-wd-range__normal-transfer",
+  "query": "?screen=wallets&state=normal&overlay=transfer&ex=binance&sel=w0%2Cw3%2Cw5&dir=withdraw&tok=USDC&amt=100%20-%20400",
+  "shots": {
+   "en": "wallets-binance-wd-range__normal-transfer__en.png",
+   "ru": "wallets-binance-wd-range__normal-transfer__ru.png"
+  }
+ },
+ {
+  "id": 460,
+  "module": 3,
+  "screen": "wallets",
+  "state": "normal",
+  "overlay": "transfer",
+  "dir": "withdraw",
+  "ex": "binance",
+  "sel": "w0,w3,w5,w8",
+  "tok": "USDC",
+  "amt": "40%",
+  "tag": "wd-over",
+  "name": "wallets-binance-wd-over__normal-transfer",
+  "query": "?screen=wallets&state=normal&overlay=transfer&ex=binance&sel=w0%2Cw3%2Cw5%2Cw8&dir=withdraw&tok=USDC&amt=40%25",
+  "shots": {
+   "en": "wallets-binance-wd-over__normal-transfer__en.png",
+   "ru": "wallets-binance-wd-over__normal-transfer__ru.png"
+  }
+ },
+ {
+  "id": 461,
+  "module": 3,
+  "screen": "wallets",
+  "state": "many",
+  "overlay": "transfer",
+  "dir": "deposit",
+  "ex": "binance",
+  "sel": "*",
+  "tok": "USDC",
+  "amt": "10% - 30%",
+  "tag": "dep-many",
+  "name": "wallets-binance-dep-many__many-transfer",
+  "query": "?screen=wallets&state=many&overlay=transfer&ex=binance&sel=*&dir=deposit&tok=USDC&amt=10%25%20-%2030%25",
+  "shots": {
+   "en": "wallets-binance-dep-many__many-transfer__en.png",
+   "ru": "wallets-binance-dep-many__many-transfer__ru.png"
+  }
+ },
+ {
+  "id": 462,
+  "module": 3,
+  "screen": "batch",
+  "state": "preview",
+  "overlay": "",
+  "tag": "dep-range",
+  "dir": "deposit",
+  "ex": "binance",
+  "src": "wallets",
+  "sel": "w0,w3,w5,w8",
+  "tok": "ETH",
+  "amt": "0.002 - 0.15",
+  "seed": "1",
+  "name": "batch-binance-dep-range__preview",
+  "query": "?screen=batch&state=preview&ex=binance&sel=w0%2Cw3%2Cw5%2Cw8&src=wallets&dir=deposit&tok=ETH&amt=0.002%20-%200.15&seed=1",
+  "shots": {
+   "en": "batch-binance-dep-range__preview__en.png",
+   "ru": "batch-binance-dep-range__preview__ru.png"
+  }
+ },
+ {
+  "id": 463,
+  "module": 3,
+  "screen": "batch",
+  "state": "dryrun",
+  "overlay": "",
+  "tag": "dep-range",
+  "dir": "deposit",
+  "ex": "binance",
+  "src": "wallets",
+  "sel": "w0,w3,w5,w8",
+  "tok": "ETH",
+  "amt": "0.002 - 0.15",
+  "seed": "1",
+  "name": "batch-binance-dep-range__dryrun",
+  "query": "?screen=batch&state=dryrun&ex=binance&sel=w0%2Cw3%2Cw5%2Cw8&src=wallets&dir=deposit&tok=ETH&amt=0.002%20-%200.15&seed=1",
+  "shots": {
+   "en": "batch-binance-dep-range__dryrun__en.png",
+   "ru": "batch-binance-dep-range__dryrun__ru.png"
+  }
+ },
+ {
+  "id": 464,
+  "module": 3,
+  "screen": "batch",
+  "state": "dryrun",
+  "overlay": "batch-confirm",
+  "tag": "dep-range",
+  "dir": "deposit",
+  "ex": "binance",
+  "src": "wallets",
+  "sel": "w0,w3,w5,w8",
+  "tok": "ETH",
+  "amt": "0.002 - 0.15",
+  "seed": "1",
+  "name": "batch-binance-dep-range__dryrun-batch-confirm",
+  "query": "?screen=batch&state=dryrun&overlay=batch-confirm&ex=binance&sel=w0%2Cw3%2Cw5%2Cw8&src=wallets&dir=deposit&tok=ETH&amt=0.002%20-%200.15&seed=1",
+  "shots": {
+   "en": "batch-binance-dep-range__dryrun-batch-confirm__en.png",
+   "ru": "batch-binance-dep-range__dryrun-batch-confirm__ru.png"
+  }
+ },
+ {
+  "id": 465,
+  "module": 3,
+  "screen": "batch",
+  "state": "queue-running",
+  "overlay": "",
+  "tag": "dep-range",
+  "dir": "deposit",
+  "ex": "binance",
+  "src": "wallets",
+  "sel": "w0,w3,w5,w8",
+  "tok": "ETH",
+  "amt": "0.002 - 0.15",
+  "seed": "1",
+  "name": "batch-binance-dep-range__queue-running",
+  "query": "?screen=batch&state=queue-running&ex=binance&sel=w0%2Cw3%2Cw5%2Cw8&src=wallets&dir=deposit&tok=ETH&amt=0.002%20-%200.15&seed=1",
+  "shots": {
+   "en": "batch-binance-dep-range__queue-running__en.png",
+   "ru": "batch-binance-dep-range__queue-running__ru.png"
+  }
+ },
+ {
+  "id": 466,
+  "module": 3,
+  "screen": "batch",
+  "state": "preview",
+  "overlay": "",
+  "dir": "withdraw",
+  "ex": "binance",
+  "src": "wallets",
+  "sel": "w0,w3,w5",
+  "tok": "USDC",
+  "amt": "100 - 400",
+  "seed": "1",
+  "tag": "wd-range",
+  "name": "batch-binance-wd-range__preview",
+  "query": "?screen=batch&state=preview&ex=binance&sel=w0%2Cw3%2Cw5&src=wallets&dir=withdraw&tok=USDC&amt=100%20-%20400&seed=1",
+  "shots": {
+   "en": "batch-binance-wd-range__preview__en.png",
+   "ru": "batch-binance-wd-range__preview__ru.png"
+  }
+ },
+ {
+  "id": 467,
+  "module": 2,
+  "screen": "profiles",
+  "state": "normal",
+  "overlay": "row-menu",
+  "target": "farm014",
+  "tag": "single",
+  "name": "profiles-single__normal-row-menu",
+  "query": "?screen=profiles&state=normal&overlay=row-menu&target=farm014",
+  "shots": {
+   "en": "profiles-single__normal-row-menu__en.png",
+   "ru": "profiles-single__normal-row-menu__ru.png"
+  }
+ },
+ {
+  "id": 468,
+  "module": 2,
+  "screen": "profiles",
+  "state": "selected",
+  "overlay": "row-menu",
+  "target": "farm007",
+  "sel": "farm014,farm007,farm022",
+  "tag": "multi",
+  "name": "profiles-multi__selected-row-menu",
+  "query": "?screen=profiles&state=selected&overlay=row-menu&target=farm007&sel=farm014%2Cfarm007%2Cfarm022",
+  "shots": {
+   "en": "profiles-multi__selected-row-menu__en.png",
+   "ru": "profiles-multi__selected-row-menu__ru.png"
+  }
+ },
+ {
+  "id": 469,
+  "module": 2,
+  "screen": "profiles",
+  "state": "selected",
+  "overlay": "row-menu",
+  "target": "farm007",
+  "sel": "farm014,farm007,farm022",
+  "sub": "deposit",
+  "tag": "multi-deposit",
+  "name": "profiles-multi-deposit__selected-row-menu",
+  "query": "?screen=profiles&state=selected&overlay=row-menu&target=farm007&sel=farm014%2Cfarm007%2Cfarm022&sub=deposit",
+  "shots": {
+   "en": "profiles-multi-deposit__selected-row-menu__en.png",
+   "ru": "profiles-multi-deposit__selected-row-menu__ru.png"
+  }
+ },
+ {
+  "id": 470,
+  "module": 2,
+  "screen": "profiles",
+  "state": "selected",
+  "overlay": "transfer",
+  "dir": "deposit",
+  "ex": "binance",
+  "src": "profiles",
+  "sel": "farm014,farm007,farm022",
+  "tok": "USDC",
+  "amt": "25%",
+  "tag": "dep-percent",
+  "name": "profiles-binance-dep-percent__selected-transfer",
+  "query": "?screen=profiles&state=selected&overlay=transfer&ex=binance&sel=farm014%2Cfarm007%2Cfarm022&src=profiles&dir=deposit&tok=USDC&amt=25%25",
+  "shots": {
+   "en": "profiles-binance-dep-percent__selected-transfer__en.png",
+   "ru": "profiles-binance-dep-percent__selected-transfer__ru.png"
+  }
+ },
+ {
+  "id": 471,
+  "module": 4,
+  "screen": "exchange",
+  "state": "normal",
+  "overlay": "transfer",
+  "dir": "deposit",
+  "ex": "binance",
+  "tab": "accounts",
+  "tag": "dep-default",
+  "name": "exchange-accounts-binance-dep-default__normal-transfer",
+  "query": "?screen=exchange&state=normal&overlay=transfer&tab=accounts&ex=binance&dir=deposit",
+  "shots": {
+   "en": "exchange-accounts-binance-dep-default__normal-transfer__en.png",
+   "ru": "exchange-accounts-binance-dep-default__normal-transfer__ru.png"
+  }
+ },
+ {
+  "id": 472,
+  "module": 4,
+  "screen": "exchange",
+  "state": "normal",
+  "overlay": "transfer",
+  "dir": "withdraw",
+  "ex": "binance",
+  "tab": "accounts",
+  "tag": "wd-default",
+  "name": "exchange-accounts-binance-wd-default__normal-transfer",
+  "query": "?screen=exchange&state=normal&overlay=transfer&tab=accounts&ex=binance&dir=withdraw",
+  "shots": {
+   "en": "exchange-accounts-binance-wd-default__normal-transfer__en.png",
+   "ru": "exchange-accounts-binance-wd-default__normal-transfer__ru.png"
+  }
+ }
+]

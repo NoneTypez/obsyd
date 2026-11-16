@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "build:stub": "vite build --mode stub --outDir dist-stub"
   },
   "dependencies": {
     "react": "19.3.1",

@@ -1,8 +1,19 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./app/App";
+import { type CoreServices, ServicesProvider } from "./core/services";
 import "./ui/fonts.css";
 import "./ui/tokens.css";
+
+// The stub core replaces the Rust core in the browser. In a normal production build this branch is
+// removed together with the stub code.
+async function createServices(): Promise<Partial<CoreServices>> {
+  if (import.meta.env.DEV || import.meta.env.MODE === "stub") {
+    const { createStubCore } = await import("./core/stub/stub-core");
+    return createStubCore(window.location.search);
+  }
+  return {};
+}
 
 const container = document.getElementById("root");
 if (!container) {
@@ -11,6 +22,8 @@ if (!container) {
 
 createRoot(container).render(
   <StrictMode>
-    <App />
+    <ServicesProvider services={await createServices()}>
+      <App />
+    </ServicesProvider>
   </StrictMode>,
 );

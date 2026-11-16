@@ -8,14 +8,16 @@ OBSYD is a desktop application (macOS, Windows) for crypto wallet bookkeeping an
 ## Order of work
 1. Plan mode: write the plan and wait for the owner's confirmation.
 2. One task from the vault's stage plan (the plan folder, file 01) per session; ideas outside the plan go to its open-questions file (02).
-3. TDD: red, then green. UI text only from the string catalog (`apps/desktop/src/core/i18n/strings.json`, a verbatim copy from the design folder), colors and sizes only from `apps/desktop/src/ui/tokens.css`. Do not reformat those two files or `fonts.css`: they are copies of the frozen reference and are excluded from Biome.
+3. TDD: red, then green. UI text only from the string catalog (`apps/desktop/src/core/i18n/strings.json`, a verbatim copy from the design folder), colors and sizes only from `apps/desktop/src/ui/tokens.css`. Do not reformat those two files, `fonts.css` or `states.json`: they are copies of the frozen reference and are excluded from Biome.
 4. Verification: `pnpm check` is green; screenshots at 1440×900 (EN and RU) are compared with the reference.
 5. At the end: session journal, diary, handoff; a new decision gets an ADR.
 
 ## Commands
-`pnpm install` · `pnpm dev` (the UI in a browser; the stub core arrives in T00d) · `pnpm check` (before every commit) · `pnpm test` · `pnpm build`.
+`pnpm install` · `pnpm dev` (the UI in a browser with the stub core) · `pnpm check` (before every commit) · `pnpm test` · `pnpm build`.
 `pnpm check` runs Biome (also the 50-line function limit), `tsc -b`, `check:tokens` (no literal colors or sizes outside `apps/desktop/src/ui/tokens.css`), `check:size` (file limits), `check:secrets`, `check:deps` (dependency-cruiser module boundaries) and Vitest; each `check:*` can be run on its own.
-Coming with later tasks: `pnpm tauri dev` and `pnpm tauri build` (T00b), `pnpm screenshot <screen> --state <state> --lang en|ru` (T00d); T00b also adds the Rust checks to `pnpm check`.
+Screenshots: `pnpm screenshot <screen> --state <state> [--overlay o] [--tab t] [--lang en|ru|both] [--size 1200x800]` builds the app in the `stub` mode (the stub core, no Rust), opens it in Chrome at 1440x900 and writes `screenshots/current/<name>__<lang>.png`, the same file name as the reference; `--name <state name>` picks a record directly, and an ambiguous request lists the candidates. `pnpm screenshot:compare` (same arguments, 1440x900 only) puts the reference and the current shot side by side in `screenshots/compare/`; it needs `OBSYD_REFERENCE_DIR`, the folder with the reference screenshots from the vault design folder (already set for this repo in the untracked `.claude/settings.local.json`; in a plain shell `export` it). The list of states is `apps/desktop/src/core/stub/states.json`, a verbatim copy of the reference list: a new state is a new record.
+The stub core (`apps/desktop/src/core`, `useService`) is on in `pnpm dev` and in the `stub` build mode only; the production build does not contain it.
+Coming with later tasks: `pnpm tauri dev` and `pnpm tauri build` (T00b), which also adds the Rust checks to `pnpm check`.
 Toolchain: Node 26.13.1 (`.nvmrc`), pnpm 12.18.0; every dependency version is pinned exactly (no `^`, no `~`).
 
 ## Hard rules
