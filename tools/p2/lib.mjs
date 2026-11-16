@@ -41,6 +41,7 @@ export function urlFor(e, lang) {
   if (e.sort) q += `&sort=${e.sort}`;
   if (e.by) q += `&by=${e.by}`;
   if (e.run) q += `&run=${e.run}`;
+  for (const k of ["sel", "src", "dir", "tok", "amt", "seed", "sub", "acc"]) if (e[k]) q += `&${k}=${encodeURIComponent(e[k])}`;
   return INDEX + q + `&lang=${lang}&freeze`;
 }
 

@@ -353,6 +353,12 @@ A raised, 16px-radius bar that rises (translateY 8px to 0, opacity) over the bot
 - **Secret dialogs:** show the secret in a key box with the amber `u.drain` timer bar and say whose secret it is.
 - **Behavior:** a scrim fades in over 180ms, the dialog eases in with opacity, translateY 8px and scale 0.98 (240ms, ease-out). Tab and Shift+Tab are trapped inside the modal, Escape closes, focus moves to the first control on open and returns to the opener on close.
 
+### Row context menu and exchange submenus
+A row menu opens on a right click (at the pointer), on the row's "..." button, on the selection bar's "Actions" button, or from the keyboard (Menu key, Shift+F10); it is the same markup everywhere: a muted header that says what it acts on ("5 wallets"), then the actions, with the destructive one last and red. An item that leads to a list ("Deposit to exchange", "Withdraw from exchange") carries a chevron and opens a second menu beside it on hover or ArrowRight; ArrowLeft and Escape close it first. A right click on an unselected row selects that row alone; on a selected row it keeps the whole selection. In the submenu a choice that cannot be used stays listed in Text Disabled with the reason beside it ("Not connected", "No deposit address"); a choice that works for only some of the selected wallets stays active and says how many are skipped. The menu never leaves the window.
+
+### Smart amount field
+One mono field takes an exact amount, a percent of the balance, a range with a random amount per wallet, or the word for all. A regular expression checks it on every keystroke and a status line under it says, in words, how the text is understood, the total, and which wallets are skipped (a check and plain secondary text for what is fine, an alert icon with Caution Amber for a skip, Negative Text for an error that blocks the button); the primary button stays disabled while the text is invalid. State is never colour alone: every line carries an icon.
+
 ### Menus, popovers, tooltips
 Raised Slate, 10px radius, Menu shadow, 1px hairline with a Card Top Edge. Menus (`role=menu`, 232px, 36px items with 6px radius) support ArrowUp/ArrowDown, Home and End; a checked item turns Ink Blue and shows a check; a danger item is red; separators are 1px hairlines. Tab lists (`role=tablist`) use ArrowLeft/ArrowRight, Home and End, and the selected tab takes the wash-bleed. Popovers are 360px, tooltips 260px maximum. All ease in on opacity and transform over 180ms.
 
@@ -389,6 +395,7 @@ A 380px (520px large) panel from the right edge, Slate Card, 1px hairline on the
 - **Do** keep one header height across screens, 8px between cards and 12px page gutters; let cards scroll, never the page.
 - **Do** ease overlays in with transform and opacity only (160-240ms, ease-out) and honour `prefers-reduced-motion`.
 - **Do** make irreversible actions a typed gate that restates the scope in a summary box.
+- **Do** put the same actions in the row menu, the "..." button and the selection bar, and keep the selection in the URL so a menu or a dialog knows what is selected.
 - **Do** keep icons to one 1.5 stroke, line style.
 
 ### Don't:

@@ -35,7 +35,7 @@
 
   /* module 2: profiles */
   add(2, "profiles", ["normal", "loading", "empty", "error", "offline", "many", "long", "selected", "group-empty"]);
-  over(2, "profiles", "normal", ["profile-new", "profile-new-error", "group-new", "group-menu", "group-rename", "group-delete", "row-menu"]);
+  over(2, "profiles", "normal", ["profile-new", "profile-new-error", "group-new", "group-menu", "group-rename", "group-delete"]);
   over(2, "profiles", "selected", ["move", "delete-many"]);
   R.forEach(function (e) {
     if (e.module === 2 && e.overlay === "row-menu") { e.target = "farm014"; }
@@ -50,7 +50,7 @@
 
   /* module 3: wallets and batch */
   add(3, "wallets", ["normal", "loading", "empty", "error", "offline", "many", "long", "selected", "pool"]);
-  over(3, "wallets", "normal", ["net-filter", "wallet-menu", "gen-config", "gen-preview", "gen-progress", "gen-done", "import-pick", "import-selected", "import-loading", "import-report", "import-allrejected", "evm-add", "evm-add-error", "evm-add-ok", "send", "send-error", "send-signing", "send-done", "key-reveal", "key-shown", "export"]);
+  over(3, "wallets", "normal", ["net-filter", "gen-config", "gen-preview", "gen-progress", "gen-done", "import-pick", "import-selected", "import-loading", "import-report", "import-allrejected", "evm-add", "evm-add-error", "evm-add-ok", "send", "send-error", "send-signing", "send-done", "key-reveal", "key-shown", "export"]);
   over(3, "wallets", "selected", ["assign", "assign-error", "delete-wallets"]);
   over(3, "wallets", "normal", ["wallet-panel", "wallet-panel-loading", "wallet-panel-error", "wallet-panel-empty"]);
   R.push({ module: 3, screen: "wallets", state: "normal", overlay: "wallet-panel", tab: "history" });
@@ -73,7 +73,7 @@
   xc("addresses", ["normal", "loading", "empty", "error", "offline", "many", "long", "selected", "missing"]);
   xc("spot", ["normal", "loading", "empty", "error", "offline", "selected"]);
   xc("accounts", ["normal"], "kucoin"); xc("addresses", ["normal"], "kucoin"); xc("accounts", ["normal"], "okx");
-  xo("accounts", "normal", ["account-add", "deposit", "deposit-error", "withdraw", "withdraw-error", "withdraw-confirm", "withdraw-done"]);
+  xo("accounts", "normal", ["account-add"]);
   xo("accounts", "normal", ["acc-menu", "acc-remove"], "", "a1"); xo("accounts", "normal", ["perm-info"], "", "a0");
   xo("addresses", "normal", ["addr-edit", "addr-edit-dup", "csv-pick", "csv-selected", "csv-loading", "csv-report", "csv-allrejected", "pull-loading", "pull-partial", "skipped", "skipped-empty"]);
   xo("addresses", "normal", ["addr-menu"], "", "d0"); xo("addresses", "selected", ["addr-clear"]); xo("addresses", "normal", ["pull-unsupported"], "kucoin");
@@ -157,12 +157,45 @@
     R.push({ module: 4, screen: "exchange", state: x[1], tab: x[0], by: x[2], sort: x[3] });
   });
 
+  /* transfers: the row menu of wallets and profiles, the exchange submenus, the transfer dialog, the dynamic batch preview.
+     sel = checked rows, tag = a short name part so each variation keeps its own screenshot */
+  var tx = function (module, screen, state, overlay, extra) { R.push(Object.assign({ module: module, screen: screen, state: state, overlay: overlay }, extra)); };
+  tx(3, "wallets", "normal", "wallet-menu", { target: "w3", tag: "single" });
+  tx(3, "wallets", "selected", "wallet-menu", { target: "w1", sel: "w0,w1,w2", tag: "multi" });
+  tx(3, "wallets", "selected", "wallet-menu", { target: "w1", sel: "w0,w1,w2", sub: "deposit", tag: "multi-deposit" });
+  tx(3, "wallets", "selected", "wallet-menu", { target: "w1", sel: "w0,w1,w2", sub: "withdraw", tag: "multi-withdraw" });
+  tx(3, "wallets", "selected", "wallet-menu", { sel: "w0,w1,w2", tag: "bar" });
+  tx(3, "wallets", "normal", "transfer", { dir: "deposit", ex: "binance", sel: "w0", tok: "ETH", amt: "0.05", tag: "dep-one" });
+  tx(3, "wallets", "normal", "transfer", { dir: "deposit", ex: "binance", sel: "w0,w3,w5", tok: "USDC", amt: "25%", tag: "dep-percent" });
+  tx(3, "wallets", "normal", "transfer", { dir: "deposit", ex: "binance", sel: "w0,w3,w5,w8", tok: "ETH", amt: "0.002 - 0.15", tag: "dep-range" });
+  tx(3, "wallets", "normal", "transfer", { dir: "deposit", ex: "binance", sel: "w0,w3,w5", tok: "ETH", amt: "all", tag: "dep-all" });
+  tx(3, "wallets", "normal", "transfer", { dir: "deposit", ex: "binance", sel: "w0,w3,w5", tok: "ETH", amt: "5 - 10%", tag: "dep-mixed" });
+  tx(3, "wallets", "normal", "transfer", { dir: "deposit", ex: "binance", sel: "w0,w3,w5", tok: "ETH", amt: "0.15 - 0.002", tag: "dep-order" });
+  tx(3, "wallets", "normal", "transfer", { dir: "deposit", ex: "binance", sel: "w0,w3,w5", tok: "ETH", amt: "abc", tag: "dep-syntax" });
+  tx(3, "wallets", "normal", "transfer", { dir: "deposit", ex: "binance", sel: "w0,w3,w5", tok: "ETH", amt: "400", tag: "dep-low" });
+  tx(3, "wallets", "normal", "transfer", { dir: "deposit", ex: "binance", sel: "w0,w2,w7", tok: "ETH", amt: "0.1", tag: "dep-noaddr" });
+  tx(3, "wallets", "normal", "transfer", { dir: "withdraw", ex: "binance", sel: "w0,w3", tok: "USDC", amt: "500", tag: "wd-exact" });
+  tx(3, "wallets", "normal", "transfer", { dir: "withdraw", ex: "binance", sel: "w0,w3,w5", tok: "USDC", amt: "100 - 400", tag: "wd-range" });
+  tx(3, "wallets", "normal", "transfer", { dir: "withdraw", ex: "binance", sel: "w0,w3,w5,w8", tok: "USDC", amt: "40%", tag: "wd-over" });
+  tx(3, "wallets", "many", "transfer", { dir: "deposit", ex: "binance", sel: "*", tok: "USDC", amt: "10% - 30%", tag: "dep-many" });
+  var bd = { dir: "deposit", ex: "binance", src: "wallets", sel: "w0,w3,w5,w8", tok: "ETH", amt: "0.002 - 0.15", seed: "1" };
+  tx(3, "batch", "preview", "", Object.assign({ tag: "dep-range" }, bd));
+  tx(3, "batch", "dryrun", "", Object.assign({ tag: "dep-range" }, bd));
+  tx(3, "batch", "dryrun", "batch-confirm", Object.assign({ tag: "dep-range" }, bd));
+  tx(3, "batch", "queue-running", "", Object.assign({ tag: "dep-range" }, bd));
+  tx(3, "batch", "preview", "", { dir: "withdraw", ex: "binance", src: "wallets", sel: "w0,w3,w5", tok: "USDC", amt: "100 - 400", seed: "1", tag: "wd-range" });
+  tx(2, "profiles", "normal", "row-menu", { target: "farm014", tag: "single" });
+  tx(2, "profiles", "selected", "row-menu", { target: "farm007", sel: "farm014,farm007,farm022", tag: "multi" });
+  tx(2, "profiles", "selected", "row-menu", { target: "farm007", sel: "farm014,farm007,farm022", sub: "deposit", tag: "multi-deposit" });
+  tx(2, "profiles", "selected", "transfer", { dir: "deposit", ex: "binance", src: "profiles", sel: "farm014,farm007,farm022", tok: "USDC", amt: "25%", tag: "dep-percent" });
+  tx(4, "exchange", "normal", "transfer", { dir: "deposit", ex: "binance", tab: "accounts", tag: "dep-default" });
+  tx(4, "exchange", "normal", "transfer", { dir: "withdraw", ex: "binance", tab: "accounts", tag: "wd-default" });
   R.forEach(function (e) {
-    e.name = e.screen + (e.overlay === "wallet-panel" && e.tab ? "-" + e.tab : "") + (e.group ? "-g" : "") + (e.tab && (e.screen === "profile" || e.screen === "exchange" || e.screen === "project") ? "-" + e.tab : "") + (e.ex ? "-" + e.ex : "") + (e.screen === "project" && e.owner ? "-" + e.owner : "") + (e.screen === "run-new" ? "-" + e.step + (e.target ? "-t" : "") : "") + (e.module === 6 && e.group ? "-" + e.group : "") + (e.module === 7 && e.screen === "plugins" && e.tab ? "-" + e.tab : "") + (e.module === 7 && e.screen === "plugin" ? "-" + e.target : "") + (e.module === 8 && e.tab ? "-" + e.tab : "") + (e.module === 8 && e.group ? "-" + e.group : "") + (e.module === 8 && e.sort ? "-" + e.sort : "") + (e.module === 8 && e.run ? "-" + e.run : "") + (e.module === 8 && e.target ? "-" + e.target : "") + (e.module === 9 ? "-" + e.tab + (e.target ? "-" + e.target : "") : "") + (e.by ? "-by-" + e.by + "-" + e.sort : "") + "__" + e.state + (e.overlay && e.overlay !== "net" ? "-" + e.overlay : "") + (e.net ? "-net-" + e.net : "");
+    e.name = e.screen + (e.overlay === "wallet-panel" && e.tab ? "-" + e.tab : "") + (e.group ? "-g" : "") + (e.tab && (e.screen === "profile" || e.screen === "exchange" || e.screen === "project") ? "-" + e.tab : "") + (e.ex ? "-" + e.ex : "") + (e.screen === "project" && e.owner ? "-" + e.owner : "") + (e.screen === "run-new" ? "-" + e.step + (e.target ? "-t" : "") : "") + (e.module === 6 && e.group ? "-" + e.group : "") + (e.module === 7 && e.screen === "plugins" && e.tab ? "-" + e.tab : "") + (e.module === 7 && e.screen === "plugin" ? "-" + e.target : "") + (e.module === 8 && e.tab ? "-" + e.tab : "") + (e.module === 8 && e.group ? "-" + e.group : "") + (e.module === 8 && e.sort ? "-" + e.sort : "") + (e.module === 8 && e.run ? "-" + e.run : "") + (e.module === 8 && e.target ? "-" + e.target : "") + (e.module === 9 ? "-" + e.tab + (e.target ? "-" + e.target : "") : "") + (e.by ? "-by-" + e.by + "-" + e.sort : "") + (e.tag ? "-" + e.tag : "") + "__" + e.state + (e.overlay && e.overlay !== "net" ? "-" + e.overlay : "") + (e.net ? "-net-" + e.net : "");
   });
   O.registry = R;
   O.urlFor = function (e, lang) {
-    var q = "?screen=" + e.screen + "&state=" + e.state + (e.overlay ? "&overlay=" + e.overlay : "") + (e.net ? "&net=" + e.net : "") + (e.target ? "&target=" + e.target : "") + (e.tab ? "&tab=" + e.tab : "") + (e.group ? "&group=" + e.group : "") + (e.ex ? "&ex=" + e.ex : "") + (e.owner ? "&owner=" + e.owner : "") + (e.step ? "&step=" + e.step : "") + (e.sort ? "&sort=" + e.sort : "") + (e.run ? "&run=" + e.run : "") + (e.by ? "&by=" + e.by : "") + "&lang=" + (lang || "en");
+    var q = "?screen=" + e.screen + "&state=" + e.state + (e.overlay ? "&overlay=" + e.overlay : "") + (e.net ? "&net=" + e.net : "") + (e.target ? "&target=" + e.target : "") + (e.tab ? "&tab=" + e.tab : "") + (e.group ? "&group=" + e.group : "") + (e.ex ? "&ex=" + e.ex : "") + (e.owner ? "&owner=" + e.owner : "") + (e.step ? "&step=" + e.step : "") + (e.sort ? "&sort=" + e.sort : "") + (e.run ? "&run=" + e.run : "") + (e.by ? "&by=" + e.by : "") + ["sel", "src", "dir", "tok", "amt", "seed", "sub", "acc"].map(function (k) { return e[k] ? "&" + k + "=" + encodeURIComponent(e[k]) : ""; }).join("") + "&lang=" + (lang || "en");
     return q;
   };
 })();

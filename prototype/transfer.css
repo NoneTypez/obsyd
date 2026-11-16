@@ -1,0 +1,24 @@
+/* Transfers: the row context menu with exchange submenus, and the transfer dialog. Tokens only. */
+.menu__head { padding: var(--space-2) var(--space-3); font-size: var(--text-xs); font-weight: var(--weight-bold); color: var(--text-secondary); }
+.menu__item--sub .menu__chev { margin-left: auto; color: var(--text-secondary); }
+.menu__item--sub[aria-expanded="true"]::before { opacity: 1; }
+
+/* the submenu is a second menu beside its item; it opens in place (opacity and a small shift), never by re-render */
+.menu--sub { min-width: var(--menu-width-lg); opacity: 0; visibility: hidden; pointer-events: none; transform: translateX(calc(-1 * var(--motion-shift))); transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-slow) var(--ease-out), visibility 0s linear var(--dur-slow); }
+.menu--sub[data-subopen] { opacity: 1; visibility: visible; pointer-events: auto; transform: none; transition-delay: 0s; }
+.menu__item--sub-row { gap: var(--space-2); }
+.menu__item--sub-row .menu__note { margin-left: auto; padding-left: var(--space-3); font-size: var(--text-xs); color: var(--text-secondary); white-space: nowrap; }
+.menu__item[aria-disabled="true"] { color: var(--text-disabled); cursor: default; }
+.menu__item[aria-disabled="true"]::before { display: none; }
+.menu__item .logo--mono { width: var(--logo-size); height: var(--logo-size); flex: none; border-radius: var(--radius-sm); }
+
+/* the transfer dialog: how the typed amount is understood, live */
+.tx__lines { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.tx__line { display: flex; align-items: flex-start; gap: var(--space-2); font-size: var(--text-sm); color: var(--text-secondary); }
+.tx__line .icon { flex: none; margin-top: var(--space-1); }
+.tx__line--warn { color: var(--caution); }
+.tx__line--bad { color: var(--negative-text); }
+.tx__status { min-height: var(--control-height); }
+.amt-usd { margin-inline-start: var(--space-2); }
+.bt__head { display: grid; gap: var(--space-1); margin-bottom: var(--space-3); }
+.bt__head .sec__title { margin: 0; }
