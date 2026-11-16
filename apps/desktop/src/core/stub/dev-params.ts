@@ -1,6 +1,5 @@
+import type { Lang } from "../i18n/lang";
 import states from "./states.json";
-
-export type Lang = "en" | "ru";
 
 /** What the stub core is told through the URL: which reference screen and state to show. */
 export interface ScreenSelection {
