@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ICON_NAMES, Icon } from "./Icon";
 
 describe("Icon", () => {
-  it("has an icon for each of the nine sections and the settings", () => {
+  it("has the nine section icons and the icons of the form controls", () => {
     expect(ICON_NAMES).toEqual([
       "dashboard",
       "profiles",
@@ -14,6 +14,15 @@ describe("Icon", () => {
       "plugins",
       "log",
       "settings",
+      "download",
+      "trash",
+      "more",
+      "refresh",
+      "eye",
+      "eye-off",
+      "chevron-down",
+      "alert",
+      "check",
     ]);
   });
 
@@ -23,6 +32,17 @@ describe("Icon", () => {
     expect(svg).toHaveAttribute("viewBox", "0 0 24 24");
     expect(svg).toHaveAttribute("aria-hidden", "true");
     expect(svg?.querySelectorAll("path, circle, rect").length).toBeGreaterThan(0);
+  });
+
+  it("draws a small icon with an extra class", () => {
+    const { container } = render(
+      <>
+        <Icon name="check" />
+        <Icon name="check" size="sm" />
+      </>,
+    );
+    const [normal, small] = [...container.querySelectorAll("svg")];
+    expect(small?.classList.length).toBe((normal?.classList.length ?? 0) + 1);
   });
 
   it("passes a class name to the svg", () => {

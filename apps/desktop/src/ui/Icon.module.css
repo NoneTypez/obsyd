@@ -8,3 +8,8 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+.sm {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+}

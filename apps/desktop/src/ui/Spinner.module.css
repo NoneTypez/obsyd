@@ -1,0 +1,14 @@
+.spinner {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+  border: var(--focus-ring-width) solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin calc(var(--dur-slow) * 4) linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

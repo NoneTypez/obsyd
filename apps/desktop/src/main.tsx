@@ -31,7 +31,7 @@ createRoot(container).render(
   <StrictMode>
     <ServicesProvider services={services}>
       <I18nProvider initial={services.dev?.lang}>
-        <App router={createAppRouter("hash")} />
+        <App router={createAppRouter("hash", undefined, services.dev)} />
       </I18nProvider>
     </ServicesProvider>
   </StrictMode>,
