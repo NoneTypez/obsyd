@@ -63,6 +63,31 @@
     return { layout: "app", nav: c.screen, title: "shell.nav." + (O.icons.names.indexOf(c.screen) >= 0 ? c.screen : "dashboard"), body: '<section class="card"><p class="muted">' + t("dev.notBuilt") + "</p></section>" };
   }
 
+  /* every radio group and every table has an accessible name, taken from the label or the title next to it (one rule, so none is missed) */
+  var nameSeq = 0;
+  function idOf(el) { if (!el.id) { el.id = "nm-" + (++nameSeq); } return el.id; }
+  function nameParts() {
+    document.querySelectorAll("#app .choices, #overlay-root .choices").forEach(function (g) {
+      if (!g.hasAttribute("role")) { g.setAttribute("role", "radiogroup"); }
+      if (g.hasAttribute("aria-label") || g.hasAttribute("aria-labelledby")) { return; }
+      var lab = g.closest(".field") && g.closest(".field").querySelector(".field__label");
+      if (!lab) { var dlg = g.closest("[role=dialog]"); lab = dlg && dlg.querySelector(".dialog__title"); }
+      if (lab) { g.setAttribute("aria-labelledby", idOf(lab)); }
+    });
+    document.querySelectorAll("#app table, #overlay-root table").forEach(function (tb) {
+      if (tb.hasAttribute("aria-label") || tb.hasAttribute("aria-labelledby")) { return; }
+      var prev = tb.previousElementSibling, lab = prev && prev.matches(".sec__title, .card__title") ? prev : null;
+      if (!lab) { var host = tb.closest(".card, .widget, .drawer, [role=dialog]"); lab = host && host.querySelector(".card__title, .widget__head .card__title, .dialog__title, .drawer__title"); }
+      if (!lab) { lab = document.querySelector("#app .page__title"); }
+      if (lab) { tb.setAttribute("aria-labelledby", idOf(lab)); }
+    });
+  }
+  /* a card or widget that scrolls fades its bottom edge while there is more below */
+  function fadeScroller(el) { el.classList.toggle("is-more", el.scrollHeight > el.clientHeight + 1 && el.scrollTop + el.clientHeight < el.scrollHeight - 1); }
+  function fadeScrollers() { document.querySelectorAll("#app .card__scroll, #app .widget__body").forEach(fadeScroller); }
+  document.addEventListener("scroll", function (e) { if (e.target && e.target.matches && e.target.matches(".card__scroll, .widget__body")) { fadeScroller(e.target); } }, true);
+  window.addEventListener("resize", fadeScrollers);
+
   var prevNavKey = null;
   function render() {
     var c = ctx();
@@ -102,6 +127,8 @@
       if (c.freeze) { open(el); } else { requestAnimationFrame(function () { requestAnimationFrame(function () { open(el); }); }); }
     });
     (O.afterRender || []).forEach(function (fn) { fn(c); });
+    nameParts();
+    fadeScrollers();
     /* a truncated text always has its full text as a title */
     document.querySelectorAll("#app .ellipsis, #app .evt__msg").forEach(function (el) {
       if (!el.hasAttribute("title") && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1)) { el.setAttribute("title", el.textContent.trim()); }

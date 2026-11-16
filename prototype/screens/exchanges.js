@@ -79,11 +79,14 @@
     var src = c.state === "many" ? D.exAddr.many : (c.state === "long" ? D.exAddr.long : D.exAddr.normal), miss = c.state === "missing" || c.owner === "missing";
     return { list: miss ? src.filter(function (r) { return !r.addr; }) : src, missing: miss, all: src };
   }
+  /* the checked rows live in the URL (sel): null = the demo default of the state, "*" = every row, else the ids */
+  var selIds = function (c) { return c.sel === null || c.sel === undefined ? null : (c.sel === "*" ? "*" : (c.sel ? c.sel.split(",") : [])); };
+  var picked = function (ids, id, demo) { return ids === null ? demo : (ids === "*" || ids.indexOf(id) >= 0); };
   function addrRow(r, selected) {
     var srcCell = r.addr ? u.pill("", t("ex.src." + r.src)) : u.pill("stopped", t("ex.addr.missing"), "alert");
-    return '<tr data-row><td class="col-check">' + u.check({ id: "ea-" + r.id, aria: t("wl.col.select"), checked: selected, attrs: "data-select" }) + '</td><td><span class="cell">' + chainLogo(r.chain) + '<span class="ellipsis">' + esc(r.wallet) + '</span></span></td><td><span class="ellipsis">' + esc(accLabel(r.acc)) + "</span></td><td>" +
+    return '<tr data-row data-id="' + r.id + '"><td class="col-check">' + u.check({ id: "ea-" + r.id, aria: t("wl.col.select"), checked: selected, attrs: "data-select" }) + '</td><td><span class="cell">' + chainLogo(r.chain) + '<span class="ellipsis">' + esc(r.wallet) + '</span></span></td><td><span class="ellipsis">' + esc(accLabel(r.acc)) + "</span></td><td>" +
       (r.addr ? '<span class="cell mono muted"><span class="ellipsis">' + esc(r.addr) + "</span>" + u.btn({ kind: "ghost", size: "sm", iconOnly: true, icon: "copy", aria: t("wl.menu.copy") }) + "</span>" : '<span class="muted">—</span>') + '</td><td class="mono muted col-memo"><span class="ellipsis">' + esc(r.memo || "—") + "</span></td><td>" + srcCell + '</td><td class="right">' +
-      u.btn({ id: "adrow-" + r.id, kind: "ghost", size: "sm", iconOnly: true, icon: "more", aria: t("common.button.more"), overlay: "addr-menu", target: r.id }) + "</td></tr>";
+      u.btn({ id: "adrow-" + r.id, kind: "ghost", size: "sm", iconOnly: true, icon: "more", aria: t("common.button.more"), overlay: "addr-menu", target: r.id, attrs: 'data-ctx="addresses"' }) + "</td></tr>";
   }
   function addressesTab(c, e) {
     var st = c.state;
@@ -92,20 +95,20 @@
     if (st === "empty") {
       return { sel: 0, body: '<div class="empty empty--page">' + u.ic("link") + '<p class="empty__title">' + t("ex.addr.empty.title") + '</p><p class="muted">' + t("ex.addr.empty.text") + '</p><div class="row-actions">' + u.btn({ kind: "primary", icon: "plus", text: t("ex.addr.set"), overlay: "addr-edit" }) + u.btn({ icon: "file", text: t("ex.addr.csv"), overlay: "csv-pick" }) + u.btn({ icon: "download", text: t("ex.addr.pull"), overlay: e.api === "yes" ? "pull-loading" : "pull-unsupported" }) + "</div></div>" };
     }
-    var R = addrRows(c), sel = st === "selected" ? 3 : 0, S = u.sorter(c, { def: { key: "", dir: "asc" }, text: ["wallet"], cols: { wallet: function (r) { return r.wallet; } } });
+    var R = addrRows(c), ids = selIds(c), S = u.sorter(c, { def: { key: "", dir: "asc" }, text: ["wallet"], cols: { wallet: function (r) { return r.wallet; } } });
     var table = '<table class="tbl tbl--rows tbl--fixed"><thead><tr><th class="col-check">' + u.check({ id: "ea-all", aria: t("wl.col.selectAll"), attrs: "data-select-all" }) + '</th>' + S.th("wallet", t("ex.addr.col.wallet"), "col-wallet") + '<th class="col-account">' + t("ex.addr.col.account") + '</th><th class="col-addr">' + t("ex.addr.col.address") + '</th><th class="col-memo">' + t("ex.addr.col.memo") + '</th><th class="col-src">' + t("ex.addr.col.source") + '</th><th class="col-menu"></th></tr></thead><tbody>' +
-      S.rows(R.list).map(function (r, i) { return addrRow(r, i < sel); }).join("") + "</tbody></table>";
-    return { body: table, sel: sel };
+      S.rows(R.list).map(function (r, i) { return addrRow(r, picked(ids, r.id, st === "selected" && i < 3)); }).join("") + "</tbody></table>";
+    return { body: table, sel: R.list.filter(function (r, i) { return picked(ids, r.id, st === "selected" && i < 3); }).length };
   }
   function spotTab(c) {
-    var st = c.state, sel = st === "selected" ? D.exSell.orders : 0;
+    var st = c.state, ids = selIds(c), sel = D.exSpot.filter(function (x) { return picked(ids, x.sym, st === "selected" && D.exSell.rows.some(function (r) { return r.sym === x.sym; })); }).length;
     if (st === "loading") { return { body: skel(8), sel: 0 }; }
     if (st === "error") { return { body: errorBox("ex.error.tab", "ex.spot.error"), sel: 0 }; }
     if (st === "empty") { return { body: '<div class="empty empty--page">' + u.ic("exchanges") + '<p class="empty__title">' + t("ex.spot.empty") + "</p></div>", sel: 0 }; }
     var S = u.sorter(c, { def: { key: "usd", dir: "desc" }, text: ["sym"], cols: { sym: function (x) { return x.sym; }, amount: function (x) { return x.amount; }, accounts: function (x) { return x.accounts; }, usd: function (x) { return x.usd; } } });
     return { sel: sel, body: '<table class="tbl tbl--rows"><thead><tr><th class="col-check">' + u.check({ id: "es-all", aria: t("wl.col.selectAll"), attrs: "data-select-all" }) + "</th>" + S.th("sym", t("ex.bal.col.asset")) + S.th("amount", t("ex.spot.col.amount"), "right") + S.th("accounts", t("ex.spot.col.accounts"), "right") + '<th class="right">' + t("ex.bal.col.price") + '</th>' + S.th("usd", t("ex.col.balance"), "right") + '<th class="col-menu"></th></tr></thead><tbody>' + S.rows(D.exSpot).map(function (x, i) {
-      return '<tr data-row><td class="col-check">' + u.check({ id: "es-" + x.sym, aria: t("wl.col.select"), checked: st === "selected" && D.exSell.rows.some(function (r) { return r.sym === x.sym; }), attrs: "data-select" }) + '</td><td><span class="cell">' + tokLogo(x) + "<span>" + esc(x.sym) + '</span></span></td><td class="right">' + esc(num(x.amount)) + '</td><td class="right muted">' + x.accounts + '</td><td class="right muted">' + esc(usd2(x.cents)) + '</td><td class="right">' + esc(usd(x.usd)) + '</td><td class="right">' +
-        u.btn({ id: "sprow-" + x.sym, kind: "ghost", size: "sm", iconOnly: true, icon: "more", aria: t("common.button.more"), overlay: "spot-menu", target: x.sym }) + "</td></tr>";
+      return '<tr data-row data-id="' + esc(x.sym) + '"><td class="col-check">' + u.check({ id: "es-" + x.sym, aria: t("wl.col.select"), checked: picked(ids, x.sym, st === "selected" && D.exSell.rows.some(function (r) { return r.sym === x.sym; })), attrs: "data-select" }) + '</td><td><span class="cell">' + tokLogo(x) + "<span>" + esc(x.sym) + '</span></span></td><td class="right">' + esc(num(x.amount)) + '</td><td class="right muted">' + x.accounts + '</td><td class="right muted">' + esc(usd2(x.cents)) + '</td><td class="right">' + esc(usd(x.usd)) + '</td><td class="right">' +
+        u.btn({ id: "sprow-" + x.sym, kind: "ghost", size: "sm", iconOnly: true, icon: "more", aria: t("common.button.more"), overlay: "spot-menu", target: x.sym, attrs: 'data-ctx="spot"' }) + "</td></tr>";
     }).join("") + "</tbody></table>" };
   }
   var search = function (key) { return '<div class="input-wrap pr__search">' + u.ic("search", "icon--sm") + '<input class="input input--search" type="search" placeholder="' + esc(t(key)) + '" aria-label="' + esc(t(key)) + '"></div>'; };
@@ -131,7 +134,7 @@
       toolbar = '<div class="pr__toolbar">' + search("ex.spot.search") + '<span class="selbar__sp"></span>' + u.btn({ size: "sm", icon: "plus", text: t("ex.spot.order"), overlay: "order" }) + "</div>";
       bar = '<div class="selbar"' + (sel ? " data-open" : "") + ' role="toolbar" aria-label="' + esc(t("common.selection")) + '"><span class="selbar__count">' + esc(t("pr.selected", { count: sel })) + '</span><span class="selbar__sp"></span>' + u.btn({ kind: "primary", icon: "exchanges", text: t("ex.spot.sell"), overlay: "sell-config" }) + u.btn({ kind: "ghost", iconOnly: true, icon: "x", aria: t("pr.bar.clear") }) + "</div>";
     }
-    var tabs = '<div class="pf__tabs"><div class="tabs" role="tablist">' + TABS.map(function (k) { return '<button type="button" role="tab" class="tabs__tab" data-param="tab=' + k + '&owner=all" aria-selected="' + (tab === k) + '">' + t("ex.tab." + k) + "</button>"; }).join("") + "</div></div>";
+    var tabs = '<div class="pf__tabs"><div class="tabs" role="tablist">' + TABS.map(function (k) { return '<button type="button" role="tab" class="tabs__tab" data-param="tab=' + k + '&owner=all&sel=" aria-selected="' + (tab === k) + '">' + t("ex.tab." + k) + "</button>"; }).join("") + "</div></div>";
     var sum = '<div class="pf__sum"><div class="pf__stat"><span class="muted">' + t("ex.col.status") + "</span><span>" + statusPill(e.status) + '</span></div><div class="pf__stat"><span class="muted">' + t("ex.col.balance") + '</span><strong class="pf__big">' + esc(usd(e.usd)) + '</strong></div><div class="pf__stat"><span class="muted">' + t("ex.col.accounts") + "</span><strong>" + e.accounts + '</strong></div><div class="pf__stat"><span class="muted">' + t("ex.col.coverage") + "</span><strong>" + esc(t("ex.coverage", { done: e.withAddr, total: D.portfolio.walletCount })) + '</strong></div><div class="pf__stat"><span class="muted">' + t("ex.col.updated") + "</span><strong>" + esc(f.time(e.upd)) + "</strong></div></div>";
     var note = e.status === "down" || st === "offline" ? staleBanner(e.status === "down" ? t("ex.down.banner", { name: e.name, time: f.time(e.upd) }) : t("shell.stale.banner", { time: f.time(D.portfolio.staleIso) })) : "";
     return { layout: "app", nav: "exchanges", titleText: e.name, crumb: u.btn({ kind: "ghost", size: "sm", icon: "arrow-left", text: t("shell.nav.exchanges"), go: "screen=exchanges" }),
@@ -192,7 +195,7 @@
   }
   O.overlays["addr-edit"] = function () { return addrEdit(false); };
   O.overlays["addr-edit-dup"] = function () { return addrEdit(true); };
-  O.overlays["addr-clear"] = function () { return dlg({ danger: true, icon: "trash", title: O.plural("ex.clear.title", 3), body: t("ex.clear.body"), footer: foot(t("ex.clear.action"), "danger", { close: true }) }); };
+  O.overlays["addr-clear"] = function (c) { var ids = selIds(c), n = ids === null ? 3 : addrRows(c).list.filter(function (r) { return picked(ids, r.id, false); }).length; return dlg({ danger: true, icon: "trash", title: O.plural("ex.clear.title", n), body: t("ex.clear.body"), footer: foot(t("ex.clear.action"), "danger", { close: true }) }); };
 
   function csv(step) {
     var C = D.exCsv, all = step === "allrejected";
@@ -250,22 +253,35 @@
   O.overlays["order-done"] = function () { return order("done"); };
 
   /* ---------- EX-11: mass sell ---------- */
-  var SELL = D.exSell, sellTotals = SELL.rows.reduce(function (s, r) { return { gross: s.gross + r.gross, fee: s.fee + r.fee }; }, { gross: 0, fee: 0 });
-  function sellConfig() {
-    return dlg({ wide: true, icon: "exchanges", title: t("ex.sell.title"), body: t("ex.sell.lead"), content: '<table class="tbl tbl--rows"><thead><tr><th>' + t("ex.bal.col.asset") + '</th><th class="right">' + t("ex.spot.col.accounts") + "</th><th>" + t("ex.sell.mode") + '</th><th class="right">' + t("ex.sell.qty") + "</th></tr></thead><tbody>" + SELL.rows.map(function (r) {
+  var SELL = D.exSell;
+  /* the assets to sell: the checked spot rows (sel); without a selection, the demo five */
+  function sellRowsFor(c) {
+    var ids = selIds(c);
+    if (ids === null) { return SELL.rows; }
+    return D.exSpot.filter(function (x) { return picked(ids, x.sym, false); }).map(function (x) {
+      return SELL.rows.filter(function (r) { return r.sym === x.sym; })[0] || { sym: x.sym, logo: x.logo, accounts: x.accounts, qty: x.amount, mode: "all", cents: x.cents, gross: Math.round(x.amount * x.cents), fee: Math.round(x.amount * x.cents * 0.001) };
+    });
+  }
+  var totalsOf = function (rows) { return rows.reduce(function (s, r) { return { gross: s.gross + r.gross, fee: s.fee + r.fee }; }, { gross: 0, fee: 0 }); };
+  var sellTotals = totalsOf(SELL.rows);
+  function sellConfig(c) {
+    var SELL_ROWS = sellRowsFor(c);
+    return dlg({ wide: true, icon: "exchanges", title: t("ex.sell.title"), body: t("ex.sell.lead"), content: '<table class="tbl tbl--rows"><thead><tr><th>' + t("ex.bal.col.asset") + '</th><th class="right">' + t("ex.spot.col.accounts") + "</th><th>" + t("ex.sell.mode") + '</th><th class="right">' + t("ex.sell.qty") + "</th></tr></thead><tbody>" + SELL_ROWS.map(function (r) {
       return '<tr><td><span class="cell">' + tokLogo(r) + "<span>" + esc(r.sym) + '</span></span></td><td class="right muted">' + r.accounts + '</td><td><div class="select-wrap select-wrap--sm"><select class="input input--sm" aria-label="' + esc(t("ex.sell.mode")) + '"><option' + (r.mode === "all" ? " selected" : "") + ">" + t("ex.sell.mode.all") + "</option><option" + (r.mode === "part" ? " selected" : "") + ">" + t("ex.sell.mode.part") + "</option></select>" + u.ic("chevron-down", "icon--sm") + '</div></td><td class="right mono">' + esc(num(r.qty)) + "</td></tr>";
     }).join("") + "</tbody></table>", footer: foot(t("ex.sell.preview"), "primary", { overlay: "sell-preview" }) });
   }
-  function sellPreview() {
-    var rows = '<table class="tbl tbl--rows"><thead><tr><th>' + t("ex.bal.col.asset") + '</th><th class="right">' + t("ex.spot.col.accounts") + '</th><th class="right">' + t("ex.sell.qty") + '</th><th class="right">' + t("ex.bal.col.price") + '</th><th class="right">' + t("ex.sell.proceeds") + '</th><th class="right">' + t("ex.sell.fee") + "</th></tr></thead><tbody>" + SELL.rows.map(function (r) {
+  function sellPreview(c) {
+    var SELL_ROWS = sellRowsFor(c), tot = totalsOf(SELL_ROWS);
+    var rows = '<table class="tbl tbl--rows"><thead><tr><th>' + t("ex.bal.col.asset") + '</th><th class="right">' + t("ex.spot.col.accounts") + '</th><th class="right">' + t("ex.sell.qty") + '</th><th class="right">' + t("ex.bal.col.price") + '</th><th class="right">' + t("ex.sell.proceeds") + '</th><th class="right">' + t("ex.sell.fee") + "</th></tr></thead><tbody>" + SELL_ROWS.map(function (r) {
       return '<tr><td><span class="cell">' + tokLogo(r) + "<span>" + esc(r.sym) + '</span></span></td><td class="right muted">' + r.accounts + '</td><td class="right">' + esc(num(r.qty)) + '</td><td class="right muted">' + esc(usd2(r.cents)) + '</td><td class="right">' + esc(usd2(r.gross)) + '</td><td class="right muted">' + esc(usd2(r.fee)) + "</td></tr>";
     }).join("") + "</tbody></table>";
     var dust = '<div class="rejects">' + SELL.dust.map(function (d) { return '<div class="reject"><span>' + esc(d.sym) + "</span><span>" + t("ex.sell.dust." + d.reason) + "</span></div>"; }).join("") + "</div>";
-    return dlg({ wide: true, icon: "exchanges", title: t("ex.sell.preview.title"), body: O.plural("ex.sell.summary", SELL.orders, { proceeds: usd2(sellTotals.gross - sellTotals.fee) }), content: rows + '<h2 class="sec__title">' + t("ex.sell.skipped") + "</h2>" + dust,
+    return dlg({ wide: true, icon: "exchanges", title: t("ex.sell.preview.title"), body: O.plural("ex.sell.summary", SELL_ROWS.length, { proceeds: usd2(tot.gross - tot.fee) }), content: rows + '<h2 class="sec__title">' + t("ex.sell.skipped") + "</h2>" + dust,
       footer: u.btn({ kind: "ghost", text: t("wl.gen.back"), overlay: "sell-config" }) + u.btn({ kind: "primary", text: t("ex.sell.run"), overlay: "sell-confirm" }) });
   }
-  function sellConfirm() {
-    return dlg({ icon: "exchanges", title: t("ex.sell.confirm.title"), body: t("ex.sell.confirm.body", { proceeds: usd2(sellTotals.gross - sellTotals.fee) }), content: u.sumbox([[t("ex.sell.confirm.orders"), esc(String(SELL.orders))], [t("ex.sell.confirm.proceeds"), esc(usd2(sellTotals.gross - sellTotals.fee))]]) + '<div class="field"><label class="field__label" for="sc-input">' + t("ex.sell.confirm.prompt") + '</label><input class="input input--mono" id="sc-input" data-typed="' + esc(String(SELL.orders)) + '" data-gates="sc-go" autocomplete="off"></div>',
+  function sellConfirm(c) {
+    var SELL_ROWS = sellRowsFor(c), tot = totalsOf(SELL_ROWS);
+    return dlg({ icon: "exchanges", title: t("ex.sell.confirm.title"), body: t("ex.sell.confirm.body", { proceeds: usd2(tot.gross - tot.fee) }), content: u.sumbox([[t("ex.sell.confirm.orders"), esc(String(SELL_ROWS.length))], [t("ex.sell.confirm.proceeds"), esc(usd2(tot.gross - tot.fee))]]) + '<div class="field"><label class="field__label" for="sc-input">' + t("ex.sell.confirm.prompt") + '</label><input class="input input--mono" id="sc-input" data-typed="' + esc(String(SELL_ROWS.length)) + '" data-gates="sc-go" autocomplete="off"></div>',
       footer: u.btn({ kind: "ghost", text: t("common.button.cancel"), close: true }) + u.btn({ id: "sc-go", kind: "primary", text: t("ex.sell.confirm.action"), disabled: true, overlay: "sell-progress" }) });
   }
   function sellRun(kind) {

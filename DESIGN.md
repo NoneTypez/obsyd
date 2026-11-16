@@ -185,8 +185,8 @@ components:
     height: "48px"
     width: "64px"
   rail-badge:
-    backgroundColor: "{colors.ink-blue}"
-    textColor: "{colors.on-ink}"
+    backgroundColor: "{colors.text-primary}"
+    textColor: "{colors.sunken-well}"
     typography: "{typography.caption}"
     rounded: "{rounded.pill}"
     height: "16px"
@@ -339,7 +339,7 @@ A 8px round Sunken Well track with a graded grey fill and a 2px amber end-stop a
 - **Internal Padding:** 20px; 12px between title and content. Cards are never nested.
 
 ### Tables
-- Dense list tables (`tbl--rows`) have a sticky 11px Text Secondary head, 1px hairline row separators and rows about 49px high (36px control plus 12px). `tbl--fixed` sets percentage column widths; `--cell-max` (200px) caps free cells.
+- Dense list tables (`tbl--rows`) have a sticky 11px Text Secondary head, 1px hairline row separators and rows 40px high (`--row-height`; the controls inside stay at the 32px touch minimum). A sortable head shows a faint chevron at rest, the sorted one a full chevron; plain heads show none. `tbl--fixed` sets percentage column widths; `--cell-max` (200px) caps free cells.
 - **Sortable headers:** built by `u.sorter`; each header is a `.sortbtn` button inside a th with `aria-sort`. The chevron holds its space, shows on hover and focus, and stays on for the active column; ascending turns it over. In right-aligned numeric columns the chevron sits on the left of the label. The URL carries the column (`by`) and direction (`sort`); the button has `data-keep` so focus survives the re-render.
 - **Row states:** hover lifts the cells with Overlay Hover (set on the td). A row whose checkbox is checked (`tr:has(.col-check input:checked)`) gets the wash-bleed on the row itself, not on the cells, so the wash runs once across the whole row.
 
@@ -369,7 +369,7 @@ One mono field takes an exact amount, a percent of the balance, a range with a r
 Raised Slate, 10px radius, Menu shadow, 1px hairline with a Card Top Edge. Menus (`role=menu`, 232px, 36px items with 6px radius) support ArrowUp/ArrowDown, Home and End; a checked item turns Ink Blue and shows a check; a danger item is red; separators are 1px hairlines. Tab lists (`role=tablist`) use ArrowLeft/ArrowRight, Home and End, and the selected tab takes the wash-bleed. Popovers are 360px, tooltips 260px maximum. All ease in on opacity and transform over 180ms.
 
 ### Toasts
-380px, Raised Slate, bottom right above the status bar. A coloured first icon (green success, red error, amber warning, blue info) plus a bold title and secondary text, and a close button; slides in 8px from the right.
+380px, Raised Slate, bottom right above the status bar. A coloured first icon (green success, red error, amber warning, neutral secondary info) plus a bold title and secondary text, and a close button; slides in 8px from the right.
 
 ### Drawers
 A 380px (520px large) panel from the right edge, Slate Card, 1px hairline on the left edge, Modal shadow; opens by opacity and a 24px translate.
@@ -417,15 +417,5 @@ A 380px (520px large) panel from the right edge, Slate Card, 1px hairline on the
 - **Don't** fill a meter with blue or amber; fill is graded grey.
 - **Don't** show a hovered row in blue; hover is a neutral lift.
 - **Don't** let the page scroll or put a surface at pure black.
-
-### Known gaps (deliberately not taken)
-Recorded as gaps in the build, not as rules; each may be taken only on the owner's word.
-- Dashboard composition: some cards end in half-cut rows.
-- Table rows are 49px high (accepted density, a table decision).
-- The run wizard "Limits" step has no amber end-stop preview.
-- Radio groups in two dialogs are unlabelled.
-- Tables have no captions.
-- Row selection inside dialogs is static: the dialog does not know a live selection.
-- Headers of non-sortable columns carry no icon.
-- The secret timer bar is amber, kept as a caution state.
-- Not canonized, drift in the build: the rail counter pill, the info icon tiles in dialogs and the start steps, and the info toast icon use Ink Blue for things that cannot be acted on; do not extend them to new surfaces.
+- **Don't** leave a card that scrolls with a hard cut: its bottom edge fades (`--fade-size`) while there is more below.
+- **Don't** give a radio group or a table without a name: both take it from the label or the title next to them.

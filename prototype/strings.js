@@ -1627,7 +1627,10 @@ window.STRINGS = {
     "pr.exp.col.keys": "Wallet private keys",
     "pr.exp.col.accounts": "Accounts (service and login)",
     "pr.exp.done.profiles": "Profiles",
-    "pr.exp.action": "Export CSV"
+    "pr.exp.action": "Export CSV",
+    "rn.l.gauge.max": "$0 of {value}: the run stops here",
+    "rn.l.gauge.actions": "0 of {value} actions: the run stops here",
+    "rn.l.gauge.time": "0 of {value} hours: the run stops here"
   },
   ru: {
     "common.button.cancel": "Отмена",
@@ -3351,6 +3354,9 @@ window.STRINGS = {
     "pr.exp.col.keys": "Приватные ключи кошельков",
     "pr.exp.col.accounts": "Аккаунты (сервис и логин)",
     "pr.exp.done.profiles": "Профили",
-    "pr.exp.action": "Экспорт CSV"
+    "pr.exp.action": "Экспорт CSV",
+    "rn.l.gauge.max": "0 $ из {value}: здесь запуск остановится",
+    "rn.l.gauge.actions": "0 из {value} действий: здесь запуск остановится",
+    "rn.l.gauge.time": "0 из {value} ч: здесь запуск остановится"
   }
 };
