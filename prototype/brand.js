@@ -1,119 +1,98 @@
-/* OBSYD brand marks: the symbol (two interlaced ribbons) and the wordmark (letters drawn as paths on one grid).
-   One source of geometry: this file builds inline SVG for the prototype, and tools/p2/brand.mjs writes the same markup to prototype/assets/brand/*.svg.
-   No raster, no base64, no <text>, no font. Brand colours live only here (steel blues), the application colour tokens are untouched. */
+/* OBSYD brand marks: the Hex symbol (a hexagonal S of two folded ribbons) and the Metal wordmark (wide, flat-ended letters with a metallic edge, thin and bold),
+   drawn from the author's reference screenshots. One source of geometry: this file builds inline SVG for the prototype, and tools/p2/brand.mjs writes the same markup to
+   prototype/assets/brand/*.svg. Vector paths only, transparent background, no font, no raster. Brand colours are tokens (--brand-*) that follow the app palette. */
 (function (root) {
   var B = {};
-  var STEEL = { light: "var(--brand-steel-light)", mid: "var(--brand-steel-mid)", deep: "var(--brand-steel-deep)" };
-  /* a stop colour is written as a style so an inline mark follows the tokens; the files written by tools/p2/brand.mjs get the resolved value */
-  var stop = function (offset, colour, opacity) { return '<stop offset="' + offset + '" style="stop-color:' + colour + '"' + (opacity == null ? "" : ' stop-opacity="' + opacity + '"') + "/>"; };
   var f2 = function (x) { return Number(x.toFixed(2)); };
+  var seq = 0;
 
-  /* ---------- symbol: ribbons are centre lines with a width; a weave is a list of crossings, each says which ribbon is over ---------- */
-  var VB = 64;
-  function polar(cx, cy, fn, steps) {
-    var d = "";
-    for (var i = 0; i <= steps; i++) {
-      var th = (i / steps) * Math.PI * 2, r = fn(th);
-      d += (i ? "L" : "M") + f2(cx + r * Math.cos(th)) + " " + f2(cy + r * Math.sin(th));
+  /* a polygon with rounded corners: each corner is cut by r along both edges and joined with a quadratic curve */
+  function rounded(pts, r) {
+    var n = pts.length, d = "";
+    for (var i = 0; i < n; i++) {
+      var p = pts[(i + n - 1) % n], c = pts[i], q = pts[(i + 1) % n], rr = Array.isArray(r) ? r[i] : r;
+      var a = [c[0] - p[0], c[1] - p[1]], b = [q[0] - c[0], q[1] - c[1]], la = Math.hypot(a[0], a[1]), lb = Math.hypot(b[0], b[1]), k = Math.min(rr, la / 2, lb / 2);
+      var s = [c[0] - a[0] / la * k, c[1] - a[1] / la * k], e = [c[0] + b[0] / lb * k, c[1] + b[1] / lb * k];
+      d += (i ? "L" : "M") + f2(s[0]) + " " + f2(s[1]) + "Q" + f2(c[0]) + " " + f2(c[1]) + " " + f2(e[0]) + " " + f2(e[1]);
     }
     return d + "Z";
   }
-  /* a circular two-strand braid with n crossings (n even): the strands swap between the outer and the inner track */
-  function braid(n, r0, amp, phase) {
-    var k = n / 2, strands = [1, -1].map(function (s) { return polar(32, 32, function (th) { return r0 + s * amp * Math.sin(k * (th - phase)); }, 144); }), cross = [];
-    for (var i = 0; i < n; i++) { var th = phase + (2 * Math.PI * i) / n; cross.push({ x: f2(32 + r0 * Math.cos(th)), y: f2(32 + r0 * Math.sin(th)), over: i % 2 }); }
-    return { w: 8, strands: strands, cross: cross, cr: n === 2 ? 15 : 12 };
-  }
-  /* two rounded-square rings linked side by side */
-  function ringPath(x, y, w, h, r) {
-    return "M" + f2(x + r) + " " + y + "H" + f2(x + w - r) + "A" + r + " " + r + " 0 0 1 " + f2(x + w) + " " + f2(y + r) + "V" + f2(y + h - r) + "A" + r + " " + r + " 0 0 1 " + f2(x + w - r) + " " + f2(y + h) + "H" + f2(x + r) + "A" + r + " " + r + " 0 0 1 " + x + " " + f2(y + h - r) + "V" + f2(y + r) + "A" + r + " " + r + " 0 0 1 " + f2(x + r) + " " + y + "Z";
-  }
-  var SYMBOLS = {
-    a: braid(2, 17, 8.5, Math.PI / 2),
-    b: braid(4, 19, 7, Math.PI / 4),
-    c: { w: 8, cr: 11, strands: [ringPath(9, 18, 30, 28, 11), ringPath(25, 18, 30, 28, 11)], cross: [{ x: 32, y: 19.5, over: 0 }, { x: 32, y: 44.5, over: 1 }] }
-  };
-  B.symbolIds = ["a", "b", "c"];
-  B.symbolNames = { a: "Twist", b: "Braid", c: "Linked" };
 
-  var seq = 0;
-  /* symbol(variant, { size, mono, id, title }): inline SVG. mono paints with currentColor. id makes the markup deterministic (for files). */
-  B.symbol = function (v, o) {
+  /* ---------- the symbol: two C-shaped ribbons that face each other, drawn in a 900-unit space read from the reference ---------- */
+  var R1 = [[188, 303], [545, 92], [838, 263], [838, 335], [628, 205], [300, 412], [300, 444], [478, 548], [400, 594], [188, 470]];
+  var R2 = [[520, 342], [618, 286], [838, 420], [838, 548], [495, 778], [195, 595], [196, 540], [250, 572], [400, 660], [700, 490], [700, 445]];
+  var WALL = [[838, 335], [838, 420], [618, 290], [628, 205]];
+  var UNDER = [[188, 470], [196, 595], [495, 778], [470, 778], [214, 610]];
+  /* symbol({ size, mono, ink, id, title }): inline SVG; mono paints with currentColor (or ink), an id makes the markup deterministic for files */
+  B.symbol = function (o) {
     o = o || {};
-    var S = SYMBOLS[v] || SYMBOLS.a, id = o.id || "bm" + ++seq, mono = !!o.mono, ink = o.ink || "currentColor", g = 2.4, cr = S.cr || 11, size = o.size;
-    var defs = mono ? "" : '<linearGradient id="' + id + 'g" gradientUnits="userSpaceOnUse" x1="10" y1="6" x2="54" y2="58">' + stop(0, STEEL.light) + stop(0.55, STEEL.mid) + stop(1, STEEL.deep) + '</linearGradient>' +
-      '<linearGradient id="' + id + 'h" gradientUnits="userSpaceOnUse" x1="10" y1="6" x2="54" y2="58">' + stop(0, "white", 0.55) + stop(1, "white", 0) + '</linearGradient>';
-    S.cross.forEach(function (c, i) { defs += '<clipPath id="' + id + "c" + i + '"><circle cx="' + c.x + '" cy="' + c.y + '" r="' + cr + '"/></clipPath>'; });
-    /* a ribbon is cut where the other one passes over it: the gap is a real hole, so the background stays transparent */
-    S.strands.forEach(function (d, k) {
-      var cuts = "";
-      S.cross.forEach(function (c, i) { if (c.over !== k) { cuts += '<g clip-path="url(#' + id + "c" + i + ')"><path d="' + S.strands[c.over] + '" fill="none" stroke="black" stroke-width="' + f2(S.w + 2 * g) + '" stroke-linejoin="round"/></g>'; } });
-      defs += '<mask id="' + id + "m" + k + '" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="white"/>' + cuts + "</mask>";
-    });
-    var body = "";
-    S.strands.forEach(function (d, k) {
-      var paint = mono ? ink : "url(#" + id + "g)";
-      body += '<g mask="url(#' + id + "m" + k + ')"><path d="' + d + '" fill="none" stroke="' + paint + '" stroke-width="' + S.w + '" stroke-linejoin="round" stroke-linecap="round"/>' +
-        (mono ? "" : '<path d="' + d + '" fill="none" stroke="url(#' + id + 'h)" stroke-width="' + f2(S.w * 0.3) + '" stroke-linejoin="round" stroke-linecap="round" opacity="0.7"/>') + "</g>";
-    });
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"' + (size ? ' width="' + size + '" height="' + size + '"' : "") + (o.title ? ' role="img" aria-label="' + o.title + '"' : ' aria-hidden="true"') + ' fill="none">' + (o.title ? "<title>" + o.title + "</title>" : "") + "<defs>" + defs + "</defs>" + body + "</svg>";
-  };
-
-  /* ---------- wordmark: five letters, each its own path on one grid (cap height 36, stroke 3.2) ---------- */
-  var LETTERS = {
-    1: { /* monoline, round terminals */
-      O: { w: 40, d: "M16 2H26A14 14 0 0 1 40 16V24A14 14 0 0 1 26 38H16A14 14 0 0 1 2 24V16A14 14 0 0 1 16 2Z" },
-      B: { w: 25, d: "M2 2V38M2 2H14A8 8 0 0 1 14 20H2M2 20H15A9 9 0 0 1 15 38H2" },
-      S: { w: 24, d: "M22 4H12A8 8 0 0 0 12 20H14A9 9 0 0 1 14 38H2" },
-      Y: { w: 28, d: "M2 2L14 21L26 2M14 21V38" },
-      D: { w: 34, d: "M2 2V38M2 2H14A18 18 0 0 1 14 38H2" }
-    },
-    2: { /* monoline, flat terminals, cut corners */
-      O: { w: 40, d: "M11 2H31L40 11V29L31 38H11L2 29V11Z" },
-      B: { w: 25, d: "M2 2V38M2 2H15L22 9V13L15 20H2M2 20H16L24 28V30L16 38H2" },
-      S: { w: 24, d: "M22 2H10L2 10V12L10 20H14L22 28V30L14 38H2" },
-      Y: { w: 28, d: "M2 2L14 21L26 2M14 21V38" },
-      D: { w: 34, d: "M2 2V38M2 2H17L32 17V23L17 38H2" }
+    var id = o.id || "br" + ++seq, mono = !!o.mono, ink = o.ink || "currentColor", paint = function (k) { return mono ? ink : "url(#" + id + k + ")"; };
+    var defs = "";
+    if (!mono) {
+      var stop = function (off, col, op) { return '<stop offset="' + off + '" style="stop-color:' + col + '"' + (op == null ? "" : ' stop-opacity="' + op + '"') + "/>"; };
+      /* upper ribbon: bright at the top left, fading to the right; lower ribbon: bright along the bottom, fading to the left */
+      defs += '<linearGradient id="' + id + 'a" gradientUnits="userSpaceOnUse" x1="200" y1="300" x2="840" y2="330">' + stop(0, "var(--brand-steel-mid)", 0.92) + stop(0.4, "var(--brand-steel-deep)", 0.85) + stop(1, "var(--brand-steel-deep)", 0.18) + "</linearGradient>";
+      defs += '<linearGradient id="' + id + 'b" gradientUnits="userSpaceOnUse" x1="840" y1="430" x2="200" y2="620">' + stop(0, "var(--brand-steel-mid)", 0.95) + stop(0.5, "var(--brand-steel-deep)", 0.9) + stop(1, "var(--brand-steel-deep)", 0.12) + "</linearGradient>";
+      defs += '<linearGradient id="' + id + 't" gradientUnits="userSpaceOnUse" x1="520" y1="340" x2="700" y2="450">' + stop(0, "var(--brand-steel-light)", 0.9) + stop(1, "var(--brand-steel-mid)", 0.8) + "</linearGradient>";
+      defs += '<linearGradient id="' + id + 'w" gradientUnits="userSpaceOnUse" x1="628" y1="205" x2="838" y2="420">' + stop(0, "var(--brand-steel-deep)", 0.16) + stop(1, "var(--brand-steel-deep)", 0.04) + "</linearGradient>";
     }
+    var tab1 = [[300, 444], [478, 548], [400, 594], [188, 470], [188, 450]], tab2 = [[520, 342], [618, 286], [700, 336], [700, 445]];
+    var body = (mono ? "" : '<path d="' + rounded(WALL, 6) + '" fill="url(#' + id + 'w)"/><path d="' + rounded(UNDER, 10) + '" fill="var(--brand-steel-deep)" opacity="0.22"/>') +
+      '<path d="' + rounded(R2, 22) + '" fill="' + paint("b") + '"/>' +
+      '<path d="' + rounded(R1, 22) + '" fill="' + paint("a") + '"/>' +
+      (mono ? "" : '<path d="' + rounded(tab2, 14) + '" fill="url(#' + id + 't)" opacity="0.9"/>');
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="140 50 760 780"' + (o.size ? ' width="' + o.size + '" height="' + f2(o.size * 780 / 760) + '"' : "") + (o.title ? ' role="img" aria-label="' + o.title + '"' : ' aria-hidden="true"') + ' fill="none">' + (o.title ? "<title>" + o.title + "</title>" : "") + "<defs>" + defs + "</defs>" + body + "</svg>";
   };
-  B.wordmarkIds = ["1", "2"];
-  var GAP = 8, SW = 3.2, WORD = ["O", "B", "S", "Y", "D"];
-  /* wordmark(variant, { width, mono, id, title }) */
-  B.wordmark = function (v, o) {
-    o = o || {};
-    var L = LETTERS[v] || LETTERS[1], id = o.id || "bw" + ++seq, x = 0, paths = "", round = String(v) === "1";
-    WORD.forEach(function (ch, i) { paths += '<path d="' + L[ch].d + '" transform="translate(' + f2(x) + ' 0)"/>'; x += L[ch].w + GAP; });
-    var total = x - GAP + 2, h = 40, paint = o.mono ? (o.ink || "currentColor") : "url(#" + id + "g)";
-    var defs = o.mono ? "" : '<defs><linearGradient id="' + id + 'g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="' + f2(total) + '" y2="0">' + stop(0, STEEL.light) + stop(1, STEEL.mid) + '</linearGradient></defs>';
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + f2(total) + " " + h + '"' + (o.width ? ' width="' + o.width + '" height="' + f2(o.width * h / total) + '"' : "") + (o.title ? ' role="img" aria-label="' + o.title + '"' : ' aria-hidden="true"') + ' fill="none">' + (o.title ? "<title>" + o.title + "</title>" : "") + defs +
-      '<g stroke="' + paint + '" stroke-width="' + SW + '" stroke-linecap="' + (round ? "round" : "butt") + '" stroke-linejoin="' + (round ? "round" : "miter") + '" fill="none">' + paths + "</g></svg>";
-  };
-  B.wordmarkRatio = function (v) { var L = LETTERS[v] || LETTERS[1], x = 0; WORD.forEach(function (ch) { x += L[ch].w + GAP; }); return (x - GAP + 2) / 40; };
 
-  /* lockup(layout, { sv, wv, symbolSize, wordWidth, mono, title }): the symbol and the wordmark together */
+  /* ---------- the wordmarks: wide letters on a flat grid, caps 40 high; "bold" (stroke 7.2) and "thin" (stroke 3.4) ---------- */
+  function word(kind, o) {
+    o = o || {};
+    var id = o.id || "bq" + ++seq, mono = !!o.mono, ink = o.ink || "currentColor", thin = kind === "thin";
+    var H = 40, s = thin ? 3.4 : 7.2, yt = s / 2, ym = H / 2, yb = H - s / 2, r1 = (ym - yt) / 2, r2 = (yb - ym) / 2, x = 0, paths = [];
+    var put = function (d, w) { paths.push('<path d="' + d + '" transform="translate(' + f2(x) + ' 0)"/>'); x += w; };
+    var gap = thin ? 5 : 4.5;
+    /* O: a stadium */
+    var wO = thin ? 79 : 82, rO = (H - s) / 2;
+    put("M" + f2(s / 2 + rO) + " " + yt + "H" + f2(wO - s / 2 - rO) + "A" + rO + " " + rO + " 0 0 1 " + f2(wO - s / 2 - rO) + " " + yb + "H" + f2(s / 2 + rO) + "A" + rO + " " + rO + " 0 0 1 " + f2(s / 2 + rO) + " " + yt + "Z", wO + gap);
+    /* B: two stacked bowls, open on the left (bold) or with a stem (thin) */
+    var wB = thin ? 66 : 52;
+    put((thin ? "M" + f2(s / 2) + " " + yt + "V" + yb : "") + "M" + (thin ? f2(s / 2) : 0) + " " + yt + "H" + f2(wB - r1) + "A" + r1 + " " + r1 + " 0 0 1 " + f2(wB - r1) + " " + f2(ym) + "H" + (thin ? f2(s / 2) : 0) + "M" + (thin ? f2(s / 2) : 0) + " " + f2(ym) + "H" + f2(wB - r2) + "A" + r2 + " " + r2 + " 0 0 1 " + f2(wB - r2) + " " + yb + "H" + (thin ? f2(s / 2) : 0), wB + gap);
+    /* S: a flat S, two arcs joined by a middle bar */
+    var wS = thin ? 60 : 56;
+    put("M" + wS + " " + yt + "H" + f2(r1) + "A" + r1 + " " + r1 + " 0 0 0 " + f2(r1) + " " + f2(ym) + "H" + f2(wS - r2) + "A" + r2 + " " + r2 + " 0 0 1 " + f2(wS - r2) + " " + yb + "H0", wS + (thin ? 3 : 1));
+    /* Y: two arms and a stem; the thin one ends in a long blade below the baseline */
+    var wY = thin ? 62 : 58;
+    if (thin) { put("M" + f2(wY * 0.52) + " " + f2(ym * 0.9) + "L2 0M" + f2(wY) + " -1L" + f2(wY * 0.08) + " " + f2(H + 14), wY + 2); }
+    else { put("M" + f2(s * 0.45) + " 0L" + f2(wY / 2) + " " + f2(ym + 2) + "M" + f2(wY - s * 0.45) + " 0L" + f2(wY / 2) + " " + f2(ym + 2) + "M" + f2(wY / 2) + " " + f2(ym) + "V" + H, wY - 4); }
+    /* D: a reversed C, open on the left */
+    var wD = thin ? 76 : 68, rD = (yb - yt) / 2;
+    put("M0 " + yt + "H" + f2(wD - rD) + "A" + f2(rD) + " " + f2(rD) + " 0 0 1 " + f2(wD - rD) + " " + yb + "H0", wD);
+    var total = f2(x), paint = mono ? ink : "url(#" + id + "g)";
+    var defs = mono ? "" : '<linearGradient id="' + id + 'g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="' + H + '"><stop offset="0" style="stop-color:var(--brand-steel-light)"/><stop offset="1" style="stop-color:var(--brand-steel-mid)"/></linearGradient>';
+    var edge = mono ? "" : '<g stroke="white" stroke-opacity="0.35" stroke-width="' + f2(s * 0.18) + '" stroke-linecap="butt" stroke-linejoin="round" fill="none" transform="translate(0 ' + f2(-s * 0.3) + ')">' + paths.join("") + "</g>";
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 ' + f2(total + 8) + " " + (H + 22) + '"' + (o.width ? ' width="' + o.width + '" height="' + f2(o.width * (H + 22) / (total + 8)) + '"' : "") + (o.title ? ' role="img" aria-label="' + o.title + '"' : ' aria-hidden="true"') + ' fill="none">' + (o.title ? "<title>" + o.title + "</title>" : "") + "<defs>" + defs + '</defs><g stroke="' + paint + '" stroke-width="' + s + '" stroke-linecap="butt" stroke-linejoin="round" fill="none">' + paths.join("") + "</g>" + edge + "</svg>";
+  }
+  B.wordmarkIds = ["thin", "bold"];
+  /* wordmark(kind, { width, mono, ink, id, title }): kind is "thin" (from 150 px wide) or "bold" (smaller) */
+  B.wordmark = function (kind, o) { return word(kind, o); };
+  /* lockup(layout, { wordKind, symbolSize, wordWidth, mono, title }): the symbol with the wordmark */
   B.lockup = function (layout, o) {
     o = o || {};
-    var vert = layout === "vertical", s = o.symbolSize || 40, w = o.wordWidth || 120;
-    return '<span class="lockup lockup--' + (vert ? "vertical" : "horizontal") + '"' + (o.title ? ' role="img" aria-label="' + o.title + '"' : "") + ">" + B.symbol(o.sv || "a", { size: s, mono: o.mono }) + B.wordmark(o.wv || "1", { width: w, mono: o.mono }) + "</span>";
+    return '<span class="lockup lockup--' + (layout === "vertical" ? "vertical" : "horizontal") + '"' + (o.title ? ' role="img" aria-label="' + o.title + '"' : "") + ">" + B.symbol({ size: o.symbolSize, mono: o.mono }) + B.wordmark(o.wordKind || "thin", { width: o.wordWidth, mono: o.mono }) + "</span>";
   };
 
   /* the files written to prototype/assets/brand (ids are fixed so the files are stable) */
   B.files = function () {
-    var out = {};
-    var INK = { "": null, "-on-dark": "var(--brand-ink-on-dark)", "-on-light": "var(--brand-ink-on-light)" };
-    B.symbolIds.forEach(function (v) {
-      out["obsyd-symbol-" + v + ".svg"] = B.symbol(v, { id: "s" + v, title: "OBSYD" });
-      /* -mono paints with currentColor (inline use); the two ink files are ready to use as an image on a dark or a light ground */
-      Object.keys(INK).forEach(function (k) { out["obsyd-symbol-" + v + "-mono" + k + ".svg"] = B.symbol(v, { id: "s" + v, mono: true, ink: INK[k], title: "OBSYD" }); });
-    });
+    var out = {}, INK = { "": null, "-on-dark": "var(--brand-ink-on-dark)", "-on-light": "var(--brand-ink-on-light)" };
+    out["obsyd-symbol.svg"] = B.symbol({ id: "s", title: "OBSYD" });
+    /* -mono paints with currentColor (inline use); the two ink files are ready to use as an image on a dark or a light ground */
+    Object.keys(INK).forEach(function (k) { out["obsyd-symbol-mono" + k + ".svg"] = B.symbol({ id: "s", mono: true, ink: INK[k], title: "OBSYD" }); });
     B.wordmarkIds.forEach(function (v) {
       out["obsyd-wordmark-" + v + ".svg"] = B.wordmark(v, { id: "w" + v, title: "OBSYD" });
       Object.keys(INK).forEach(function (k) { out["obsyd-wordmark-" + v + "-mono" + k + ".svg"] = B.wordmark(v, { id: "w" + v, mono: true, ink: INK[k], title: "OBSYD" }); });
     });
     return out;
   };
-  B.STEEL = STEEL;
-
   if (typeof module !== "undefined" && module.exports) { module.exports = B; }
   else { var O = (root.OBSYD = root.OBSYD || { screens: {}, overlays: {} }); O.brand = B; }
 })(typeof window !== "undefined" ? window : globalThis);

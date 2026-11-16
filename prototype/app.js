@@ -35,7 +35,7 @@
   }
 
   function shell(c, r) {
-    var rail = '<nav class="rail" aria-label="' + u.esc(t("shell.nav.label")) + '"><div class="rail__brand" role="img" aria-label="' + u.esc(t("shell.brand")) + '">' + O.brand.refSymbol("h") + "</div>" +
+    var rail = '<nav class="rail" aria-label="' + u.esc(t("shell.nav.label")) + '"><div class="rail__brand" role="img" aria-label="' + u.esc(t("shell.brand")) + '">' + O.brand.symbol() + "</div>" +
       NAV.map(function (id) {
         if (id === "spacer") { return '<span class="rail__spacer"></span>'; }
         var quiet = ["empty", "loading", "error"].indexOf(c.state) >= 0 && c.screen === id, badge = quiet ? 0 : (id === "runs" ? O.data.counters.runsActive : (id === "log" ? O.data.counters.logErrors : 0));

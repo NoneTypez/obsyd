@@ -11,8 +11,7 @@ The prototype is the interface reference for the future implementation (Tauri 2 
 | `strings.js` | the **only** place for texts; keys `module.element.state`, EN and RU in pairs |
 | `format.js` | numbers, money (integer cents), dates, plurals (`Intl`) |
 | `amount.js` | the smart amount: parse one text (exact, percent, range, `all`), plan per-wallet amounts; pure functions, unit-tested (`tools/p2/amount.test.mjs`) |
-| `brand-ref.js`, `brand-wild.js` | the chosen marks (Hex, Metal) and the wild-style alternatives, built on `brand.js` |
-| `brand.js` | the OBSYD symbol and wordmark geometry (inline SVG builder; `node tools/p2/brand.mjs` writes `assets/brand/*.svg`, see `docs/BRAND.md`) |
+| `brand.js` | the OBSYD marks, Hex and Metal (inline SVG builder; `node tools/p2/brand.mjs` writes `assets/brand/*.svg`, see `docs/BRAND.md`) |
 | `txdata.js` | deterministic demo helpers for transfers: wallet tokens and balances, which exchange holds an address for which wallet, exchange account balances |
 | `data.js` | fictional deterministic data |
 | `icons.js` | one icon set, stroke `--icon-stroke` |

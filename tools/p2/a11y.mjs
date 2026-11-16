@@ -289,7 +289,7 @@ await open2({ screen: "dashboard", state: "normal" });
 assert.equal(await page.getAttribute(".rail__brand", "aria-label"), "OBSYD", "the rail mark is named OBSYD");
 assert.equal(await page.evaluate(() => !!document.querySelector(".rail__brand button, .rail__brand a, .rail__brand [tabindex]")), false, "the rail mark is not a control");
 assert.ok(await page.evaluate(() => document.querySelector(".rail__brand svg").getBoundingClientRect().width >= 28), "the rail mark is at least 28 px wide");
-assert.ok(await page.evaluate(() => { const l = document.querySelector('link[rel="icon"]'); return !!l && /obsyd-ref-symbol-h\.svg$/.test(l.getAttribute("href")); }), "the favicon is the Hex symbol");
+assert.ok(await page.evaluate(() => { const l = document.querySelector('link[rel="icon"]'); return !!l && /obsyd-symbol\.svg$/.test(l.getAttribute("href")); }), "the favicon is the Hex symbol");
 await open2({ screen: "unlock", state: "normal" });
 assert.equal(await page.locator(".auth__brand svg").count(), 2, "the sign-in card shows the symbol and the wordmark");
 assert.equal(await page.getAttribute(".auth__brand", "aria-label"), "OBSYD", "the sign-in lockup is named OBSYD");
