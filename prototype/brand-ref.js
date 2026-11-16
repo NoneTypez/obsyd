@@ -67,7 +67,7 @@
     var wD = thin ? 76 : 68, rD = (yb - yt) / 2;
     put("M0 " + yt + "H" + f2(wD - rD) + "A" + f2(rD) + " " + f2(rD) + " 0 0 1 " + f2(wD - rD) + " " + yb + "H0", wD);
     var total = f2(x), paint = mono ? ink : "url(#" + id + "g)";
-    var defs = mono ? "" : '<linearGradient id="' + id + 'g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="' + H + '"><stop offset="0" style="stop-color:var(--brand-steel-mid)"/><stop offset="1" style="stop-color:var(--brand-steel-deep)" stop-opacity="0.7"/></linearGradient>';
+    var defs = mono ? "" : '<linearGradient id="' + id + 'g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="' + H + '"><stop offset="0" style="stop-color:var(--brand-steel-light)"/><stop offset="1" style="stop-color:var(--brand-steel-mid)"/></linearGradient>';
     var edge = mono ? "" : '<g stroke="white" stroke-opacity="0.35" stroke-width="' + f2(s * 0.18) + '" stroke-linecap="butt" stroke-linejoin="round" fill="none" transform="translate(0 ' + f2(-s * 0.3) + ')">' + paths.join("") + "</g>";
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 ' + f2(total + 8) + " " + (H + 22) + '"' + (o.width ? ' width="' + o.width + '" height="' + f2(o.width * (H + 22) / (total + 8)) + '"' : "") + (o.title ? ' role="img" aria-label="' + o.title + '"' : ' aria-hidden="true"') + ' fill="none">' + (o.title ? "<title>" + o.title + "</title>" : "") + "<defs>" + defs + '</defs><g stroke="' + paint + '" stroke-width="' + s + '" stroke-linecap="butt" stroke-linejoin="round" fill="none">' + paths.join("") + "</g>" + edge + "</svg>";
   }

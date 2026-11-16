@@ -363,6 +363,14 @@
       "description": "One mono field for an exact amount, a percent, a range or all, with a live status line under it.",
       "html": "<div class=\"ds-amt\"><label class=\"ds-label\" for=\"ds-amt\">Amount</label><input class=\"ds-input\" id=\"ds-amt\" value=\"0.002 - 0.15\" autocomplete=\"off\" spellcheck=\"false\"><ul class=\"ds-lines\" role=\"status\"><li><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12l5 5 9-10\"/></svg><span>A random amount from 0.002 to 0.15 ETH for each wallet</span></li><li class=\"ds-warn\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 4l9 16H3z\"/><path d=\"M12 10v4M12 17v.01\"/></svg><span>1 wallet has not enough ETH and is skipped</span></li></ul></div>",
       "css": ".ds-amt { width: 320px; font-family: var(--font-ui); color: var(--text-primary); } .ds-label { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 600; color: var(--text-secondary); } .ds-input { width: 100%; height: 44px; padding: 0 16px; box-sizing: border-box; border: 1px solid var(--control-border); border-radius: 10px; background: var(--surface-sunken); color: var(--text-primary); font-family: var(--font-mono); font-size: 14px; } .ds-input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); } .ds-lines { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 12px; color: var(--text-secondary); } .ds-lines li { display: flex; gap: 8px; align-items: flex-start; } .ds-warn { color: var(--caution); }"
+    },
+    {
+      "name": "Brand Lockup",
+      "kind": "custom",
+      "refersTo": "rail-item",
+      "description": "The Hex symbol with the Metal wordmark, horizontal; the symbol alone sits in the side rail.",
+      "html": "<span class=\"ds-lockup\"><svg viewBox=\"140 50 760 780\" width=\"28\" height=\"29\" aria-hidden=\"true\"><path d=\"M188 303L545 92L838 263L838 335L628 205L300 412L300 444L478 548L400 594L188 470Z\" fill=\"currentColor\"/><path d=\"M520 342L618 286L838 420L838 548L495 778L195 595L196 540L250 572L400 660L700 490L700 445Z\" fill=\"currentColor\" opacity=\"0.7\"/></svg><span class=\"ds-word\">OBSYD</span></span>",
+      "css": ".ds-lockup { display: inline-flex; align-items: center; gap: 12px; color: var(--text-primary); } .ds-word { font-family: var(--font-ui); font-weight: 700; font-size: 15px; letter-spacing: 0.14em; }"
     }
   ],
   "narrative": {
@@ -444,6 +452,7 @@
       "**Do** ease overlays in with transform and opacity only (160-240ms, ease-out) and honour `prefers-reduced-motion`.",
       "**Do** make irreversible actions a typed gate that restates the scope in a summary box.",
       "**Do** gate any export that can carry private keys behind the master password and a typed word, warn that the file is plain text, and never show a key in the preview.",
+      "**Do** use the brand marks only as the files and the inline builder in `brand.js` provide them (steel on dark, mono ink on light); keep the clear space and the minimum sizes.",
       "**Do** put the same actions in the row menu, the \"...\" button and the selection bar, and keep the selection in the URL so a menu or a dialog knows what is selected.",
       "**Do** keep icons to one 1.5 stroke, line style."
     ],

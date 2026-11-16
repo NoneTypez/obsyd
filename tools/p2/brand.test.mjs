@@ -20,7 +20,7 @@ for (const [name, svg] of Object.entries(files)) {
   assert.ok(/aria-label="OBSYD"/.test(svg), name + " has an accessible name");
 }
 ok("files: vector only, transparent, named");
-assert.ok(/stroke="#d8dde5"/.test(files["obsyd-symbol-a-mono-on-dark.svg"]) && /stroke="#1b1e24"/.test(files["obsyd-symbol-a-mono-on-light.svg"]), "the ink files carry the brand ink for a dark and for a light ground");
+assert.ok(/stroke="#dfe3e8"/.test(files["obsyd-symbol-a-mono-on-dark.svg"]) && /stroke="#1c1f24"/.test(files["obsyd-symbol-a-mono-on-light.svg"]), "the ink files carry the brand ink for a dark and for a light ground");
 for (const v of B.symbolIds) { assert.ok(/currentColor/.test(files["obsyd-symbol-" + v + "-mono.svg"]) && !/stop-color|linearGradient/i.test(files["obsyd-symbol-" + v + "-mono.svg"]), "symbol " + v + " mono is painted with currentColor only"); }
 for (const v of B.wordmarkIds) { assert.ok(/currentColor/.test(files["obsyd-wordmark-" + v + "-mono.svg"]) && !/stop-color|linearGradient/i.test(files["obsyd-wordmark-" + v + "-mono.svg"]), "wordmark " + v + " mono is painted with currentColor only"); }
 ok("mono versions use currentColor");

@@ -25,3 +25,6 @@
 .brandrail__cap { font-size: var(--text-xs); margin-top: var(--space-2); }
 .brand__tile, .brand__ground { min-width: 0; }
 .brand__ground svg { max-width: 100%; height: auto; }
+.st__brand { margin-bottom: var(--space-4); gap: var(--space-4); }
+.st__brand svg:first-child { width: var(--brand-about-symbol); height: auto; }
+.st__brand svg:last-child { width: var(--brand-about-word); height: auto; }

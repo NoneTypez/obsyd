@@ -1,6 +1,6 @@
 # OBSYD brand marks
 
-Status: **variants to choose from.** The concept sheet the author referred to was not available at first, so three calm symbols and two wordmarks were drawn from the written description, then a wild-style direction on request, then a direction drawn from the author's two reference screenshots. The author picks one of each; round 2 refines the pair and integrates it (side rail, sign-in card, favicon, About screen, `DESIGN.md`).
+Status: **chosen: Hex (symbol) with Metal Thin / Metal Bold (wordmark), in the app since 2026-11-16.** The calm and wild directions are kept as explored alternatives. History of the work: **variants to choose from.** The concept sheet the author referred to was not available at first, so three calm symbols and two wordmarks were drawn from the written description, then a wild-style direction on request, then a direction drawn from the author's two reference screenshots. The author picks one of each; round 2 refines the pair and integrates it (side rail, sign-in card, favicon, About screen, `DESIGN.md`).
 
 ## Source of truth
 - Geometry lives in one place: `prototype/brand.js`. It builds inline SVG for the prototype and the preview screen (`?screen=brand`).
@@ -39,3 +39,16 @@ The repository has no application code yet, so the components are specified here
 - `ObsydWordmark`: props `width` (number, px), `className`, `variant` (`"default" | "mono"`).
 - `ObsydBrand`: props `layout` (`"horizontal" | "vertical"`), `symbolSize`, `wordmarkWidth`, `className`, `variant`; renders the symbol and the wordmark with separately controlled sizes.
 They wrap the same SVG markup (inline, so `currentColor` and the brand tokens apply) and keep `aria-hidden` unless a label is given.
+
+## Where the marks are used in the app
+- **Side rail:** the Hex symbol, 32 px (`--brand-rail-size`), `role="img"` with the name OBSYD; not a button.
+- **Sign-in and vault screens:** the card head shows the lockup, Hex 28 px with Metal Bold 112 px; the step label stays on the right.
+- **Settings > About:** the lockup, Hex 48 px with Metal Thin 190 px, above the version row.
+- **Favicon:** `assets/brand/obsyd-ref-symbol-h.svg`.
+
+## Rules
+- **Colour:** the brand tokens reference the app palette (`--brand-steel-light` = text, `--brand-steel-mid` = secondary text, `--brand-steel-deep` = the blue ink as the deep shade). On a dark ground use the steel version; on a light ground use the mono ink version (`-mono-on-light`); on a photo or a single-colour surface use `-mono` with `currentColor`.
+- **Size:** the symbol is never smaller than 16 px; Metal Thin is used from 150 px wide, Metal Bold below that and never below 80 px wide.
+- **Clear space:** a quarter of the symbol height on every side.
+- **Never:** recolour outside the tokens, stretch or rotate, add a frame, a container, a glow or a shadow, put the symbol on a busy background, or set the wordmark in a font.
+- **Lockup:** the symbol on the left, the wordmark on its right, vertically centred; a vertical lockup puts the symbol over the wordmark with a gap of half the symbol height.

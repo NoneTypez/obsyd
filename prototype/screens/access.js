@@ -7,7 +7,7 @@
     return {
       layout: "auth",
       title: titleKey,
-      html: '<main class="auth"><section class="auth__card"><header class="auth__head"><span class="auth__brand">' + t("access.brand") + "</span>" +
+      html: '<main class="auth"><section class="auth__card"><header class="auth__head"><span class="auth__brand lockup" role="img" aria-label="' + u.esc(t("access.brand")) + '">' + O.brand.refSymbol("h") + O.brand.refWordmark("bold") + "</span>" +
         (step ? '<span class="auth__step">' + u.esc(t("access.step", step)) + "</span>" : "") + "</header>" + inner + "</section></main>"
     };
   }

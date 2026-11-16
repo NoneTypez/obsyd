@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 const tokens = fs.readFileSync(path.resolve(import.meta.dirname, "../../prototype/tokens.css"), "utf8");
-export const token = (name) => { const m = new RegExp("(^|[\\s;{])" + name.replace(/[-]/g, "\\-") + ":\\s*([^;]+);").exec(tokens); if (!m) throw new Error("token not found: " + name); return m[2].trim(); };
+export const token = (name) => { const m = new RegExp("(^|[\\s;{])" + name.replace(/[-]/g, "\\-") + ":\\s*([^;]+);").exec(tokens); if (!m) throw new Error("token not found: " + name); const v = m[2].trim(), c = /^var\((--[\w-]+)\)$/.exec(v); return c ? token(c[1]) : v; };
 const PAINT = ["fill", "stroke", "stop-color"];
 export const resolve = (svg) => svg
   /* a style that only paints becomes attributes; anything else stays a style */
