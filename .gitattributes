@@ -1,0 +1,16 @@
+# Line endings are LF everywhere, also in a Windows checkout (CI runs on Windows too).
+# Biome, the checks in tools/checks and the verbatim copies of the reference
+# (strings.json, tokens.css, fonts.css, states.json) compare bytes and expect LF.
+* text=auto eol=lf
+
+# Binary files are never converted.
+*.png binary
+*.ico binary
+*.icns binary
+*.woff2 binary
+*.woff binary
+*.ttf binary
+*.otf binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
