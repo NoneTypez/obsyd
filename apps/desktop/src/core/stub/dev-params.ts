@@ -1,0 +1,37 @@
+import states from "./states.json";
+
+export type Lang = "en" | "ru";
+
+/** What the stub core is told through the URL: which reference screen and state to show. */
+export interface ScreenSelection {
+  screen: string | undefined;
+  state: string | undefined;
+  overlay: string | undefined;
+  lang: Lang;
+  /** The other reference parameters (tab, target, net, freeze and so on). */
+  extra: Record<string, string>;
+}
+
+const KNOWN = new Set(["screen", "state", "overlay", "lang"]);
+
+export function parseDevParams(search: string): ScreenSelection {
+  const query = new URLSearchParams(search);
+  const extra: Record<string, string> = {};
+  for (const [key, value] of query) {
+    if (!KNOWN.has(key)) extra[key] = value;
+  }
+  return {
+    screen: query.get("screen") ?? undefined,
+    state: query.get("state") ?? undefined,
+    overlay: query.get("overlay") ?? undefined,
+    lang: query.get("lang") === "ru" ? "ru" : "en",
+    extra,
+  };
+}
+
+/** True when the screen and state exist in the reference state list (states.json). */
+export function isKnownState(selection: ScreenSelection): boolean {
+  return states.some(
+    (entry) => entry.screen === selection.screen && entry.state === selection.state,
+  );
+}
