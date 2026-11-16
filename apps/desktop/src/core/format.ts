@@ -1,0 +1,101 @@
+// The one place that formats numbers, money, token amounts, dates and durations (Intl, language-aware).
+// Money and token amounts are integers (bigint or a digit string), never float.
+import { type Lang, localeOf } from "./i18n/lang";
+
+type Numeric = number | bigint;
+type TimeOptions = { timeZone?: string };
+
+// Intl.NumberFormat reads a decimal string exactly, so no value passes through Number.
+const exact = (text: string) => text as `${number}`;
+
+export function formatNumber(
+  lang: Lang,
+  value: Numeric,
+  options?: Intl.NumberFormatOptions,
+): string {
+  return new Intl.NumberFormat(localeOf(lang), options).format(value);
+}
+
+/** A fraction as a rounded percent: 0.125 is 13%. */
+export function formatPercent(lang: Lang, fraction: number): string {
+  return new Intl.NumberFormat(localeOf(lang), {
+    style: "percent",
+    maximumFractionDigits: 0,
+  }).format(fraction);
+}
+
+/** Splits a whole raw amount into sign, integer part and fraction digits at `decimals`. */
+function decimalString(raw: bigint, decimals: number): string {
+  const sign = raw < 0n ? "-" : "";
+  const digits = (raw < 0n ? -raw : raw).toString().padStart(decimals + 1, "0");
+  if (decimals === 0) return sign + digits;
+  return `${sign}${digits.slice(0, -decimals)}.${digits.slice(-decimals)}`;
+}
+
+/** Integer cents as dollars, without fractions unless asked. */
+export function formatUsd(lang: Lang, cents: bigint, options?: Intl.NumberFormatOptions): string {
+  return new Intl.NumberFormat(localeOf(lang), {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 0,
+    ...options,
+  }).format(exact(decimalString(cents, 2)));
+}
+
+const MAX_FRACTION_DIGITS = 100; // the limit of Intl.NumberFormat
+
+/** A raw token amount (a whole number of the smallest units) shown in whole tokens, without losing digits. */
+export function formatTokenAmount(
+  lang: Lang,
+  raw: bigint | string,
+  decimals: number,
+  options?: { maxFractionDigits?: number },
+): string {
+  if (typeof raw === "string" && !/^-?\d+$/.test(raw)) {
+    throw new Error(`a raw token amount must be a whole number, got "${raw}"`);
+  }
+  if (!Number.isInteger(decimals) || decimals < 0 || decimals > MAX_FRACTION_DIGITS) {
+    throw new Error(
+      `token decimals must be an integer from 0 to ${MAX_FRACTION_DIGITS}, got ${decimals}`,
+    );
+  }
+  return new Intl.NumberFormat(localeOf(lang), {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: Math.min(options?.maxFractionDigits ?? decimals, MAX_FRACTION_DIGITS),
+  }).format(exact(decimalString(BigInt(raw), decimals)));
+}
+
+function zone(options?: TimeOptions): Pick<Intl.DateTimeFormatOptions, "timeZone"> {
+  return options?.timeZone === undefined ? {} : { timeZone: options.timeZone };
+}
+
+export function formatDate(lang: Lang, value: Date | string, options?: TimeOptions): string {
+  return new Intl.DateTimeFormat(localeOf(lang), {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    ...zone(options),
+  }).format(new Date(value));
+}
+
+/** A 24-hour time of day, in the system time zone unless one is given. */
+export function formatTime(lang: Lang, value: Date | string, options?: TimeOptions): string {
+  return new Intl.DateTimeFormat(localeOf(lang), {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    ...zone(options),
+  }).format(new Date(value));
+}
+
+/** Minutes as "1h 24m" or "45m", worded by the string catalog. */
+export function formatDuration(
+  t: (key: string, vars?: Record<string, string | number>) => string,
+  minutes: number,
+): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return hours > 0
+    ? t("common.duration.hm", { h: hours, m: rest })
+    : t("common.duration.m", { m: rest });
+}
