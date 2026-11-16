@@ -24,7 +24,7 @@ The project is in stage **P2, the interface reference**: a clickable HTML protot
 | 9 Settings | accepted |
 | Critique, audit, polish | done |
 | `DESIGN.md` | done |
-| Freeze | open, waits for the owner's approval |
+| Freeze | done (2026-11-16, commit `020cc56`) |
 
 The current state of the work is in [Issues](../../issues) and [Pull requests](../../pulls).
 
