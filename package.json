@@ -10,16 +10,19 @@
   "scripts": {
     "dev": "pnpm --filter @obsyd/desktop dev",
     "build": "pnpm --filter @obsyd/desktop build",
-    "test": "vitest run",
+    "test": "vitest run && pnpm test:rust",
+    "test:rust": "cargo test --workspace",
     "typecheck": "tsc -b",
     "lint": "biome check .",
-    "check": "pnpm lint && pnpm typecheck && pnpm check:tokens && pnpm check:size && pnpm check:secrets && pnpm check:deps && pnpm test",
+    "check": "pnpm lint && pnpm typecheck && pnpm check:tokens && pnpm check:size && pnpm check:secrets && pnpm check:deps && pnpm check:rust && pnpm test",
     "check:tokens": "node tools/checks/tokens-cli.ts",
     "check:size": "node tools/checks/size-cli.ts",
     "check:secrets": "node tools/checks/secrets-cli.ts",
     "check:deps": "depcruise apps packages --config .dependency-cruiser.cjs",
+    "check:rust": "cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings",
     "screenshot": "node tools/screenshot/cli.ts",
-    "screenshot:compare": "node tools/screenshot/compare-cli.ts"
+    "screenshot:compare": "node tools/screenshot/compare-cli.ts",
+    "tauri": "pnpm --filter @obsyd/desktop tauri"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.7",
