@@ -123,3 +123,20 @@ describe("package boundaries", () => {
     expect(found).toEqual([]);
   });
 });
+
+describe("the Tauri boundary", () => {
+  const tauri = `import { invoke } from "@tauri-apps/api/core";\nexport const x = invoke;\n`;
+
+  it.each(["app/a.ts", "ui/a.ts", "core/a.ts", "modules/wallets/a.ts"])(
+    "forbids %s calling Tauri directly",
+    async (file) => {
+      const found = await violations({ [`${UI}/${file}`]: tauri });
+      expect(found).toContain("tauri-only-through-the-bridge");
+    },
+  );
+
+  it.each(["core/bridge/a.ts", "core/bindings.ts"])("allows %s to import Tauri", async (file) => {
+    const found = await violations({ [`${UI}/${file}`]: tauri });
+    expect(found).toEqual([]);
+  });
+});

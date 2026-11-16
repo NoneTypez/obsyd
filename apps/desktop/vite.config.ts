@@ -3,6 +3,9 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   plugins: [react()],
+  // Tauri loads the dev server by a fixed address and needs to see its errors.
+  clearScreen: false,
+  server: { port: 5173, strictPort: true },
   test: {
     name: "desktop",
     environment: "jsdom",

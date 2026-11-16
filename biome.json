@@ -17,6 +17,9 @@
       "!apps/desktop/src/core/i18n/strings.json",
       "!apps/desktop/src/core/stub/states.json",
       "!**/dist-stub",
+      "!target",
+      "!apps/desktop/src-tauri/gen",
+      "!apps/desktop/src/core/bindings.ts",
       "!screenshots"
     ]
   },
