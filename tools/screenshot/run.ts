@@ -9,7 +9,7 @@ import type { StateEntry } from "./select.ts";
 import { serveDirectory } from "./serve.ts";
 
 export const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const STUB_BUILD = join(REPO_ROOT, "apps", "desktop", "dist-stub");
+export const STUB_BUILD = join(REPO_ROOT, "apps", "desktop", "dist-stub");
 
 /** Builds the app in the stub mode: the stub core, no Rust. */
 export function buildStub(): void {

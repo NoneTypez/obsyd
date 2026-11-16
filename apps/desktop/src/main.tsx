@@ -1,10 +1,12 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./app/App";
+import { createAppRouter, initialRoute } from "./app/router";
 import { I18nProvider } from "./core/i18n/I18nProvider";
 import { type CoreServices, ServicesProvider } from "./core/services";
 import "./ui/fonts.css";
 import "./ui/tokens.css";
+import "./ui/base.css";
 
 // The stub core replaces the Rust core in the browser. In a normal production build this branch is
 // removed together with the stub code.
@@ -22,12 +24,14 @@ if (!container) {
 }
 
 const services = await createServices();
+// The stub core opens the section that the URL asks for (the screenshot tool uses it).
+if (services.dev && !window.location.hash) window.location.hash = initialRoute(services.dev);
 
 createRoot(container).render(
   <StrictMode>
     <ServicesProvider services={services}>
       <I18nProvider initial={services.dev?.lang}>
-        <App />
+        <App router={createAppRouter("hash")} />
       </I18nProvider>
     </ServicesProvider>
   </StrictMode>,

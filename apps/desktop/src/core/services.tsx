@@ -7,6 +7,16 @@ import type { ScreenSelection } from "./stub/dev-params";
  */
 export interface CoreServices {
   dev: ScreenSelection;
+  shell: ShellStatus;
+}
+
+export type Connection = "ok" | "partial" | "off";
+
+/** What the application shell shows: the rail counters and the connection indicator. */
+export interface ShellStatus {
+  runsActive: number;
+  logErrors: number;
+  connection: Connection;
 }
 
 const ServicesContext = createContext<Partial<CoreServices>>({});

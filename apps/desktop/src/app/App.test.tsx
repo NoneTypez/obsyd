@@ -1,42 +1,46 @@
 import { render, screen } from "@testing-library/react";
-import type { ReactElement } from "react";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { I18nProvider } from "../core/i18n/I18nProvider";
-import { ServicesProvider } from "../core/services";
+import { type CoreServices, ServicesProvider } from "../core/services";
 import { App } from "./App";
+import { createAppRouter } from "./router";
 
-const withLanguage = (ui: ReactElement, initial: "en" | "ru" = "en") => (
-  <I18nProvider initial={initial}>{ui}</I18nProvider>
-);
+beforeEach(() => {
+  document.documentElement.style.setProperty("--dur-delay", "280ms");
+  document.documentElement.style.setProperty("--space-3", "12px");
+});
 
-describe("App placeholder", () => {
-  it("shows the product name from the string catalog as the page heading", () => {
-    render(withLanguage(<App />));
-    expect(screen.getByRole("heading", { level: 1, name: "OBSYD" })).toBeInTheDocument();
-  });
+afterEach(() => {
+  document.documentElement.style.removeProperty("--dur-delay");
+  document.documentElement.style.removeProperty("--space-3");
+});
 
-  it("shows nothing but the product name", () => {
-    const { container } = render(withLanguage(<App />, "ru"));
-    expect(container).toHaveTextContent(/^OBSYD$/);
+const mount = (services: Partial<CoreServices> = {}) =>
+  render(
+    <ServicesProvider services={services}>
+      <I18nProvider>
+        <App router={createAppRouter("memory", "/dashboard")} />
+      </I18nProvider>
+    </ServicesProvider>,
+  );
+
+describe("App", () => {
+  it("shows the shell with the dashboard stub", () => {
+    mount();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Dashboard");
   });
 
   it("announces readiness when the stub core is there", () => {
     window.__ready = undefined;
-    render(
-      <ServicesProvider
-        services={{
-          dev: { screen: "welcome", state: "normal", overlay: undefined, lang: "ru", extra: {} },
-        }}
-      >
-        {withLanguage(<App />, "ru")}
-      </ServicesProvider>,
-    );
+    mount({
+      dev: { screen: "welcome", state: "normal", overlay: undefined, lang: "ru", extra: {} },
+    });
     expect(window.__ready).toBe(true);
   });
 
   it("does not announce readiness without the stub core", () => {
     window.__ready = undefined;
-    render(withLanguage(<App />));
+    mount();
     expect(window.__ready).toBeUndefined();
   });
 });
