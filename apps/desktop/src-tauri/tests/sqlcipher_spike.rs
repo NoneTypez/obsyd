@@ -7,6 +7,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use rusqlite::{Connection, ErrorCode};
@@ -19,16 +20,21 @@ const PLAIN_HEADER: &[u8] = b"SQLite format 3\0";
 const PYTHON_READER: &str = "import sqlite3, sys; \
     print(sqlite3.connect(sys.argv[1]).execute(sys.argv[2]).fetchall())";
 
+static NEXT_FOLDER: AtomicUsize = AtomicUsize::new(0);
+
 /// A scratch folder that disappears with the test.
 struct Scratch(PathBuf);
 
 impl Scratch {
     fn new() -> Self {
+        // Tests run in parallel and a clock can be coarse (microseconds on macOS): a counter keeps names apart.
         let nanos = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .expect("the clock is after 1970")
             .as_nanos();
-        let dir = std::env::temp_dir().join(format!("obsyd-spike-{}-{nanos}", std::process::id()));
+        let number = NEXT_FOLDER.fetch_add(1, Ordering::Relaxed);
+        let name = format!("obsyd-spike-{}-{nanos}-{number}", std::process::id());
+        let dir = std::env::temp_dir().join(name);
         fs::create_dir_all(&dir).expect("creates the scratch folder");
         Self(dir)
     }
