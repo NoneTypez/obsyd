@@ -6,11 +6,27 @@
 
 import { invoke as __TAURI_INVOKE } from "@tauri-apps/api/core";
 import type { InvokeOptions } from "@tauri-apps/api/core";
+import * as __TAURI_EVENT from "@tauri-apps/api/event";
 
 /** Commands */
 export const commands = {
 	/**  The test command of T00b: proves that a typed call reaches the core and returns. */
 	coreInfo: (options?: InvokeOptions) => __TAURI_INVOKE<CoreInfo>("core_info", undefined, options),
+	vaultStatus: (options?: InvokeOptions) => __TAURI_INVOKE<VaultStatus>("vault_status", undefined, options),
+	createVault: (password: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("create_vault", { password }, options),
+	unlock: (password: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("unlock", { password }, options),
+	lock: (options?: InvokeOptions) => __TAURI_INVOKE<null>("lock", undefined, options),
+	/**  The interface calls it on user input: restarts the idle timer. */
+	touchActivity: (options?: InvokeOptions) => __TAURI_INVOKE<null>("touch_activity", undefined, options),
+	setAutoLockMinutes: (minutes: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_auto_lock_minutes", { minutes }, options),
+	/**  Shows a secret after the password is entered again. The only command that returns a secret. */
+	revealSecret: (id: number, password: string, options?: InvokeOptions) => __TAURI_INVOKE<RevealedSecret>("reveal_secret", { id, password }, options),
+};
+
+/** Events */
+export const events = {
+	revealExpired: makeEvent<RevealExpired, RevealExpired>("reveal-expired"),
+	vaultStateChanged: makeEvent<VaultStateChanged, VaultStateChanged>("vault-state-changed"),
 };
 
 /* Types */
@@ -19,3 +35,72 @@ export type CoreInfo = {
 	name: string,
 	version: string,
 };
+
+/**  A revealed secret must be hidden now (its time ran out, or the vault locked). Carries the id only. */
+export type RevealExpired = {
+	id: number,
+};
+
+/**  The one place where a secret leaves the core: shown for `hide_after_ms`, then the interface drops it. */
+export type RevealedSecret = {
+	value: string,
+	hideAfterMs: number,
+};
+
+export type VaultError = 
+/**  The vault has not been created yet. */
+"NotInitialized" | "AlreadyInitialized" | 
+/**  The vault is locked: unlock it first. */
+"Locked" | "AlreadyUnlocked" | 
+/**  The password does not open the vault. A damaged key envelope looks the same (AEAD cannot tell them apart). */
+"WrongPassword" | "PasswordTooShort" | "PasswordNeedsLettersAndDigits" | 
+/**  The auto-lock time is outside 5 minutes .. 2 hours. */
+"AutoLockOutOfRange" | "UnknownSecret" | 
+/**  A stored record or envelope is malformed or fails its authentication tag. */
+"Corrupt" | 
+/**  The key envelope asks for weaker key derivation than the minimum. */
+"WeakKeyDerivation" | 
+/**  The secret is not valid text and cannot be shown. */
+"NotDisplayable" | 
+/**  The storage behind the vault failed. */
+"Storage" | 
+/**  The system random generator or the key derivation failed. */
+"Crypto";
+
+export type VaultState = "Uninitialized" | "Locked" | "Unlocked";
+
+export type VaultStateChanged = {
+	state: VaultState,
+};
+
+/**  What the interface may know about the vault. */
+export type VaultStatus = {
+	state: VaultState,
+	autoLockMinutes: number,
+};
+
+/* Tauri Specta runtime */
+type EventEmit<T> = [T] extends [null] ? () => Promise<void> : (payload: T) => Promise<void>;
+
+type EventEmitTo<T> = [T] extends [null] ? (target: __TAURI_EVENT.EventTarget | string) => Promise<void> : (target: __TAURI_EVENT.EventTarget | string, payload: T) => Promise<void>;
+
+function makeEvent<TListen, TEmit = TListen>(name: string, serialize?: (payload: TEmit) => unknown, deserialize?: (payload: any) => TListen) {
+    const mapEvent = (cb: __TAURI_EVENT.EventCallback<TListen>) => (event: __TAURI_EVENT.Event<any>) => cb({ ...event, payload: deserialize ? deserialize(event.payload) : event.payload });
+    const mapPayload = (payload: TEmit) => serialize ? serialize(payload) : payload;
+
+    const base = {
+        listen: (cb: __TAURI_EVENT.EventCallback<TListen>) => __TAURI_EVENT.listen(name, mapEvent(cb)),
+        once: (cb: __TAURI_EVENT.EventCallback<TListen>) => __TAURI_EVENT.once(name, mapEvent(cb)),
+        emit: ((payload: TEmit) => __TAURI_EVENT.emit(name, mapPayload(payload)) as unknown) as EventEmit<TEmit>,
+        emitTo: ((to: __TAURI_EVENT.EventTarget | string, payload: TEmit) => __TAURI_EVENT.emitTo(to, name, mapPayload(payload)) as unknown) as EventEmitTo<TEmit>
+    };
+
+    const fn = (target: import("@tauri-apps/api/webview").Webview | import("@tauri-apps/api/window").Window) => ({
+        listen: (cb: __TAURI_EVENT.EventCallback<TListen>) => target.listen(name, mapEvent(cb)),
+        once: (cb: __TAURI_EVENT.EventCallback<TListen>) => target.once(name, mapEvent(cb)),
+        emit: ((payload: TEmit) => target.emit(name, mapPayload(payload)) as unknown) as EventEmit<TEmit>,
+        emitTo: ((to: __TAURI_EVENT.EventTarget | string, payload: TEmit) => target.emitTo(to, name, mapPayload(payload)) as unknown) as EventEmitTo<TEmit>
+    });
+
+    return Object.assign(fn, base);
+}

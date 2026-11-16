@@ -94,3 +94,145 @@ fn no_rust_file_is_longer_than_the_limit() {
         );
     }
 }
+
+// ---- K01: the vault is the only module that decrypts and the only one that touches the crypto crates ----
+
+/// What no module outside `vault` may mention: the crypto crates and the decrypting functions.
+const VAULT_ONLY: [&str; 6] = [
+    "argon2",
+    "chacha20poly1305",
+    "vault::cipher",
+    "vault::decrypt",
+    "cipher::decrypt",
+    "KeyEnvelope::unwrap",
+];
+
+fn code_lines(text: &str) -> Vec<&str> {
+    text.lines()
+        .filter(|line| !line.trim_start().starts_with("//"))
+        .collect()
+}
+
+/// The names from `VAULT_ONLY` that the text uses.
+fn vault_only_uses(text: &str) -> Vec<&'static str> {
+    let code = code_lines(text).join("\n");
+    VAULT_ONLY
+        .into_iter()
+        .filter(|name| code.contains(name))
+        .collect()
+}
+
+fn files_outside_the_vault() -> Vec<PathBuf> {
+    rust_files(&src())
+        .into_iter()
+        .filter(|file| !file.starts_with(src().join("vault")))
+        .collect()
+}
+
+#[test]
+fn the_check_for_decryption_outside_the_vault_catches_a_violation() {
+    assert_eq!(
+        vault_only_uses("use crate::vault::decrypt;"),
+        vec!["vault::decrypt"]
+    );
+    assert_eq!(
+        vault_only_uses("use argon2::Argon2;\nlet x = cipher::decrypt(k, a, s);"),
+        vec!["argon2", "cipher::decrypt"]
+    );
+    assert!(vault_only_uses("use crate::vault::{Vault, SecretKind};").is_empty());
+    assert!(vault_only_uses("// vault::decrypt is private").is_empty());
+}
+
+#[test]
+fn no_module_outside_the_vault_decrypts_or_uses_the_crypto_crates() {
+    for file in files_outside_the_vault() {
+        let text = fs::read_to_string(&file).expect("source file is readable");
+        let found = vault_only_uses(&text);
+        assert!(found.is_empty(), "{} uses {found:?}", file.display());
+    }
+}
+
+#[test]
+fn the_decrypting_functions_are_visible_inside_the_vault_only() {
+    let cipher = fs::read_to_string(src().join("vault/cipher.rs")).expect("cipher.rs is readable");
+    assert!(cipher.contains("pub(in crate::vault) fn decrypt("));
+    assert!(!cipher.contains("pub fn decrypt"));
+    let envelope =
+        fs::read_to_string(src().join("vault/envelope.rs")).expect("envelope.rs is readable");
+    assert!(envelope.contains("pub(super) fn unwrap("));
+    let facade = fs::read_to_string(src().join("vault/mod.rs")).expect("mod.rs is readable");
+    for leak in [
+        "pub mod cipher",
+        "pub use cipher",
+        "pub mod envelope",
+        "pub use envelope::{",
+    ] {
+        assert!(!facade.contains(leak), "the vault facade exposes `{leak}`");
+    }
+}
+
+#[test]
+fn the_vault_and_the_commands_never_print_or_log() {
+    let banned = [
+        "println!",
+        "eprintln!",
+        "print!",
+        "eprint!",
+        "dbg!",
+        "log::",
+        "tracing::",
+    ];
+    let mut files = rust_files(&src().join("vault"));
+    files.extend(rust_files(&src().join("commands")));
+    for file in files {
+        let text = fs::read_to_string(&file).expect("source file is readable");
+        let code = code_lines(&text).join("\n");
+        for name in banned {
+            assert!(!code.contains(name), "{} uses {name}", file.display());
+        }
+    }
+}
+
+#[test]
+fn secret_types_cannot_be_cloned_compared_serialized_or_displayed() {
+    let text = fs::read_to_string(src().join("vault/secret.rs")).expect("secret.rs is readable");
+    let lines: Vec<&str> = text.lines().collect();
+    for name in ["SecretBytes", "PasswordInput", "KeyBytes"] {
+        let at = lines
+            .iter()
+            .position(|line| line.starts_with(&format!("pub struct {name}")))
+            .unwrap_or_else(|| panic!("no struct {name}"));
+        let above = lines[..at]
+            .iter()
+            .rev()
+            .take_while(|l| l.starts_with("#[") || l.starts_with("///"));
+        for attribute in above.filter(|line| line.starts_with("#[")) {
+            for derived in [
+                "Clone",
+                "Copy",
+                "PartialEq",
+                "Eq",
+                "Serialize",
+                "Deserialize",
+                "Display",
+                "Type",
+            ] {
+                assert!(!attribute.contains(derived), "{name} derives {derived}");
+            }
+        }
+        for forbidden in ["Clone", "PartialEq", "Serialize", "Display"] {
+            assert!(
+                !text.contains(&format!("impl {forbidden} for {name}")),
+                "{name} implements {forbidden}"
+            );
+        }
+    }
+}
+
+#[test]
+fn the_secret_comparison_goes_through_the_constant_time_helper() {
+    let facade = fs::read_to_string(src().join("vault/mod.rs")).expect("mod.rs is readable");
+    assert!(facade.contains("ct_eq(&candidate.0, &data_key.0)"));
+    let secret = fs::read_to_string(src().join("vault/secret.rs")).expect("secret.rs is readable");
+    assert!(secret.contains("ConstantTimeEq"));
+}

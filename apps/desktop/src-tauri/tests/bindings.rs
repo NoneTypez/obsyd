@@ -37,11 +37,123 @@ fn the_test_command_is_in_the_bindings_with_a_typed_result() {
     assert!(generated.contains("CoreInfo"), "no CoreInfo type");
 }
 
+const BANNED: [&str; 5] = ["private", "seed", "mnemonic", "secret", "password"];
+
+/// The explicit exceptions (K01, ADR 0023 item 4 and 0024). `reveal_secret` is the only command that returns a
+/// secret; the master password goes in as a parameter of three commands (and in their call objects); the error
+/// names tell what went wrong.
+/// Everything else that carries a banned word is a failure.
+const ALLOWED: [&str; 10] = [
+    "revealSecret",
+    "reveal_secret",
+    "RevealedSecret",
+    "password: string",
+    "{ password }",
+    "{ id, password }",
+    "WrongPassword",
+    "UnknownSecret",
+    "PasswordTooShort",
+    "PasswordNeedsLettersAndDigits",
+];
+
+/// Comments are documentation, not data: only code is scanned.
+fn code_without_comments(text: &str) -> String {
+    let mut code = String::new();
+    let mut rest = text;
+    while let Some(start) = rest.find("/*") {
+        code.push_str(&rest[..start]);
+        let end = rest[start..]
+            .find("*/")
+            .map_or(rest.len(), |e| start + e + 2);
+        rest = &rest[end..];
+    }
+    code.push_str(rest);
+    code.lines()
+        .map(|line| line.split("//").next().unwrap_or(""))
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+fn generated_code(name: &str) -> String {
+    let scratch = Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
+    code_without_comments(&generate(&scratch))
+}
+
 #[test]
-fn the_bindings_do_not_name_a_secret() {
-    let scratch = Path::new(env!("CARGO_TARGET_TMPDIR")).join("bindings-secrets.ts");
-    let generated = generate(&scratch).to_lowercase();
-    for word in ["private", "seed", "mnemonic", "secret", "password"] {
-        assert!(!generated.contains(word), "bindings mention `{word}`");
+fn the_bindings_do_not_name_a_secret_beyond_the_explicit_exceptions() {
+    let mut code = generated_code("bindings-secrets.ts");
+    for allowed in ALLOWED {
+        code = code.replace(allowed, "");
+    }
+    let code = code.to_lowercase();
+    for word in BANNED {
+        assert!(
+            !code.contains(word),
+            "bindings mention `{word}` outside the exceptions"
+        );
+    }
+}
+
+#[test]
+fn the_exception_check_catches_a_banned_word_in_a_new_name() {
+    let mut code = String::from("export type Leak = { secretKey: string, mnemonic: string };");
+    for allowed in ALLOWED {
+        code = code.replace(allowed, "");
+    }
+    let code = code.to_lowercase();
+    assert!(code.contains("secret") && code.contains("mnemonic"));
+}
+
+#[test]
+fn reveal_secret_is_the_only_command_that_returns_a_secret() {
+    let code = generated_code("bindings-reveal.ts");
+    assert_eq!(
+        code.matches("RevealedSecret").count(),
+        2,
+        "type and one command result"
+    );
+    let returning: Vec<&str> = code
+        .lines()
+        .filter(|l| l.contains("RevealedSecret"))
+        .collect();
+    assert!(
+        returning.iter().any(|l| l.contains("revealSecret")),
+        "{returning:?}"
+    );
+    assert_eq!(code.matches("revealSecret").count(), 1);
+}
+
+#[test]
+fn the_password_is_a_parameter_of_exactly_three_commands() {
+    let code = generated_code("bindings-password.ts");
+    let with_password: Vec<&str> = code
+        .lines()
+        .filter(|l| l.contains("password: string"))
+        .collect();
+    assert_eq!(with_password.len(), 3, "{with_password:?}");
+    for command in ["createVault", "unlock", "revealSecret"] {
+        assert!(
+            with_password.iter().any(|l| l.contains(command)),
+            "{command} lacks it"
+        );
+    }
+}
+
+#[test]
+fn the_vault_commands_and_events_are_in_the_bindings() {
+    let code = generated_code("bindings-vault.ts");
+    for name in [
+        "vaultStatus",
+        "createVault",
+        "unlock",
+        "lock",
+        "touchActivity",
+        "setAutoLockMinutes",
+        "VaultStatus",
+        "VaultError",
+        "vaultStateChanged",
+        "revealExpired",
+    ] {
+        assert!(code.contains(name), "no {name}");
     }
 }
