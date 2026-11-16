@@ -7,3 +7,11 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.98"
 publish = false
+
+# The key derivation of the vault is memory- and CPU-heavy: without optimisation one unlock takes seconds
+# in `pnpm tauri dev` and `cargo test` (debug). The crypto crates are optimised, our code is not.
+[profile.dev.package.argon2]
+opt-level = 3
+
+[profile.dev.package.blake2]
+opt-level = 3
