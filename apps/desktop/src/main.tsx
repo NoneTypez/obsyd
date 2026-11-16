@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./app/App";
+import { I18nProvider } from "./core/i18n/I18nProvider";
 import { type CoreServices, ServicesProvider } from "./core/services";
 import "./ui/fonts.css";
 import "./ui/tokens.css";
@@ -20,10 +21,14 @@ if (!container) {
   throw new Error("The #root element is missing from index.html");
 }
 
+const services = await createServices();
+
 createRoot(container).render(
   <StrictMode>
-    <ServicesProvider services={await createServices()}>
-      <App />
+    <ServicesProvider services={services}>
+      <I18nProvider initial={services.dev?.lang}>
+        <App />
+      </I18nProvider>
     </ServicesProvider>
   </StrictMode>,
 );
