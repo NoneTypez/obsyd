@@ -1619,7 +1619,13 @@ window.STRINGS = {
     "brand.word.1": "Round terminals",
     "brand.word.2": "Cut corners",
     "brand.lockups": "Lockups: symbol and wordmark",
-    "brand.rail": "In the side rail"
+    "brand.rail": "In the side rail",
+    "brand.wild": "Wild style (street graffiti)",
+    "brand.wild.note": "Interlocking ribbons with arrows and spikes, a slant and an echo: abstract and loud. A second direction next to the calm one.",
+    "brand.wsym.a": "Swoosh",
+    "brand.wsym.b": "Shard",
+    "brand.wword.a": "Tag",
+    "brand.wword.b": "Shard"
   },
   ru: {
     "common.button.cancel": "Отмена",
@@ -3331,6 +3337,12 @@ window.STRINGS = {
     "brand.word.1": "Скруглённые концы",
     "brand.word.2": "Срезанные углы",
     "brand.lockups": "Связки: знак и вордмарк",
-    "brand.rail": "В боковой панели"
+    "brand.rail": "В боковой панели",
+    "brand.wild": "Wild style (уличные граффити)",
+    "brand.wild.note": "Переплетающиеся ленты со стрелами и шипами, наклон и эхо: абстрактно и дерзко. Второе направление рядом со спокойным.",
+    "brand.wsym.a": "Росчерк",
+    "brand.wsym.b": "Осколок",
+    "brand.wword.a": "Тег",
+    "brand.wword.b": "Осколок"
   }
 };

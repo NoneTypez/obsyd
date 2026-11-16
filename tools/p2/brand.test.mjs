@@ -4,17 +4,18 @@ import fs from "node:fs";
 import path from "node:path";
 import assert from "node:assert/strict";
 import { resolve } from "./brandlib.mjs";
-const B = createRequire(import.meta.url)("../../prototype/brand.js");
+const require = createRequire(import.meta.url), B = require("../../prototype/brand.js");
+require("../../prototype/brand-wild.js");
 const dir = path.resolve(import.meta.dirname, "../../prototype/assets/brand");
 const ok = (m) => console.log("ok  " + m);
 const files = Object.fromEntries(Object.entries(B.files()).map(([k, v]) => [k, resolve(v)]));
-assert.equal(Object.keys(files).length, 20, "3 symbols and 2 wordmarks, each with three mono files (currentColor, on dark, on light)");
+assert.equal(Object.keys(files).length, 36, "5 symbols and 4 wordmarks (3 calm + 2 wild symbols, 2 calm + 2 wild wordmarks), each with three mono files (currentColor, on dark, on light)");
 for (const [name, svg] of Object.entries(files)) {
   assert.equal(fs.readFileSync(path.join(dir, name), "utf8"), svg + "\n", name + " matches the builder (run node brand.mjs)");
   assert.ok(!/<image|data:|<text|<foreignObject|font-family/i.test(svg), name + " is pure vector: no raster, no base64, no text, no font");
   assert.ok(!/var\(/.test(svg), name + " is standalone: no token references left");
   assert.ok(!/<rect/.test(svg.replace(/<mask[\s\S]*?<\/mask>/g, "")), name + " has no background rectangle (a rect exists only inside a mask)");
-  assert.ok(/viewBox="0 0 \d+(\.\d+)? \d+"/.test(svg), name + " has a viewBox");
+  assert.ok(/viewBox="-?\d+(\.\d+)? -?\d+(\.\d+)? \d+(\.\d+)? \d+(\.\d+)?"/.test(svg), name + " has a viewBox");
   assert.ok(/aria-label="OBSYD"/.test(svg), name + " has an accessible name");
 }
 ok("files: vector only, transparent, named");
