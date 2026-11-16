@@ -30,13 +30,14 @@ The current state of the work is in [Issues](../../issues) and [Pull requests](.
 
 ## Development
 
-Requirements: Node 26.13.1 (see `.nvmrc`) and pnpm 12.18.0. Every dependency is pinned to an exact version.
+Requirements: Node 26.13.1 (see `.nvmrc`) and pnpm 12.18.0. Every dependency is pinned to an exact version. `pnpm screenshot` needs Google Chrome; `pnpm screenshot:compare` also needs `OBSYD_REFERENCE_DIR`, the folder with the reference screenshots (kept outside the repository because of their size).
 
 ```sh
 pnpm install
 pnpm dev      # the placeholder page at http://localhost:5173
 pnpm build    # production build of the interface
 pnpm test     # Vitest
+pnpm screenshot welcome --state normal --lang ru   # screenshots/current/welcome__normal__ru.png
 pnpm check    # Biome, tsc, token/size/secret checks, module boundaries, Vitest: run before every commit
 ```
 
