@@ -37,7 +37,7 @@ pnpm install
 pnpm dev      # the placeholder page at http://localhost:5173
 pnpm build    # production build of the interface
 pnpm test     # Vitest
-pnpm check    # Biome, tsc, Vitest: run before every commit
+pnpm check    # Biome, tsc, token/size/secret checks, module boundaries, Vitest: run before every commit
 ```
 
 ## How to view the prototype

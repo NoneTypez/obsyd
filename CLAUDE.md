@@ -8,13 +8,14 @@ OBSYD is a desktop application (macOS, Windows) for crypto wallet bookkeeping an
 ## Order of work
 1. Plan mode: write the plan and wait for the owner's confirmation.
 2. One task from the vault's stage plan (the plan folder, file 01) per session; ideas outside the plan go to its open-questions file (02).
-3. TDD: red, then green. UI text only from the design folder's `strings.json`, colors and sizes only from its `tokens.css`.
+3. TDD: red, then green. UI text only from the string catalog (`apps/desktop/src/core/i18n/strings.json`, a verbatim copy from the design folder), colors and sizes only from `apps/desktop/src/ui/tokens.css`. Do not reformat those two files or `fonts.css`: they are copies of the frozen reference and are excluded from Biome.
 4. Verification: `pnpm check` is green; screenshots at 1440×900 (EN and RU) are compared with the reference.
 5. At the end: session journal, diary, handoff; a new decision gets an ADR.
 
 ## Commands
 `pnpm install` · `pnpm dev` (the UI in a browser; the stub core arrives in T00d) · `pnpm check` (before every commit) · `pnpm test` · `pnpm build`.
-Coming with later tasks: `pnpm tauri dev` and `pnpm tauri build` (T00b), `pnpm screenshot <screen> --state <state> --lang en|ru` (T00d); T00b and T00c also extend `pnpm check` with dependency-cruiser, `check:size`, `check:tokens`, `check:secrets` and the Rust checks.
+`pnpm check` runs Biome (also the 50-line function limit), `tsc -b`, `check:tokens` (no literal colors or sizes outside `apps/desktop/src/ui/tokens.css`), `check:size` (file limits), `check:secrets`, `check:deps` (dependency-cruiser module boundaries) and Vitest; each `check:*` can be run on its own.
+Coming with later tasks: `pnpm tauri dev` and `pnpm tauri build` (T00b), `pnpm screenshot <screen> --state <state> --lang en|ru` (T00d); T00b also adds the Rust checks to `pnpm check`.
 Toolchain: Node 26.13.1 (`.nvmrc`), pnpm 12.18.0; every dependency version is pinned exactly (no `^`, no `~`).
 
 ## Hard rules
@@ -22,8 +23,8 @@ Toolchain: Node 26.13.1 (`.nvmrc`), pnpm 12.18.0; every dependency version is pi
 - **Unattended runs** only with a permission and limits (max $, actions, deadline).
 - **A shared exchange address** for several wallets is never substituted.
 - **The stack and the security model** do not change without a new ADR and the owner's consent.
-- **Module boundaries:** modules do not import each other; the UI does not import the sidecar. Enforced by dependency-cruiser (from T00c).
-- **Sizes:** a TS file ≤ 300 lines, a component ≤ 150, a function ≤ 50, a Rust file ≤ 400.
+- **Module boundaries:** modules do not import each other; the UI does not import the sidecar. Enforced by dependency-cruiser (`check:deps`, rules in `.dependency-cruiser.cjs`).
+- **Sizes:** a TS file ≤ 300 lines, a component (`.tsx`) file ≤ 150, a function ≤ 50, a Rust file ≤ 400 (`check:size` and Biome).
 - **Money** is integer raw values (BigInt), never float; numbers and dates go through `core/format.ts`.
 - **Git:** branch `feat/<ID>-short`, Conventional Commits in English, pull requests in English with "reference / now" screenshots. Everything on GitHub is English only. Nothing is merged to `main` without the owner's explicit go-ahead given in chat.
 
