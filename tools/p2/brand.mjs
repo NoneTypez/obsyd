@@ -5,6 +5,7 @@ import path from "node:path";
 import { resolve } from "./brandlib.mjs";
 const require = createRequire(import.meta.url), B = require("../../prototype/brand.js");
 require("../../prototype/brand-wild.js");
+require("../../prototype/brand-ref.js");
 const dir = path.resolve(import.meta.dirname, "../../prototype/assets/brand");
 fs.mkdirSync(dir, { recursive: true });
 const files = B.files();

@@ -1625,7 +1625,12 @@ window.STRINGS = {
     "brand.wsym.a": "Swoosh",
     "brand.wsym.b": "Shard",
     "brand.wword.a": "Tag",
-    "brand.wword.b": "Shard"
+    "brand.wword.b": "Shard",
+    "brand.ref": "From the reference screenshots",
+    "brand.ref.note": "Drawn from the author's two screenshots: a hexagonal S of two folded ribbons, and wide flat-ended letters (thin and bold).",
+    "brand.ref.sym": "Hex",
+    "brand.ref.word.thin": "Metal Thin",
+    "brand.ref.word.bold": "Metal Bold"
   },
   ru: {
     "common.button.cancel": "Отмена",
@@ -3343,6 +3348,11 @@ window.STRINGS = {
     "brand.wsym.a": "Росчерк",
     "brand.wsym.b": "Осколок",
     "brand.wword.a": "Тег",
-    "brand.wword.b": "Осколок"
+    "brand.wword.b": "Осколок",
+    "brand.ref": "По референс-скриншотам",
+    "brand.ref.note": "Нарисовано по двум скриншотам автора: шестигранная S из двух сложенных лент и широкие плоские буквы (тонкий и жирный варианты).",
+    "brand.ref.sym": "Гекс",
+    "brand.ref.word.thin": "Металл тонкий",
+    "brand.ref.word.bold": "Металл жирный"
   }
 };

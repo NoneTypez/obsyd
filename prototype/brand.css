@@ -23,3 +23,5 @@
 .brandrail__item { display: grid; place-items: center; width: 100%; height: var(--rail-item-height); color: var(--text-secondary); }
 .brandrail__item.is-current { color: var(--accent); background: var(--wash-bleed); }
 .brandrail__cap { font-size: var(--text-xs); margin-top: var(--space-2); }
+.brand__tile, .brand__ground { min-width: 0; }
+.brand__ground svg { max-width: 100%; height: auto; }

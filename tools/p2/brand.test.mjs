@@ -6,10 +6,11 @@ import assert from "node:assert/strict";
 import { resolve } from "./brandlib.mjs";
 const require = createRequire(import.meta.url), B = require("../../prototype/brand.js");
 require("../../prototype/brand-wild.js");
+require("../../prototype/brand-ref.js");
 const dir = path.resolve(import.meta.dirname, "../../prototype/assets/brand");
 const ok = (m) => console.log("ok  " + m);
 const files = Object.fromEntries(Object.entries(B.files()).map(([k, v]) => [k, resolve(v)]));
-assert.equal(Object.keys(files).length, 36, "5 symbols and 4 wordmarks (3 calm + 2 wild symbols, 2 calm + 2 wild wordmarks), each with three mono files (currentColor, on dark, on light)");
+assert.equal(Object.keys(files).length, 48, "6 symbols and 6 wordmarks (calm, wild and reference directions), each with three mono files (currentColor, on dark, on light)");
 for (const [name, svg] of Object.entries(files)) {
   assert.equal(fs.readFileSync(path.join(dir, name), "utf8"), svg + "\n", name + " matches the builder (run node brand.mjs)");
   assert.ok(!/<image|data:|<text|<foreignObject|font-family/i.test(svg), name + " is pure vector: no raster, no base64, no text, no font");

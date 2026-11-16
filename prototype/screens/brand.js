@@ -43,8 +43,26 @@
     [["a", "a"], ["a", "b"], ["b", "a"], ["b", "b"]].forEach(function (p) { h += '<div class="brand__ground brand__ground--dark"><span class="lockup lockup--horizontal" role="img" aria-label="' + esc(t("brand.name")) + '">' + B.wildSymbol(p[0], { size: 48 }) + B.wildWordmark(p[1], { width: 170 }) + "</span></div>"; });
     return '<div class="brand__grid2">' + h + "</div>";
   }
+  /* the direction drawn from the author's reference screenshots */
+  function refSymbolTile() {
+    return '<article class="brand__tile"><header class="brand__thead"><h3 class="sec__title">' + esc(t("brand.ref.sym")) + '</h3><span class="muted">' + esc(t("brand.variant", { id: "R" })) + "</span></header>" +
+      '<div class="brand__pair"><div class="brand__ground brand__ground--dark">' + B.refSymbol("h", { size: 160, title: t("brand.name") }) + '</div><div class="brand__ground brand__ground--light brand__ink--on-light">' + B.refSymbol("h", { size: 160, mono: true, title: t("brand.name") }) + "</div></div>" +
+      '<div class="brand__ground brand__ground--dark"><div class="brand__ladder">' + SIZES.slice(0, 5).map(function (s) { return '<span class="brand__size">' + B.refSymbol("h", { size: s }) + "<small>" + s + "</small></span>"; }).join("") + "</div></div></article>";
+  }
+  function refWordTile(v) {
+    return '<article class="brand__tile"><header class="brand__thead"><h3 class="sec__title">' + esc(t("brand.ref.word." + v)) + '</h3><span class="muted">' + esc(t("brand.variant", { id: v === "thin" ? "R2" : "R1" })) + "</span></header>" +
+      '<div class="brand__ground brand__ground--dark">' + B.refWordmark(v, { width: 420, title: t("brand.name") }) + '</div><div class="brand__ground brand__ground--light brand__ink--on-light">' + B.refWordmark(v, { width: 420, mono: true, title: t("brand.name") }) + "</div>" +
+      '<div class="brand__pair"><div class="brand__ground brand__ground--dark brand__ink--on-dark">' + B.refWordmark(v, { width: 170, mono: true }) + '</div><div class="brand__ground brand__ground--dark">' + B.refWordmark(v, { width: 110 }) + "</div></div></article>";
+  }
+  function refLockups() {
+    var h = "";
+    ["thin", "bold"].forEach(function (w) { h += '<div class="brand__ground brand__ground--dark"><span class="lockup lockup--horizontal" role="img" aria-label="' + esc(t("brand.name")) + '">' + B.refSymbol("h", { size: 56 }) + B.refWordmark(w, { width: 220 }) + "</span></div>"; });
+    ["thin", "bold"].forEach(function (w) { h += '<div class="brand__ground brand__ground--dark brand__ground--tall"><span class="lockup lockup--vertical" role="img" aria-label="' + esc(t("brand.name")) + '">' + B.refSymbol("h", { size: 84 }) + B.refWordmark(w, { width: 200 }) + "</span></div>"; });
+    return '<div class="brand__grid2">' + h + "</div>";
+  }
   O.screens.brand = function (c) {
     var body = '<section class="card brand"><div class="card__scroll brand__scroll">' +
+      '<h2 class="sec__title">' + t("brand.ref") + '</h2><p class="muted">' + t("brand.ref.note") + '</p><div class="brand__grid3">' + refSymbolTile() + refWordTile("thin") + refWordTile("bold") + "</div>" + refLockups() +
       '<h2 class="sec__title">' + t("brand.symbols") + '</h2><p class="muted">' + t("brand.symbols.note") + '</p><div class="brand__grid3">' + B.symbolIds.map(symbolTile).join("") + "</div>" +
       '<h2 class="sec__title">' + t("brand.words") + '</h2><p class="muted">' + t("brand.words.note") + '</p><div class="brand__grid2">' + B.wordmarkIds.map(wordTile).join("") + "</div>" +
       '<h2 class="sec__title">' + t("brand.lockups") + "</h2>" + lockups() +
