@@ -98,6 +98,33 @@ await page.fill("#pd-n", "1");
 assert.ok(!(await page.isDisabled("#pd-go")), "one profile asks for 1");
 ok("typed confirmation for profile deletion");
 
+// 9. spot order: choosing Limit enables the price field and keeps what was typed; Market disables it again
+await open2({ screen: "exchange", state: "normal", tab: "spot", overlay: "order" });
+assert.ok(await page.isDisabled("#or-price"), "market order: the price field is disabled");
+await page.fill("#or-amt", "777");
+await page.locator('input[name="otype"][value="limit"]').check();
+assert.ok(!(await page.isDisabled("#or-price")), "choosing Limit enables the price field");
+assert.equal(await page.inputValue("#or-amt"), "777", "the amount typed before the switch survives");
+await page.fill("#or-price", "0.91");
+assert.equal(await page.inputValue("#or-price"), "0.91", "a limit price can be typed");
+await page.locator('input[name="otype"][value="market"]').check();
+assert.ok(await page.isDisabled("#or-price"), "choosing Market disables it again");
+await page.locator('input[name="otype"][value="limit"]').check();
+assert.equal(await page.inputValue("#or-price"), "0.91", "the typed price comes back with Limit");
+await open2({ screen: "exchange", state: "normal", tab: "spot", overlay: "order-limit" });
+assert.ok(!(await page.isDisabled("#or-price")), "the limit state opens with the price enabled");
+ok("limit order price");
+
+// 10. the account row menu has no rights item; the rights cell opens the rights dialog
+await open2({ screen: "exchange", state: "normal", tab: "accounts", overlay: "acc-menu", target: "a1" });
+assert.equal(await page.locator("#overlay-root .menu__item").count(), 3, "the account menu keeps three items: edit, addresses, remove");
+assert.ok(!(await page.locator("#overlay-root .menu").innerText()).includes("rights"), "no rights item in the menu");
+await open2({ screen: "exchange", state: "normal", tab: "accounts" });
+await page.locator(".rights-btn").first().click();
+await page.waitForSelector("#overlay-root .overlay");
+assert.ok((await page.locator("#overlay-root .dialog").innerText()).includes("Withdraw"), "the rights cell opens the rights dialog");
+ok("account menu and rights cell");
+
 assert.equal(errs.length, 0, "no page errors: " + errs.join("; "));
 await browser.close();
 console.log("keyboard tests passed");
