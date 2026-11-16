@@ -150,8 +150,43 @@
     wallets.forEach(function (w) { var cells = T.csvCells(w); cells.private_key = keyOf(w); lines.push(use.map(function (c) { return quote(cells[c]); }).join(",")); });
     return lines.join("\n") + "\n";
   };
-  T.csvFile = "obsyd-wallets-2026-11-13.csv";
+  /* a CSV export is encrypted with the master password: the file name says so */
+  T.csvFile = "obsyd-wallets-2026-11-13.csv.obsyd";
   T.csvPath = "~/Documents/" + T.csvFile;
+
+  /* ---------- profile CSV export (demo): one row per profile ---------- */
+  T.CSV_PROFILE_COLUMNS = ["name", "group", "wallets", "balances", "private_keys", "proxy", "accounts", "progress", "value_usd"];
+  T.csvProfileFile = "obsyd-profiles-2026-11-13.csv.obsyd";
+  T.csvProfilePath = "~/Documents/" + T.csvProfileFile;
+  var SERVICES = ["x", "discord", "telegram", "email", "github"];
+  /* login lines of a profile: the detailed profile uses its own accounts, the others get a stable set derived from the name */
+  T.profileAccounts = function (p) {
+    if (p.id === D.profileDetail.id) { return D.profileDetail.accounts.map(function (a) { return { service: a.kind, login: a.login }; }); }
+    var slug = p.name.toLowerCase().replace(/[^a-z0-9]+/g, ""), n = 2 + (hash(p.id) % 3);
+    return SERVICES.slice(0, n).map(function (s) { return { service: s, login: slug + (s === "email" ? "@mailbox.example" : "_" + s) }; });
+  };
+  var groupName = function (id) { var g = D.groups.filter(function (x) { return x.id === id; })[0]; return g ? g.name : ""; };
+  /* balances of all wallets of a profile, one block per network (tokens of the same network are added up) */
+  var profileBalances = function (p) {
+    var order = [], by = {};
+    T.profileWallets(p).forEach(function (w) { T.networkBalances(w).forEach(function (n) { if (!by[n.net]) { by[n.net] = {}; order.push(n.net); } n.tokens.forEach(function (x) { by[n.net][x.sym] = (by[n.net][x.sym] || 0) + x.amount; }); }); });
+    return order.map(function (net) { return net + "\n" + Object.keys(by[net]).map(function (sym) { return sym + " " + T.plain(by[net][sym]); }).join("\n"); }).join("\n");
+  };
+  /* the cells of a profile row; private_keys is empty here, the core supplies it (opts.keys) */
+  T.profileCells = function (p) {
+    return { name: p.name, group: groupName(p.group), wallets: T.profileWallets(p).map(function (w) { return D.chainLabel[w.chain] + "\n" + T.walletAddress(w); }).join("\n"), balances: profileBalances(p), private_keys: "",
+      proxy: p.host || "", accounts: T.profileAccounts(p).map(function (a) { return a.service + " " + a.login; }).join("\n"), progress: p.total ? p.done + "/" + p.total : "", value_usd: (p.usd / 100).toFixed(2) };
+  };
+  T.csvProfiles = function (profiles, cols, opts) {
+    var use = T.CSV_PROFILE_COLUMNS.filter(function (c) { return cols.indexOf(c) >= 0; }), keyOf = (opts && opts.keys) || function () { return ""; }, lines = [use.join(",")];
+    profiles.forEach(function (p) { var cells = T.profileCells(p); cells.private_keys = keyOf(p); lines.push(use.map(function (c) { return quote(cells[c]); }).join(",")); });
+    return lines.join("\n") + "\n";
+  };
+  /* the profiles an export refers to: the checked rows (sel), or every row when nothing is selected */
+  T.selectedProfiles = function (c) {
+    var ps = c.state === "many" ? D.profiles.many : D.profiles.normal, ids = c.sel && c.sel !== "*" ? c.sel.split(",") : null;
+    return ids ? ps.filter(function (p) { return ids.indexOf(p.id) >= 0; }) : ps;
+  };
 
   O.tx = T;
 })();

@@ -52,4 +52,21 @@ assert.equal(T.csv([evm], ["address"], { keys: () => "SECRET" }).includes("SECRE
 assert.equal(T.csv([{ id: "x", chain: "evm", label: 'A "b", c', addr: "0xabc", usd: 100, profile: null }], ["label"]).split("\n")[1], '"A ""b"", c"', "quotes are doubled");
 ok("file format");
 
+// 5. profile rows: one row per profile, multi-line cells, the secret column only when asked
+const prof = D.profiles.normal[0];
+assert.equal(T.CSV_PROFILE_COLUMNS[0], "name");
+const pc = T.profileCells(prof);
+assert.equal(pc.name, prof.name);
+assert.ok(pc.wallets.split("\n").length === prof.chains.length * 2, "wallets: a network line and an address line for each wallet of the profile");
+assert.ok(pc.balances.split("\n").some((l) => /^[A-Za-z]+$/.test(l)) && /\w+ \d/.test(pc.balances), "balances: networks with TOKEN amount lines");
+assert.ok(pc.accounts.split("\n").every((l) => l.includes(" ")), "accounts: service and login per line, no secrets");
+const ptext = T.csvProfiles([prof, D.profiles.normal[1]], ["name", "wallets", "balances"]);
+assert.equal(ptext.split("\n")[0], "name,wallets,balances", "header in the fixed order");
+assert.ok(!ptext.includes("SECRET"));
+const pkeys = T.csvProfiles([prof], ["name", "private_keys"], { keys: () => "evm\nSECRET" });
+assert.ok(pkeys.split("\n")[0] === "name,private_keys" && pkeys.includes("SECRET"), "the key column carries what the core supplies, only when asked");
+assert.equal(T.csvProfiles([prof], ["name"], { keys: () => "SECRET" }).includes("SECRET"), false, "keys never leak into a file that did not ask for them");
+assert.ok(T.csvProfileFile.endsWith(".csv.obsyd") && T.csvFile.endsWith(".csv.obsyd"), "exports are encrypted files");
+ok("profile rows");
+
 console.log("csv tests passed");

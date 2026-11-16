@@ -41,7 +41,7 @@
         subItem("deposit", "tx.menu.deposit", "send", sub === "deposit") + subItem("withdraw", "tx.menu.withdraw", "download", sub === "withdraw") + sep +
         item("wl.menu.assign", "profiles", 'data-overlay="assign"') + item("tx.menu.export", "download", 'data-overlay="export"') + sep + item("wl.menu.delete", "trash", 'data-overlay="delete-wallets"', true);
     } else {
-      body = (single ? item("pr.menu.open", "profiles", 'data-go="screen=profile"') + item("pr.menu.edit", "edit") : "") + item("pr.menu.move", "folder", 'data-overlay="move"') + item("pr.menu.run", "runs", 'data-go="screen=run-new&amp;step=project"') + sep +
+      body = (single ? item("pr.menu.open", "profiles", 'data-go="screen=profile"') + item("pr.menu.edit", "edit") : "") + item("pr.menu.move", "folder", 'data-overlay="move"') + item("pr.menu.run", "runs", 'data-go="screen=run-new&amp;step=project"') + item("tx.menu.export", "download", 'data-overlay="profile-export"') + sep +
         subItem("deposit", "tx.menu.deposit", "send", sub === "deposit") + subItem("withdraw", "tx.menu.withdraw", "download", sub === "withdraw") + sep + item("pr.menu.delete", "trash", 'data-overlay="' + (single ? "delete-one" : "delete-many") + '"', true);
     }
     return '<div class="menu" role="menu" data-opening data-anchor="' + anchor + '" data-place="' + place + '"' + at + ">" + head + body + "</div>" + subPanel("deposit", kind, ids, tg, sub === "deposit") + subPanel("withdraw", kind, ids, tg, sub === "withdraw");
