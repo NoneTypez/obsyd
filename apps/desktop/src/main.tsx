@@ -18,6 +18,12 @@ async function createServices(): Promise<Partial<CoreServices>> {
   return {};
 }
 
+// In a development build inside Tauri, `window.__obsyd.coreInfo()` calls the Rust core by hand.
+if (import.meta.env.DEV) {
+  const { installDevHandle } = await import("./core/bridge/bridge");
+  installDevHandle(window);
+}
+
 const container = document.getElementById("root");
 if (!container) {
   throw new Error("The #root element is missing from index.html");

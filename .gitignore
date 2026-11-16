@@ -18,3 +18,7 @@ coverage/
 dist-stub/
 screenshots/
 .claude/settings.local.json
+
+# Rust build output
+target/
+apps/desktop/src-tauri/gen/

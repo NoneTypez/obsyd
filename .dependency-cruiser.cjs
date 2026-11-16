@@ -32,6 +32,14 @@ module.exports = {
       to: { path: `${UI}/(modules|app)/` },
     },
     {
+      name: "tauri-only-through-the-bridge",
+      comment:
+        "Only core/bridge and the generated core/bindings.ts talk to Tauri; everything else uses the contracts of core.",
+      severity: "error",
+      from: { path: `${UI}/`, pathNot: `${UI}/core/(bridge/|bindings\\.ts$)` },
+      to: { path: "@tauri-apps/" },
+    },
+    {
       name: "interface-does-not-import-sidecar",
       severity: "error",
       from: { path: "^apps/" },
