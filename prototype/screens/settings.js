@@ -21,7 +21,7 @@
   var banner = function (kind, icon, text) { return '<div class="banner banner--' + kind + '">' + u.ic(icon) + '<p class="banner__text">' + esc(text) + "</p></div>"; };
   var row = function (label, hint, control) { return '<div class="st__row"><div class="st__text"><p class="st__label">' + esc(label) + '</p><p class="muted st__hint">' + esc(hint) + '</p></div><div class="st__control">' + control + "</div></div>"; };
   var cols = function (k) { return "<colgroup>" + k.map(function (c) { return '<col class="' + c + '">'; }).join("") + "</colgroup>"; };
-  var th = function (keys) { return "<thead><tr>" + keys.map(function (k) { return k ? "<th>" + t(k) + "</th>" : '<th class="col-menu"></th>'; }).join("") + "</tr></thead>"; };
+  var th = function (keys) { return "<thead><tr>" + keys.map(function (k) { return k ? (k.charAt(0) === ">" ? '<th class="right">' + t(k.slice(1)) + "</th>" : "<th>" + t(k) + "</th>") : '<th class="col-menu"></th>'; }).join("") + "</tr></thead>"; };
   var findIn = function (list, id) { return list.filter(function (x) { return x.id === id; })[0] || list[0]; };
 
   /* ---------- ST-01: general ---------- */
@@ -112,7 +112,7 @@
       var sec = s.cols.filter(function (col) { return col.s; }).length;
       return '<tr data-row><td><span class="ellipsis" title="' + esc(t("ex2.ds." + s.id)) + '">' + esc(t("ex2.ds." + s.id)) + '</span></td><td class="muted"><span class="ellipsis" title="' + esc(t("ex2.ds." + s.id + ".note")) + '">' + esc(t("ex2.ds." + s.id + ".note")) + '</span></td><td class="right">' + esc(f.number(O.exp.total(s.id, c))) + '</td><td class="right">' + (sec ? u.pill("", O.plural("st.data.secret", sec), "lock") : '<span class="muted">' + t("st.data.none") + "</span>") + "</td></tr>";
     }).join("");
-    return '<p class="muted st__lead">' + t("st.data.lead") + "</p>" + head + '<section class="st__sec"><h2 class="sec__title">' + t("st.data.sets") + '</h2><table class="tbl tbl--rows tbl--fixed st__tbl">' + cols(["stc-dname", "stc-dwhat", "stc-drows", "stc-dsec"]) + th(["st.data.col.set", "st.data.col.what", "st.data.col.rows", "st.data.col.secret"]) + "<tbody>" + body + "</tbody></table></section>";
+    return '<p class="muted st__lead">' + t("st.data.lead") + "</p>" + head + '<section class="st__sec"><h2 class="sec__title">' + t("st.data.sets") + '</h2><table class="tbl tbl--rows tbl--fixed st__tbl">' + cols(["stc-dname", "stc-dwhat", "stc-drows", "stc-dsec"]) + th(["st.data.col.set", "st.data.col.what", ">st.data.col.rows", ">st.data.col.secret"]) + "<tbody>" + body + "</tbody></table></section>";
   }
 
   /* ---------- ST-06: security ---------- */
