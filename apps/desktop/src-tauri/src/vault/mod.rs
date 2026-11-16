@@ -1,1 +1,279 @@
 //! The only module that decrypts secrets and the only one that sees them (K01). Other modules get them through its API.
+
+mod cipher;
+mod clock;
+mod envelope;
+mod error;
+mod kdf;
+mod secret;
+mod session;
+mod store;
+
+use std::fmt;
+
+pub use clock::{Clock, ManualClock, SystemClock};
+pub use envelope::KeyEnvelope;
+pub use error::VaultError;
+pub use kdf::{KdfParams, KdfPolicy};
+pub use secret::{PasswordInput, SecretBytes, SecretId, SecretKind, ct_eq};
+pub use session::{AutoLockMinutes, REVEAL_VISIBLE_MS, VaultEvent, VaultState};
+pub use store::{EncryptedRecord, MemoryStore, SecretStore};
+
+use session::{ActiveReveal, Session};
+
+/// A revealed secret and how long the interface may show it.
+pub struct Revealed {
+    pub value: SecretBytes,
+    pub hide_after_ms: u32,
+}
+
+impl fmt::Debug for Revealed {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Revealed")
+            .field("value", &"<redacted>")
+            .field("hide_after_ms", &self.hide_after_ms)
+            .finish()
+    }
+}
+
+/// The vault: the master password, the data key and the encrypted secrets.
+pub struct Vault<S: SecretStore, C: Clock> {
+    store: S,
+    clock: C,
+    policy: KdfPolicy,
+    auto_lock: AutoLockMinutes,
+    session: Option<Session>,
+    reveals: Vec<ActiveReveal>,
+    events: Vec<VaultEvent>,
+}
+
+impl<S: SecretStore, C: Clock> fmt::Debug for Vault<S, C> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Vault")
+            .field("unlocked", &self.session.is_some())
+            .field("auto_lock", &self.auto_lock)
+            .field("active_reveals", &self.reveals.len())
+            .finish_non_exhaustive()
+    }
+}
+
+/// The authenticated data of a record: version, id and kind, so a record cannot be moved to another row.
+fn record_aad(id: SecretId, kind: SecretKind) -> Vec<u8> {
+    let mut data = b"obsyd/secret/v1".to_vec();
+    data.extend_from_slice(&id.0.to_be_bytes());
+    data.push(kind.code());
+    data
+}
+
+/// The rules of the reference screen: at least 12 characters, letters and digits.
+fn check_password_policy(password: &PasswordInput) -> Result<(), VaultError> {
+    let text = password.expose();
+    if text.chars().count() < 12 {
+        return Err(VaultError::PasswordTooShort);
+    }
+    if !(text.chars().any(char::is_alphabetic) && text.chars().any(char::is_numeric)) {
+        return Err(VaultError::PasswordNeedsLettersAndDigits);
+    }
+    Ok(())
+}
+
+impl<S: SecretStore, C: Clock> Vault<S, C> {
+    pub fn new(store: S, clock: C, policy: KdfPolicy) -> Self {
+        Self {
+            store,
+            clock,
+            policy,
+            auto_lock: AutoLockMinutes::default(),
+            session: None,
+            reveals: Vec::new(),
+            events: Vec::new(),
+        }
+    }
+
+    pub fn into_store(self) -> S {
+        self.store
+    }
+
+    pub fn store_mut(&mut self) -> &mut S {
+        &mut self.store
+    }
+
+    pub fn auto_lock(&self) -> AutoLockMinutes {
+        self.auto_lock
+    }
+
+    pub fn status(&mut self) -> Result<VaultState, VaultError> {
+        self.expire_if_due();
+        if self.session.is_some() {
+            return Ok(VaultState::Unlocked);
+        }
+        Ok(match self.store.load_envelope()? {
+            Some(_) => VaultState::Locked,
+            None => VaultState::Uninitialized,
+        })
+    }
+
+    /// Creates the vault: a random data key wrapped by the password. The vault is open afterwards.
+    pub fn create(&mut self, password: &PasswordInput) -> Result<(), VaultError> {
+        if self.store.load_envelope()?.is_some() {
+            return Err(VaultError::AlreadyInitialized);
+        }
+        check_password_policy(password)?;
+        let data_key = cipher::random_key();
+        let envelope = KeyEnvelope::wrap(password, &data_key, &self.policy.create)?;
+        self.store.save_envelope(envelope)?;
+        self.open_session(data_key);
+        Ok(())
+    }
+
+    pub fn unlock(&mut self, password: &PasswordInput) -> Result<(), VaultError> {
+        self.expire_if_due();
+        if self.session.is_some() {
+            return Err(VaultError::AlreadyUnlocked);
+        }
+        let envelope = self
+            .store
+            .load_envelope()?
+            .ok_or(VaultError::NotInitialized)?;
+        let data_key = envelope.unwrap(password, &self.policy.floor)?;
+        self.open_session(data_key);
+        Ok(())
+    }
+
+    /// Drops the data key (it is wiped) and hides every revealed secret.
+    pub fn lock(&mut self) {
+        let was_open = self.session.take().is_some();
+        for reveal in self.reveals.drain(..) {
+            self.events.push(VaultEvent::RevealExpired(reveal.id));
+        }
+        if was_open {
+            self.events
+                .push(VaultEvent::StateChanged(VaultState::Locked));
+        }
+    }
+
+    /// The user is active: restarts the idle timer.
+    pub fn touch(&mut self) -> Result<(), VaultError> {
+        self.require_unlocked()?;
+        self.mark_active();
+        Ok(())
+    }
+
+    pub fn set_auto_lock(&mut self, minutes: AutoLockMinutes) -> Result<(), VaultError> {
+        self.require_unlocked()?;
+        self.auto_lock = minutes;
+        self.mark_active();
+        Ok(())
+    }
+
+    /// Encrypts and stores a secret. The only way a secret gets in; no command does it in K01.
+    pub fn put(&mut self, kind: SecretKind, value: SecretBytes) -> Result<SecretId, VaultError> {
+        self.require_unlocked()?;
+        let id = self.store.allocate_id()?;
+        let data_key = self.data_key()?;
+        let sealed = cipher::seal(data_key, &record_aad(id, kind), value.expose())?;
+        self.store.put(EncryptedRecord { id, kind, sealed })?;
+        self.mark_active();
+        Ok(id)
+    }
+
+    /// Shows a secret. The password is asked again every time: it is checked by unwrapping the envelope
+    /// and comparing the result with the live data key in constant time.
+    pub fn reveal(
+        &mut self,
+        id: SecretId,
+        password: &PasswordInput,
+    ) -> Result<Revealed, VaultError> {
+        self.require_unlocked()?;
+        let record = self.store.get(id)?.ok_or(VaultError::UnknownSecret)?;
+        let envelope = self
+            .store
+            .load_envelope()?
+            .ok_or(VaultError::NotInitialized)?;
+        let candidate = envelope.unwrap(password, &self.policy.floor)?;
+        let data_key = self.data_key()?;
+        if !ct_eq(&candidate.0, &data_key.0) {
+            return Err(VaultError::WrongPassword);
+        }
+        let value = cipher::decrypt(
+            data_key,
+            &record_aad(record.id, record.kind),
+            &record.sealed,
+        )?;
+        let now = self.mark_active();
+        self.reveals.push(ActiveReveal {
+            id,
+            until_ms: now + u64::from(REVEAL_VISIBLE_MS),
+        });
+        Ok(Revealed {
+            value,
+            hide_after_ms: REVEAL_VISIBLE_MS,
+        })
+    }
+
+    /// Called about once a second: locks an idle vault, ends reveals that ran out, returns what happened.
+    pub fn tick(&mut self) -> Vec<VaultEvent> {
+        self.expire_if_due();
+        let now = self.clock.now_ms();
+        for reveal in std::mem::take(&mut self.reveals) {
+            if now >= reveal.until_ms {
+                self.events.push(VaultEvent::RevealExpired(reveal.id));
+            } else {
+                self.reveals.push(reveal);
+            }
+        }
+        self.take_events()
+    }
+
+    pub fn take_events(&mut self) -> Vec<VaultEvent> {
+        std::mem::take(&mut self.events)
+    }
+
+    fn open_session(&mut self, data_key: secret::Key) {
+        self.session = Some(Session {
+            data_key,
+            last_activity_ms: self.clock.now_ms(),
+        });
+        self.events
+            .push(VaultEvent::StateChanged(VaultState::Unlocked));
+    }
+
+    fn expire_if_due(&mut self) {
+        let now = self.clock.now_ms();
+        let due = self
+            .session
+            .as_ref()
+            .is_some_and(|session| session.is_expired(now, self.auto_lock));
+        if due {
+            self.lock();
+        }
+    }
+
+    fn require_unlocked(&mut self) -> Result<(), VaultError> {
+        self.expire_if_due();
+        if self.session.is_some() {
+            Ok(())
+        } else {
+            Err(VaultError::Locked)
+        }
+    }
+
+    fn data_key(&self) -> Result<&secret::Key, VaultError> {
+        self.session
+            .as_ref()
+            .map(|session| &session.data_key)
+            .ok_or(VaultError::Locked)
+    }
+
+    /// Restarts the idle timer and returns the current time.
+    fn mark_active(&mut self) -> u64 {
+        let now = self.clock.now_ms();
+        if let Some(session) = self.session.as_mut() {
+            session.last_activity_ms = now;
+        }
+        now
+    }
+}
+
+#[cfg(test)]
+mod tests;
