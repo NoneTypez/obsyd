@@ -22,6 +22,8 @@ pub enum Message {
         id: u64,
         outcome: Result<Value, RpcError>,
     },
+    /// A message without an id: nobody answers it (X01, ADR 0029).
+    Notification { method: String, params: Value },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -60,6 +62,7 @@ pub enum ErrorCode {
     UnsupportedExchange,
     SigningFailed,
     ExchangeRefused,
+    Busy,
 }
 
 impl ErrorCode {
@@ -77,6 +80,7 @@ impl ErrorCode {
             Self::UnsupportedExchange => -32014,
             Self::SigningFailed => -32015,
             Self::ExchangeRefused => -32016,
+            Self::Busy => -32017,
         }
     }
 
@@ -94,6 +98,7 @@ impl ErrorCode {
             Self::UnsupportedExchange => "the exchange is not supported",
             Self::SigningFailed => "the request could not be signed",
             Self::ExchangeRefused => "the exchange refused the request",
+            Self::Busy => "the core is busy, try again",
         }
     }
 }
@@ -125,6 +130,9 @@ pub fn encode(message: &Message) -> Vec<u8> {
         Message::Request { id, method, params } => {
             json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params})
         }
+        Message::Notification { method, params } => {
+            json!({"jsonrpc": "2.0", "method": method, "params": params})
+        }
         Message::Response {
             id,
             outcome: Ok(result),
@@ -152,13 +160,20 @@ pub fn decode(line: &[u8]) -> Result<Message, FrameError> {
     }
     let id = value
         .get("id")
-        .and_then(Value::as_u64)
-        .ok_or(FrameError::NotJsonRpc)?;
+        .map(|id| id.as_u64().ok_or(FrameError::NotJsonRpc));
     if let Some(method) = value.get("method") {
         let method = method.as_str().ok_or(FrameError::NotJsonRpc)?.to_owned();
         let params = value.get("params").cloned().unwrap_or_else(|| json!({}));
-        return Ok(Message::Request { id, method, params });
+        return Ok(match id {
+            Some(id) => Message::Request {
+                id: id?,
+                method,
+                params,
+            },
+            None => Message::Notification { method, params },
+        });
     }
+    let id = id.ok_or(FrameError::NotJsonRpc)??;
     let outcome = match (value.get("result"), value.get("error")) {
         (Some(result), None) => Ok(result.clone()),
         (None, Some(error)) => Err(RpcError {

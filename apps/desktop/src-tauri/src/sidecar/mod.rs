@@ -3,14 +3,22 @@
 
 mod client;
 mod command;
+mod pipe;
+mod policy;
 pub mod rpc;
 mod selftest;
+mod stderr;
+mod supervisor;
 
 use std::fmt;
 
-pub use client::{Handler, NoHandler, PING_TIMEOUT, Pong, Sidecar, Tap};
+pub use client::{Handler, NoHandler, PING_TIMEOUT, Pong, Sidecar, SidecarOptions, Tap};
 pub use command::{NODE_BINARY, SCRIPT_IN_RESOURCES, SidecarCommand};
+pub use pipe::MAX_IN_FLIGHT;
+pub use policy::{AfterExit, RestartPolicy};
 pub use selftest::{SELF_TEST_FLAG, self_test, self_test_log};
+pub use stderr::StderrLog;
+pub use supervisor::{SidecarState, Supervisor, SystemTiming, Timing};
 
 use rpc::{FrameError, RpcError};
 
@@ -22,6 +30,8 @@ pub enum SidecarError {
     Spawn,
     /// The process has exited or closed its pipe.
     Exited,
+    /// The supervisor has no running process (restarting, stopped or given up).
+    NotRunning,
     /// No answer in time.
     Timeout,
     /// The sidecar wrote something that is not protocol v1.
@@ -40,6 +50,7 @@ impl fmt::Display for SidecarError {
             Self::Missing => f.write_str("the sidecar is not installed"),
             Self::Spawn => f.write_str("the sidecar could not be started"),
             Self::Exited => f.write_str("the sidecar has exited"),
+            Self::NotRunning => f.write_str("the sidecar is not running"),
             Self::Timeout => f.write_str("the sidecar did not answer in time"),
             Self::Protocol(error) => write!(f, "the sidecar broke the protocol: {error}"),
             Self::ProtocolMismatch => f.write_str("the sidecar speaks another protocol version"),
@@ -51,5 +62,7 @@ impl fmt::Display for SidecarError {
 
 impl std::error::Error for SidecarError {}
 
+#[cfg(test)]
+mod tests_policy;
 #[cfg(test)]
 mod tests_rpc;

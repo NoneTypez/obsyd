@@ -18,6 +18,7 @@ export const ErrorCode = {
   UnsupportedExchange: -32014,
   SigningFailed: -32015,
   ExchangeRefused: -32016,
+  Busy: -32017,
 } as const;
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
 
@@ -35,6 +36,7 @@ const MESSAGES: Record<number, string> = {
   [ErrorCode.UnsupportedExchange]: "the exchange is not supported",
   [ErrorCode.SigningFailed]: "the request could not be signed",
   [ErrorCode.ExchangeRefused]: "the exchange refused the request",
+  [ErrorCode.Busy]: "the core is busy, try again",
 };
 
 /** A failure with a protocol code. Thrown by handlers, and by `request` when the core answers with an error. */
@@ -108,12 +110,25 @@ export class Peer {
     });
   }
 
+  /** A message to the core that expects no answer (for example `log`). */
+  notify(method: string, params: unknown): void {
+    this.#send({ jsonrpc: "2.0", method, params });
+  }
+
   async receive(line: string): Promise<void> {
     let message: Incoming;
     try {
       message = JSON.parse(line) as Incoming;
     } catch {
       this.#fail(null, ErrorCode.ParseError);
+      return;
+    }
+    // A notification (no id) is never answered; the core sends none in protocol v1 (ADR 0029).
+    if (
+      message.jsonrpc === "2.0" &&
+      message.id === undefined &&
+      typeof message.method === "string"
+    ) {
       return;
     }
     if (message.jsonrpc !== "2.0" || typeof message.id !== "number") {
