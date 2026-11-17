@@ -1,5 +1,6 @@
+import { emit } from "@tauri-apps/api/event";
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { coreKind, createTauriCore } from "./tauri-core";
 
 afterEach(() => {
@@ -39,6 +40,34 @@ describe("the real core in the window", () => {
     ]);
     expect(calls[0]?.args).toEqual({ password: "fictional-pass-1234" });
     expect(calls[1]?.args).toEqual({});
+  });
+
+  it("signs in with the recovery key and resets the vault through their commands", async () => {
+    const calls = recordCalls((command) =>
+      command === "recover_vault" ? { value: "OBSYD-3333" } : null,
+    );
+    const vault = createTauriCore().vault;
+    expect(await vault.recover("OBSYD-2222", "fictional-other-5678")).toEqual({
+      value: "OBSYD-3333",
+    });
+    await vault.wipe();
+    expect(calls.map((call) => call.command)).toEqual(["recover_vault", "wipe_vault"]);
+    expect(calls[0]?.args).toEqual({ key: "OBSYD-2222", newPassword: "fictional-other-5678" });
+    expect(calls[1]?.args).toEqual({});
+  });
+
+  it("passes the state events of the core on, until the listener is dropped", async () => {
+    mockIPC(() => null, { shouldMockEvents: true });
+    const seen: string[] = [];
+    const stop = createTauriCore().vault.onStateChange((state) => seen.push(state));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await emit("vault-state-changed", { state: "Locked" });
+    await vi.waitFor(() => expect(seen).toEqual(["Locked"]));
+    stop();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await emit("vault-state-changed", { state: "Unlocked" });
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(seen).toEqual(["Locked"]);
   });
 
   it("passes a refusal of the core through as the error name", async () => {

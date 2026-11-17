@@ -12,14 +12,15 @@ import { AuthCard, AuthText } from "./AuthCard";
 import { KeyActions } from "./KeyActions";
 
 /**
- * AC-03: the recovery key, shown once. Without a key just issued the screen is not shown at all, so opening it
+ * AC-03 (and AC-08 after signing in with a key, `kind="replaced"`): the recovery key, shown once. Without a key just issued the screen is not shown at all, so opening it
  * again shows nothing. «Continue» opens after «I have saved the key» and makes the core forget the key.
  */
-export function RecoveryKey() {
+export function RecoveryKey(props: { kind?: "first" | "replaced" }) {
   const { t } = useT();
   const vault = useService("vault");
   const flow = useAccessFlow();
   const [saved, setSaved] = useState(useService("dev")?.access?.confirmed ?? false);
+  const replaced = props.kind === "replaced";
   const key = flow.recoveryKey;
   if (!key) return <Navigate to="/" replace />;
 
@@ -29,8 +30,11 @@ export function RecoveryKey() {
   };
 
   return (
-    <AuthCard step={2}>
-      <AuthText title={t("access.recovery.title")} lead={t("access.recovery.lead")} />
+    <AuthCard {...(replaced ? {} : { step: 2 })}>
+      <AuthText
+        title={t(replaced ? "access.newKey.title" : "access.recovery.title")}
+        lead={t(replaced ? "access.newKey.lead" : "access.recovery.lead")}
+      />
       <p className={cls(styles.keybox)}>{key}</p>
       <KeyActions value={key} />
       <Banner>{t("access.recovery.warning")}</Banner>

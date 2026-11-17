@@ -1,5 +1,6 @@
 import { createHashRouter, createMemoryRouter, Navigate, type RouteObject } from "react-router";
 import type { ScreenSelection } from "../core/stub/dev-params";
+import { LockLayout } from "../modules/access/LockWatcher";
 import { ACCESS_SCREENS, accessRoute } from "../modules/access/routes";
 import { VaultGate } from "../modules/access/vault-state";
 import { Shell } from "./Shell";
@@ -37,20 +38,26 @@ function devRoutes(dev: ScreenSelection | undefined): RouteObject[] {
 
 function buildRoutes(dev: ScreenSelection | undefined): RouteObject[] {
   return [
-    accessRoute(),
     {
-      path: "/",
-      // The shell opens only on an unlocked vault; otherwise the first run or the unlock screen (A01).
-      element: (
-        <VaultGate allow={UNLOCKED}>
-          <Shell />
-        </VaultGate>
-      ),
+      // The watcher of the vault state sits above both the access screens and the shell (A02).
+      element: <LockLayout />,
       children: [
-        { index: true, element: <Navigate to={HOME} replace /> },
-        ...SECTION_IDS.map((id) => sectionRoute(id, dev)),
-        ...devRoutes(dev),
-        { path: "*", element: <Navigate to={HOME} replace /> },
+        accessRoute(),
+        {
+          path: "/",
+          // The shell opens only on an unlocked vault; otherwise the first run or the unlock screen (A01).
+          element: (
+            <VaultGate allow={UNLOCKED}>
+              <Shell />
+            </VaultGate>
+          ),
+          children: [
+            { index: true, element: <Navigate to={HOME} replace /> },
+            ...SECTION_IDS.map((id) => sectionRoute(id, dev)),
+            ...devRoutes(dev),
+            { path: "*", element: <Navigate to={HOME} replace /> },
+          ],
+        },
       ],
     },
   ];

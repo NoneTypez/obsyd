@@ -40,7 +40,7 @@ describe("the first run: welcome → password → key → the shell", () => {
     const router = await firstRun();
     await router.navigate("/access/recovery-key");
     await waitFor(() => expect(router.state.location.pathname).toBe("/"));
-    expect(screen.getByRole("heading", { name: "Shell" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Shell" })).toBeInTheDocument();
     expect(document.body.textContent).not.toContain(STUB_RECOVERY_KEY);
   });
 

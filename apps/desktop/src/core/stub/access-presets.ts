@@ -1,5 +1,5 @@
 import type { VaultState } from "../bindings";
-import { STUB_RECOVERY_KEY, type StubVaultOptions } from "./stub-vault";
+import { STUB_NEW_RECOVERY_KEY, STUB_RECOVERY_KEY, type StubVaultOptions } from "./stub-vault";
 
 /**
  * How the stub core fills an access screen for a reference state (prototype screens/access.js): the typed
@@ -13,6 +13,11 @@ export interface AccessPreset {
   loading: boolean;
   recoveryKey?: string;
   confirmed: boolean;
+  /** The unlock screen starts with the error under the field. */
+  unlockError: boolean;
+  /** The key typed on the "forgot" screen, and whether the core refused it. */
+  typedKey?: string;
+  keyError: boolean;
 }
 
 const VALID = "harbor-lamp-42-silent";
@@ -22,6 +27,8 @@ const EMPTY: AccessPreset = {
   touched: false,
   loading: false,
   confirmed: false,
+  unlockError: false,
+  keyError: false,
 };
 
 const PASSWORD_STATES: Record<string, Partial<AccessPreset>> = {
@@ -32,10 +39,31 @@ const PASSWORD_STATES: Record<string, Partial<AccessPreset>> = {
   loading: { password: VALID, repeat: VALID, loading: true },
 };
 
+/** The reference types a wrong password (masked) and shows a short key that does not fit. */
+const WRONG_PASSWORD = "harbor-lamp-41";
+const UNLOCK_STATES: Record<string, Partial<AccessPreset>> = {
+  normal: {},
+  error: { password: WRONG_PASSWORD, unlockError: true },
+  loading: { password: WRONG_PASSWORD, loading: true },
+};
+
 export function accessPreset(screen?: string, state?: string): AccessPreset | undefined {
   if (screen === "create-password") return { ...EMPTY, ...PASSWORD_STATES[state ?? "normal"] };
   if (screen === "recovery-key") {
     return { ...EMPTY, recoveryKey: STUB_RECOVERY_KEY, confirmed: state === "confirmed" };
+  }
+  if (screen === "unlock" || screen === "autolock") {
+    return { ...EMPTY, ...UNLOCK_STATES[state ?? "normal"] };
+  }
+  if (screen === "forgot") {
+    const wrong = state === "error";
+    return { ...EMPTY, typedKey: wrong ? "OBSYD-K7MQ-X94H-D3VR-8TN5" : "", keyError: wrong };
+  }
+  if (screen === "new-password") {
+    return { ...EMPTY, password: VALID, repeat: VALID, typedKey: STUB_RECOVERY_KEY };
+  }
+  if (screen === "new-key") {
+    return { ...EMPTY, recoveryKey: STUB_NEW_RECOVERY_KEY, confirmed: state === "confirmed" };
   }
   return undefined;
 }
@@ -45,7 +73,9 @@ const LOCKED_SCREENS = new Set(["unlock", "autolock", "forgot", "new-password", 
 /** The vault the reference screen needs: none before the first run, locked at the door, open inside. */
 export function stubVaultStart(screen?: string): [VaultState, StubVaultOptions] {
   if (screen === "welcome" || screen === "create-password") return ["Uninitialized", {}];
-  if (screen === "recovery-key") return ["Unlocked", { holdsRecoveryKey: true }];
+  if (screen === "recovery-key" || screen === "new-key") {
+    return ["Unlocked", { holdsRecoveryKey: true }];
+  }
   if (screen !== undefined && LOCKED_SCREENS.has(screen)) return ["Locked", {}];
   return ["Unlocked", {}];
 }
