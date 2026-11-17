@@ -1,6 +1,6 @@
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { currentPath } from "./paths.ts";
 import { buildStub, REPO_ROOT, takeScreenshots } from "./run.ts";
@@ -36,7 +36,7 @@ describe("takeScreenshots", () => {
       size: { width: 1440, height: 900 },
       outRoot: out,
     });
-    expect(files.map((f) => f.split("/").pop())).toEqual([
+    expect(files.map((f) => basename(f))).toEqual([
       "welcome__normal__en.png",
       "welcome__normal__ru.png",
     ]);

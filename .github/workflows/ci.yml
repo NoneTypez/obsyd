@@ -1,0 +1,76 @@
+name: CI
+
+# `pnpm check` is the whole gate: Biome, tsc, the check:* scripts, Vitest (with the Chrome tests),
+# cargo fmt, cargo clippy -D warnings and cargo test. The same command runs on macOS and Windows.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    name: check (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    steps:
+      # Long paths in node_modules and target on Windows; harmless elsewhere.
+      - name: Allow long paths
+        run: git config --global core.longpaths true
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The pnpm version comes from "packageManager" in package.json.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      # The Node version comes from .nvmrc.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install Rust 1.98
+        run: |
+          rustup toolchain install 1.98 --profile minimal --component rustfmt --component clippy
+          rustup default 1.98
+          rustc --version
+          cargo --version
+
+      # `perl` in Git Bash is the MSYS Perl: it lacks modules and reports itself as VMS-like, so the OpenSSL
+      # configure script (built by openssl-src for SQLCipher) fails. openssl-src reads OPENSSL_SRC_PERL.
+      - name: Use the native Perl for OpenSSL (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          perl_path='C:\Strawberry\perl\bin\perl.exe'
+          "$perl_path" -v
+          echo "OPENSSL_SRC_PERL=$perl_path" >> "$GITHUB_ENV"
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check
+        run: pnpm check
+
+      # The proof of the SQLCipher spike (T00e) in the log: which stock reader refused the file.
+      - name: SQLCipher spike evidence
+        run: cargo test -p obsyd-core --test sqlcipher_spike -- --nocapture

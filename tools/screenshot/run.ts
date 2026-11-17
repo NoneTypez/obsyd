@@ -16,6 +16,8 @@ export function buildStub(): void {
   execFileSync("pnpm", ["--filter", "@obsyd/desktop", "build:stub"], {
     cwd: REPO_ROOT,
     stdio: "pipe",
+    // On Windows pnpm is pnpm.cmd, which Node starts only through a shell.
+    shell: process.platform === "win32",
   });
 }
 
