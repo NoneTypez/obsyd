@@ -30,11 +30,23 @@ export interface VaultService {
 
 export type Connection = "ok" | "partial" | "off";
 
+/**
+ * The data sources behind the connection indicator (SH-04): proper names of the connected networks and
+ * exchanges, those that do not answer, and when the last of them answered. The real sources come with X02.
+ */
+export interface NetSources {
+  networks: string[];
+  exchanges: string[];
+  down: string[];
+  lastOk: string;
+}
+
 /** What the application shell shows: the rail counters and the connection indicator. */
 export interface ShellStatus {
   runsActive: number;
   logErrors: number;
   connection: Connection;
+  sources?: NetSources;
 }
 
 const ServicesContext = createContext<Partial<CoreServices>>({});

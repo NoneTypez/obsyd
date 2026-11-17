@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { RouterProvider } from "react-router";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { I18nProvider } from "../../core/i18n/I18nProvider";
@@ -129,6 +129,17 @@ describe("the components playground of the stub core", () => {
     }
     fireEvent.click(screen.getByRole("button", { name: "Toast" }));
     expect(await screen.findByText("Balances updated")).toBeInTheDocument();
+  });
+
+  it("shows the menus, the select menu and a tooltip in the Menus card (C04)", async () => {
+    open("/dev/components", dev("kit"));
+    expect(await screen.findByRole("heading", { name: "Menus" })).toBeInTheDocument();
+    fireEvent.keyDown(screen.getByRole("button", { name: "Row menu" }), { key: "Enter" });
+    expect(await screen.findByRole("menuitem", { name: "Move to group…" })).toBeInTheDocument();
+    fireEvent.keyDown(document.activeElement as Element, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    fireEvent.contextMenu(screen.getByText("Right click here"));
+    expect(await screen.findByRole("menuitem", { name: "Copy address" })).toBeInTheDocument();
   });
 
   it("does not exist without the stub core: the path goes to the dashboard", () => {

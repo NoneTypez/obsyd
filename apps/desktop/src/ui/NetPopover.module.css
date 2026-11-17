@@ -1,0 +1,44 @@
+/* The sources popover of the connection indicator (kit `.popover`, `.source`, SH-04). */
+.popover {
+  display: grid;
+  gap: var(--space-3);
+  width: var(--popover-width);
+  padding: var(--space-4);
+}
+
+.popover:focus {
+  outline: none;
+}
+
+.title {
+  font-weight: var(--weight-bold);
+}
+
+.source {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.name {
+  flex: 1;
+}
+
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.dot {
+  width: var(--dot-size);
+  height: var(--dot-size);
+  border-radius: 50%;
+  background: var(--negative);
+}
+
+.note {
+  color: var(--text-secondary);
+}

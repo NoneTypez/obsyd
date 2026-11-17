@@ -55,6 +55,7 @@ const SHAPES = {
     </>
   ),
   "chevron-down": <path d="M6 9l6 6 6-6" />,
+  "chevron-right": <path d="M9 6l6 6-6 6" />,
   alert: (
     <>
       <path d="M12 4l9 16H3z" />
@@ -76,6 +77,14 @@ const SHAPES = {
     </>
   ),
   x: <path d="M6 6l12 12M18 6L6 18" />,
+  edit: <path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" />,
+  folder: <path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z" />,
+  copy: (
+    <>
+      <rect x="8" y="8" width="12" height="12" rx="2.5" />
+      <path d="M16 8V6.5A2.5 2.5 0 0013.5 4h-7A2.5 2.5 0 004 6.5v7A2.5 2.5 0 006.5 16H8" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof SHAPES;

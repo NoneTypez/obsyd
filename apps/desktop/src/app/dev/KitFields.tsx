@@ -1,8 +1,9 @@
+import { useState } from "react";
 import { useT } from "../../core/i18n/I18nProvider";
 import { Checkbox } from "../../ui/Checkbox";
 import { cls } from "../../ui/cls";
 import { PasswordField } from "../../ui/PasswordField";
-import { Select } from "../../ui/Select";
+import { SelectMenu } from "../../ui/SelectMenu";
 import { TextField } from "../../ui/TextField";
 import styles from "./Kit.module.css";
 import { KitRow } from "./KitCard";
@@ -11,8 +12,9 @@ import { KitRow } from "./KitCard";
 const DEMO_PASSWORD = "harbor-lamp-42";
 
 /** The fields and the two checkboxes of the reference Fields card. */
-export function KitFields() {
+export function KitFields(props: { overlay?: string | undefined }) {
   const { t } = useT();
+  const [group, setGroup] = useState("main");
   return (
     <>
       <div className={cls(styles.fields)}>
@@ -22,11 +24,16 @@ export function KitFields() {
           defaultValue={t("kit.fields.nameValue")}
         />
         <PasswordField id="k-pw" label={t("kit.fields.password")} defaultValue={DEMO_PASSWORD} />
-        <Select
+        <SelectMenu
           id="k-select"
           label={t("kit.fields.group")}
-          value={t("kit.fields.groupValue")}
-          onClick={() => undefined}
+          value={group}
+          options={["main", "pool", "cold"].map((value) => ({
+            value,
+            label: t(`kit.groups.${value}`),
+          }))}
+          onChange={setGroup}
+          defaultOpen={props.overlay === "menu-select"}
         />
         <TextField
           id="k-err"
