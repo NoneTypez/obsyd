@@ -13,7 +13,7 @@ export const commands = {
 	/**  The test command of T00b: proves that a typed call reaches the core and returns. */
 	coreInfo: (options?: InvokeOptions) => __TAURI_INVOKE<CoreInfo>("core_info", undefined, options),
 	vaultStatus: (options?: InvokeOptions) => __TAURI_INVOKE<VaultStatus>("vault_status", undefined, options),
-	createVault: (password: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("create_vault", { password }, options),
+	createVault: (password: string, options?: InvokeOptions) => __TAURI_INVOKE<IssuedRecoveryKey>("create_vault", { password }, options),
 	unlock: (password: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("unlock", { password }, options),
 	lock: (options?: InvokeOptions) => __TAURI_INVOKE<null>("lock", undefined, options),
 	/**  The interface calls it on user input: restarts the idle timer. */
@@ -21,6 +21,13 @@ export const commands = {
 	setAutoLockMinutes: (minutes: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_auto_lock_minutes", { minutes }, options),
 	/**  Shows a secret after the password is entered again. The only command that returns a secret. */
 	revealSecret: (id: number, password: string, options?: InvokeOptions) => __TAURI_INVOKE<RevealedSecret>("reveal_secret", { id, password }, options),
+	/**
+	 *  Shows the system "Save as" dialog and writes the held key into the chosen file. The vault lock is not held
+	 *  while the dialog is open.
+	 */
+	saveRecoveryKey: (options?: InvokeOptions) => __TAURI_INVOKE<SaveOutcome>("save_recovery_key", undefined, options),
+	/**  The person finished the step ("Continue"): the core wipes the held key. */
+	forgetRecoveryKey: (options?: InvokeOptions) => __TAURI_INVOKE<null>("forget_recovery_key", undefined, options),
 };
 
 /** Events */
@@ -36,6 +43,11 @@ export type CoreInfo = {
 	version: string,
 };
 
+/**  The recovery key of a new vault, handed to the interface once. The core's copy is wiped when it is dropped. */
+export type IssuedRecoveryKey = {
+	value: string,
+};
+
 /**  A revealed secret must be hidden now (its time ran out, or the vault locked). Carries the id only. */
 export type RevealExpired = {
 	id: number,
@@ -46,6 +58,9 @@ export type RevealedSecret = {
 	value: string,
 	hideAfterMs: number,
 };
+
+/**  What became of "Save to file": written, or the person closed the dialog (nothing is written then). */
+export type SaveOutcome = "Saved" | "Cancelled";
 
 export type VaultError = 
 /**  The vault has not been created yet. */

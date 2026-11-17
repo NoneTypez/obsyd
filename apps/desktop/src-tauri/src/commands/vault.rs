@@ -1,5 +1,5 @@
-//! The vault commands (K01). `reveal_secret` is the only command that returns a secret; every other
-//! type here carries public data only. The interface learns about locking from events, never from a secret.
+//! The vault commands (K01). `reveal_secret` returns a secret (and `create_vault` the recovery key, in
+//! `recovery.rs`, ADR 0030); every other type here carries public data only. The interface learns about locking from events, never from a secret.
 
 use std::fmt;
 use std::sync::{Mutex, PoisonError};
@@ -132,18 +132,6 @@ pub async fn vault_status(vault: State<'_, VaultHandle>) -> Result<VaultStatus, 
 
 #[tauri::command]
 #[specta::specta]
-pub async fn create_vault(
-    app: AppHandle,
-    vault: State<'_, VaultHandle>,
-    password: String,
-) -> Result<(), VaultError> {
-    let (result, events) = vault.call(|v| v.create(&PasswordInput::new(password)));
-    emit_events(&app, events);
-    result
-}
-
-#[tauri::command]
-#[specta::specta]
 pub async fn unlock(
     app: AppHandle,
     vault: State<'_, VaultHandle>,
@@ -196,49 +184,9 @@ pub async fn reveal_secret(
 
 #[cfg(test)]
 mod tests {
-    use std::ops::Deref;
-
     use super::*;
-    use crate::db::Paths;
-    use crate::db::test_support::TempDir;
-    use crate::vault::{KdfParams, KdfPolicy, SecretBytes, SecretKind};
-
-    const PASSWORD: &str = "fictional-pass-1234";
-    const CHEAP: KdfParams = KdfParams {
-        memory_kib: 64,
-        iterations: 1,
-        lanes: 1,
-    };
-
-    /// A handle on a real database in a scratch folder that disappears with it.
-    struct Fixture(VaultHandle, #[allow(dead_code)] TempDir);
-
-    impl Deref for Fixture {
-        type Target = VaultHandle;
-
-        fn deref(&self) -> &VaultHandle {
-            &self.0
-        }
-    }
-
-    fn handle() -> Fixture {
-        let dir = TempDir::new();
-        let policy = KdfPolicy::new(CHEAP, CHEAP);
-        let store = SqliteStore::new(Paths::in_dir(dir.path()));
-        Fixture(
-            VaultHandle::new(Vault::new(store, SystemClock, policy)),
-            dir,
-        )
-    }
-
-    fn opened() -> Fixture {
-        let handle = handle();
-        handle
-            .call(|v| v.create(&PasswordInput::new(PASSWORD.to_owned())))
-            .0
-            .expect("creates");
-        handle
-    }
+    use crate::commands::test_fixture::{PASSWORD, handle, opened};
+    use crate::vault::{SecretBytes, SecretKind};
 
     #[test]
     fn the_status_names_the_state_and_the_auto_lock_time() {

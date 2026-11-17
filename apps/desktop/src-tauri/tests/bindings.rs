@@ -107,23 +107,49 @@ fn the_exception_check_catches_a_banned_word_in_a_new_name() {
     assert!(code.contains("secret") && code.contains("mnemonic"));
 }
 
+/// The lines of the generated commands object that mention `name`.
+fn command_lines<'a>(code: &'a str, name: &str) -> Vec<&'a str> {
+    code.lines()
+        .filter(|l| l.contains("__TAURI_INVOKE") && l.contains(name))
+        .collect()
+}
+
+/// Exactly two commands return a secret (ADR 0024 item 9, ADR 0030): `revealSecret` (a stored secret, after the
+/// password again) and `createVault` (the recovery key of the new vault, once). Any third one is a failure.
 #[test]
-fn reveal_secret_is_the_only_command_that_returns_a_secret() {
+fn exactly_two_commands_return_a_secret() {
     let code = generated_code("bindings-reveal.ts");
-    assert_eq!(
-        code.matches("RevealedSecret").count(),
-        2,
-        "type and one command result"
-    );
-    let returning: Vec<&str> = code
-        .lines()
-        .filter(|l| l.contains("RevealedSecret"))
-        .collect();
-    assert!(
-        returning.iter().any(|l| l.contains("revealSecret")),
-        "{returning:?}"
-    );
+    for (secret, command) in [
+        ("RevealedSecret", "revealSecret"),
+        ("IssuedRecoveryKey", "createVault"),
+    ] {
+        assert_eq!(
+            code.matches(secret).count(),
+            2,
+            "{secret}: type and one command result"
+        );
+        let returning = command_lines(&code, secret);
+        assert_eq!(returning.len(), 1, "{returning:?}");
+        assert!(
+            returning[0].contains(&format!("{command}:")),
+            "{returning:?}"
+        );
+    }
     assert_eq!(code.matches("revealSecret").count(), 1);
+    assert_eq!(code.matches("createVault").count(), 1);
+}
+
+#[test]
+fn the_first_run_commands_take_no_path_and_no_key_from_the_interface() {
+    let code = generated_code("bindings-first-run.ts");
+    for command in ["saveRecoveryKey", "forgetRecoveryKey"] {
+        let line = code
+            .lines()
+            .find(|l| l.contains(&format!("{command}:")))
+            .unwrap_or_else(|| panic!("no {command}"));
+        assert!(line.contains("(options?: InvokeOptions)"), "{line}");
+    }
+    assert!(code.contains("SaveOutcome = \"Saved\" | \"Cancelled\""));
 }
 
 #[test]

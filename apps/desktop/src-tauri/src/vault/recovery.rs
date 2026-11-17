@@ -54,6 +54,35 @@ impl<S: SecretStore, C: Clock> Vault<S, C> {
         Ok(key)
     }
 
+    /// Keeps the just-issued key in the session for the "Save to file" step (ADR 0030). The lock drops it.
+    pub fn hold_recovery_key(&mut self, key: RecoveryKey) -> Result<(), VaultError> {
+        self.require_unlocked()?;
+        let session = self.session.as_mut().ok_or(VaultError::Locked)?;
+        session.held_recovery = Some(key);
+        Ok(())
+    }
+
+    /// The text of the held key, for the core to write into the file the person chose. Not activity: the auto-lock
+    /// still counts from the last real action.
+    pub(crate) fn held_recovery_key_text(
+        &mut self,
+    ) -> Result<zeroize::Zeroizing<String>, VaultError> {
+        self.require_unlocked()?;
+        let session = self.session.as_ref().ok_or(VaultError::Locked)?;
+        session
+            .held_recovery
+            .as_ref()
+            .map(RecoveryKey::to_text)
+            .ok_or(VaultError::NoRecoveryKey)
+    }
+
+    /// Ends the step: the held key is wiped.
+    pub fn forget_recovery_key(&mut self) {
+        if let Some(session) = self.session.as_mut() {
+            session.held_recovery = None;
+        }
+    }
+
     /// Issues a new recovery key; the old one stops working. Needs the master password again: without it,
     /// whoever sits at an open window could make a way into the vault that outlives the lock.
     pub fn recovery_key_issue(

@@ -254,6 +254,7 @@ impl<S: SecretStore, C: Clock> Vault<S, C> {
         self.session = Some(Session {
             data_key,
             last_activity_ms: self.clock.now_ms(),
+            held_recovery: None,
         });
         self.events
             .push(VaultEvent::StateChanged(VaultState::Unlocked));
@@ -302,6 +303,8 @@ mod tests;
 mod tests_backup;
 #[cfg(test)]
 mod tests_exchange;
+#[cfg(test)]
+mod tests_held;
 #[cfg(test)]
 mod tests_recovery;
 #[cfg(test)]
