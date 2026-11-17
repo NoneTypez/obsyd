@@ -2,6 +2,7 @@
 //! ccxt built it, with placeholders where the credentials go; the core builds the string to sign from the request
 //! itself, has the vault compute the HMAC and fills the placeholders. The HMAC secret never leaves the vault.
 
+mod handler;
 mod schemes;
 
 use std::collections::BTreeMap;
@@ -10,6 +11,8 @@ use std::fmt;
 use serde::{Deserialize, Serialize};
 
 use crate::vault::{Clock, SecretBytes, SecretId, SecretStore, Vault, VaultError};
+
+pub use handler::{METHOD as SIGN_METHOD, SigningHandler};
 
 /// Placeholders of protocol v1: the sidecar gives them to ccxt instead of the credentials.
 pub const PLACEHOLDER_API_KEY: &str = "OBSYD_API_KEY";
