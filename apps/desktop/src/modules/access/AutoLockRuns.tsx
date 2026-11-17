@@ -5,9 +5,10 @@ import { cls } from "../../ui/cls";
 import { Meter } from "../../ui/Meter";
 import styles from "./Runs.module.css";
 
-/** How much of its money limit a run has spent, in whole percent (raw cents, integer math). */
+/** How much of its money limit a run has spent, in whole percent rounded half up (raw cents, integer math). */
 function spentPercent(run: ActiveRun): number {
-  return run.limitCents > 0n ? Number((run.spentCents * 100n) / run.limitCents) : 0;
+  if (run.limitCents <= 0n) return 0;
+  return Number((run.spentCents * 200n + run.limitCents) / (run.limitCents * 2n));
 }
 
 /** The runs that keep going while the vault is locked: name, actions, spent against the limit, time left. */

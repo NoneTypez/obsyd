@@ -25,6 +25,8 @@ export function WipeDialog(props: { trigger?: ReactNode; defaultOpen?: boolean; 
     <TypedConfirmDialog
       {...(props.trigger === undefined ? {} : { trigger: props.trigger })}
       {...(props.defaultOpen === undefined ? {} : { defaultOpen: props.defaultOpen })}
+      // The reference shows the dialog opened by itself, with no focus ring on the field.
+      autoFocus={props.defaultOpen ? false : true}
       title={t("access.wipe.title")}
       body={t("access.wipe.body")}
       prompt={t("access.wipe.prompt")}
