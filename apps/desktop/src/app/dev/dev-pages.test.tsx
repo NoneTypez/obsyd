@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { RouterProvider } from "react-router";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { I18nProvider } from "../../core/i18n/I18nProvider";
@@ -112,6 +112,23 @@ describe("the components playground of the stub core", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Could not load this data");
     expect(screen.getByText("Nothing to do. All project tasks are complete.")).toBeInTheDocument();
     expect(document.querySelectorAll("[data-skeleton]").length).toBeGreaterThan(0);
+  });
+
+  it("opens every dialog, the drawer and a toast from the Overlays card (C03)", async () => {
+    open("/dev/components", dev("kit"));
+    expect(await screen.findByRole("heading", { name: "Overlays" })).toBeInTheDocument();
+    for (const [button, title] of [
+      ["Confirm", "Remove this proxy?"],
+      ["Danger", "Delete profile Farm 014?"],
+      ["Typed", "Delete all wallets in the pool?"],
+      ["Drawer", "Add a widget"],
+    ] as const) {
+      fireEvent.click(screen.getByRole("button", { name: button }));
+      expect(await screen.findByRole("dialog", { name: title })).toBeInTheDocument();
+      fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    }
+    fireEvent.click(screen.getByRole("button", { name: "Toast" }));
+    expect(await screen.findByText("Balances updated")).toBeInTheDocument();
   });
 
   it("does not exist without the stub core: the path goes to the dashboard", () => {

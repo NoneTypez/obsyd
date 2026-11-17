@@ -9,6 +9,7 @@ import { KitButtons } from "./KitButtons";
 import { KitCard } from "./KitCard";
 import { KitFields } from "./KitFields";
 import { KitLimits } from "./KitLimits";
+import { KitOverlay } from "./KitOverlays";
 import { KitStatus } from "./KitStatus";
 import { KIT_LAST_OK_OFFLINE } from "./kit-data";
 
@@ -26,7 +27,8 @@ function StaleBanner() {
 /** The reference `kit` board, as far as the finished components go. */
 export function KitPage() {
   const { t } = useT();
-  const offline = useService("dev")?.state === "offline";
+  const dev = useService("dev");
+  const offline = dev?.state === "offline";
   return (
     <div className={cls(styles.board)}>
       {offline ? <StaleBanner /> : null}
@@ -44,6 +46,7 @@ export function KitPage() {
           <KitLimits />
         </KitCard>
       </div>
+      <KitOverlay overlay={dev?.overlay} />
     </div>
   );
 }
