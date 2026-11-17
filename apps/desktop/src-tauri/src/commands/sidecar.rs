@@ -1,6 +1,7 @@
-//! The sidecar of the running application (T00f spike, ADR 0028; X01 adds the lifecycle and events). It starts in
-//! the background after the window, answers `ping`, signs exchange requests with the vault of the application and
-//! is killed when the application exits. Without an installed sidecar the application works on without it.
+//! The sidecar of the running application (ADR 0028, 0029). A supervisor starts it in the background after the
+//! window, restarts it after a crash, signs exchange requests with the vault of the application, and ends it when
+//! the application exits. Locking the vault does not stop it (ADR 0006, Q26): signing then answers `Locked`.
+//! Without an installed sidecar the application works on without it.
 
 use std::path::Path;
 use std::sync::{Arc, Mutex, PoisonError};
@@ -9,18 +10,18 @@ use std::thread;
 use tauri::{AppHandle, Manager};
 
 use super::vault::{VaultHandle, emit_events};
-use crate::sidecar::{Sidecar, SidecarCommand, SidecarError};
+use crate::sidecar::{RestartPolicy, SidecarCommand, SidecarError, Supervisor, SystemTiming};
 use crate::signer::exchange::{NoAccounts, SignError, SigningHandler, sign_request};
 
-/// The managed state: the one sidecar of the application, once it answered `ping`.
+/// The managed state: the supervisor of the one sidecar of the application.
 #[derive(Default)]
-pub struct SidecarSlot(Mutex<Option<Sidecar>>);
+pub struct SidecarSlot(Mutex<Option<Supervisor>>);
 
 impl SidecarSlot {
-    /// Kills the sidecar (on exit of the application).
+    /// Ends the sidecar for good (on exit of the application).
     pub fn stop(&self) {
-        let sidecar = self.0.lock().unwrap_or_else(PoisonError::into_inner).take();
-        drop(sidecar);
+        let supervisor = self.0.lock().unwrap_or_else(PoisonError::into_inner).take();
+        drop(supervisor);
     }
 }
 
@@ -42,7 +43,7 @@ fn signing_handler(app: AppHandle) -> SigningHandler {
     })
 }
 
-/// Starts the sidecar on a background thread so that the window does not wait for Node.
+/// Starts the supervisor on a background thread so that the window does not wait for Node.
 pub fn spawn_sidecar(app: AppHandle) {
     let started = thread::Builder::new()
         .name("obsyd-sidecar-start".to_owned())
@@ -54,12 +55,11 @@ pub fn spawn_sidecar(app: AppHandle) {
                 return;
             };
             let handler = Arc::new(signing_handler(app.clone()));
-            let Ok(sidecar) = Sidecar::start(command, handler) else {
-                return;
-            };
-            if sidecar.ping().is_ok() {
+            let timing = Arc::new(SystemTiming);
+            let started = Supervisor::start(command, handler, RestartPolicy::default(), timing);
+            if let Ok(supervisor) = started {
                 let slot = app.state::<SidecarSlot>();
-                *slot.0.lock().unwrap_or_else(PoisonError::into_inner) = Some(sidecar);
+                *slot.0.lock().unwrap_or_else(PoisonError::into_inner) = Some(supervisor);
             }
         });
     drop(started);

@@ -75,12 +75,37 @@ fn malformed_lines_are_typed_errors() {
         Err(FrameError::NotJsonRpc)
     );
     assert_eq!(
-        decode(br#"{"jsonrpc":"2.0","method":"ping"}"#),
+        decode(br#"{"jsonrpc":"2.0","method":7}"#),
+        Err(FrameError::NotJsonRpc)
+    );
+    assert_eq!(
+        decode(br#"{"jsonrpc":"2.0","id":"one","method":"ping"}"#),
         Err(FrameError::NotJsonRpc)
     );
     assert_eq!(
         decode(br#"{"jsonrpc":"2.0","id":1}"#),
         Err(FrameError::NotJsonRpc)
+    );
+}
+
+#[test]
+fn a_line_with_a_method_and_no_id_is_a_notification() {
+    let line = br#"{"jsonrpc":"2.0","method":"log","params":{"level":"info","text":"ready"}}"#;
+    assert_eq!(
+        decode(line),
+        Ok(Message::Notification {
+            method: "log".to_owned(),
+            params: json!({"level": "info", "text": "ready"}),
+        })
+    );
+    let encoded = encode(&Message::Notification {
+        method: "log".to_owned(),
+        params: json!({}),
+    });
+    let value: serde_json::Value = serde_json::from_slice(&encoded).expect("json");
+    assert_eq!(
+        value,
+        json!({"jsonrpc": "2.0", "method": "log", "params": {}})
     );
 }
 
@@ -111,6 +136,7 @@ fn error_codes_are_the_standard_ones_and_ours_from_minus_32010() {
         ErrorCode::UnsupportedExchange,
         ErrorCode::SigningFailed,
         ErrorCode::ExchangeRefused,
+        ErrorCode::Busy,
     ]
     .into_iter()
     .map(ErrorCode::code)
@@ -119,7 +145,7 @@ fn error_codes_are_the_standard_ones_and_ours_from_minus_32010() {
         codes,
         [
             -32700, -32600, -32601, -32602, -32603, -32010, -32011, -32012, -32013, -32014, -32015,
-            -32016
+            -32016, -32017
         ]
     );
     assert_eq!(PROTOCOL_VERSION, 1);
@@ -142,6 +168,7 @@ fn the_sidecar_uses_the_same_codes_and_texts() {
         ErrorCode::UnsupportedExchange,
         ErrorCode::SigningFailed,
         ErrorCode::ExchangeRefused,
+        ErrorCode::Busy,
     ] {
         let name = format!("{code:?}");
         assert!(

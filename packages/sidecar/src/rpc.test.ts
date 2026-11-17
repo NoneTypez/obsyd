@@ -69,6 +69,26 @@ describe("Peer", () => {
     await expect(first).rejects.toMatchObject({ code: ErrorCode.Locked });
   });
 
+  it("sends a notification without an id and expects no answer", () => {
+    const { peer, lastMessage } = pair();
+    peer.notify("log", { level: "info", text: "adapter ready" });
+    expect(lastMessage()).toEqual({
+      jsonrpc: "2.0",
+      method: "log",
+      params: { level: "info", text: "adapter ready" },
+    });
+  });
+
+  it("does not answer a notification of the core", async () => {
+    const { peer, written } = pair({ ping: async () => ({}) });
+    await peer.receive('{"jsonrpc":"2.0","method":"ping","params":{}}');
+    expect(written).toEqual([]);
+  });
+
+  it("knows the busy code of the core", () => {
+    expect(ErrorCode.Busy).toBe(-32017);
+  });
+
   it("gives up on a request the core does not answer in time", async () => {
     const { peer } = pair();
     await expect(peer.request("sign_exchange_request", {}, 10)).rejects.toThrow("timed out");
