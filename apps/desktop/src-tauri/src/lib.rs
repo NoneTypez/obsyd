@@ -18,8 +18,8 @@ use tauri_specta::{Builder, collect_commands, collect_events};
 
 use crate::commands::{
     AppVault, RevealExpired, SidecarSlot, VaultHandle, VaultStateChanged, core_info, create_vault,
-    installed_sidecar, lock, reveal_secret, set_auto_lock_minutes, spawn_sidecar, touch_activity,
-    unlock, vault_status,
+    forget_recovery_key, installed_sidecar, lock, reveal_secret, save_recovery_key,
+    set_auto_lock_minutes, spawn_sidecar, touch_activity, unlock, vault_status,
 };
 use crate::db::{Paths, SqliteStore};
 use crate::vault::{KdfPolicy, SystemClock, Vault};
@@ -40,6 +40,8 @@ fn builder() -> Builder<tauri::Wry> {
             touch_activity,
             set_auto_lock_minutes,
             reveal_secret,
+            save_recovery_key,
+            forget_recovery_key,
         ])
         .events(collect_events![VaultStateChanged, RevealExpired])
 }
@@ -80,6 +82,8 @@ pub fn run_sidecar_self_test(log: &Path) -> i32 {
 pub fn run() {
     let builder = builder();
     tauri::Builder::default()
+        // Only the core opens system file dialogs (ADR 0030): the window has no `dialog:*` permission.
+        .plugin(tauri_plugin_dialog::init())
         .invoke_handler(builder.invoke_handler())
         .setup(move |app| {
             let data_dir = app.path().app_data_dir()?;

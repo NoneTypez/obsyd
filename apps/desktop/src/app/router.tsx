@@ -1,9 +1,12 @@
 import { createHashRouter, createMemoryRouter, Navigate, type RouteObject } from "react-router";
 import type { ScreenSelection } from "../core/stub/dev-params";
+import { ACCESS_SCREENS, accessRoute } from "../modules/access/routes";
+import { VaultGate } from "../modules/access/vault-state";
 import { Shell } from "./Shell";
 import { isSectionId, SECTION_IDS, type SectionId, sectionPath, sectionTitleKey } from "./sections";
 
 const HOME = sectionPath("dashboard");
+const UNLOCKED = ["Unlocked"] as const;
 
 // The dev pages exist only in `pnpm dev` and in the stub build mode; a production build drops them.
 const STUB = import.meta.env.DEV || import.meta.env.MODE === "stub";
@@ -34,9 +37,15 @@ function devRoutes(dev: ScreenSelection | undefined): RouteObject[] {
 
 function buildRoutes(dev: ScreenSelection | undefined): RouteObject[] {
   return [
+    accessRoute(),
     {
       path: "/",
-      element: <Shell />,
+      // The shell opens only on an unlocked vault; otherwise the first run or the unlock screen (A01).
+      element: (
+        <VaultGate allow={UNLOCKED}>
+          <Shell />
+        </VaultGate>
+      ),
       children: [
         { index: true, element: <Navigate to={HOME} replace /> },
         ...SECTION_IDS.map((id) => sectionRoute(id, dev)),
@@ -61,7 +70,12 @@ export function createAppRouter(
     : createMemoryRouter(routes, { initialEntries: [initialPath] });
 }
 
-/** Where the stub core starts: the section that the reference screen names, otherwise the dashboard. */
+function isAccessScreen(screen: string | undefined): screen is (typeof ACCESS_SCREENS)[number] {
+  return (ACCESS_SCREENS as readonly (string | undefined)[]).includes(screen);
+}
+
+/** Where the stub core starts: the access or section screen that the reference names, otherwise the dashboard. */
 export function initialRoute(dev: ScreenSelection | undefined): string {
+  if (dev && isAccessScreen(dev.screen)) return `/access/${dev.screen}`;
   return dev && isSectionId(dev.screen) ? sectionPath(dev.screen) : HOME;
 }

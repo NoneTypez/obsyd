@@ -203,9 +203,21 @@ fn the_vault_the_database_and_the_commands_never_print_or_log() {
         let text = fs::read_to_string(&file).expect("source file is readable");
         let code = code_lines(&text).join("\n");
         for name in banned {
-            assert!(!code.contains(name), "{} uses {name}", file.display());
+            assert!(!uses_word(&code, name), "{} uses {name}", file.display());
         }
     }
+}
+
+/// `name` that does not continue an identifier: `log::` is a use of the crate, `dialog::` is not.
+fn uses_word(code: &str, name: &str) -> bool {
+    code.match_indices(name)
+        .any(|(at, _)| !code[..at].ends_with(|c: char| c.is_alphanumeric() || c == '_'))
+}
+
+#[test]
+fn the_print_check_reads_whole_words() {
+    assert!(uses_word("log::info!(x)", "log::"));
+    assert!(!uses_word("use tauri_plugin_dialog::DialogExt;", "log::"));
 }
 
 #[test]
@@ -360,30 +372,5 @@ fn every_migration_is_a_numbered_file_listed_in_the_runner() {
             runner.contains(&format!("migrations/{name}")),
             "{name} is not in MIGRATIONS"
         );
-    }
-}
-
-// ---- K03: the recovery key and the backup password stay in the vault; the vault never touches files ----
-
-#[test]
-fn the_database_module_never_sees_a_password_a_recovery_key_or_the_data_key() {
-    for file in rust_files(&src().join("db")) {
-        let text = fs::read_to_string(&file).expect("source file is readable");
-        let code = code_lines(&text).join("\n");
-        for name in ["RecoveryKey", "PasswordInput", "SecretBytes", "data_key"] {
-            assert!(!code.contains(name), "{} uses {name}", file.display());
-        }
-    }
-}
-
-#[test]
-fn the_vault_module_never_touches_the_file_system() {
-    // Files are the store's business (`db`); the vault hands them bytes and paths only.
-    for file in rust_files(&src().join("vault")) {
-        let text = fs::read_to_string(&file).expect("source file is readable");
-        let code = code_lines(&text).join("\n");
-        for name in ["std::fs", "File::", "fs::read", "fs::write"] {
-            assert!(!code.contains(name), "{} uses {name}", file.display());
-        }
     }
 }

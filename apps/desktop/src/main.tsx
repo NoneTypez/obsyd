@@ -8,10 +8,17 @@ import "./ui/fonts.css";
 import "./ui/tokens.css";
 import "./ui/base.css";
 
-// The stub core replaces the Rust core in the browser. In a normal production build this branch is
-// removed together with the stub code.
+// Inside the Tauri window the Rust core answers (also in `pnpm tauri dev`); in a browser the stub core replaces
+// it. In a normal production build the stub branch is removed together with the stub code.
 async function createServices(): Promise<Partial<CoreServices>> {
-  if (import.meta.env.DEV || import.meta.env.MODE === "stub") {
+  const { coreKind, createTauriCore } = await import("./core/bridge/tauri-core");
+  const kind = coreKind({
+    inWindow: "__TAURI_INTERNALS__" in window,
+    dev: import.meta.env.DEV,
+    stubMode: import.meta.env.MODE === "stub",
+  });
+  if (kind === "tauri") return createTauriCore();
+  if ((import.meta.env.DEV || import.meta.env.MODE === "stub") && kind === "stub") {
     const { createStubCore } = await import("./core/stub/stub-core");
     return createStubCore(window.location.search);
   }

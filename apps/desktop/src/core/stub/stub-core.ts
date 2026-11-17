@@ -1,14 +1,16 @@
 import type { Connection, CoreServices, NetSources } from "../services";
+import { accessPreset, stubVaultStart } from "./access-presets";
 import { parseDevParams, type ScreenSelection } from "./dev-params";
 import { createStubVault } from "./stub-vault";
 
 /** The stand-in for the Rust core in the browser (`pnpm dev` and the `stub` build mode). */
 export function createStubCore(search: string): CoreServices {
-  const dev = parseDevParams(search);
+  const selection = parseDevParams(search);
+  const dev = { ...selection, access: accessPreset(selection.screen, selection.state) };
   return {
     dev,
     shell: { runsActive: 2, logErrors: 3, connection: connectionOf(dev), sources: DEMO_SOURCES },
-    vault: createStubVault(),
+    vault: createStubVault(...stubVaultStart(selection.screen)),
   };
 }
 

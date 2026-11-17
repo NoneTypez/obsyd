@@ -4,6 +4,7 @@ use serde::Serialize;
 use specta::Type;
 
 use super::error::VaultError;
+use super::recovery_key::RecoveryKey;
 use super::secret::{Key, SecretId};
 
 pub const MIN_AUTO_LOCK_MINUTES: u32 = 5;
@@ -55,10 +56,12 @@ pub enum VaultEvent {
     RevealExpired(SecretId),
 }
 
-/// The data key and the time of the last activity. Dropping it wipes the key.
+/// The data key, the time of the last activity and the just-issued recovery key of the first-run step (ADR 0030).
+/// Dropping it wipes both keys.
 pub(super) struct Session {
     pub data_key: Key,
     pub last_activity_ms: u64,
+    pub held_recovery: Option<RecoveryKey>,
 }
 
 impl Session {
@@ -85,6 +88,7 @@ mod tests {
         Session {
             data_key: Zeroizing::new(KeyBytes([1; 32])),
             last_activity_ms: last,
+            held_recovery: None,
         }
     }
 

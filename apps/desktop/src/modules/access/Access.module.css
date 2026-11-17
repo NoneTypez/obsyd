@@ -1,0 +1,172 @@
+/* The access screens (vault, first run, unlock): prototype screens.css "auth" and components.css "strength". */
+.auth {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100vh;
+  min-height: var(--window-min-height);
+  overflow: hidden;
+  padding: var(--space-6);
+}
+
+.auth::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle var(--wash-size) at 18% 0%,
+    var(--accent-wash),
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+.card {
+  position: relative;
+  display: grid;
+  gap: var(--space-5);
+  width: var(--auth-card-width);
+  max-height: calc(100vh - var(--space-12));
+  overflow: auto;
+  padding: var(--space-8);
+  background: linear-gradient(180deg, var(--surface-card-lit), var(--surface-card) 60%);
+  border: var(--border-width) solid var(--border-subtle);
+  border-top-color: var(--border-card-top);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-modal);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.brand svg:first-child {
+  width: var(--brand-auth-symbol);
+  height: auto;
+}
+
+.brand svg:last-child {
+  width: var(--brand-auth-word);
+  height: auto;
+}
+
+.step {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.text {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.title {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-tight);
+  text-wrap: balance;
+}
+
+.lead {
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.actions {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.row {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.row > * {
+  flex: 1;
+}
+
+.back {
+  margin-left: calc(var(--space-3) * -1);
+  margin-bottom: calc(var(--space-3) * -1);
+}
+
+.keybox {
+  padding: var(--space-4);
+  background: var(--surface-sunken);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  text-align: center;
+  word-break: break-all;
+  user-select: all;
+}
+
+.rules {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rule {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.rule[data-met="1"] {
+  color: var(--positive);
+}
+
+.strength {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr) auto;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.seg {
+  height: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+}
+
+.strength[data-level="1"] .seg:nth-child(-n + 1) {
+  background: var(--negative);
+}
+
+.strength[data-level="2"] .seg:nth-child(-n + 2) {
+  background: var(--caution);
+}
+
+.strength[data-level="3"] .seg:nth-child(-n + 3) {
+  background: var(--positive);
+}
+
+.word {
+  margin-left: var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}

@@ -86,6 +86,7 @@ const SHAPES = {
       <path d="M16 8V6.5A2.5 2.5 0 0013.5 4h-7A2.5 2.5 0 004 6.5v7A2.5 2.5 0 006.5 16H8" />
     </>
   ),
+  circle: <circle cx="12" cy="12" r="8" />,
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof SHAPES;

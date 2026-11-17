@@ -1,5 +1,5 @@
 import { createContext, type ReactNode, useContext } from "react";
-import type { RevealedSecret, VaultStatus } from "./bindings";
+import type { IssuedRecoveryKey, RevealedSecret, SaveOutcome, VaultStatus } from "./bindings";
 import type { ScreenSelection } from "./stub/dev-params";
 
 /**
@@ -14,12 +14,17 @@ export interface CoreServices {
 
 /**
  * The vault of the core (K01). The calls and types mirror the generated Rust commands; a failed call
- * rejects with a `VaultError`. `revealSecret` is the only call that returns a secret, after the password
- * is entered again; the interface must drop the value after `hideAfterMs`.
+ * rejects with a `VaultError`. Two calls return a secret: `revealSecret`, after the password is entered again
+ * (drop the value after `hideAfterMs`), and `createVault`, which hands out the recovery key once (ADR 0030):
+ * keep it only while the key step is on the screen.
  */
 export interface VaultService {
   status: () => Promise<VaultStatus>;
-  createVault: (password: string) => Promise<null>;
+  createVault: (password: string) => Promise<IssuedRecoveryKey>;
+  /** The core shows the system "Save as" dialog and writes the key it holds; no path or key goes in. */
+  saveRecoveryKey: () => Promise<SaveOutcome>;
+  /** The key step is over: the core wipes the key it holds. */
+  forgetRecoveryKey: () => Promise<null>;
   unlock: (password: string) => Promise<null>;
   lock: () => Promise<null>;
   /** Call on user input: restarts the auto-lock timer. */

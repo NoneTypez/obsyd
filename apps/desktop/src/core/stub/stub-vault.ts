@@ -5,6 +5,8 @@ import type { VaultService } from "../services";
 export const STUB_PASSWORD = "fictional-pass-1234";
 export const STUB_SECRET_ID = 1;
 export const STUB_SECRET_VALUE = "fictional-secret-0001";
+/** The demo key of the reference screen (prototype data.js): fictional, opens nothing. */
+export const STUB_RECOVERY_KEY = "OBSYD-K7MQ-X94H-D3VR-8TN5-WZPC-6EAB-JY2F";
 
 const MIN_AUTO_LOCK = 5;
 const MAX_AUTO_LOCK = 120;
@@ -21,10 +23,19 @@ function passwordProblem(password: string): VaultError | undefined {
   return undefined;
 }
 
+/** `holdsRecoveryKey`: start in the middle of the key step, as on the reference `recovery-key` screen. */
+export interface StubVaultOptions {
+  holdsRecoveryKey?: boolean;
+}
+
 /** The stand-in for the Rust vault: the same calls, errors and states, nothing is stored anywhere. */
-export function createStubVault(initial: VaultState = "Unlocked"): VaultService {
+export function createStubVault(
+  initial: VaultState = "Unlocked",
+  options: StubVaultOptions = {},
+): VaultService {
   let state = initial;
   let autoLockMinutes = 15;
+  let holdsKey = options.holdsRecoveryKey === true;
   const needUnlocked = () => (state === "Unlocked" ? undefined : refuse("Locked"));
 
   return {
@@ -34,6 +45,12 @@ export function createStubVault(initial: VaultState = "Unlocked"): VaultService 
       const problem = passwordProblem(password);
       if (problem) return refuse(problem);
       state = "Unlocked";
+      holdsKey = true;
+      return { value: STUB_RECOVERY_KEY };
+    },
+    saveRecoveryKey: async () => needUnlocked() ?? (holdsKey ? "Saved" : refuse("NoRecoveryKey")),
+    forgetRecoveryKey: async () => {
+      holdsKey = false;
       return null;
     },
     unlock: async (password) => {
@@ -45,6 +62,7 @@ export function createStubVault(initial: VaultState = "Unlocked"): VaultService 
     },
     lock: async () => {
       if (state === "Unlocked") state = "Locked";
+      holdsKey = false;
       return null;
     },
     touchActivity: async () => needUnlocked() ?? null,
