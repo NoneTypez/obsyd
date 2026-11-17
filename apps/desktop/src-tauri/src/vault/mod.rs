@@ -14,6 +14,7 @@ mod recovery_key;
 mod secret;
 mod session;
 mod store;
+mod wipe;
 
 use std::fmt;
 
@@ -309,3 +310,5 @@ mod tests_held;
 mod tests_recovery;
 #[cfg(test)]
 mod tests_store;
+#[cfg(test)]
+mod tests_wipe;

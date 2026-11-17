@@ -153,6 +153,20 @@ pub async fn lock(app: AppHandle, vault: State<'_, VaultHandle>) -> Result<(), V
     result
 }
 
+/// Deletes the database and the key file of a locked vault; the state goes back to the first run (ADR 0031).
+pub(super) fn wipe_stored(vault: &mut AppVault) -> Result<(), VaultError> {
+    vault.wipe()
+}
+
+/// The reset of the vault. The typed word is checked by the interface; the core only refuses an open vault.
+#[tauri::command]
+#[specta::specta]
+pub async fn wipe_vault(app: AppHandle, vault: State<'_, VaultHandle>) -> Result<(), VaultError> {
+    let (result, events) = vault.call(wipe_stored);
+    emit_events(&app, events);
+    result
+}
+
 /// The interface calls it on user input: restarts the idle timer.
 #[tauri::command]
 #[specta::specta]

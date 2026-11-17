@@ -85,6 +85,14 @@ impl SecretStore for SqliteStore {
         self.database.close();
     }
 
+    /// The connection is closed first (Windows cannot delete an open file); the key file goes last, so a failure in
+    /// between leaves a locked vault without a database, and the reset can be repeated.
+    fn wipe(&mut self) -> Result<(), VaultError> {
+        self.database.close();
+        connection::remove_with_siblings(&self.paths.database).map_err(vault_error)?;
+        keyfile::remove(&self.paths.keys).map_err(vault_error)
+    }
+
     fn load_keys(&self) -> Result<Option<KeySet>, VaultError> {
         keyfile::read(&self.paths.keys).map_err(vault_error)
     }

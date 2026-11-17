@@ -15,7 +15,14 @@ const CHEAP: KdfParams = KdfParams {
 };
 
 /// The handle and the scratch folder that disappears with it.
-pub struct Fixture(VaultHandle, #[allow(dead_code)] TempDir);
+pub struct Fixture(VaultHandle, TempDir);
+
+impl Fixture {
+    /// The folder with `obsyd.db` and `vault.keys`.
+    pub fn dir(&self) -> &std::path::Path {
+        self.1.path()
+    }
+}
 
 impl Deref for Fixture {
     type Target = VaultHandle;

@@ -18,8 +18,8 @@ use tauri_specta::{Builder, collect_commands, collect_events};
 
 use crate::commands::{
     AppVault, RevealExpired, SidecarSlot, VaultHandle, VaultStateChanged, core_info, create_vault,
-    forget_recovery_key, installed_sidecar, lock, reveal_secret, save_recovery_key,
-    set_auto_lock_minutes, spawn_sidecar, touch_activity, unlock, vault_status,
+    forget_recovery_key, installed_sidecar, lock, recover_vault, reveal_secret, save_recovery_key,
+    set_auto_lock_minutes, spawn_sidecar, touch_activity, unlock, vault_status, wipe_vault,
 };
 use crate::db::{Paths, SqliteStore};
 use crate::vault::{KdfPolicy, SystemClock, Vault};
@@ -42,6 +42,8 @@ fn builder() -> Builder<tauri::Wry> {
             reveal_secret,
             save_recovery_key,
             forget_recovery_key,
+            recover_vault,
+            wipe_vault,
         ])
         .events(collect_events![VaultStateChanged, RevealExpired])
 }
