@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "vite build",
     "build:stub": "vite build --mode stub --outDir dist-stub",
-    "tauri": "tauri"
+    "tauri": "node ../../tools/sidecar/tauri-cli.ts"
   },
   "dependencies": {
     "@radix-ui/react-tooltip": "1.4.1",

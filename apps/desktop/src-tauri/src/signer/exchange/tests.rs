@@ -1,0 +1,203 @@
+//! The signing schemes against vectors taken from unmodified ccxt 4.5.92 (`vectors.json`, made by
+//! `packages/sidecar/test/make-vectors.ts`). All keys are fictional.
+
+use std::collections::{BTreeMap, HashMap};
+
+use serde::Deserialize;
+
+use super::*;
+use crate::vault::{
+    KdfParams, KdfPolicy, ManualClock, MemoryStore, PasswordInput, SecretBytes, Vault,
+};
+
+#[derive(Deserialize)]
+struct Vectors {
+    credentials: Credentials,
+    cases: Vec<Case>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Credentials {
+    api_key: String,
+    secret: String,
+    passphrase: String,
+}
+
+#[derive(Deserialize)]
+struct Case {
+    name: String,
+    exchange: String,
+    input: WireRequest,
+    expected: WireRequest,
+}
+
+type TestVault = Vault<MemoryStore, ManualClock>;
+
+const CHEAP: KdfParams = KdfParams {
+    memory_kib: 64,
+    iterations: 1,
+    lanes: 1,
+};
+
+fn vectors() -> Vectors {
+    serde_json::from_str(include_str!("vectors.json")).expect("vectors.json parses")
+}
+
+struct Accounts(HashMap<String, AccountKeys>);
+
+impl CredentialSource for Accounts {
+    fn keys(&self, account: &str) -> Option<AccountKeys> {
+        self.0.get(account).cloned()
+    }
+}
+
+/// A vault with one account per exchange of the spike, named after the exchange.
+fn setup(credentials: &Credentials) -> (TestVault, Accounts) {
+    let mut vault = Vault::new(
+        MemoryStore::new(),
+        ManualClock::new(1_000),
+        KdfPolicy::new(CHEAP, CHEAP),
+    );
+    vault
+        .create(&PasswordInput::new("fictional-pass-1234".to_owned()))
+        .expect("creates");
+    let mut accounts = HashMap::new();
+    for exchange in [ExchangeId::Binance, ExchangeId::Bybit, ExchangeId::Okx] {
+        let passphrase = (exchange == ExchangeId::Okx)
+            .then(|| SecretBytes::new(credentials.passphrase.as_bytes().to_vec()));
+        let secret = vault
+            .put_exchange_credentials(
+                SecretBytes::new(credentials.secret.as_bytes().to_vec()),
+                passphrase,
+            )
+            .expect("stores");
+        let keys = AccountKeys {
+            exchange,
+            api_key: credentials.api_key.clone(),
+            secret,
+        };
+        accounts.insert(exchange.as_str().to_owned(), keys);
+    }
+    (vault, Accounts(accounts))
+}
+
+fn as_map(headers: &BTreeMap<String, String>) -> BTreeMap<String, String> {
+    headers.clone()
+}
+
+#[test]
+fn the_core_signs_every_vector_exactly_like_ccxt() {
+    let vectors = vectors();
+    let (mut vault, accounts) = setup(&vectors.credentials);
+    assert_eq!(vectors.cases.len(), 6);
+    for case in vectors.cases {
+        let exchange = ExchangeId::parse(&case.exchange).expect("known exchange");
+        let signed = sign_request(&accounts, &mut vault, &case.exchange, exchange, case.input)
+            .unwrap_or_else(|error| panic!("{}: {error}", case.name));
+        assert_eq!(signed.url, case.expected.url, "{}", case.name);
+        assert_eq!(signed.body, case.expected.body, "{}", case.name);
+        assert_eq!(
+            as_map(&signed.headers),
+            as_map(&case.expected.headers),
+            "{}",
+            case.name
+        );
+    }
+}
+
+fn case(name: &str) -> (Vectors, WireRequest) {
+    let mut vectors = vectors();
+    let at = vectors
+        .cases
+        .iter()
+        .position(|c| c.name == name)
+        .expect("case");
+    let input = vectors.cases.remove(at).input;
+    (vectors, input)
+}
+
+#[test]
+fn unknown_accounts_and_foreign_exchanges_are_refused() {
+    let (vectors, input) = case("bybit-get");
+    let (mut vault, accounts) = setup(&vectors.credentials);
+    let unknown = sign_request(
+        &accounts,
+        &mut vault,
+        "nobody",
+        ExchangeId::Bybit,
+        input.clone(),
+    );
+    assert_eq!(unknown.map(|_| ()), Err(SignError::UnknownAccount));
+    let foreign = sign_request(&accounts, &mut vault, "okx", ExchangeId::Bybit, input);
+    assert_eq!(foreign.map(|_| ()), Err(SignError::ExchangeMismatch));
+}
+
+#[test]
+fn a_locked_vault_refuses_to_sign() {
+    let (vectors, input) = case("okx-get");
+    let (mut vault, accounts) = setup(&vectors.credentials);
+    vault.lock();
+    let result = sign_request(&accounts, &mut vault, "okx", ExchangeId::Okx, input);
+    assert_eq!(result.map(|_| ()), Err(SignError::Locked));
+}
+
+#[test]
+fn a_request_without_the_signature_placeholder_is_malformed() {
+    let (vectors, mut input) = case("binance-get");
+    let (mut vault, accounts) = setup(&vectors.credentials);
+    input.url = input.url.replace("&signature=OBSYD_SIGNATURE", "");
+    let result = sign_request(&accounts, &mut vault, "binance", ExchangeId::Binance, input);
+    assert_eq!(result.map(|_| ()), Err(SignError::MalformedRequest));
+}
+
+#[test]
+fn a_placeholder_outside_the_fields_of_the_scheme_is_malformed() {
+    // A placeholder elsewhere would make the core write a credential where the scheme does not put it.
+    for (name, field) in [("binance-get", "X-Extra"), ("bybit-get", "X-Extra")] {
+        let (vectors, mut input) = case(name);
+        let (mut vault, accounts) = setup(&vectors.credentials);
+        input
+            .headers
+            .insert(field.to_owned(), "OBSYD_PASSPHRASE".to_owned());
+        let exchange = ExchangeId::parse(name.split('-').next().expect("name")).expect("id");
+        let result = sign_request(&accounts, &mut vault, exchange.as_str(), exchange, input);
+        assert_eq!(
+            result.map(|_| ()),
+            Err(SignError::MalformedRequest),
+            "{name}"
+        );
+    }
+}
+
+#[test]
+fn a_missing_timestamp_header_is_malformed() {
+    let (vectors, mut input) = case("okx-post");
+    let (mut vault, accounts) = setup(&vectors.credentials);
+    input.headers.remove("OK-ACCESS-TIMESTAMP");
+    let result = sign_request(&accounts, &mut vault, "okx", ExchangeId::Okx, input);
+    assert_eq!(result.map(|_| ()), Err(SignError::MalformedRequest));
+}
+
+#[test]
+fn exchange_ids_parse_from_the_names_of_ccxt_only() {
+    assert_eq!(ExchangeId::parse("binance"), Some(ExchangeId::Binance));
+    assert_eq!(ExchangeId::parse("bybit"), Some(ExchangeId::Bybit));
+    assert_eq!(ExchangeId::parse("okx"), Some(ExchangeId::Okx));
+    assert_eq!(ExchangeId::parse("Binance"), None);
+    assert_eq!(ExchangeId::parse("kucoin"), None);
+}
+
+#[test]
+fn errors_name_no_value() {
+    for error in [
+        SignError::Locked,
+        SignError::UnknownAccount,
+        SignError::ExchangeMismatch,
+        SignError::MalformedRequest,
+        SignError::SigningFailed,
+    ] {
+        let text = format!("{error} {error:?}");
+        assert!(!text.contains("fictional"), "{text}");
+    }
+}

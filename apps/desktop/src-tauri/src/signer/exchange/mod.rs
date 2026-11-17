@@ -1,0 +1,172 @@
+//! Signing of exchange requests for the sidecar (T00f, ADR 0028, Q02 option A). The sidecar sends the request as
+//! ccxt built it, with placeholders where the credentials go; the core builds the string to sign from the request
+//! itself, has the vault compute the HMAC and fills the placeholders. The HMAC secret never leaves the vault.
+
+mod handler;
+mod schemes;
+
+use std::collections::BTreeMap;
+use std::fmt;
+
+use serde::{Deserialize, Serialize};
+
+use crate::vault::{Clock, SecretBytes, SecretId, SecretStore, Vault, VaultError};
+
+pub use handler::{METHOD as SIGN_METHOD, SigningHandler};
+
+/// Placeholders of protocol v1: the sidecar gives them to ccxt instead of the credentials.
+pub const PLACEHOLDER_API_KEY: &str = "OBSYD_API_KEY";
+pub const PLACEHOLDER_PASSPHRASE: &str = "OBSYD_PASSPHRASE";
+pub const PLACEHOLDER_SIGNATURE: &str = "OBSYD_SIGNATURE";
+const PLACEHOLDER_UNUSED: &str = "OBSYD_UNUSED";
+const PLACEHOLDERS: [&str; 4] = [
+    PLACEHOLDER_API_KEY,
+    PLACEHOLDER_PASSPHRASE,
+    PLACEHOLDER_SIGNATURE,
+    PLACEHOLDER_UNUSED,
+];
+
+/// The exchanges whose scheme the core knows. A new exchange is a variant, a scheme in `schemes.rs` and vectors.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ExchangeId {
+    Binance,
+    Bybit,
+    Okx,
+}
+
+impl ExchangeId {
+    /// The id of ccxt (`binance`, `bybit`, `okx`).
+    pub fn parse(text: &str) -> Option<Self> {
+        [Self::Binance, Self::Bybit, Self::Okx]
+            .into_iter()
+            .find(|id| id.as_str() == text)
+    }
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Binance => "binance",
+            Self::Bybit => "bybit",
+            Self::Okx => "okx",
+        }
+    }
+}
+
+/// A request as it goes over the wire, with placeholders (from the sidecar) or filled (to the sidecar).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct WireRequest {
+    pub method: String,
+    pub url: String,
+    #[serde(default)]
+    pub headers: BTreeMap<String, String>,
+    #[serde(default)]
+    pub body: Option<String>,
+}
+
+/// What the core returns: the same request with every placeholder filled.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct SignedRequest {
+    pub url: String,
+    pub headers: BTreeMap<String, String>,
+    pub body: Option<String>,
+}
+
+/// The keys of one exchange account: the API key is public (it travels in a header), the secret is a vault id.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AccountKeys {
+    pub exchange: ExchangeId,
+    pub api_key: String,
+    pub secret: SecretId,
+}
+
+/// Where the core finds the keys of an account (the database from E01; in the spike, memory).
+pub trait CredentialSource {
+    fn keys(&self, account: &str) -> Option<AccountKeys>;
+}
+
+/// No accounts yet: the application until E01 stores exchange accounts.
+pub struct NoAccounts;
+
+impl CredentialSource for NoAccounts {
+    fn keys(&self, _account: &str) -> Option<AccountKeys> {
+        None
+    }
+}
+
+/// The two operations of the vault the signer needs. The vault keeps the secret; only signatures come back.
+pub trait ExchangeVault {
+    fn exchange_mac(&mut self, id: SecretId, message: &[u8]) -> Result<[u8; 32], VaultError>;
+    fn exchange_passphrase(&mut self, id: SecretId) -> Result<Option<SecretBytes>, VaultError>;
+}
+
+impl<S: SecretStore, C: Clock> ExchangeVault for Vault<S, C> {
+    fn exchange_mac(&mut self, id: SecretId, message: &[u8]) -> Result<[u8; 32], VaultError> {
+        Vault::exchange_mac(self, id, message)
+    }
+
+    fn exchange_passphrase(&mut self, id: SecretId) -> Result<Option<SecretBytes>, VaultError> {
+        Vault::exchange_passphrase(self, id)
+    }
+}
+
+/// Why a request was not signed. No variant carries a value of the request or a key.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SignError {
+    Locked,
+    UnknownAccount,
+    ExchangeMismatch,
+    MalformedRequest,
+    SigningFailed,
+}
+
+impl fmt::Display for SignError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Self::Locked => "the vault is locked",
+            Self::UnknownAccount => "there is no such exchange account",
+            Self::ExchangeMismatch => "the account belongs to another exchange",
+            Self::MalformedRequest => "the request does not follow the signing scheme",
+            Self::SigningFailed => "the request could not be signed",
+        })
+    }
+}
+
+impl std::error::Error for SignError {}
+
+impl From<VaultError> for SignError {
+    fn from(error: VaultError) -> Self {
+        match error {
+            VaultError::Locked => Self::Locked,
+            _ => Self::SigningFailed,
+        }
+    }
+}
+
+/// Signs `request` for `account` on `exchange` and returns it with every placeholder filled.
+pub fn sign_request(
+    accounts: &impl CredentialSource,
+    vault: &mut impl ExchangeVault,
+    account: &str,
+    exchange: ExchangeId,
+    request: WireRequest,
+) -> Result<SignedRequest, SignError> {
+    let keys = accounts.keys(account).ok_or(SignError::UnknownAccount)?;
+    if keys.exchange != exchange {
+        return Err(SignError::ExchangeMismatch);
+    }
+    let signed = schemes::sign(exchange, &keys, vault, request)?;
+    if has_placeholder(&signed) {
+        return Err(SignError::MalformedRequest);
+    }
+    Ok(signed)
+}
+
+fn has_placeholder(request: &SignedRequest) -> bool {
+    let texts = [request.url.as_str(), request.body.as_deref().unwrap_or("")];
+    texts
+        .into_iter()
+        .chain(request.headers.values().map(String::as_str))
+        .any(|text| PLACEHOLDERS.iter().any(|p| text.contains(p)))
+}
+
+#[cfg(test)]
+mod tests;

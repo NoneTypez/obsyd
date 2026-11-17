@@ -1,0 +1,200 @@
+//! Protocol v1 between the core and the sidecar (ADR 0028): JSON-RPC 2.0, one UTF-8 message per line ending
+//! in `\n`. Both sides send requests; a message with `method` is a request, one without is a response. Each
+//! side numbers its own requests. Error messages are fixed texts: they never carry a value of the request.
+
+use std::fmt;
+use std::io::{BufRead, Read};
+
+use serde_json::{Value, json};
+
+pub const PROTOCOL_VERSION: u64 = 1;
+/// The longest line either side accepts.
+pub const MAX_FRAME_BYTES: usize = 1 << 20;
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum Message {
+    Request {
+        id: u64,
+        method: String,
+        params: Value,
+    },
+    Response {
+        id: u64,
+        outcome: Result<Value, RpcError>,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RpcError {
+    pub code: i64,
+    pub message: String,
+}
+
+impl RpcError {
+    pub fn new(code: ErrorCode) -> Self {
+        Self {
+            code: code.code(),
+            message: code.message().to_owned(),
+        }
+    }
+}
+
+impl fmt::Display for RpcError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{} ({})", self.message, self.code)
+    }
+}
+
+/// The codes of protocol v1: the standard ones of JSON-RPC and ours from -32010.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ErrorCode {
+    ParseError,
+    InvalidRequest,
+    MethodNotFound,
+    InvalidParams,
+    Internal,
+    Locked,
+    UnknownAccount,
+    ExchangeMismatch,
+    MalformedRequest,
+    UnsupportedExchange,
+    SigningFailed,
+    ExchangeRefused,
+}
+
+impl ErrorCode {
+    pub fn code(self) -> i64 {
+        match self {
+            Self::ParseError => -32700,
+            Self::InvalidRequest => -32600,
+            Self::MethodNotFound => -32601,
+            Self::InvalidParams => -32602,
+            Self::Internal => -32603,
+            Self::Locked => -32010,
+            Self::UnknownAccount => -32011,
+            Self::ExchangeMismatch => -32012,
+            Self::MalformedRequest => -32013,
+            Self::UnsupportedExchange => -32014,
+            Self::SigningFailed => -32015,
+            Self::ExchangeRefused => -32016,
+        }
+    }
+
+    pub fn message(self) -> &'static str {
+        match self {
+            Self::ParseError => "the message is not JSON",
+            Self::InvalidRequest => "the message is not a JSON-RPC 2.0 request",
+            Self::MethodNotFound => "there is no such method",
+            Self::InvalidParams => "the parameters do not fit the method",
+            Self::Internal => "the call failed",
+            Self::Locked => "the vault is locked",
+            Self::UnknownAccount => "there is no such exchange account",
+            Self::ExchangeMismatch => "the account belongs to another exchange",
+            Self::MalformedRequest => "the request does not follow the signing scheme",
+            Self::UnsupportedExchange => "the exchange is not supported",
+            Self::SigningFailed => "the request could not be signed",
+            Self::ExchangeRefused => "the exchange refused the request",
+        }
+    }
+}
+
+/// Why a line is not a message.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FrameError {
+    TooLong,
+    Truncated,
+    NotJson,
+    NotJsonRpc,
+    Io,
+}
+
+impl fmt::Display for FrameError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Self::TooLong => "the line is longer than the limit",
+            Self::Truncated => "the stream ended inside a line",
+            Self::NotJson => "the line is not JSON",
+            Self::NotJsonRpc => "the line is not a JSON-RPC 2.0 message",
+            Self::Io => "the pipe failed",
+        })
+    }
+}
+
+pub fn encode(message: &Message) -> Vec<u8> {
+    let value = match message {
+        Message::Request { id, method, params } => {
+            json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params})
+        }
+        Message::Response {
+            id,
+            outcome: Ok(result),
+        } => {
+            json!({"jsonrpc": "2.0", "id": id, "result": result})
+        }
+        Message::Response {
+            id,
+            outcome: Err(error),
+        } => json!({
+            "jsonrpc": "2.0",
+            "id": id,
+            "error": {"code": error.code, "message": error.message},
+        }),
+    };
+    let mut line = serde_json::to_vec(&value).expect("a JSON value serializes");
+    line.push(b'\n');
+    line
+}
+
+pub fn decode(line: &[u8]) -> Result<Message, FrameError> {
+    let value: Value = serde_json::from_slice(line).map_err(|_| FrameError::NotJson)?;
+    if value.get("jsonrpc") != Some(&json!("2.0")) {
+        return Err(FrameError::NotJsonRpc);
+    }
+    let id = value
+        .get("id")
+        .and_then(Value::as_u64)
+        .ok_or(FrameError::NotJsonRpc)?;
+    if let Some(method) = value.get("method") {
+        let method = method.as_str().ok_or(FrameError::NotJsonRpc)?.to_owned();
+        let params = value.get("params").cloned().unwrap_or_else(|| json!({}));
+        return Ok(Message::Request { id, method, params });
+    }
+    let outcome = match (value.get("result"), value.get("error")) {
+        (Some(result), None) => Ok(result.clone()),
+        (None, Some(error)) => Err(RpcError {
+            code: error
+                .get("code")
+                .and_then(Value::as_i64)
+                .ok_or(FrameError::NotJsonRpc)?,
+            message: error
+                .get("message")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_owned(),
+        }),
+        _ => return Err(FrameError::NotJsonRpc),
+    };
+    Ok(Message::Response { id, outcome })
+}
+
+/// Reads one line without its `\n`; `None` at the end of the stream.
+pub fn read_frame(reader: &mut impl BufRead, max: usize) -> Result<Option<Vec<u8>>, FrameError> {
+    let mut line = Vec::new();
+    let limit = u64::try_from(max).unwrap_or(u64::MAX).saturating_add(1);
+    let read = reader
+        .take(limit)
+        .read_until(b'\n', &mut line)
+        .map_err(|_| FrameError::Io)?;
+    if read == 0 {
+        return Ok(None);
+    }
+    if line.last() == Some(&b'\n') {
+        line.pop();
+        return Ok(Some(line));
+    }
+    Err(if line.len() > max {
+        FrameError::TooLong
+    } else {
+        FrameError::Truncated
+    })
+}

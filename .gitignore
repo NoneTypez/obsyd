@@ -22,3 +22,5 @@ screenshots/
 # Rust build output
 target/
 apps/desktop/src-tauri/gen/
+# T00f: the Node binary of the sidecar, copied by `pnpm sidecar:build`
+apps/desktop/src-tauri/binaries/

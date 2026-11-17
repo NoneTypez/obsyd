@@ -1,0 +1,164 @@
+{
+  "ccxt": "4.5.92",
+  "credentials": {
+    "apiKey": "fictional-api-key-0001",
+    "secret": "fictional-exchange-secret-0001",
+    "passphrase": "fictional-passphrase-01"
+  },
+  "cases": [
+    {
+      "name": "binance-get",
+      "exchange": "binance",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.test/api/v3/account?timestamp=1700000000000&recvWindow=10000&signature=OBSYD_SIGNATURE",
+        "headers": {
+          "X-MBX-APIKEY": "OBSYD_API_KEY"
+        },
+        "body": null
+      },
+      "expected": {
+        "method": "GET",
+        "url": "https://api.example.test/api/v3/account?timestamp=1700000000000&recvWindow=10000&signature=f7338947d8700afb6febab9602461836853184b05d8c36e3e9bea8116a885bda",
+        "headers": {
+          "X-MBX-APIKEY": "fictional-api-key-0001"
+        },
+        "body": null
+      }
+    },
+    {
+      "name": "binance-post",
+      "exchange": "binance",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v3/order",
+        "headers": {
+          "X-MBX-APIKEY": "OBSYD_API_KEY",
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        "body": "timestamp=1700000000000&symbol=BTCUSDT&side=BUY&type=LIMIT&quantity=0.001&price=10000&timeInForce=GTC&newClientOrderId=obsyd-vector-1&recvWindow=10000&signature=OBSYD_SIGNATURE"
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v3/order",
+        "headers": {
+          "X-MBX-APIKEY": "fictional-api-key-0001",
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        "body": "timestamp=1700000000000&symbol=BTCUSDT&side=BUY&type=LIMIT&quantity=0.001&price=10000&timeInForce=GTC&newClientOrderId=obsyd-vector-1&recvWindow=10000&signature=e5722192678012b00bda333f9c5442139fe921b40d7d723e9ad222a24917e67f"
+      }
+    },
+    {
+      "name": "bybit-get",
+      "exchange": "bybit",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.test/v5/account/wallet-balance?accountType=UNIFIED",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-BAPI-API-KEY": "OBSYD_API_KEY",
+          "X-BAPI-TIMESTAMP": "1700000000000",
+          "X-BAPI-RECV-WINDOW": "5000",
+          "X-BAPI-SIGN": "OBSYD_SIGNATURE"
+        },
+        "body": null
+      },
+      "expected": {
+        "method": "GET",
+        "url": "https://api.example.test/v5/account/wallet-balance?accountType=UNIFIED",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-BAPI-API-KEY": "fictional-api-key-0001",
+          "X-BAPI-TIMESTAMP": "1700000000000",
+          "X-BAPI-RECV-WINDOW": "5000",
+          "X-BAPI-SIGN": "f16b80ab6e308dc54772984489afb5cb83531da52de8ffba3ee3f6001dc37add"
+        },
+        "body": null
+      }
+    },
+    {
+      "name": "bybit-post",
+      "exchange": "bybit",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/v5/order/create",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-BAPI-API-KEY": "OBSYD_API_KEY",
+          "X-BAPI-TIMESTAMP": "1700000000000",
+          "X-BAPI-RECV-WINDOW": "5000",
+          "X-BAPI-SIGN": "OBSYD_SIGNATURE",
+          "Referer": "CCXT"
+        },
+        "body": "{\"category\":\"spot\",\"symbol\":\"BTCUSDT\",\"side\":\"Buy\",\"orderType\":\"Limit\",\"qty\":\"0.001\",\"price\":\"10000\"}"
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/v5/order/create",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-BAPI-API-KEY": "fictional-api-key-0001",
+          "X-BAPI-TIMESTAMP": "1700000000000",
+          "X-BAPI-RECV-WINDOW": "5000",
+          "X-BAPI-SIGN": "735619bd7c6091ea40d83fb35d004d93fe9f596d0b961abd309abf41392e9b76",
+          "Referer": "CCXT"
+        },
+        "body": "{\"category\":\"spot\",\"symbol\":\"BTCUSDT\",\"side\":\"Buy\",\"orderType\":\"Limit\",\"qty\":\"0.001\",\"price\":\"10000\"}"
+      }
+    },
+    {
+      "name": "okx-get",
+      "exchange": "okx",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.test/api/v5/account/balance?ccy=BTC",
+        "headers": {
+          "OK-ACCESS-KEY": "OBSYD_API_KEY",
+          "OK-ACCESS-PASSPHRASE": "OBSYD_PASSPHRASE",
+          "OK-ACCESS-TIMESTAMP": "2023-11-14T22:13:20.000Z",
+          "OK-ACCESS-SIGN": "OBSYD_SIGNATURE"
+        },
+        "body": null
+      },
+      "expected": {
+        "method": "GET",
+        "url": "https://api.example.test/api/v5/account/balance?ccy=BTC",
+        "headers": {
+          "OK-ACCESS-KEY": "fictional-api-key-0001",
+          "OK-ACCESS-PASSPHRASE": "fictional-passphrase-01",
+          "OK-ACCESS-TIMESTAMP": "2023-11-14T22:13:20.000Z",
+          "OK-ACCESS-SIGN": "KYtn2GrMvSS/Mpsy5hl5AnyZ6K8FGxy31msrlGIwNoQ="
+        },
+        "body": null
+      }
+    },
+    {
+      "name": "okx-post",
+      "exchange": "okx",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v5/trade/order",
+        "headers": {
+          "OK-ACCESS-KEY": "OBSYD_API_KEY",
+          "OK-ACCESS-PASSPHRASE": "OBSYD_PASSPHRASE",
+          "OK-ACCESS-TIMESTAMP": "2023-11-14T22:13:20.000Z",
+          "Content-Type": "application/json",
+          "OK-ACCESS-SIGN": "OBSYD_SIGNATURE"
+        },
+        "body": "{\"instId\":\"BTC-USDT\",\"tdMode\":\"cash\",\"side\":\"buy\",\"ordType\":\"limit\",\"sz\":\"0.001\",\"px\":\"10000\"}"
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v5/trade/order",
+        "headers": {
+          "OK-ACCESS-KEY": "fictional-api-key-0001",
+          "OK-ACCESS-PASSPHRASE": "fictional-passphrase-01",
+          "OK-ACCESS-TIMESTAMP": "2023-11-14T22:13:20.000Z",
+          "Content-Type": "application/json",
+          "OK-ACCESS-SIGN": "sKHUmQpLy+tjc+/5VrG5yx91dxFUXONngmkQTIyUMqQ="
+        },
+        "body": "{\"instId\":\"BTC-USDT\",\"tdMode\":\"cash\",\"side\":\"buy\",\"ordType\":\"limit\",\"sz\":\"0.001\",\"px\":\"10000\"}"
+      }
+    }
+  ]
+}

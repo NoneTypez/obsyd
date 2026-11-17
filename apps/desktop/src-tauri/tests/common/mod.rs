@@ -3,6 +3,7 @@
 #![allow(dead_code)]
 
 pub mod machine;
+pub mod node;
 
 use std::fs;
 use std::path::{Path, PathBuf};

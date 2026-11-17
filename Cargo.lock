@@ -1381,6 +1381,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70"
 
 [[package]]
+name = "hmac"
+version = "0.13.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6303bc9732ae41b04cb554b844a762b4115a61bfaa81e3e83050991eeb56863f"
+dependencies = [
+ "digest 0.11.3",
+]
+
+[[package]]
 name = "html5ever"
 version = "0.39.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2318,10 +2327,14 @@ name = "obsyd-core"
 version = "0.1.0"
 dependencies = [
  "argon2",
+ "base64 0.23.1",
  "blake2",
  "chacha20poly1305",
+ "hmac",
  "rusqlite",
  "serde",
+ "serde_json",
+ "sha2 0.11.1",
  "specta",
  "specta-typescript",
  "subtle",

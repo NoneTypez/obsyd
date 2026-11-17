@@ -10,15 +10,16 @@ pub mod sidecar;
 pub mod signer;
 pub mod vault;
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use specta_typescript::Typescript;
 use tauri::Manager;
 use tauri_specta::{Builder, collect_commands, collect_events};
 
 use crate::commands::{
-    AppVault, RevealExpired, VaultHandle, VaultStateChanged, core_info, create_vault, lock,
-    reveal_secret, set_auto_lock_minutes, touch_activity, unlock, vault_status,
+    AppVault, RevealExpired, SidecarSlot, VaultHandle, VaultStateChanged, core_info, create_vault,
+    installed_sidecar, lock, reveal_secret, set_auto_lock_minutes, spawn_sidecar, touch_activity,
+    unlock, vault_status,
 };
 use crate::db::{Paths, SqliteStore};
 use crate::vault::{KdfPolicy, SystemClock, Vault};
@@ -56,6 +57,25 @@ pub fn export_bindings(path: &Path) -> Result<(), specta_typescript::Error> {
     builder().export(Typescript::default().header(BINDINGS_HEADER), path)
 }
 
+fn context() -> tauri::Context<tauri::Wry> {
+    tauri::generate_context!()
+}
+
+/// The log file of `--sidecar-self-test <log>`, when the application was started for it (ADR 0028).
+pub fn sidecar_self_test_log() -> Option<PathBuf> {
+    sidecar::self_test_log(std::env::args_os())
+}
+
+/// Starts the installed sidecar, pings it, writes the result to `log`; returns the exit code. No window opens.
+pub fn run_sidecar_self_test(log: &Path) -> i32 {
+    let context = context();
+    let command =
+        tauri::utils::platform::resource_dir(context.package_info(), &tauri::Env::default())
+            .map_err(|_| sidecar::SidecarError::Missing)
+            .and_then(|resource_dir| installed_sidecar(&resource_dir));
+    sidecar::self_test(command, log)
+}
+
 /// Starts the application window with the core behind it.
 pub fn run() {
     let builder = builder();
@@ -65,10 +85,17 @@ pub fn run() {
             let data_dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&data_dir)?;
             app.manage(new_vault(&data_dir));
+            app.manage(SidecarSlot::default());
             builder.mount_events(app);
             commands::spawn_ticker(app.handle().clone());
+            spawn_sidecar(app.handle().clone());
             Ok(())
         })
-        .run(tauri::generate_context!())
-        .expect("the OBSYD window could not start");
+        .build(context())
+        .expect("the OBSYD window could not start")
+        .run(|app, event| {
+            if let (tauri::RunEvent::Exit, Some(slot)) = (event, app.try_state::<SidecarSlot>()) {
+                slot.stop();
+            }
+        });
 }

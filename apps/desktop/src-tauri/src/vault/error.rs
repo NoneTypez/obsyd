@@ -46,6 +46,8 @@ pub enum VaultError {
     BackupDamaged,
     /// The backup was made by a newer version of OBSYD than this one.
     BackupFromNewerVersion,
+    /// The stored secret is of another kind than the operation needs (a wallet key cannot sign an exchange request).
+    WrongSecretKind,
 }
 
 impl fmt::Display for VaultError {
@@ -74,6 +76,7 @@ impl fmt::Display for VaultError {
             Self::NotABackup => "the file is not an OBSYD backup",
             Self::BackupDamaged => "the backup is damaged",
             Self::BackupFromNewerVersion => "the backup was made by a newer version of OBSYD",
+            Self::WrongSecretKind => "the secret is of the wrong kind for this operation",
         };
         f.write_str(text)
     }

@@ -82,7 +82,9 @@ export type VaultError =
 /**  The backup is cut short, changed or its database does not open. */
 "BackupDamaged" | 
 /**  The backup was made by a newer version of OBSYD than this one. */
-"BackupFromNewerVersion";
+"BackupFromNewerVersion" | 
+/**  The stored secret is of another kind than the operation needs (a wallet key cannot sign an exchange request). */
+"WrongSecretKind";
 
 export type VaultState = "Uninitialized" | "Locked" | "Unlocked";
 

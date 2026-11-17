@@ -104,7 +104,7 @@ fn reveal_text(
 
 /// A failed emit is dropped on purpose: the state is already right and the next tick repeats nothing,
 /// but the interface asks `vault_status` when it opens.
-fn emit_events(app: &AppHandle, events: Vec<VaultEvent>) {
+pub(crate) fn emit_events(app: &AppHandle, events: Vec<VaultEvent>) {
     for event in events {
         let _ = match event {
             VaultEvent::StateChanged(state) => VaultStateChanged { state }.emit(app),

@@ -4,8 +4,10 @@ name: CI
 # cargo fmt, cargo clippy -D warnings and cargo test. The same command runs on macOS and Windows.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
   push:
     branches: [main]
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -74,3 +76,95 @@ jobs:
       # The proof of the SQLCipher spike (T00e) in the log: which stock reader refused the file.
       - name: SQLCipher spike evidence
         run: cargo test -p obsyd-core --test sqlcipher_spike -- --nocapture
+
+  # T00f (ADR 0028): the installer with the Node sidecar is built, installed and asked to ping its sidecar.
+  # A release build is slow (Windows cold: well over 20 minutes), so this job runs on pushes to main, by hand,
+  # and on pull requests labelled `installer`; the check job above is not slowed down.
+  installer:
+    name: installer (${{ matrix.os }})
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'installer')
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    steps:
+      - name: Allow long paths
+        run: git config --global core.longpaths true
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install Rust 1.98
+        run: |
+          rustup toolchain install 1.98 --profile minimal
+          rustup default 1.98
+          rustc --version
+
+      - name: Use the native Perl for OpenSSL (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          perl_path='C:\Strawberry\perl\bin\perl.exe'
+          "$perl_path" -v
+          echo "OPENSSL_SRC_PERL=$perl_path" >> "$GITHUB_ENV"
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: installer
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # `pnpm tauri build` prepares the sidecar first (pnpm sidecar:build) and adds tauri.sidecar.conf.json.
+      - name: Build the installer
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            pnpm tauri build --bundles nsis
+          else
+            pnpm tauri build --bundles dmg
+          fi
+
+      - name: Sizes
+        run: |
+          ls -la apps/desktop/src-tauri/binaries packages/sidecar/dist
+          ls -la target/release/bundle/*/
+
+      - name: Install and ping the sidecar (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          dmg=$(ls target/release/bundle/dmg/*.dmg | head -n 1)
+          mount="$RUNNER_TEMP/dmg"
+          apps="$RUNNER_TEMP/Applications"
+          mkdir -p "$mount" "$apps"
+          hdiutil attach "$dmg" -nobrowse -readonly -mountpoint "$mount"
+          cp -R "$mount"/*.app "$apps/"
+          hdiutil detach "$mount"
+          app=$(ls -d "$apps"/*.app | head -n 1)
+          main=$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$app/Contents/Info.plist")
+          ls -la "$app/Contents/MacOS" "$app/Contents/Resources/sidecar"
+          log="$RUNNER_TEMP/ping.log"
+          "$app/Contents/MacOS/$main" --sidecar-self-test "$log"
+          cat "$log"
+          grep -q '^sidecar ping ok: protocol=1 node=v26' "$log"
+
+      - name: Install and ping the sidecar (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
+          $dir = Join-Path $env:RUNNER_TEMP 'OBSYD'
+          Start-Process -FilePath $setup.FullName -ArgumentList '/S', "/D=$dir" -Wait
+          Get-ChildItem $dir -Recurse | Select-Object FullName, Length | Format-Table -AutoSize
+          $main = Get-ChildItem $dir -Filter *.exe | Where-Object { $_.Name -notmatch '^(obsyd-node|uninstall)' } | Select-Object -First 1
+          $log = Join-Path $env:RUNNER_TEMP 'ping.log'
+          $run = Start-Process -FilePath $main.FullName -ArgumentList '--sidecar-self-test', $log -Wait -PassThru
+          Get-Content $log
+          if ($run.ExitCode -ne 0) { throw "self-test exit code $($run.ExitCode)" }
+          if (-not (Select-String -Path $log -Pattern '^sidecar ping ok: protocol=1 node=v26' -Quiet)) { throw 'no pong' }
