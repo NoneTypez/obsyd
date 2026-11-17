@@ -156,3 +156,36 @@ fn the_sidecar_gets_an_empty_environment() {
         assert!(allowed.contains(&key.as_str()), "the sidecar sees {key}");
     }
 }
+
+#[test]
+fn the_self_test_flag_names_the_log_file() {
+    use obsyd_core::sidecar::self_test_log;
+    let args = |list: &[&str]| {
+        list.iter()
+            .map(std::ffi::OsString::from)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        self_test_log(args(&["OBSYD", "--sidecar-self-test", "ping.log"])),
+        Some(std::path::PathBuf::from("ping.log"))
+    );
+    assert_eq!(self_test_log(args(&["OBSYD"])), None);
+    assert_eq!(self_test_log(args(&["OBSYD", "--sidecar-self-test"])), None);
+}
+
+#[test]
+fn the_self_test_pings_the_sidecar_and_writes_the_result() {
+    use obsyd_core::sidecar::self_test;
+    let scratch = common::Scratch::new();
+    let log = scratch.file("ping.log");
+    assert_eq!(self_test(Ok(dev_sidecar()), &log), 0);
+    let line = std::fs::read_to_string(&log).expect("the log is written");
+    assert!(
+        line.starts_with("sidecar ping ok: protocol=1 node=v26."),
+        "{line}"
+    );
+    let missing = scratch.file("missing.log");
+    assert_eq!(self_test(Err(SidecarError::Missing), &missing), 1);
+    let line = std::fs::read_to_string(&missing).expect("the log is written");
+    assert_eq!(line, "sidecar ping failed: the sidecar is not installed\n");
+}

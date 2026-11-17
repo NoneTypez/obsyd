@@ -4,11 +4,13 @@
 mod client;
 mod command;
 pub mod rpc;
+mod selftest;
 
 use std::fmt;
 
 pub use client::{Handler, NoHandler, PING_TIMEOUT, Pong, Sidecar, Tap};
 pub use command::{NODE_BINARY, SCRIPT_IN_RESOURCES, SidecarCommand};
+pub use selftest::{SELF_TEST_FLAG, self_test, self_test_log};
 
 use rpc::{FrameError, RpcError};
 
