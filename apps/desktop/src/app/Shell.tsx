@@ -4,8 +4,8 @@ import { useService } from "../core/services";
 import { cls } from "../ui/cls";
 import { PageActionsSlot } from "../ui/PageHead";
 import { PageTitle } from "../ui/PageTitle";
+import { ReadySignal } from "../ui/ReadySignal";
 import { Rail } from "./Rail";
-import { ReadySignal } from "./ReadySignal";
 import styles from "./Shell.module.css";
 import { StatusBar } from "./StatusBar";
 

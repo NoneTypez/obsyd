@@ -42,8 +42,11 @@ function Gradient(props: {
   );
 }
 
-/** The brand symbol as an image named `label` (the product name from the string catalog). */
-export function BrandSymbol(props: { label: string; className?: string | undefined }) {
+/**
+ * The brand symbol as an image named `label` (the product name from the string catalog); without a label it is
+ * decorative, for a lockup that carries the name itself.
+ */
+export function BrandSymbol(props: { label?: string | undefined; className?: string | undefined }) {
   const id = useId();
   const a = `${id}a`;
   const b = `${id}b`;
@@ -53,8 +56,9 @@ export function BrandSymbol(props: { label: string; className?: string | undefin
     <svg
       xmlns="http://www.w3.org/2000/svg"
       viewBox="140 50 760 780"
-      role="img"
+      role={props.label === undefined ? undefined : "img"}
       aria-label={props.label}
+      aria-hidden={props.label === undefined ? true : undefined}
       fill="none"
       className={props.className}
     >

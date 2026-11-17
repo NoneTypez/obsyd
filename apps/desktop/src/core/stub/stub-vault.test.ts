@@ -1,7 +1,20 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
-import type { commands, RevealedSecret, VaultError, VaultStatus } from "../bindings";
+import type {
+  commands,
+  IssuedRecoveryKey,
+  RevealedSecret,
+  SaveOutcome,
+  VaultError,
+  VaultStatus,
+} from "../bindings";
 import type { VaultService } from "../services";
-import { createStubVault, STUB_PASSWORD, STUB_SECRET_ID, STUB_SECRET_VALUE } from "./stub-vault";
+import {
+  createStubVault,
+  STUB_PASSWORD,
+  STUB_RECOVERY_KEY,
+  STUB_SECRET_ID,
+  STUB_SECRET_VALUE,
+} from "./stub-vault";
 
 type Commands = typeof commands;
 type Result<F extends (...args: never[]) => Promise<unknown>> = Awaited<ReturnType<F>>;
@@ -10,6 +23,11 @@ describe("the vault contract follows the generated bindings", () => {
   it("has the same call and result types as the Rust commands", () => {
     expectTypeOf<Result<VaultService["status"]>>().toEqualTypeOf<VaultStatus>();
     expectTypeOf<Result<VaultService["revealSecret"]>>().toEqualTypeOf<RevealedSecret>();
+    expectTypeOf<Result<VaultService["createVault"]>>().toEqualTypeOf<IssuedRecoveryKey>();
+    expectTypeOf<Result<VaultService["saveRecoveryKey"]>>().toEqualTypeOf<SaveOutcome>();
+    expectTypeOf<Result<VaultService["forgetRecoveryKey"]>>().toEqualTypeOf<
+      Result<Commands["forgetRecoveryKey"]>
+    >();
     expectTypeOf<Result<VaultService["unlock"]>>().toEqualTypeOf<Result<Commands["unlock"]>>();
     expectTypeOf<Parameters<VaultService["unlock"]>[0]>().toEqualTypeOf<
       Parameters<Commands["unlock"]>[0]
@@ -60,7 +78,7 @@ describe("the stub vault", () => {
     expect(await rejection(vault.createVault("only-letters-here"))).toBe(
       "PasswordNeedsLettersAndDigits",
     );
-    await vault.createVault(STUB_PASSWORD);
+    expect(await vault.createVault(STUB_PASSWORD)).toEqual({ value: STUB_RECOVERY_KEY });
     expect((await vault.status()).state).toBe("Unlocked");
     expect(await rejection(vault.createVault(STUB_PASSWORD))).toBe("AlreadyInitialized");
   });
@@ -85,5 +103,24 @@ describe("the stub vault", () => {
     });
     await vault.lock();
     expect(await rejection(vault.revealSecret(STUB_SECRET_ID, STUB_PASSWORD))).toBe("Locked");
+  });
+
+  it("saves the issued key until the step ends, and not after a lock", async () => {
+    const vault = createStubVault("Uninitialized");
+    expect(await rejection(vault.saveRecoveryKey())).toBe("Locked");
+    await vault.createVault(STUB_PASSWORD);
+    expect(await vault.saveRecoveryKey()).toBe("Saved");
+    await vault.forgetRecoveryKey();
+    expect(await rejection(vault.saveRecoveryKey())).toBe("NoRecoveryKey");
+    const other = createStubVault("Uninitialized");
+    await other.createVault(STUB_PASSWORD);
+    await other.lock();
+    await other.unlock(STUB_PASSWORD);
+    expect(await rejection(other.saveRecoveryKey())).toBe("NoRecoveryKey");
+  });
+
+  it("can start in the middle of the key step for the reference screen", async () => {
+    const vault = createStubVault("Unlocked", { holdsRecoveryKey: true });
+    expect(await vault.saveRecoveryKey()).toBe("Saved");
   });
 });

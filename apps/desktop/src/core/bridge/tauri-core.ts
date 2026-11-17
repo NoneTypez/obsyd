@@ -1,0 +1,30 @@
+import { commands } from "../bindings";
+import type { VaultService } from "../services";
+
+/** The services of the Rust core, over the generated commands. The other contracts come with their tasks. */
+export function createTauriCore(): { vault: VaultService } {
+  return {
+    vault: {
+      status: () => commands.vaultStatus(),
+      createVault: (password) => commands.createVault(password),
+      saveRecoveryKey: () => commands.saveRecoveryKey(),
+      forgetRecoveryKey: () => commands.forgetRecoveryKey(),
+      unlock: (password) => commands.unlock(password),
+      lock: () => commands.lock(),
+      touchActivity: () => commands.touchActivity(),
+      setAutoLockMinutes: (minutes) => commands.setAutoLockMinutes(minutes),
+      revealSecret: (id, password) => commands.revealSecret(id, password),
+    },
+  };
+}
+
+export type CoreKind = "tauri" | "stub" | "none";
+
+/**
+ * Inside the Tauri window the interface talks to the Rust core, also in `pnpm tauri dev` (a development build);
+ * in a plain browser it uses the stub core during development and in the stub build; otherwise nothing (ADR 0030).
+ */
+export function coreKind(env: { inWindow: boolean; dev: boolean; stubMode: boolean }): CoreKind {
+  if (env.inWindow) return "tauri";
+  return env.dev || env.stubMode ? "stub" : "none";
+}

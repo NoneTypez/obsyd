@@ -1,4 +1,5 @@
 import type { Lang } from "../i18n/lang";
+import type { AccessPreset } from "./access-presets";
 import states from "./states.json";
 
 /** What the stub core is told through the URL: which reference screen and state to show. */
@@ -9,6 +10,8 @@ export interface ScreenSelection {
   lang: Lang;
   /** The other reference parameters (tab, target, net, freeze and so on). */
   extra: Record<string, string>;
+  /** How the access screens are filled for the reference state (A01); set by the stub core. */
+  access?: AccessPreset | undefined;
 }
 
 const KNOWN = new Set(["screen", "state", "overlay", "lang"]);
