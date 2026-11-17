@@ -39,13 +39,13 @@ impl SecretStore for SpyStore {
         self.note("close");
     }
 
-    fn load_envelope(&self) -> Result<Option<KeyEnvelope>, VaultError> {
-        self.inner.load_envelope()
+    fn load_keys(&self) -> Result<Option<KeySet>, VaultError> {
+        self.inner.load_keys()
     }
 
-    fn save_envelope(&mut self, envelope: KeyEnvelope) -> Result<(), VaultError> {
-        self.note("save_envelope");
-        self.inner.save_envelope(envelope)
+    fn save_keys(&mut self, keys: KeySet) -> Result<(), VaultError> {
+        self.note("save_keys");
+        self.inner.save_keys(keys)
     }
 
     fn allocate_id(&mut self) -> Result<SecretId, VaultError> {
@@ -98,7 +98,7 @@ fn create_opens_the_database_before_the_envelope_is_saved() {
     let seen = entries(&log);
     assert_eq!(seen.len(), 2);
     assert_eq!(kind_of(&seen[0]), "open:Create");
-    assert_eq!(seen[1], "save_envelope");
+    assert_eq!(seen[1], "save_keys");
 }
 
 #[test]
@@ -151,7 +151,7 @@ fn a_database_that_will_not_be_created_leaves_no_vault_behind() {
     *refuse.lock().expect("flag") = true;
     assert_eq!(vault.create(&password()), Err(VaultError::Storage));
     assert_eq!(vault.status(), Ok(VaultState::Uninitialized));
-    assert!(!entries(&log).contains(&"save_envelope".to_owned()));
+    assert!(!entries(&log).contains(&"save_keys".to_owned()));
 }
 
 #[test]

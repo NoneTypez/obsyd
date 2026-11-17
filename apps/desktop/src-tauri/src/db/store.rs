@@ -4,13 +4,13 @@
 use std::path::{Path, PathBuf};
 
 use crate::vault::{
-    DbKey, EncryptedRecord, KeyEnvelope, OpenMode, Sealed, SecretId, SecretKind, SecretStore,
-    VaultError,
+    BackupFile, DbKey, EncryptedRecord, KeySet, OpenMode, RestoreMode, RestoreReport, Sealed,
+    SecretId, SecretKind, SecretStore, VaultError,
 };
 
 use super::error::DbError;
 use super::handle::Database;
-use super::{connection, keyfile};
+use super::{backup_file, connection, keyfile, snapshot};
 
 /// Where the two files of the vault live.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -56,6 +56,19 @@ fn vault_error(error: DbError) -> VaultError {
     }
 }
 
+/// What the vault is told about a backup. A database that does not open after the MAC passed is a damaged backup.
+fn backup_error(error: DbError) -> VaultError {
+    match error {
+        DbError::NotABackup => VaultError::NotABackup,
+        DbError::Corrupt | DbError::NotADatabase | DbError::Migration { .. } => {
+            VaultError::BackupDamaged
+        }
+        DbError::FutureSchema { .. } => VaultError::BackupFromNewerVersion,
+        DbError::VaultExists => VaultError::AlreadyInitialized,
+        _ => VaultError::Storage,
+    }
+}
+
 impl SecretStore for SqliteStore {
     fn open(&mut self, key: &DbKey, mode: OpenMode) -> Result<(), VaultError> {
         self.database.close();
@@ -72,12 +85,12 @@ impl SecretStore for SqliteStore {
         self.database.close();
     }
 
-    fn load_envelope(&self) -> Result<Option<KeyEnvelope>, VaultError> {
+    fn load_keys(&self) -> Result<Option<KeySet>, VaultError> {
         keyfile::read(&self.paths.keys).map_err(vault_error)
     }
 
-    fn save_envelope(&mut self, envelope: KeyEnvelope) -> Result<(), VaultError> {
-        keyfile::write(&self.paths.keys, &envelope).map_err(vault_error)
+    fn save_keys(&mut self, keys: KeySet) -> Result<(), VaultError> {
+        keyfile::write(&self.paths.keys, &keys).map_err(vault_error)
     }
 
     fn allocate_id(&mut self) -> Result<SecretId, VaultError> {
@@ -145,13 +158,38 @@ impl SecretStore for SqliteStore {
         })
         .transpose()
     }
+
+    fn snapshot(&self) -> Result<Vec<u8>, VaultError> {
+        let work = snapshot::sibling(&self.paths.database, ".snapshot");
+        snapshot::take(&self.database, &work).map_err(vault_error)
+    }
+
+    fn write_backup(&self, path: &Path, file: &BackupFile) -> Result<(), VaultError> {
+        backup_file::write(path, file).map_err(backup_error)
+    }
+
+    fn read_backup(&self, path: &Path) -> Result<BackupFile, VaultError> {
+        backup_file::read(path).map_err(backup_error)
+    }
+
+    fn install_database(
+        &mut self,
+        database: &[u8],
+        key: &DbKey,
+        mode: RestoreMode,
+    ) -> Result<RestoreReport, VaultError> {
+        // Nothing may hold the old file open while it is replaced.
+        self.database.close();
+        let replace = mode == RestoreMode::ReplaceExisting;
+        snapshot::install(&self.paths, database, key, replace).map_err(backup_error)
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::db::test_support::TempDir;
-    use crate::vault::{KdfParams, MemoryStore};
+    use crate::vault::{KdfParams, KeyEnvelope, MemoryStore};
 
     fn record(id: SecretId, byte: u8) -> EncryptedRecord {
         EncryptedRecord {
@@ -161,6 +199,13 @@ mod tests {
                 nonce: [byte; 12],
                 ciphertext: vec![byte; 48],
             },
+        }
+    }
+
+    fn keys() -> KeySet {
+        KeySet {
+            password: envelope(),
+            recovery: None,
         }
     }
 
@@ -182,9 +227,9 @@ mod tests {
 
     /// What every `SecretStore` must do, whatever is behind it.
     fn the_contract(store: &mut impl SecretStore) {
-        assert_eq!(store.load_envelope(), Ok(None));
-        store.save_envelope(envelope()).expect("saves the envelope");
-        assert_eq!(store.load_envelope(), Ok(Some(envelope())));
+        assert_eq!(store.load_keys(), Ok(None));
+        store.save_keys(keys()).expect("saves the envelopes");
+        assert_eq!(store.load_keys(), Ok(Some(keys())));
         let first = store.allocate_id().expect("id");
         store.put(record(first, 1)).expect("puts");
         let second = store.allocate_id().expect("id");
@@ -214,14 +259,14 @@ mod tests {
     fn records_and_the_envelope_survive_closing_and_reopening() {
         let dir = TempDir::new();
         let mut store = opened(&dir);
-        store.save_envelope(envelope()).expect("saves");
+        store.save_keys(keys()).expect("saves");
         let id = store.allocate_id().expect("id");
         store.put(record(id, 9)).expect("puts");
         store.close();
         assert!(!store.database().is_open());
 
         let mut again = SqliteStore::new(Paths::in_dir(dir.path()));
-        assert_eq!(again.load_envelope(), Ok(Some(envelope())));
+        assert_eq!(again.load_keys(), Ok(Some(keys())));
         again
             .open(&DbKey::for_tests(7), OpenMode::Existing)
             .expect("reopens");
@@ -253,7 +298,7 @@ mod tests {
             store.open(&DbKey::for_tests(7), OpenMode::Existing),
             Err(VaultError::Storage)
         );
-        store.save_envelope(envelope()).expect("saves");
+        store.save_keys(keys()).expect("saves");
         assert_eq!(
             store.open(&DbKey::for_tests(7), OpenMode::Create),
             Err(VaultError::Storage),

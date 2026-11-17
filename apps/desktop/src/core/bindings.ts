@@ -65,7 +65,24 @@ export type VaultError =
 /**  The storage behind the vault failed. */
 "Storage" | 
 /**  The system random generator or the key derivation failed. */
-"Crypto";
+"Crypto" | 
+/**
+ *  The recovery key does not open the vault. A typo, a foreign key, a wrong length and a damaged
+ *  envelope look the same on purpose.
+ */
+"WrongRecoveryKey" | 
+/**  No recovery key was ever issued for this vault. */
+"NoRecoveryKey" | 
+/**  The backup password does not open the backup (a damaged envelope looks the same). */
+"WrongBackupPassword" | 
+/**  The backup password must differ from the master password. */
+"BackupPasswordSameAsMaster" | 
+/**  The file is not an OBSYD backup. */
+"NotABackup" | 
+/**  The backup is cut short, changed or its database does not open. */
+"BackupDamaged" | 
+/**  The backup was made by a newer version of OBSYD than this one. */
+"BackupFromNewerVersion";
 
 export type VaultState = "Uninitialized" | "Locked" | "Unlocked";
 

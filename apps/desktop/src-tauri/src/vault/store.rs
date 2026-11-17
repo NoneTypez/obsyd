@@ -2,10 +2,13 @@
 //! The store only ever sees ciphertext and the key envelope: it cannot decrypt anything.
 
 use std::collections::BTreeMap;
+use std::path::Path;
+
+use super::backup::{BackupFile, RestoreMode, RestoreReport};
 
 use super::cipher::Sealed;
 use super::dbkey::DbKey;
-use super::envelope::KeyEnvelope;
+use super::envelope::KeySet;
 use super::error::VaultError;
 use super::secret::{SecretId, SecretKind};
 
@@ -35,18 +38,49 @@ pub trait SecretStore {
     /// Closes the storage and forgets the key. The vault calls it on every lock.
     fn close(&mut self) {}
 
-    fn load_envelope(&self) -> Result<Option<KeyEnvelope>, VaultError>;
-    fn save_envelope(&mut self, envelope: KeyEnvelope) -> Result<(), VaultError>;
+    /// The key envelopes of the vault. `None` means no vault has been created here.
+    fn load_keys(&self) -> Result<Option<KeySet>, VaultError>;
+    /// Replaces every envelope in one step: a crash leaves the old set or the new one, never a mix.
+    fn save_keys(&mut self, keys: KeySet) -> Result<(), VaultError>;
     /// The next free identifier. It is needed before sealing, because the id is part of the authenticated data.
     fn allocate_id(&mut self) -> Result<SecretId, VaultError>;
     fn put(&mut self, record: EncryptedRecord) -> Result<(), VaultError>;
     fn get(&self, id: SecretId) -> Result<Option<EncryptedRecord>, VaultError>;
+
+    /// A consistent copy of the open database, still encrypted (ADR 0027). Stores without a database cannot.
+    fn snapshot(&self) -> Result<Vec<u8>, VaultError> {
+        Err(VaultError::Storage)
+    }
+
+    /// Writes a backup file, whole or not at all.
+    fn write_backup(&self, path: &Path, file: &BackupFile) -> Result<(), VaultError> {
+        let _ = (path, file);
+        Err(VaultError::Storage)
+    }
+
+    /// Reads a backup file. A file of another kind is `NotABackup`, a cut or inconsistent one `BackupDamaged`.
+    fn read_backup(&self, path: &Path) -> Result<BackupFile, VaultError> {
+        let _ = path;
+        Err(VaultError::Storage)
+    }
+
+    /// Puts a restored database in place of the vault database. The envelopes are not touched: the vault saves
+    /// them afterwards. Refuses an existing vault unless the mode says `ReplaceExisting`.
+    fn install_database(
+        &mut self,
+        database: &[u8],
+        key: &DbKey,
+        mode: RestoreMode,
+    ) -> Result<RestoreReport, VaultError> {
+        let _ = (database, key, mode);
+        Err(VaultError::Storage)
+    }
 }
 
 /// The store of K01 and of the tests: nothing survives the process.
 #[derive(Debug, Default)]
 pub struct MemoryStore {
-    envelope: Option<KeyEnvelope>,
+    keys: Option<KeySet>,
     records: BTreeMap<SecretId, EncryptedRecord>,
     last_id: u32,
 }
@@ -61,18 +95,18 @@ impl MemoryStore {
         &mut self.records
     }
 
-    pub fn envelope_mut(&mut self) -> &mut Option<KeyEnvelope> {
-        &mut self.envelope
+    pub fn keys_mut(&mut self) -> &mut Option<KeySet> {
+        &mut self.keys
     }
 }
 
 impl SecretStore for MemoryStore {
-    fn load_envelope(&self) -> Result<Option<KeyEnvelope>, VaultError> {
-        Ok(self.envelope.clone())
+    fn load_keys(&self) -> Result<Option<KeySet>, VaultError> {
+        Ok(self.keys.clone())
     }
 
-    fn save_envelope(&mut self, envelope: KeyEnvelope) -> Result<(), VaultError> {
-        self.envelope = Some(envelope);
+    fn save_keys(&mut self, keys: KeySet) -> Result<(), VaultError> {
+        self.keys = Some(keys);
         Ok(())
     }
 
@@ -119,6 +153,6 @@ mod tests {
 
     #[test]
     fn a_new_store_has_no_envelope() {
-        assert_eq!(MemoryStore::new().load_envelope().expect("load"), None);
+        assert_eq!(MemoryStore::new().load_keys().expect("load"), None);
     }
 }

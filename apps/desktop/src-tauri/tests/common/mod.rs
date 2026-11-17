@@ -2,6 +2,8 @@
 //! SQLite reader (the `sqlite3` tool, otherwise the `sqlite3` module of Python).
 #![allow(dead_code)]
 
+pub mod machine;
+
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;

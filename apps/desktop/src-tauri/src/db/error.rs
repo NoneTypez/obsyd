@@ -44,6 +44,10 @@ pub enum DbError {
     Corrupt,
     /// A file operation failed.
     Io,
+    /// The file is not an OBSYD backup (wrong magic).
+    NotABackup,
+    /// A vault already lives here and the caller did not ask to replace it.
+    VaultExists,
     /// Any other SQLite failure; the number is the extended result code, nothing else.
     Sqlite(i32),
 }
@@ -65,6 +69,8 @@ impl fmt::Display for DbError {
             Self::NotFound => f.write_str("the row does not exist"),
             Self::Corrupt => f.write_str("a stored file is damaged"),
             Self::Io => f.write_str("a file operation failed"),
+            Self::NotABackup => f.write_str("the file is not an OBSYD backup"),
+            Self::VaultExists => f.write_str("a vault already exists here"),
             Self::Sqlite(code) => write!(f, "the database failed (code {code})"),
         }
     }

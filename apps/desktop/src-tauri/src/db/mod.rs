@@ -1,5 +1,6 @@
 //! The encrypted SQLCipher database and its migrations (K02). SQL and `rusqlite` live here and nowhere else.
 
+mod backup_file;
 mod connection;
 mod error;
 mod exchanges;
@@ -9,6 +10,7 @@ mod keyfile;
 mod migrate;
 mod profiles;
 mod settings;
+mod snapshot;
 mod store;
 mod wallets;
 
