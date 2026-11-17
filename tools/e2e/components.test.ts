@@ -142,8 +142,14 @@ describe("menus in Chrome (C04)", () => {
     await page.waitForFunction(() => (window as { __ready?: boolean }).__ready === true);
     const menu = page.getByRole("menu");
     await menu.waitFor();
-    // Wait until the menu has moved into the window (one frame after Radix placed it).
-    await page.waitForTimeout(100);
+    // Wait until the entry animation is over: while it runs, the menu is still shifted by --motion-shift.
+    // Only the menu's own animations: the board has an endless spinner.
+    await page.evaluate(() =>
+      Promise.all(
+        (document.querySelector('[role="menu"]')?.getAnimations() ?? []).map((a) => a.finished),
+      ),
+    );
+    await page.waitForTimeout(50);
     const box = await menu.boundingBox();
     const edge = await page.evaluate(
       () =>
