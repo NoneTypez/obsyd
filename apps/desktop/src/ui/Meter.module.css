@@ -1,0 +1,26 @@
+/* A progress meter with the limit drawn as an amber end stop (kit `.meter`). */
+.meter {
+  position: relative;
+  height: var(--meter-height);
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
+}
+
+.fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--fill);
+  max-width: 100%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--meter-fill-start), var(--meter-fill-end));
+}
+
+.stop {
+  position: absolute;
+  top: calc(var(--meter-stop-overhang) * -1);
+  bottom: calc(var(--meter-stop-overhang) * -1);
+  right: 0;
+  width: var(--meter-stop-width);
+  border-radius: var(--radius-pill);
+  background: var(--caution);
+}

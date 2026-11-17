@@ -56,3 +56,70 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-4);
 }
+
+/* The rows of a run (prototype `.run`), the wallet row and the page-level offline banner of the board. */
+.run {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  border-bottom: var(--border-width) solid var(--border-subtle);
+}
+
+.runRow {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.runRow > span {
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.runRow > span:first-child {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.runRow > span:last-child {
+  flex: none;
+}
+
+.runMeta {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.walletRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+
+.walletName {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-secondary);
+}
+
+.walletName b {
+  color: var(--text-primary);
+  font-weight: var(--weight-medium);
+}
+
+.mono {
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.board {
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-gap);
+  min-height: 0;
+}

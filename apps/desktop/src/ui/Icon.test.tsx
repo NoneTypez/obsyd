@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ICON_NAMES, Icon } from "./Icon";
 
 describe("Icon", () => {
-  it("has the nine section icons and the icons of the form controls", () => {
+  it("has the nine section icons, the icons of the form controls and of the status components", () => {
     expect(ICON_NAMES).toEqual([
       "dashboard",
       "profiles",
@@ -23,6 +23,10 @@ describe("Icon", () => {
       "chevron-down",
       "alert",
       "check",
+      "stop",
+      "clock",
+      "info",
+      "x",
     ]);
   });
 

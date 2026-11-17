@@ -60,6 +60,36 @@ describe("the kit page of the stub core", () => {
     expect(screen.getByRole("heading", { name: "Поля" })).toBeInTheDocument();
   });
 
+  it("shows the Status and Runs and limits cards (C02)", async () => {
+    open("/dashboard", dev("kit"));
+    const main = await screen.findByRole("main");
+    expect(await within(main).findByRole("heading", { name: "Status" })).toBeInTheDocument();
+    expect(within(main).getByRole("heading", { name: "Runs and limits" })).toBeInTheDocument();
+    expect(within(main).getAllByRole("progressbar", { name: "Progress" })).toHaveLength(2);
+    expect(within(main).getByText("62 of 100 actions")).toBeInTheDocument();
+    expect(within(main).getByText("$412 of $800 limit")).toBeInTheDocument();
+    expect(within(main).getByText("Stopped by limit")).toBeInTheDocument();
+    expect(within(main).getByText("Not connected")).toBeInTheDocument();
+  });
+
+  it("puts the offline banner with Retry over the board in the offline state", async () => {
+    open("/dashboard", { ...dev("kit"), state: "offline" });
+    const main = await screen.findByRole("main");
+    await within(main).findByRole("heading", { name: "Status" });
+    const banners = within(main).getAllByRole("status");
+    expect(banners[0]).toHaveTextContent("Showing saved data from 20:58.");
+    expect(
+      within(banners[0] as HTMLElement).getByRole("button", { name: "Retry" }),
+    ).toBeInTheDocument();
+  });
+
+  it("has no offline banner over the board in the normal state", async () => {
+    open("/dashboard", dev("kit"));
+    const main = await screen.findByRole("main");
+    await within(main).findByRole("heading", { name: "Status" });
+    expect(within(main).queryByRole("button", { name: "Retry" })).toBeNull();
+  });
+
   it("leaves the dashboard empty for any other reference screen and without the stub core", () => {
     open("/dashboard", dev("welcome"));
     expect(screen.getByRole("main")).toBeEmptyDOMElement();
@@ -73,6 +103,15 @@ describe("the components playground of the stub core", () => {
     expect(screen.getByRole("radiogroup", { name: "Side" })).toBeInTheDocument();
     expect(screen.getByRole("switch", { name: "Enabled" })).toBeInTheDocument();
     expect(screen.getByLabelText("Description")).toBeInTheDocument();
+  });
+
+  it("shows the status, loading, empty and error states (C02)", async () => {
+    open("/dev/components", dev("kit"));
+    expect(await screen.findByRole("heading", { name: "States" })).toBeInTheDocument();
+    expect(screen.getAllByRole("progressbar").length).toBeGreaterThan(0);
+    expect(screen.getByRole("alert")).toHaveTextContent("Could not load this data");
+    expect(screen.getByText("Nothing to do. All project tasks are complete.")).toBeInTheDocument();
+    expect(document.querySelectorAll("[data-skeleton]").length).toBeGreaterThan(0);
   });
 
   it("does not exist without the stub core: the path goes to the dashboard", () => {
