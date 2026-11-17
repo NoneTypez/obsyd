@@ -9,13 +9,14 @@ use specta::Type;
 use tauri::{AppHandle, Manager, State};
 use tauri_specta::Event;
 
+use crate::db::SqliteStore;
 use crate::vault::{
-    AutoLockMinutes, MemoryStore, PasswordInput, SecretId, SystemClock, Vault, VaultError,
-    VaultEvent, VaultState,
+    AutoLockMinutes, PasswordInput, SecretId, SystemClock, Vault, VaultError, VaultEvent,
+    VaultState,
 };
 
-/// The vault of the application. K01 keeps it in memory; K02 puts the database behind it.
-pub type AppVault = Vault<MemoryStore, SystemClock>;
+/// The vault of the application, on the encrypted database (K02).
+pub type AppVault = Vault<SqliteStore, SystemClock>;
 
 /// The managed state of the application: the one vault behind a lock.
 pub struct VaultHandle(Mutex<AppVault>);
@@ -195,7 +196,11 @@ pub async fn reveal_secret(
 
 #[cfg(test)]
 mod tests {
+    use std::ops::Deref;
+
     use super::*;
+    use crate::db::Paths;
+    use crate::db::test_support::TempDir;
     use crate::vault::{KdfParams, KdfPolicy, SecretBytes, SecretKind};
 
     const PASSWORD: &str = "fictional-pass-1234";
@@ -205,12 +210,28 @@ mod tests {
         lanes: 1,
     };
 
-    fn handle() -> VaultHandle {
-        let policy = KdfPolicy::new(CHEAP, CHEAP);
-        VaultHandle::new(Vault::new(MemoryStore::new(), SystemClock, policy))
+    /// A handle on a real database in a scratch folder that disappears with it.
+    struct Fixture(VaultHandle, #[allow(dead_code)] TempDir);
+
+    impl Deref for Fixture {
+        type Target = VaultHandle;
+
+        fn deref(&self) -> &VaultHandle {
+            &self.0
+        }
     }
 
-    fn opened() -> VaultHandle {
+    fn handle() -> Fixture {
+        let dir = TempDir::new();
+        let policy = KdfPolicy::new(CHEAP, CHEAP);
+        let store = SqliteStore::new(Paths::in_dir(dir.path()));
+        Fixture(
+            VaultHandle::new(Vault::new(store, SystemClock, policy)),
+            dir,
+        )
+    }
+
+    fn opened() -> Fixture {
         let handle = handle();
         handle
             .call(|v| v.create(&PasswordInput::new(PASSWORD.to_owned())))

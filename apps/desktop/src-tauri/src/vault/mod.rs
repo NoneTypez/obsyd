@@ -2,6 +2,7 @@
 
 mod cipher;
 mod clock;
+mod dbkey;
 mod envelope;
 mod error;
 mod kdf;
@@ -11,15 +12,22 @@ mod store;
 
 use std::fmt;
 
+pub use cipher::Sealed;
 pub use clock::{Clock, ManualClock, SystemClock};
+pub use dbkey::DbKey;
 pub use envelope::KeyEnvelope;
 pub use error::VaultError;
 pub use kdf::{KdfParams, KdfPolicy};
 pub use secret::{PasswordInput, SecretBytes, SecretId, SecretKind, ct_eq};
 pub use session::{AutoLockMinutes, REVEAL_VISIBLE_MS, VaultEvent, VaultState};
-pub use store::{EncryptedRecord, MemoryStore, SecretStore};
+pub use store::{EncryptedRecord, MemoryStore, OpenMode, SecretStore};
 
 use session::{ActiveReveal, Session};
+
+/// Sixteen random bytes from the system generator, for identifiers (the database builds UUIDs from them).
+pub fn random_id_bytes() -> [u8; 16] {
+    cipher::random_salt()
+}
 
 /// A revealed secret and how long the interface may show it.
 pub struct Revealed {
@@ -121,7 +129,13 @@ impl<S: SecretStore, C: Clock> Vault<S, C> {
         check_password_policy(password)?;
         let data_key = cipher::random_key();
         let envelope = KeyEnvelope::wrap(password, &data_key, &self.policy.create)?;
-        self.store.save_envelope(envelope)?;
+        // The database comes first: an envelope without a database is a vault that cannot be used.
+        self.store
+            .open(&dbkey::derive(&data_key)?, OpenMode::Create)?;
+        if let Err(error) = self.store.save_envelope(envelope) {
+            self.store.close();
+            return Err(error);
+        }
         self.open_session(data_key);
         Ok(())
     }
@@ -136,6 +150,8 @@ impl<S: SecretStore, C: Clock> Vault<S, C> {
             .load_envelope()?
             .ok_or(VaultError::NotInitialized)?;
         let data_key = envelope.unwrap(password, &self.policy.floor)?;
+        self.store
+            .open(&dbkey::derive(&data_key)?, OpenMode::Existing)?;
         self.open_session(data_key);
         Ok(())
     }
@@ -143,6 +159,7 @@ impl<S: SecretStore, C: Clock> Vault<S, C> {
     /// Drops the data key (it is wiped) and hides every revealed secret.
     pub fn lock(&mut self) {
         let was_open = self.session.take().is_some();
+        self.store.close();
         for reveal in self.reveals.drain(..) {
             self.events.push(VaultEvent::RevealExpired(reveal.id));
         }
@@ -277,3 +294,5 @@ impl<S: SecretStore, C: Clock> Vault<S, C> {
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_store;

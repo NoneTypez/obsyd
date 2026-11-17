@@ -1,0 +1,61 @@
+//! A scratch folder for unit tests. The name is unique: a counter, the process id and the clock
+//! (tests run in parallel and a clock can be coarse, microseconds on macOS).
+
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::time::{SystemTime, UNIX_EPOCH};
+
+static NEXT_FOLDER: AtomicUsize = AtomicUsize::new(0);
+
+pub struct TempDir(PathBuf);
+
+impl TempDir {
+    pub fn new() -> Self {
+        let nanos = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .expect("the clock is after 1970")
+            .as_nanos();
+        let number = NEXT_FOLDER.fetch_add(1, Ordering::Relaxed);
+        let name = format!("obsyd-unit-{}-{nanos}-{number}", std::process::id());
+        let dir = std::env::temp_dir().join(name);
+        fs::create_dir_all(&dir).expect("creates the scratch folder");
+        Self(dir)
+    }
+
+    pub fn path(&self) -> &Path {
+        &self.0
+    }
+}
+
+impl Drop for TempDir {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+/// A migrated in-memory database with foreign keys on, installed in a fresh handle.
+pub fn memory_database() -> super::Database {
+    let mut conn = rusqlite::Connection::open_in_memory().expect("opens in memory");
+    conn.pragma_update(None, "foreign_keys", true)
+        .expect("turns foreign keys on");
+    super::apply_migrations(&mut conn, super::MIGRATIONS).expect("migrations apply");
+    let database = super::Database::new();
+    database.install(conn);
+    database
+}
+
+/// A fictional sealed record, so rows that point to a secret have one to point to.
+pub fn add_secret(database: &super::Database) -> crate::vault::SecretId {
+    database
+        .with(|conn| {
+            conn.execute(
+                "INSERT INTO secrets (kind, nonce, ciphertext) VALUES (1, zeroblob(12), zeroblob(48))",
+                [],
+            )?;
+            Ok(crate::vault::SecretId(
+                u32::try_from(conn.last_insert_rowid()).expect("small id"),
+            ))
+        })
+        .expect("adds a secret")
+}
