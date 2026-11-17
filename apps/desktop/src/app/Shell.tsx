@@ -1,7 +1,9 @@
-import { Outlet, useMatches } from "react-router";
+import { Outlet, useLocation, useMatches } from "react-router";
 import { useT } from "../core/i18n/I18nProvider";
 import { useService } from "../core/services";
 import { cls } from "../ui/cls";
+import { PageActionsSlot } from "../ui/PageHead";
+import { PageTitle } from "../ui/PageTitle";
 import { Rail } from "./Rail";
 import { ReadySignal } from "./ReadySignal";
 import styles from "./Shell.module.css";
@@ -16,24 +18,41 @@ function useTitleKey(): string | undefined {
   return undefined;
 }
 
-/** The frame of every screen: the rail, the page header, the page body and the status bar. */
+/**
+ * The frame of every screen: the rail, the page head (title and the actions a page puts there), the page body
+ * and the status bar. A new screen enters softly once: the head and the body are new blocks per path (C06).
+ */
 export function Shell() {
   const { t } = useT();
   const dev = useService("dev");
   const titleKey = useTitleKey();
+  const { pathname } = useLocation();
 
   return (
     <div className={cls(styles.app)}>
       <Rail forcedTip={dev?.overlay === "rail-tip" ? "runs" : undefined} />
-      <div className={cls(styles.page)}>
-        <header className={cls(styles.head)}>
-          <h1 className={cls(styles.title)}>{titleKey ? t(titleKey) : ""}</h1>
-        </header>
-        <main className={cls(styles.body)}>
-          <Outlet />
-        </main>
-        <StatusBar />
-      </div>
+      <PageActionsSlot>
+        {(actions) => (
+          <div className={cls(styles.page)}>
+            <header
+              key={`head-${pathname}`}
+              className={cls(styles.head, styles.entering)}
+              data-entering=""
+            >
+              <PageTitle title={titleKey ? t(titleKey) : ""} />
+              {actions}
+            </header>
+            <main
+              key={`body-${pathname}`}
+              className={cls(styles.body, styles.entering)}
+              data-entering=""
+            >
+              <Outlet />
+            </main>
+            <StatusBar />
+          </div>
+        )}
+      </PageActionsSlot>
       <ReadySignal />
     </div>
   );

@@ -56,6 +56,7 @@ const SHAPES = {
   ),
   "chevron-down": <path d="M6 9l6 6 6-6" />,
   "chevron-right": <path d="M9 6l6 6-6 6" />,
+  "arrow-left": <path d="M19 12H5M11 6l-6 6 6 6" />,
   alert: (
     <>
       <path d="M12 4l9 16H3z" />

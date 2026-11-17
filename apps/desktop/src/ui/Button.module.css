@@ -63,6 +63,13 @@
   padding: 0 var(--space-5);
 }
 
+/* A small button (prototype `.btn--sm`): the way back in the page head, compact rows. */
+.sm {
+  height: var(--target-min);
+  padding: 0 var(--space-3);
+  font-size: var(--text-sm);
+}
+
 .block {
   width: 100%;
 }
@@ -70,6 +77,10 @@
 .iconOnly {
   width: var(--control-height);
   padding: 0;
+}
+
+.sm.iconOnly {
+  width: var(--target-min);
 }
 
 .btn[disabled] {

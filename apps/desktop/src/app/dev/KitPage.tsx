@@ -4,6 +4,7 @@ import { useService } from "../../core/services";
 import { Banner } from "../../ui/Banner";
 import { Button } from "../../ui/Button";
 import { cls } from "../../ui/cls";
+import { PageActions } from "../../ui/PageHead";
 import styles from "./Kit.module.css";
 import { KitButtons } from "./KitButtons";
 import { KitCard } from "./KitCard";
@@ -31,6 +32,11 @@ export function KitPage() {
   const offline = dev?.state === "offline";
   return (
     <div className={cls(styles.board)}>
+      <PageActions>
+        <Button kind="primary" icon="refresh">
+          {t("kit.action.refresh")}
+        </Button>
+      </PageActions>
       {offline ? <StaleBanner /> : null}
       <div className={cls(styles.kit)}>
         <KitCard title={t("kit.buttons.title")}>

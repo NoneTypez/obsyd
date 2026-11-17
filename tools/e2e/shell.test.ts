@@ -61,7 +61,8 @@ async function open(
 
 describe("the shell in Chrome", () => {
   it("opens all nine sections from the keyboard with Tab and Enter", async () => {
-    const page = await open({ width: 1440, height: 900 });
+    // Not the kit board: its dashboard carries the reference title "Shell components" (C06).
+    const page = await open({ width: 1440, height: 900 }, "?screen=dashboard&state=normal&lang=en");
     for (const [index, id] of SECTIONS.entries()) {
       await page.keyboard.press("Tab");
       const focused = await page.evaluate(() => document.activeElement?.getAttribute("aria-label"));

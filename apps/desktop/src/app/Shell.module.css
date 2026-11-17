@@ -24,13 +24,6 @@
   min-height: calc(var(--control-height) + var(--space-5) + var(--space-4));
 }
 
-.title {
-  font-size: var(--text-xl);
-  font-weight: var(--weight-bold);
-  letter-spacing: var(--tracking-tight);
-  line-height: var(--leading-tight);
-}
-
 .body {
   min-height: 0;
   padding: 0 var(--page-gutter) var(--card-gap);
@@ -38,4 +31,17 @@
   display: flex;
   flex-direction: column;
   gap: var(--card-gap);
+}
+
+/* A new screen enters like a modal: opacity and a small shift (prototype `.is-entering`); reduced motion
+   turns it off in base.css. */
+.entering {
+  animation: screen-in var(--dur-slow) var(--ease-out) both;
+}
+
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-shift));
+  }
 }

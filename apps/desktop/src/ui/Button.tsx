@@ -6,7 +6,7 @@ import { Spinner } from "./Spinner";
 
 interface CommonProps {
   kind?: "default" | "primary" | "ghost" | "danger";
-  size?: "md" | "lg";
+  size?: "sm" | "md" | "lg";
   block?: boolean;
   /** Shows a spinner, marks the button busy and disables it. */
   loading?: boolean;
@@ -48,6 +48,7 @@ export function Button(props: ButtonProps) {
         styles.btn,
         kind !== "default" && styles[kind],
         size === "lg" && styles.lg,
+        size === "sm" && styles.sm,
         block && styles.block,
         iconOnly && styles.iconOnly,
       )}
