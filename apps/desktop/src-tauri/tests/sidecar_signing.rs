@@ -182,10 +182,15 @@ fn requests_signed_by_the_core_are_accepted_and_the_secret_never_reaches_the_sid
     }
     let traffic = String::from_utf8_lossy(&world.tap.lock().expect("tap")).into_owned();
     assert_eq!(traffic.matches("\"sign_exchange_request\"").count(), 3);
+    let stderr = world.sidecar.stderr_tail().join("\n");
     for form in derivatives(SECRET) {
         assert!(
             !traffic.contains(&form),
             "the traffic contains the secret as {form}"
+        );
+        assert!(
+            !stderr.contains(&form),
+            "the stderr log contains the secret as {form}"
         );
     }
 }
