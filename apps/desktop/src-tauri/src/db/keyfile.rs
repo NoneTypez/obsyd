@@ -128,6 +128,18 @@ pub fn write(path: &Path, keys: &KeySet) -> Result<(), DbError> {
     sync_folder(path)
 }
 
+/// Deletes the key file and the temporary file a crashed write may have left; a missing file is fine.
+pub fn remove(path: &Path) -> Result<(), DbError> {
+    for target in [path.to_owned(), path.with_extension("keys.tmp")] {
+        match fs::remove_file(&target) {
+            Ok(()) => {}
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+            Err(_) => return Err(DbError::Io),
+        }
+    }
+    sync_folder(path)
+}
+
 pub(super) fn write_whole(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     let mut file = fs::File::create(path)?;
     file.write_all(bytes)?;

@@ -28,6 +28,13 @@ export const commands = {
 	saveRecoveryKey: (options?: InvokeOptions) => __TAURI_INVOKE<SaveOutcome>("save_recovery_key", undefined, options),
 	/**  The person finished the step ("Continue"): the core wipes the held key. */
 	forgetRecoveryKey: (options?: InvokeOptions) => __TAURI_INVOKE<null>("forget_recovery_key", undefined, options),
+	/**
+	 *  Signs in with the recovery key: a new master password and a new recovery key, shown once (ADR 0031). The third
+	 *  command that returns a secret. A wrong key is one refusal, whatever is wrong with it.
+	 */
+	recoverVault: (key: string, newPassword: string, options?: InvokeOptions) => __TAURI_INVOKE<IssuedRecoveryKey>("recover_vault", { key, newPassword }, options),
+	/**  The reset of the vault. The typed word is checked by the interface; the core only refuses an open vault. */
+	wipeVault: (options?: InvokeOptions) => __TAURI_INVOKE<null>("wipe_vault", undefined, options),
 };
 
 /** Events */

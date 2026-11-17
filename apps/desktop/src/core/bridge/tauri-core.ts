@@ -1,4 +1,4 @@
-import { commands } from "../bindings";
+import { commands, events } from "../bindings";
 import type { VaultService } from "../services";
 
 /** The services of the Rust core, over the generated commands. The other contracts come with their tasks. */
@@ -10,6 +10,14 @@ export function createTauriCore(): { vault: VaultService } {
       saveRecoveryKey: () => commands.saveRecoveryKey(),
       forgetRecoveryKey: () => commands.forgetRecoveryKey(),
       unlock: (password) => commands.unlock(password),
+      recover: (key, newPassword) => commands.recoverVault(key, newPassword),
+      wipe: () => commands.wipeVault(),
+      onStateChange: (listener) => {
+        const listening = events.vaultStateChanged.listen((event) => listener(event.payload.state));
+        return () => {
+          void listening.then((stop) => stop());
+        };
+      },
       lock: () => commands.lock(),
       touchActivity: () => commands.touchActivity(),
       setAutoLockMinutes: (minutes) => commands.setAutoLockMinutes(minutes),

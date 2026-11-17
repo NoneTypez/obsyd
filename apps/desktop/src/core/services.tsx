@@ -1,5 +1,11 @@
 import { createContext, type ReactNode, useContext } from "react";
-import type { IssuedRecoveryKey, RevealedSecret, SaveOutcome, VaultStatus } from "./bindings";
+import type {
+  IssuedRecoveryKey,
+  RevealedSecret,
+  SaveOutcome,
+  VaultState,
+  VaultStatus,
+} from "./bindings";
 import type { ScreenSelection } from "./stub/dev-params";
 
 /**
@@ -14,9 +20,9 @@ export interface CoreServices {
 
 /**
  * The vault of the core (K01). The calls and types mirror the generated Rust commands; a failed call
- * rejects with a `VaultError`. Two calls return a secret: `revealSecret`, after the password is entered again
- * (drop the value after `hideAfterMs`), and `createVault`, which hands out the recovery key once (ADR 0030):
- * keep it only while the key step is on the screen.
+ * rejects with a `VaultError`. Three calls return a secret: `revealSecret`, after the password is entered again
+ * (drop the value after `hideAfterMs`), and `createVault` and `recover`, which hand out the recovery key once
+ * (ADR 0030, 0031): keep it only while the key step is on the screen.
  */
 export interface VaultService {
   status: () => Promise<VaultStatus>;
@@ -26,6 +32,12 @@ export interface VaultService {
   /** The key step is over: the core wipes the key it holds. */
   forgetRecoveryKey: () => Promise<null>;
   unlock: (password: string) => Promise<null>;
+  /** Signs in with the recovery key and sets a new master password; returns the new recovery key once (ADR 0031). */
+  recover: (key: string, newPassword: string) => Promise<IssuedRecoveryKey>;
+  /** Deletes the vault and all its data; only a locked vault (ADR 0031). The typed word is checked by the screen. */
+  wipe: () => Promise<null>;
+  /** Tells every change of the state (a lock by the timer included); returns the way to stop listening. */
+  onStateChange: (listener: (state: VaultState) => void) => () => void;
   lock: () => Promise<null>;
   /** Call on user input: restarts the auto-lock timer. */
   touchActivity: () => Promise<null>;
@@ -46,12 +58,26 @@ export interface NetSources {
   lastOk: string;
 }
 
+/** A run that goes on, as the auto-lock screen lists it. The real runs come with RN01; money is raw cents. */
+export interface ActiveRun {
+  id: string;
+  project: string;
+  plugin: string;
+  done: number;
+  total: number;
+  spentCents: bigint;
+  limitCents: bigint;
+  minutesLeft: number;
+}
+
 /** What the application shell shows: the rail counters and the connection indicator. */
 export interface ShellStatus {
   runsActive: number;
   logErrors: number;
   connection: Connection;
   sources?: NetSources;
+  /** The runs behind `runsActive`, for the auto-lock screen; the stub core serves demo runs. */
+  runs?: ActiveRun[];
 }
 
 const ServicesContext = createContext<Partial<CoreServices>>({});

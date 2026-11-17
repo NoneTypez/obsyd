@@ -39,15 +39,15 @@ fn the_test_command_is_in_the_bindings_with_a_typed_result() {
 
 const BANNED: [&str; 5] = ["private", "seed", "mnemonic", "secret", "password"];
 
-/// The explicit exceptions (K01, ADR 0023 item 4 and 0024; K03 adds two error names, ADR 0027; T00f adds one, ADR 0028). `reveal_secret` is the only command that returns a
-/// secret; the master password goes in as a parameter of three commands (and in their call objects); the error
+/// The explicit exceptions (K01, ADR 0023 item 4 and 0024; K03 adds two error names, ADR 0027; T00f adds one, ADR 0028). three commands return a secret (`reveal_secret`, `create_vault`, `recover_vault`: ADR 0030 and 0031); the master password goes in as a parameter of three commands, the new one after a recovery as `newPassword` (and in their call objects); the error
 /// names tell what went wrong.
 /// Everything else that carries a banned word is a failure.
-const ALLOWED: [&str; 13] = [
+const ALLOWED: [&str; 14] = [
     "revealSecret",
     "reveal_secret",
     "RevealedSecret",
     "password: string",
+    "newPassword",
     "{ password }",
     "{ id, password }",
     "WrongPassword",
@@ -114,29 +114,50 @@ fn command_lines<'a>(code: &'a str, name: &str) -> Vec<&'a str> {
         .collect()
 }
 
-/// Exactly two commands return a secret (ADR 0024 item 9, ADR 0030): `revealSecret` (a stored secret, after the
-/// password again) and `createVault` (the recovery key of the new vault, once). Any third one is a failure.
+/// Exactly three commands return a secret (ADR 0024 item 9, ADR 0030, ADR 0031): `revealSecret` (a stored secret,
+/// after the password again), `createVault` and `recoverVault` (the recovery key, once). A fourth one is a failure.
 #[test]
-fn exactly_two_commands_return_a_secret() {
+fn exactly_three_commands_return_a_secret() {
     let code = generated_code("bindings-reveal.ts");
-    for (secret, command) in [
-        ("RevealedSecret", "revealSecret"),
-        ("IssuedRecoveryKey", "createVault"),
-    ] {
-        assert_eq!(
-            code.matches(secret).count(),
-            2,
-            "{secret}: type and one command result"
-        );
-        let returning = command_lines(&code, secret);
-        assert_eq!(returning.len(), 1, "{returning:?}");
+    assert_eq!(
+        code.matches("RevealedSecret").count(),
+        2,
+        "type and one command result"
+    );
+    let revealing = command_lines(&code, "RevealedSecret");
+    assert_eq!(revealing.len(), 1, "{revealing:?}");
+    assert!(revealing[0].contains("revealSecret:"), "{revealing:?}");
+
+    assert_eq!(
+        code.matches("IssuedRecoveryKey").count(),
+        3,
+        "type and two command results"
+    );
+    let issuing = command_lines(&code, "IssuedRecoveryKey");
+    assert_eq!(issuing.len(), 2, "{issuing:?}");
+    for command in ["createVault:", "recoverVault:"] {
         assert!(
-            returning[0].contains(&format!("{command}:")),
-            "{returning:?}"
+            issuing.iter().any(|line| line.contains(command)),
+            "{command} lacks it: {issuing:?}"
         );
     }
-    assert_eq!(code.matches("revealSecret").count(), 1);
-    assert_eq!(code.matches("createVault").count(), 1);
+    for name in ["revealSecret", "createVault", "recoverVault"] {
+        assert_eq!(code.matches(name).count(), 1, "{name}");
+    }
+}
+
+#[test]
+fn recovering_takes_the_typed_key_and_a_new_password_and_resetting_takes_nothing() {
+    let code = generated_code("bindings-recover.ts");
+    let recover = command_lines(&code, "recoverVault:");
+    assert_eq!(recover.len(), 1, "{recover:?}");
+    assert!(
+        recover[0].contains("key: string, newPassword: string"),
+        "{recover:?}"
+    );
+    let wipe = command_lines(&code, "wipeVault:");
+    assert_eq!(wipe.len(), 1, "{wipe:?}");
+    assert!(wipe[0].contains("(options?: InvokeOptions)"), "{wipe:?}");
 }
 
 #[test]

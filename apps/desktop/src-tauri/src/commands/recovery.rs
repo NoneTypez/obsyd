@@ -14,7 +14,7 @@ use zeroize::Zeroizing;
 
 use super::VaultHandle;
 use super::vault::{AppVault, emit_events};
-use crate::vault::{PasswordInput, VaultError};
+use crate::vault::{PasswordInput, RecoveryKeyInput, VaultError};
 
 /// The name the "Save as" dialog suggests: a file name, not interface text.
 const KEY_FILE_NAME: &str = "obsyd-recovery-key.txt";
@@ -68,6 +68,21 @@ pub(super) fn create_with_key(
     Ok(IssuedRecoveryKey::new(text))
 }
 
+/// Opens the locked vault with the typed key and a new password, and keeps the new key for the file step (ADR 0031).
+pub(super) fn recover_with_key(
+    vault: &mut AppVault,
+    typed_key: String,
+    new_password: String,
+) -> Result<IssuedRecoveryKey, VaultError> {
+    let key = vault.recover(
+        &RecoveryKeyInput::new(typed_key),
+        &PasswordInput::new(new_password),
+    )?;
+    let text = key.to_text();
+    vault.hold_recovery_key(key)?;
+    Ok(IssuedRecoveryKey::new(text))
+}
+
 /// Writes the key and a new line, replacing the file; on unix only its owner may read it.
 pub(super) fn write_key_file(path: &Path, text: &str) -> std::io::Result<()> {
     let mut file = std::fs::OpenOptions::new()
@@ -93,6 +108,21 @@ pub async fn create_vault(
     password: String,
 ) -> Result<IssuedRecoveryKey, VaultError> {
     let (result, events) = vault.call(|v| create_with_key(v, password));
+    emit_events(&app, events);
+    result
+}
+
+/// Signs in with the recovery key: a new master password and a new recovery key, shown once (ADR 0031). The third
+/// command that returns a secret. A wrong key is one refusal, whatever is wrong with it.
+#[tauri::command]
+#[specta::specta]
+pub async fn recover_vault(
+    app: AppHandle,
+    vault: State<'_, VaultHandle>,
+    key: String,
+    new_password: String,
+) -> Result<IssuedRecoveryKey, VaultError> {
+    let (result, events) = vault.call(|v| recover_with_key(v, key, new_password));
     emit_events(&app, events);
     result
 }

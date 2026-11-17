@@ -1,4 +1,4 @@
-import type { Connection, CoreServices, NetSources } from "../services";
+import type { ActiveRun, Connection, CoreServices, NetSources } from "../services";
 import { accessPreset, stubVaultStart } from "./access-presets";
 import { parseDevParams, type ScreenSelection } from "./dev-params";
 import { createStubVault } from "./stub-vault";
@@ -9,10 +9,40 @@ export function createStubCore(search: string): CoreServices {
   const dev = { ...selection, access: accessPreset(selection.screen, selection.state) };
   return {
     dev,
-    shell: { runsActive: 2, logErrors: 3, connection: connectionOf(dev), sources: DEMO_SOURCES },
+    shell: {
+      runsActive: DEMO_RUNS.length,
+      logErrors: 3,
+      connection: connectionOf(dev),
+      sources: DEMO_SOURCES,
+      runs: DEMO_RUNS,
+    },
     vault: createStubVault(...stubVaultStart(selection.screen)),
   };
 }
+
+/** The two runs of the reference (prototype data.js): proper names and fictional figures. */
+const DEMO_RUNS: ActiveRun[] = [
+  {
+    id: "r1",
+    project: "Nebula L2",
+    plugin: "claim",
+    done: 62,
+    total: 100,
+    spentCents: 41200n,
+    limitCents: 80000n,
+    minutesLeft: 84,
+  },
+  {
+    id: "r2",
+    project: "Helix Lend",
+    plugin: "daily",
+    done: 38,
+    total: 50,
+    spentCents: 9600n,
+    limitCents: 30000n,
+    minutesLeft: 310,
+  },
+];
 
 const CONNECTIONS: readonly string[] = ["ok", "partial", "off"];
 

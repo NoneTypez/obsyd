@@ -38,6 +38,12 @@ pub trait SecretStore {
     /// Closes the storage and forgets the key. The vault calls it on every lock.
     fn close(&mut self) {}
 
+    /// Deletes everything the store keeps: the database and the key envelopes (ADR 0031). Nothing is left to open,
+    /// and a missing file is no error. Stores that cannot say `Storage`.
+    fn wipe(&mut self) -> Result<(), VaultError> {
+        Err(VaultError::Storage)
+    }
+
     /// The key envelopes of the vault. `None` means no vault has been created here.
     fn load_keys(&self) -> Result<Option<KeySet>, VaultError>;
     /// Replaces every envelope in one step: a crash leaves the old set or the new one, never a mix.
@@ -101,6 +107,14 @@ impl MemoryStore {
 }
 
 impl SecretStore for MemoryStore {
+    fn wipe(&mut self) -> Result<(), VaultError> {
+        *self = Self {
+            last_id: self.last_id,
+            ..Self::default()
+        };
+        Ok(())
+    }
+
     fn load_keys(&self) -> Result<Option<KeySet>, VaultError> {
         Ok(self.keys.clone())
     }

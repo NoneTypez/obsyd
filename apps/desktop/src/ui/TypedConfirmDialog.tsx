@@ -15,13 +15,15 @@ export interface TypedConfirmProps extends OpenProps {
   action: string;
   onConfirm: () => void;
   autoFocus?: boolean;
+  /** What the field holds when the dialog opens (the reference shows the word already typed). */
+  initialValue?: string;
 }
 
 /** A heavy confirmation: the destructive button opens only when `expected` is typed exactly (05-Interactions). */
 export function TypedConfirmDialog(props: TypedConfirmProps) {
   const { t } = useT();
   const id = useId();
-  const [typed, setTyped] = useState("");
+  const [typed, setTyped] = useState(props.initialValue ?? "");
   const matches = typed === props.expected;
   return (
     <Dialog
