@@ -9,6 +9,7 @@ import { TextField } from "../../ui/TextField";
 import styles from "./Kit.module.css";
 import { KitButtons } from "./KitButtons";
 import { KitCard, KitRow } from "./KitCard";
+import { StatesPlayground } from "./StatesPlayground";
 
 // Dev-only page: every control and state in one place (for the eye and for the browser tests).
 // Its headings are developer labels, not interface text of the product.
@@ -44,6 +45,7 @@ export function ComponentsPlayground() {
         <Switch label={t("pl.status.on")} defaultChecked />
         <Switch label={t("pl.status.off")} disabled />
       </KitCard>
+      <StatesPlayground />
     </div>
   );
 }
