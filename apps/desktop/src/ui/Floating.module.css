@@ -1,0 +1,81 @@
+/* Menus, popovers and tooltips (kit `.menu`, `.popover`, `.tooltip`): one surface, a soft entry, no exit. */
+.surface {
+  z-index: var(--z-popover);
+  background: var(--surface-raised);
+  border: var(--border-width) solid var(--border-subtle);
+  border-top-color: var(--border-card-top);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-menu);
+  animation: float-in var(--dur-base) var(--ease-out) both;
+}
+
+.menu {
+  min-width: var(--menu-width);
+  padding: var(--space-1);
+}
+
+.fill {
+  width: var(--radix-dropdown-menu-trigger-width);
+}
+
+.item {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  height: var(--control-height);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+}
+
+.item::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--overlay-hover);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.item[data-highlighted]::before {
+  opacity: 1;
+}
+
+.item[data-danger] {
+  color: var(--negative);
+}
+
+.item[aria-checked="true"] {
+  color: var(--accent);
+}
+
+.end {
+  margin-left: auto;
+}
+
+.separator {
+  height: var(--border-width);
+  margin: var(--space-1) 0;
+  background: var(--border-subtle);
+}
+
+.tooltip {
+  max-width: var(--tooltip-max-width);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+  z-index: var(--z-tooltip);
+}
+
+@keyframes float-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-shift)) scale(var(--motion-scale));
+  }
+}

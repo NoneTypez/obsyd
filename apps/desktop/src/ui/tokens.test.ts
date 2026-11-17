@@ -18,6 +18,7 @@ describe("readTokenMs", () => {
   });
 
   it("fails loudly for a token that is missing or is not a time", () => {
+    document.documentElement.style.removeProperty("--dur-delay");
     expect(() => readTokenMs("--dur-delay")).toThrow(/--dur-delay/);
     document.documentElement.style.setProperty("--dur-delay", "12px");
     expect(() => readTokenMs("--dur-delay")).toThrow(/time/);

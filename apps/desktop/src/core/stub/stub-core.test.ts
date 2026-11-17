@@ -9,11 +9,18 @@ describe("createStubCore", () => {
 
   describe("shell status", () => {
     it("shows two active runs, three log errors and a working connection by default", () => {
-      expect(createStubCore("?screen=kit&state=normal").shell).toEqual({
+      expect(createStubCore("?screen=kit&state=normal").shell).toMatchObject({
         runsActive: 2,
         logErrors: 3,
         connection: "ok",
       });
+    });
+
+    it("offers the demo data sources of the reference for the connection popover (C04)", () => {
+      const sources = createStubCore("?screen=kit&state=normal").shell.sources;
+      expect(sources?.networks).toHaveLength(6);
+      expect(sources?.exchanges).toHaveLength(6);
+      expect(sources?.down).toEqual(["Sui", "OKX"]);
     });
 
     it("takes the connection from the net parameter", () => {

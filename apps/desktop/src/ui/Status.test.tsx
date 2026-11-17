@@ -23,7 +23,7 @@ describe("status is never shown by colour alone", () => {
   ] as const)("the %s connection shows a dot and the word", (state, word) => {
     renderUi(<NetIndicator state={state} />);
     const indicator = screen.getByText(word);
-    expect(indicator).toHaveAttribute("data-state", state);
+    expect(indicator).toHaveAttribute("data-net", state);
     expect(indicator.querySelector("[data-dot]")).not.toBeNull();
   });
 

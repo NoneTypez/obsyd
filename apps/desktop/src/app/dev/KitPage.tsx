@@ -37,13 +37,13 @@ export function KitPage() {
           <KitButtons />
         </KitCard>
         <KitCard title={t("kit.fields.title")}>
-          <KitFields />
+          <KitFields overlay={dev?.overlay} />
         </KitCard>
         <KitCard title={t("kit.status.title")}>
           <KitStatus />
         </KitCard>
         <KitCard title={t("kit.limits.title")}>
-          <KitLimits />
+          <KitLimits overlay={dev?.overlay} />
         </KitCard>
       </div>
       <KitOverlay overlay={dev?.overlay} />

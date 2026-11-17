@@ -1,4 +1,4 @@
-import type { Connection, CoreServices } from "../services";
+import type { Connection, CoreServices, NetSources } from "../services";
 import { parseDevParams, type ScreenSelection } from "./dev-params";
 import { createStubVault } from "./stub-vault";
 
@@ -7,12 +7,20 @@ export function createStubCore(search: string): CoreServices {
   const dev = parseDevParams(search);
   return {
     dev,
-    shell: { runsActive: 2, logErrors: 3, connection: connectionOf(dev) },
+    shell: { runsActive: 2, logErrors: 3, connection: connectionOf(dev), sources: DEMO_SOURCES },
     vault: createStubVault(),
   };
 }
 
 const CONNECTIONS: readonly string[] = ["ok", "partial", "off"];
+
+/** The demo sources of the reference (prototype data.js): proper names, not interface text. */
+const DEMO_SOURCES: NetSources = {
+  networks: ["Ethereum", "Bitcoin", "Solana", "Cosmos Hub", "TON", "Sui"],
+  exchanges: ["Binance", "Bybit", "KuCoin", "Gate", "MEXC", "OKX"],
+  down: ["Sui", "OKX"],
+  lastOk: "2026-11-13T21:31:00Z",
+};
 
 /** The reference sets the connection with `net=`; the offline state means no connection. */
 function connectionOf(dev: ScreenSelection): Connection {

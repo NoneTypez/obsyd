@@ -20,15 +20,34 @@
   background: var(--positive);
 }
 
-.net[data-state="partial"] .dot {
+.net[data-net="partial"] .dot {
   background: var(--caution);
 }
 
-.net[data-state="off"] .dot {
+.net[data-net="off"] .dot {
   background: var(--negative);
 }
 
-.net[data-state="partial"],
-.net[data-state="off"] {
+.net[data-net="partial"],
+.net[data-net="off"] {
   color: var(--text-primary);
+}
+
+button.net {
+  cursor: pointer;
+}
+
+button.net::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--overlay-hover);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+button.net:hover::before {
+  opacity: 1;
 }

@@ -133,3 +133,36 @@ describe("form controls in Chrome", () => {
     await page.close();
   }, 60_000);
 });
+
+describe("menus in Chrome (C04)", () => {
+  /** The box of the open menu on the kit board at 1200x800. */
+  async function menuBox(overlay: string) {
+    const page = await browser.newPage({ viewport: { width: 1200, height: 800 } });
+    await page.goto(`${server.url}/?screen=kit&state=normal&overlay=${overlay}&lang=ru`);
+    await page.waitForFunction(() => (window as { __ready?: boolean }).__ready === true);
+    const menu = page.getByRole("menu");
+    await menu.waitFor();
+    // Wait until the menu has moved into the window (one frame after Radix placed it).
+    await page.waitForTimeout(100);
+    const box = await menu.boundingBox();
+    const edge = await page.evaluate(
+      () =>
+        2 *
+        Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--space-1")),
+    );
+    await page.close();
+    if (!box) throw new Error(`no box for ${overlay}`);
+    return { box, edge };
+  }
+
+  it.each(["menu-row", "menu-select"])(
+    "keeps the %s menu inside the 1200x800 window",
+    async (overlay) => {
+      const { box, edge } = await menuBox(overlay);
+      expect(box.x).toBeGreaterThanOrEqual(edge);
+      expect(box.y).toBeGreaterThanOrEqual(edge);
+      expect(box.x + box.width).toBeLessThanOrEqual(1200 - edge + 0.5);
+      expect(box.y + box.height).toBeLessThanOrEqual(800 - edge + 0.5);
+    },
+  );
+});
