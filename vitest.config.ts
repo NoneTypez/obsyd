@@ -10,6 +10,13 @@ export default defineConfig({
           include: ["tools/**/*.test.ts"],
         },
       },
+      {
+        test: {
+          name: "sidecar",
+          environment: "node",
+          include: ["packages/sidecar/**/*.test.ts"],
+        },
+      },
       "apps/desktop",
     ],
   },

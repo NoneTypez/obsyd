@@ -39,11 +39,11 @@ fn the_test_command_is_in_the_bindings_with_a_typed_result() {
 
 const BANNED: [&str; 5] = ["private", "seed", "mnemonic", "secret", "password"];
 
-/// The explicit exceptions (K01, ADR 0023 item 4 and 0024; K03 adds two error names, ADR 0027). `reveal_secret` is the only command that returns a
+/// The explicit exceptions (K01, ADR 0023 item 4 and 0024; K03 adds two error names, ADR 0027; T00f adds one, ADR 0028). `reveal_secret` is the only command that returns a
 /// secret; the master password goes in as a parameter of three commands (and in their call objects); the error
 /// names tell what went wrong.
 /// Everything else that carries a banned word is a failure.
-const ALLOWED: [&str; 12] = [
+const ALLOWED: [&str; 13] = [
     "revealSecret",
     "reveal_secret",
     "RevealedSecret",
@@ -56,6 +56,7 @@ const ALLOWED: [&str; 12] = [
     "PasswordNeedsLettersAndDigits",
     "WrongBackupPassword",
     "BackupPasswordSameAsMaster",
+    "WrongSecretKind",
 ];
 
 /// Comments are documentation, not data: only code is scanned.

@@ -6,7 +6,9 @@ mod clock;
 mod dbkey;
 mod envelope;
 mod error;
+mod exchange;
 mod kdf;
+mod mac;
 mod recovery;
 mod recovery_key;
 mod secret;
@@ -298,6 +300,8 @@ impl<S: SecretStore, C: Clock> Vault<S, C> {
 mod tests;
 #[cfg(test)]
 mod tests_backup;
+#[cfg(test)]
+mod tests_exchange;
 #[cfg(test)]
 mod tests_recovery;
 #[cfg(test)]
