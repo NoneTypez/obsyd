@@ -1,0 +1,266 @@
+//! The parts of a backup the vault deals with (ADR 0027): the envelope of the same data key under the backup
+//! password, and the MAC that ties the database to that envelope. The file layout belongs to `db`.
+
+use std::path::Path;
+
+use blake2::Blake2bMac;
+use blake2::digest::consts::U32;
+use blake2::digest::{KeyInit, Mac};
+use zeroize::Zeroizing;
+
+use super::envelope::{KeyEnvelope, KeySet, Slot};
+use super::error::VaultError;
+use super::secret::{Key, PasswordInput, ct_eq};
+use super::{Clock, OpenMode, SecretStore, Vault, check_password_policy, dbkey};
+
+const KEY_LABEL: &[u8] = b"obsyd/backup-mac/v1";
+const MESSAGE_LABEL: &[u8] = b"obsyd/backup/v1";
+
+/// What a backup file holds: the envelope under the backup password, the MAC, and the snapshot of the database
+/// (ciphertext only; it is encrypted with the database key derived from the data key).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BackupFile {
+    pub envelope: KeyEnvelope,
+    pub mac: [u8; 32],
+    pub database: Vec<u8>,
+}
+
+/// The counts the restore screen shows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RestoreReport {
+    pub profiles: u32,
+    pub wallets: u32,
+    pub exchange_accounts: u32,
+}
+
+/// What may happen to a vault that already lives in the place where a backup is restored.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RestoreMode {
+    /// Only onto a clean install: an existing vault is refused.
+    CleanInstall,
+    /// The existing vault is replaced. The caller asks for it by name.
+    ReplaceExisting,
+}
+
+/// The MAC key is derived from the data key, so only the owner of the data key can make or check a MAC.
+fn mac_key(data_key: &Key) -> Result<Zeroizing<[u8; 32]>, VaultError> {
+    let mut derive =
+        Blake2bMac::<U32>::new_from_slice(&data_key.0).map_err(|_| VaultError::Crypto)?;
+    derive.update(KEY_LABEL);
+    let mut key = Zeroizing::new([0u8; 32]);
+    key.copy_from_slice(&derive.finalize().into_bytes());
+    Ok(key)
+}
+
+/// BLAKE2b-256 over the envelope, the length and the database.
+pub(super) fn mac(
+    data_key: &Key,
+    envelope: &KeyEnvelope,
+    database: &[u8],
+) -> Result<[u8; 32], VaultError> {
+    let key = mac_key(data_key)?;
+    let mut state = Blake2bMac::<U32>::new_from_slice(&key[..]).map_err(|_| VaultError::Crypto)?;
+    state.update(MESSAGE_LABEL);
+    state.update(&[envelope.version]);
+    for number in [
+        envelope.params.memory_kib,
+        envelope.params.iterations,
+        envelope.params.lanes,
+    ] {
+        state.update(&number.to_be_bytes());
+    }
+    state.update(&envelope.salt);
+    state.update(&envelope.wrapped.nonce);
+    state.update(&envelope.wrapped.ciphertext);
+    state.update(&(database.len() as u64).to_be_bytes());
+    state.update(database);
+    Ok(state.finalize().into_bytes().into())
+}
+
+impl<S: SecretStore, C: Clock> Vault<S, C> {
+    /// Writes the vault to a backup file. Needs the master password again and a separate backup password:
+    /// the backup holds every secret, and a backup password equal to the master password would let a leaked
+    /// file be attacked through the password that also guards the way in.
+    pub fn export_backup(
+        &mut self,
+        master_password: &PasswordInput,
+        backup_password: &PasswordInput,
+        path: &Path,
+    ) -> Result<(), VaultError> {
+        self.require_unlocked()?;
+        check_password_policy(backup_password)?;
+        self.confirm_password(master_password)?;
+        if ct_eq(
+            master_password.expose().as_bytes(),
+            backup_password.expose().as_bytes(),
+        ) {
+            return Err(VaultError::BackupPasswordSameAsMaster);
+        }
+        let envelope = KeyEnvelope::wrap(
+            Slot::Backup,
+            backup_password.expose().as_bytes(),
+            self.data_key()?,
+            &self.policy.create,
+        )?;
+        let database = self.store.snapshot()?;
+        let mac = mac(self.data_key()?, &envelope, &database)?;
+        self.store.write_backup(
+            path,
+            &BackupFile {
+                envelope,
+                mac,
+                database,
+            },
+        )?;
+        self.mark_active();
+        Ok(())
+    }
+
+    /// Restores a backup file into this installation: the vault ends up open, under `new_password`, with no
+    /// recovery key (the old one is not carried over). Without `ReplaceExisting` a vault that exists is refused.
+    /// An open vault is never replaced. A wrong password and a damaged envelope are both `WrongBackupPassword`.
+    pub fn restore_backup(
+        &mut self,
+        path: &Path,
+        backup_password: &PasswordInput,
+        new_password: &PasswordInput,
+        mode: RestoreMode,
+    ) -> Result<RestoreReport, VaultError> {
+        self.expire_if_due();
+        if self.session.is_some() {
+            return Err(VaultError::AlreadyUnlocked);
+        }
+        if mode == RestoreMode::CleanInstall && self.store.load_keys()?.is_some() {
+            return Err(VaultError::AlreadyInitialized);
+        }
+        check_password_policy(new_password)?;
+        let file = self.store.read_backup(path)?;
+        let data_key = file
+            .envelope
+            .unwrap(
+                Slot::Backup,
+                backup_password.expose().as_bytes(),
+                &self.policy.floor,
+            )
+            .map_err(|error| match error {
+                VaultError::WrongPassword => VaultError::WrongBackupPassword,
+                other => other,
+            })?;
+        if !verify(&data_key, &file)? {
+            return Err(VaultError::BackupDamaged);
+        }
+        let database_key = dbkey::derive(&data_key)?;
+        // Everything that can fail on the cryptographic side is done before the first file is touched.
+        let keys = KeySet {
+            password: KeyEnvelope::wrap(
+                Slot::Password,
+                new_password.expose().as_bytes(),
+                &data_key,
+                &self.policy.create,
+            )?,
+            recovery: None,
+        };
+        let report = self
+            .store
+            .install_database(&file.database, &database_key, mode)?;
+        self.store.save_keys(keys)?;
+        self.store.open(&database_key, OpenMode::Existing)?;
+        self.open_session(data_key);
+        Ok(report)
+    }
+}
+
+/// Checks a MAC in constant time.
+pub(super) fn verify(data_key: &Key, file: &BackupFile) -> Result<bool, VaultError> {
+    let expected = mac(data_key, &file.envelope, &file.database)?;
+    Ok(ct_eq(&expected, &file.mac))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::vault::Sealed;
+    use crate::vault::kdf::KdfParams;
+    use crate::vault::secret::KeyBytes;
+
+    fn hex(bytes: &[u8]) -> String {
+        bytes.iter().map(|b| format!("{b:02x}")).collect()
+    }
+
+    fn data_key(byte: u8) -> Key {
+        Zeroizing::new(KeyBytes([byte; 32]))
+    }
+
+    fn envelope() -> KeyEnvelope {
+        KeyEnvelope {
+            version: 1,
+            params: KdfParams {
+                memory_kib: 64,
+                iterations: 1,
+                lanes: 1,
+            },
+            salt: [3; 16],
+            wrapped: Sealed {
+                nonce: [4; 12],
+                ciphertext: vec![5; 48],
+            },
+        }
+    }
+
+    const DATABASE: &[u8] = b"fictional database bytes";
+
+    fn file(key: &Key) -> BackupFile {
+        BackupFile {
+            envelope: envelope(),
+            mac: mac(key, &envelope(), DATABASE).expect("mac"),
+            database: DATABASE.to_vec(),
+        }
+    }
+
+    #[test]
+    fn the_mac_matches_an_independent_blake2b_vector() {
+        // Python: mac_key = blake2b(b"obsyd/backup-mac/v1", digest_size=32, key=bytes([0x42] * 32)); then
+        // blake2b(b"obsyd/backup/v1" + version + params + salt + nonce + ciphertext + len(db) as u64 + db,
+        //         digest_size=32, key=mac_key)
+        let made = mac(&data_key(0x42), &envelope(), DATABASE).expect("mac");
+        assert_eq!(
+            hex(&made),
+            "8f03b79c780fc05ec7125c315782e4273e17da2329a575bcd694b359dc773324"
+        );
+    }
+
+    #[test]
+    fn a_good_file_verifies_and_every_change_breaks_it() {
+        let key = data_key(0x42);
+        let good = file(&key);
+        assert_eq!(verify(&key, &good), Ok(true));
+
+        let mut database = good.clone();
+        database.database[3] ^= 1;
+        let mut truncated = good.clone();
+        truncated.database.pop();
+        let mut extended = good.clone();
+        extended.database.push(0);
+        let mut other_envelope = good.clone();
+        other_envelope.envelope.salt = [9; 16];
+        let mut other_params = good.clone();
+        other_params.envelope.params.iterations = 2;
+        let mut other_tag = good.clone();
+        other_tag.mac[0] ^= 1;
+        for changed in [
+            database,
+            truncated,
+            extended,
+            other_envelope,
+            other_params,
+            other_tag,
+        ] {
+            assert_eq!(verify(&key, &changed), Ok(false));
+        }
+        assert_eq!(
+            verify(&data_key(0x43), &good),
+            Ok(false),
+            "another data key"
+        );
+    }
+}

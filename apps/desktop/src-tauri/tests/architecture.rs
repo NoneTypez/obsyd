@@ -168,7 +168,6 @@ fn the_decrypting_functions_are_visible_inside_the_vault_only() {
         "pub use cipher::*",
         "pub use cipher::{",
         "pub mod envelope",
-        "pub use envelope::{",
     ] {
         assert!(!facade.contains(leak), "the vault facade exposes `{leak}`");
     }
@@ -178,6 +177,12 @@ fn the_decrypting_functions_are_visible_inside_the_vault_only() {
         .filter(|line| line.starts_with("pub use cipher"))
         .collect();
     assert_eq!(reexports, ["pub use cipher::Sealed;"]);
+    // The envelope types are plain data too (public parameters, salt, nonce, ciphertext); `unwrap` and the slot stay private.
+    let envelopes: Vec<&str> = facade
+        .lines()
+        .filter(|line| line.starts_with("pub use envelope"))
+        .collect();
+    assert_eq!(envelopes, ["pub use envelope::{KeyEnvelope, KeySet};"]);
 }
 
 #[test]
@@ -211,10 +216,20 @@ fn secret_types_cannot_be_cloned_compared_serialized_or_displayed() {
             &["SecretBytes", "PasswordInput", "KeyBytes"][..],
         ),
         ("vault/dbkey.rs", &["DbKey"][..]),
+        (
+            "vault/recovery_key.rs",
+            &["RecoveryKey", "RecoveryKeyInput"][..],
+        ),
     ] {
         let text = fs::read_to_string(src().join(file)).expect("source file is readable");
         no_secret_derives(&text, names);
     }
+}
+
+/// `pub struct Name` followed by something that is not part of an identifier (so `RecoveryKey` is not `RecoveryKeyInput`).
+fn is_struct_line(line: &str, name: &str) -> bool {
+    line.strip_prefix(&format!("pub struct {name}"))
+        .is_some_and(|rest| !rest.starts_with(|c: char| c.is_alphanumeric() || c == '_'))
 }
 
 fn no_secret_derives(text: &str, names: &[&str]) {
@@ -222,7 +237,7 @@ fn no_secret_derives(text: &str, names: &[&str]) {
     for name in names {
         let at = lines
             .iter()
-            .position(|line| line.starts_with(&format!("pub struct {name}")))
+            .position(|line| is_struct_line(line, name))
             .unwrap_or_else(|| panic!("no struct {name}"));
         let above = lines[..at]
             .iter()
@@ -254,7 +269,11 @@ fn no_secret_derives(text: &str, names: &[&str]) {
 #[test]
 fn the_secret_comparison_goes_through_the_constant_time_helper() {
     let facade = fs::read_to_string(src().join("vault/mod.rs")).expect("mod.rs is readable");
-    assert!(facade.contains("ct_eq(&candidate.0, &data_key.0)"));
+    assert!(facade.contains("ct_eq(&candidate.0, &self.data_key()?.0)"));
+    // K03: the authentication of a backup and the "backup password differs from the master password" test too.
+    let backup = fs::read_to_string(src().join("vault/backup.rs")).expect("backup.rs is readable");
+    assert!(backup.contains("ct_eq(&expected, &file.mac)"));
+    assert!(backup.contains("master_password.expose().as_bytes(),"));
     let secret = fs::read_to_string(src().join("vault/secret.rs")).expect("secret.rs is readable");
     assert!(secret.contains("ConstantTimeEq"));
 }
@@ -262,7 +281,7 @@ fn the_secret_comparison_goes_through_the_constant_time_helper() {
 // ---- K02: SQL and rusqlite live in `db` only; the database holds no floats ----
 
 /// What no module outside `db` may contain: the driver and the words of SQL statements.
-const DB_ONLY: [&str; 7] = [
+const DB_ONLY: [&str; 8] = [
     "rusqlite",
     "SELECT ",
     "INSERT INTO",
@@ -270,6 +289,7 @@ const DB_ONLY: [&str; 7] = [
     "PRAGMA ",
     "DELETE FROM",
     "UPDATE ",
+    "VACUUM",
 ];
 
 fn db_only_uses(text: &str) -> Vec<&'static str> {
@@ -340,5 +360,30 @@ fn every_migration_is_a_numbered_file_listed_in_the_runner() {
             runner.contains(&format!("migrations/{name}")),
             "{name} is not in MIGRATIONS"
         );
+    }
+}
+
+// ---- K03: the recovery key and the backup password stay in the vault; the vault never touches files ----
+
+#[test]
+fn the_database_module_never_sees_a_password_a_recovery_key_or_the_data_key() {
+    for file in rust_files(&src().join("db")) {
+        let text = fs::read_to_string(&file).expect("source file is readable");
+        let code = code_lines(&text).join("\n");
+        for name in ["RecoveryKey", "PasswordInput", "SecretBytes", "data_key"] {
+            assert!(!code.contains(name), "{} uses {name}", file.display());
+        }
+    }
+}
+
+#[test]
+fn the_vault_module_never_touches_the_file_system() {
+    // Files are the store's business (`db`); the vault hands them bytes and paths only.
+    for file in rust_files(&src().join("vault")) {
+        let text = fs::read_to_string(&file).expect("source file is readable");
+        let code = code_lines(&text).join("\n");
+        for name in ["std::fs", "File::", "fs::read", "fs::write"] {
+            assert!(!code.contains(name), "{} uses {name}", file.display());
+        }
     }
 }

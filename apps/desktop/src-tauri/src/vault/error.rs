@@ -31,6 +31,21 @@ pub enum VaultError {
     Storage,
     /// The system random generator or the key derivation failed.
     Crypto,
+    /// The recovery key does not open the vault. A typo, a foreign key, a wrong length and a damaged
+    /// envelope look the same on purpose.
+    WrongRecoveryKey,
+    /// No recovery key was ever issued for this vault.
+    NoRecoveryKey,
+    /// The backup password does not open the backup (a damaged envelope looks the same).
+    WrongBackupPassword,
+    /// The backup password must differ from the master password.
+    BackupPasswordSameAsMaster,
+    /// The file is not an OBSYD backup.
+    NotABackup,
+    /// The backup is cut short, changed or its database does not open.
+    BackupDamaged,
+    /// The backup was made by a newer version of OBSYD than this one.
+    BackupFromNewerVersion,
 }
 
 impl fmt::Display for VaultError {
@@ -50,6 +65,15 @@ impl fmt::Display for VaultError {
             Self::NotDisplayable => "the secret cannot be shown as text",
             Self::Storage => "the storage failed",
             Self::Crypto => "a cryptographic operation failed",
+            Self::WrongRecoveryKey => "the recovery key does not match the vault",
+            Self::NoRecoveryKey => "no recovery key was issued for the vault",
+            Self::WrongBackupPassword => "the backup password is wrong",
+            Self::BackupPasswordSameAsMaster => {
+                "the backup password must differ from the master password"
+            }
+            Self::NotABackup => "the file is not an OBSYD backup",
+            Self::BackupDamaged => "the backup is damaged",
+            Self::BackupFromNewerVersion => "the backup was made by a newer version of OBSYD",
         };
         f.write_str(text)
     }

@@ -1,27 +1,33 @@
 //! The only module that decrypts secrets and the only one that sees them (K01). Other modules get them through its API.
 
+mod backup;
 mod cipher;
 mod clock;
 mod dbkey;
 mod envelope;
 mod error;
 mod kdf;
+mod recovery;
+mod recovery_key;
 mod secret;
 mod session;
 mod store;
 
 use std::fmt;
 
+pub use backup::{BackupFile, RestoreMode, RestoreReport};
 pub use cipher::Sealed;
 pub use clock::{Clock, ManualClock, SystemClock};
 pub use dbkey::DbKey;
-pub use envelope::KeyEnvelope;
+pub use envelope::{KeyEnvelope, KeySet};
 pub use error::VaultError;
 pub use kdf::{KdfParams, KdfPolicy};
+pub use recovery_key::{RecoveryKey, RecoveryKeyInput};
 pub use secret::{PasswordInput, SecretBytes, SecretId, SecretKind, ct_eq};
 pub use session::{AutoLockMinutes, REVEAL_VISIBLE_MS, VaultEvent, VaultState};
 pub use store::{EncryptedRecord, MemoryStore, OpenMode, SecretStore};
 
+use envelope::Slot;
 use session::{ActiveReveal, Session};
 
 /// Sixteen random bytes from the system generator, for identifiers (the database builds UUIDs from them).
@@ -115,7 +121,7 @@ impl<S: SecretStore, C: Clock> Vault<S, C> {
         if self.session.is_some() {
             return Ok(VaultState::Unlocked);
         }
-        Ok(match self.store.load_envelope()? {
+        Ok(match self.store.load_keys()? {
             Some(_) => VaultState::Locked,
             None => VaultState::Uninitialized,
         })
@@ -123,21 +129,7 @@ impl<S: SecretStore, C: Clock> Vault<S, C> {
 
     /// Creates the vault: a random data key wrapped by the password. The vault is open afterwards.
     pub fn create(&mut self, password: &PasswordInput) -> Result<(), VaultError> {
-        if self.store.load_envelope()?.is_some() {
-            return Err(VaultError::AlreadyInitialized);
-        }
-        check_password_policy(password)?;
-        let data_key = cipher::random_key();
-        let envelope = KeyEnvelope::wrap(password, &data_key, &self.policy.create)?;
-        // The database comes first: an envelope without a database is a vault that cannot be used.
-        self.store
-            .open(&dbkey::derive(&data_key)?, OpenMode::Create)?;
-        if let Err(error) = self.store.save_envelope(envelope) {
-            self.store.close();
-            return Err(error);
-        }
-        self.open_session(data_key);
-        Ok(())
+        self.create_vault(password, false).map(|_| ())
     }
 
     pub fn unlock(&mut self, password: &PasswordInput) -> Result<(), VaultError> {
@@ -145,11 +137,12 @@ impl<S: SecretStore, C: Clock> Vault<S, C> {
         if self.session.is_some() {
             return Err(VaultError::AlreadyUnlocked);
         }
-        let envelope = self
-            .store
-            .load_envelope()?
-            .ok_or(VaultError::NotInitialized)?;
-        let data_key = envelope.unwrap(password, &self.policy.floor)?;
+        let keys = self.store.load_keys()?.ok_or(VaultError::NotInitialized)?;
+        let data_key = keys.password.unwrap(
+            Slot::Password,
+            password.expose().as_bytes(),
+            &self.policy.floor,
+        )?;
         self.store
             .open(&dbkey::derive(&data_key)?, OpenMode::Existing)?;
         self.open_session(data_key);
@@ -203,15 +196,8 @@ impl<S: SecretStore, C: Clock> Vault<S, C> {
     ) -> Result<Revealed, VaultError> {
         self.require_unlocked()?;
         let record = self.store.get(id)?.ok_or(VaultError::UnknownSecret)?;
-        let envelope = self
-            .store
-            .load_envelope()?
-            .ok_or(VaultError::NotInitialized)?;
-        let candidate = envelope.unwrap(password, &self.policy.floor)?;
+        self.confirm_password(password)?;
         let data_key = self.data_key()?;
-        if !ct_eq(&candidate.0, &data_key.0) {
-            return Err(VaultError::WrongPassword);
-        }
         let value = cipher::decrypt(
             data_key,
             &record_aad(record.id, record.kind),
@@ -244,6 +230,22 @@ impl<S: SecretStore, C: Clock> Vault<S, C> {
 
     pub fn take_events(&mut self) -> Vec<VaultEvent> {
         std::mem::take(&mut self.events)
+    }
+
+    /// Checks the master password against the open vault: unwraps the envelope and compares the result with the
+    /// live data key in constant time. Used wherever a secret is shown or a new way in is made.
+    fn confirm_password(&self, password: &PasswordInput) -> Result<KeySet, VaultError> {
+        let keys = self.store.load_keys()?.ok_or(VaultError::NotInitialized)?;
+        let candidate = keys.password.unwrap(
+            Slot::Password,
+            password.expose().as_bytes(),
+            &self.policy.floor,
+        )?;
+        if ct_eq(&candidate.0, &self.data_key()?.0) {
+            Ok(keys)
+        } else {
+            Err(VaultError::WrongPassword)
+        }
     }
 
     fn open_session(&mut self, data_key: secret::Key) {
@@ -294,5 +296,9 @@ impl<S: SecretStore, C: Clock> Vault<S, C> {
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_backup;
+#[cfg(test)]
+mod tests_recovery;
 #[cfg(test)]
 mod tests_store;
