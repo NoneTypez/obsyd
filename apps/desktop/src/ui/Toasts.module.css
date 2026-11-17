@@ -1,0 +1,55 @@
+/* Toasts (kit `.toasts`, `.toast`): over the status bar on the right, a soft entry from the side, no exit. */
+.toasts {
+  position: fixed;
+  right: var(--page-gutter);
+  bottom: calc(var(--statusbar-height) + var(--space-4));
+  z-index: var(--z-toast);
+  display: grid;
+  gap: var(--space-3);
+}
+
+.toast {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: var(--space-3);
+  width: var(--toast-width);
+  padding: var(--space-4);
+  background: var(--surface-raised);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-menu);
+  animation: toast-in var(--dur-slow) var(--ease-out) both;
+}
+
+.toast[data-kind="success"] > .kindIcon {
+  color: var(--positive);
+}
+
+.toast[data-kind="error"] > .kindIcon {
+  color: var(--negative);
+}
+
+.toast[data-kind="warning"] > .kindIcon {
+  color: var(--caution);
+}
+
+.toast[data-kind="info"] > .kindIcon {
+  color: var(--text-secondary);
+}
+
+.title {
+  font-weight: var(--weight-bold);
+}
+
+.text {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--motion-shift));
+  }
+}

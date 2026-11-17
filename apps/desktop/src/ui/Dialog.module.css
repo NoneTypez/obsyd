@@ -1,0 +1,78 @@
+/* Modal dialogs (kit `.overlay`, `.dialog`): a scrim, a centred card, a soft entry and no exit animation. */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: grid;
+  place-items: center;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--surface-scrim);
+  animation: fade-in var(--dur-base) var(--ease-out) both;
+}
+
+.dialog {
+  position: relative;
+  display: grid;
+  gap: var(--space-4);
+  width: var(--modal-width-sm);
+  padding: var(--space-6);
+  background: linear-gradient(180deg, var(--surface-card-lit), var(--surface-card) 60%);
+  border: var(--border-width) solid var(--border-subtle);
+  border-top-color: var(--border-card-top);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-modal);
+  animation: dialog-in var(--dur-slow) var(--ease-out) both;
+}
+
+.dialog:focus {
+  outline: none;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: var(--control-height-lg);
+  height: var(--control-height-lg);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  color: var(--text-secondary);
+}
+
+.dialog[data-tone="danger"] .icon {
+  background: var(--negative-soft);
+  color: var(--negative);
+}
+
+.title {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+}
+
+.body {
+  color: var(--text-secondary);
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-shift)) scale(var(--motion-scale));
+  }
+}

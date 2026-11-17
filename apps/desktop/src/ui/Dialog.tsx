@@ -1,0 +1,73 @@
+import * as Radix from "@radix-ui/react-dialog";
+import type { ReactNode } from "react";
+import { cls } from "./cls";
+import styles from "./Dialog.module.css";
+import { Icon, type IconName } from "./Icon";
+
+/** Open state of a Radix dialog: controlled, uncontrolled, or both left out. */
+export interface OpenProps {
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Opens the dialog; the focus returns to it on close. */
+  trigger?: ReactNode;
+}
+
+/** Only the given props reach Radix (exact optional properties). */
+export function rootProps(props: OpenProps): Radix.DialogProps {
+  return {
+    ...(props.open === undefined ? {} : { open: props.open }),
+    ...(props.defaultOpen === undefined ? {} : { defaultOpen: props.defaultOpen }),
+    ...(props.onOpenChange === undefined ? {} : { onOpenChange: props.onOpenChange }),
+  };
+}
+
+export interface DialogProps extends OpenProps {
+  icon: IconName;
+  tone?: "default" | "danger";
+  title: string;
+  body: string;
+  /** Between the text and the buttons, for example a field. */
+  children?: ReactNode;
+  footer: ReactNode;
+  /** The focus goes to the first control on open (default); the reference board turns it off for still shots. */
+  autoFocus?: boolean;
+}
+
+/** A button that closes the dialog it is in. */
+export function DialogClose(props: { children: ReactNode }) {
+  return <Radix.Close asChild>{props.children}</Radix.Close>;
+}
+
+/**
+ * A modal dialog: plain or destructive, with an icon, a title, a text and buttons. Focus stays inside, Esc
+ * closes it, the focus returns to the opener. It enters softly and leaves at once (05-Interactions).
+ */
+export function Dialog(props: DialogProps) {
+  const keepFocus = (event: Event) => {
+    if (props.autoFocus === false) event.preventDefault();
+  };
+  return (
+    <Radix.Root {...rootProps(props)}>
+      {props.trigger ? <Radix.Trigger asChild>{props.trigger}</Radix.Trigger> : null}
+      <Radix.Portal>
+        <Radix.Overlay className={cls(styles.overlay)}>
+          <div className={cls(styles.scrim)} aria-hidden="true" />
+          <Radix.Content
+            className={cls(styles.dialog)}
+            data-tone={props.tone ?? "default"}
+            onOpenAutoFocus={keepFocus}
+          >
+            <div className={cls(styles.icon)}>
+              <Icon name={props.icon} />
+            </div>
+            <Radix.Title className={cls(styles.title)}>{props.title}</Radix.Title>
+            <Radix.Description className={cls(styles.body)}>{props.body}</Radix.Description>
+            {props.children}
+            <div className={cls(styles.footer)}>{props.footer}</div>
+          </Radix.Content>
+        </Radix.Overlay>
+      </Radix.Portal>
+    </Radix.Root>
+  );
+}
