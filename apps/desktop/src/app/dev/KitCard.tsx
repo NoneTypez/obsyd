@@ -1,15 +1,11 @@
 import type { ReactNode } from "react";
+import { Card } from "../../ui/Card";
 import { cls } from "../../ui/cls";
 import styles from "./Kit.module.css";
 
-/** A titled card of the dev pages (a stand-in for the Card of task C06). */
+/** A titled card of the dev pages: the Card of the interface (C06). */
 export function KitCard(props: { title: string; children: ReactNode }) {
-  return (
-    <section className={cls(styles.card)}>
-      <h2 className={cls(styles.title)}>{props.title}</h2>
-      <div className={cls(styles.scroll, styles.body)}>{props.children}</div>
-    </section>
-  );
+  return <Card title={props.title}>{props.children}</Card>;
 }
 
 export function KitRow(props: { children: ReactNode; column?: boolean }) {

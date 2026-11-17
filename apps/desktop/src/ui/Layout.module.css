@@ -1,0 +1,186 @@
+/* Cards, tabs, sections, key and value rows, steps, the page title and the soft entry (prototype
+   components.css, profiles.css, wallets.css). */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+  padding: var(--space-5);
+  background: linear-gradient(180deg, var(--surface-card-lit), var(--surface-card) 60%);
+  border: var(--border-width) solid var(--border-subtle);
+  border-top-color: var(--border-card-top);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.cardTitle {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.scroll {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* While there is more below, the last rows fade: a cut row reads as "more below", not as a defect. */
+.scroll[data-more] {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    var(--mask-solid) calc(100% - var(--fade-size)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    var(--mask-solid) calc(100% - var(--fade-size)),
+    transparent
+  );
+}
+
+.tabList {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+
+.tab {
+  height: var(--control-height);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--text-primary);
+}
+
+.tab[aria-selected="true"] {
+  color: var(--text-primary);
+  background: var(--wash-bleed);
+}
+
+.section {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+}
+
+.sectionTitle {
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+}
+
+.kv {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.kv > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-bottom: var(--space-3);
+  border-bottom: var(--border-width) solid var(--border-subtle);
+}
+
+.kv dt {
+  color: var(--text-secondary);
+}
+
+.kv dd {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.steps {
+  display: flex;
+  gap: var(--space-8);
+  padding: var(--space-4) var(--space-6);
+  border-bottom: var(--border-width) solid var(--border-subtle);
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-secondary);
+  font-weight: var(--weight-medium);
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  border: var(--border-width) solid var(--border-strong);
+  border-radius: 50%;
+  font-size: var(--text-xs);
+}
+
+.step[data-state="current"] {
+  color: var(--text-primary);
+}
+
+.step[data-state="current"] .mark {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: var(--weight-bold);
+}
+
+.step[data-state="done"] .mark {
+  background: var(--positive-soft);
+  border-color: var(--positive-line);
+  color: var(--positive);
+}
+
+.titleBox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.back {
+  flex: none;
+  margin-left: calc(var(--space-3) * -1);
+}
+
+.title {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-tight);
+}
+
+.back + .title::before {
+  content: "/";
+  margin-right: var(--space-2);
+  color: var(--text-disabled);
+  font-weight: var(--weight-regular);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* A new screen, tab or step enters like a modal: opacity and a small shift; reduced motion turns it off. */
+.entering {
+  animation: screen-in var(--dur-slow) var(--ease-out) both;
+}
+
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-shift));
+  }
+}

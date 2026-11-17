@@ -9,6 +9,7 @@ import { TextField } from "../../ui/TextField";
 import styles from "./Kit.module.css";
 import { KitButtons } from "./KitButtons";
 import { KitCard, KitRow } from "./KitCard";
+import { LayoutPlayground } from "./LayoutPlayground";
 import { MenusPlayground } from "./MenusPlayground";
 import { OverlaysPlayground } from "./OverlaysPlayground";
 import { StatesPlayground } from "./StatesPlayground";
@@ -50,6 +51,7 @@ export function ComponentsPlayground() {
       <StatesPlayground />
       <OverlaysPlayground />
       <MenusPlayground />
+      <LayoutPlayground />
     </div>
   );
 }

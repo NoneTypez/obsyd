@@ -22,6 +22,7 @@ describe("Icon", () => {
       "eye-off",
       "chevron-down",
       "chevron-right",
+      "arrow-left",
       "alert",
       "check",
       "stop",

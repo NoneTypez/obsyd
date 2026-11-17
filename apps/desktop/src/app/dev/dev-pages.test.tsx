@@ -1,38 +1,11 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { RouterProvider } from "react-router";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { I18nProvider } from "../../core/i18n/I18nProvider";
 import { ServicesProvider } from "../../core/services";
-import type { ScreenSelection } from "../../core/stub/dev-params";
 import { createAppRouter } from "../router";
 
-beforeEach(() => {
-  document.documentElement.style.setProperty("--dur-delay", "280ms");
-  document.documentElement.style.setProperty("--space-3", "12px");
-});
-
-afterEach(() => {
-  document.documentElement.style.removeProperty("--dur-delay");
-  document.documentElement.style.removeProperty("--space-3");
-});
-
-const dev = (screen: string): ScreenSelection => ({
-  screen,
-  state: "normal",
-  overlay: undefined,
-  lang: "en",
-  extra: {},
-});
-
-function open(path: string, selection?: ScreenSelection) {
-  return render(
-    <ServicesProvider services={selection ? { dev: selection } : {}}>
-      <I18nProvider>
-        <RouterProvider router={createAppRouter("memory", path, selection)} />
-      </I18nProvider>
-    </ServicesProvider>,
-  );
-}
+import { dev, open } from "./dev-test-utils";
 
 describe("the kit page of the stub core", () => {
   it("fills the dashboard with the Buttons and Fields cards when the reference screen is kit", async () => {
@@ -90,60 +63,16 @@ describe("the kit page of the stub core", () => {
     expect(within(main).queryByRole("button", { name: "Retry" })).toBeNull();
   });
 
+  it("puts the kit title and its action into the page head (C06)", async () => {
+    open("/dashboard", dev("kit"));
+    await screen.findByRole("heading", { name: "Status" });
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Shell components");
+    const banner = screen.getByRole("banner");
+    expect(within(banner).getByRole("button", { name: "Refresh balances" })).toBeInTheDocument();
+  });
+
   it("leaves the dashboard empty for any other reference screen and without the stub core", () => {
     open("/dashboard", dev("welcome"));
     expect(screen.getByRole("main")).toBeEmptyDOMElement();
-  });
-});
-
-describe("the components playground of the stub core", () => {
-  it("is at /dev/components and shows every control", async () => {
-    open("/dev/components", dev("kit"));
-    expect(await screen.findByRole("heading", { name: "Switch" })).toBeInTheDocument();
-    expect(screen.getByRole("radiogroup", { name: "Side" })).toBeInTheDocument();
-    expect(screen.getByRole("switch", { name: "Enabled" })).toBeInTheDocument();
-    expect(screen.getByLabelText("Description")).toBeInTheDocument();
-  });
-
-  it("shows the status, loading, empty and error states (C02)", async () => {
-    open("/dev/components", dev("kit"));
-    expect(await screen.findByRole("heading", { name: "States" })).toBeInTheDocument();
-    expect(screen.getAllByRole("progressbar").length).toBeGreaterThan(0);
-    expect(screen.getByRole("alert")).toHaveTextContent("Could not load this data");
-    expect(screen.getByText("Nothing to do. All project tasks are complete.")).toBeInTheDocument();
-    expect(document.querySelectorAll("[data-skeleton]").length).toBeGreaterThan(0);
-  });
-
-  it("opens every dialog, the drawer and a toast from the Overlays card (C03)", async () => {
-    open("/dev/components", dev("kit"));
-    expect(await screen.findByRole("heading", { name: "Overlays" })).toBeInTheDocument();
-    for (const [button, title] of [
-      ["Confirm", "Remove this proxy?"],
-      ["Danger", "Delete profile Farm 014?"],
-      ["Typed", "Delete all wallets in the pool?"],
-      ["Drawer", "Add a widget"],
-    ] as const) {
-      fireEvent.click(screen.getByRole("button", { name: button }));
-      expect(await screen.findByRole("dialog", { name: title })).toBeInTheDocument();
-      fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
-    }
-    fireEvent.click(screen.getByRole("button", { name: "Toast" }));
-    expect(await screen.findByText("Balances updated")).toBeInTheDocument();
-  });
-
-  it("shows the menus, the select menu and a tooltip in the Menus card (C04)", async () => {
-    open("/dev/components", dev("kit"));
-    expect(await screen.findByRole("heading", { name: "Menus" })).toBeInTheDocument();
-    fireEvent.keyDown(screen.getByRole("button", { name: "Row menu" }), { key: "Enter" });
-    expect(await screen.findByRole("menuitem", { name: "Move to group…" })).toBeInTheDocument();
-    fireEvent.keyDown(document.activeElement as Element, { key: "Escape" });
-    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
-    fireEvent.contextMenu(screen.getByText("Right click here"));
-    expect(await screen.findByRole("menuitem", { name: "Copy address" })).toBeInTheDocument();
-  });
-
-  it("does not exist without the stub core: the path goes to the dashboard", () => {
-    open("/dev/components");
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Dashboard");
   });
 });

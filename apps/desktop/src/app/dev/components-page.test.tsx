@@ -1,0 +1,64 @@
+import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { dev, open } from "./dev-test-utils";
+
+describe("the components playground of the stub core", () => {
+  it("is at /dev/components and shows every control", async () => {
+    open("/dev/components", dev("kit"));
+    expect(await screen.findByRole("heading", { name: "Switch" })).toBeInTheDocument();
+    expect(screen.getByRole("radiogroup", { name: "Side" })).toBeInTheDocument();
+    expect(screen.getByRole("switch", { name: "Enabled" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Description")).toBeInTheDocument();
+  });
+
+  it("shows the status, loading, empty and error states (C02)", async () => {
+    open("/dev/components", dev("kit"));
+    expect(await screen.findByRole("heading", { name: "States" })).toBeInTheDocument();
+    expect(screen.getAllByRole("progressbar").length).toBeGreaterThan(0);
+    expect(screen.getByRole("alert")).toHaveTextContent("Could not load this data");
+    expect(screen.getByText("Nothing to do. All project tasks are complete.")).toBeInTheDocument();
+    expect(document.querySelectorAll("[data-skeleton]").length).toBeGreaterThan(0);
+  });
+
+  it("opens every dialog, the drawer and a toast from the Overlays card (C03)", async () => {
+    open("/dev/components", dev("kit"));
+    expect(await screen.findByRole("heading", { name: "Overlays" })).toBeInTheDocument();
+    for (const [button, title] of [
+      ["Confirm", "Remove this proxy?"],
+      ["Danger", "Delete profile Farm 014?"],
+      ["Typed", "Delete all wallets in the pool?"],
+      ["Drawer", "Add a widget"],
+    ] as const) {
+      fireEvent.click(screen.getByRole("button", { name: button }));
+      expect(await screen.findByRole("dialog", { name: title })).toBeInTheDocument();
+      fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    }
+    fireEvent.click(screen.getByRole("button", { name: "Toast" }));
+    expect(await screen.findByText("Balances updated")).toBeInTheDocument();
+  });
+
+  it("shows the menus, the select menu and a tooltip in the Menus card (C04)", async () => {
+    open("/dev/components", dev("kit"));
+    expect(await screen.findByRole("heading", { name: "Menus" })).toBeInTheDocument();
+    fireEvent.keyDown(screen.getByRole("button", { name: "Row menu" }), { key: "Enter" });
+    expect(await screen.findByRole("menuitem", { name: "Move to group…" })).toBeInTheDocument();
+    fireEvent.keyDown(document.activeElement as Element, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    fireEvent.contextMenu(screen.getByText("Right click here"));
+    expect(await screen.findByRole("menuitem", { name: "Copy address" })).toBeInTheDocument();
+  });
+
+  it("shows tabs, steps, key and value rows and the way back in the Layout card (C06)", async () => {
+    open("/dev/components", dev("kit"));
+    expect(await screen.findByRole("heading", { name: "Layout" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Accounts" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("list", { name: "Batch send" })).toBeInTheDocument();
+    expect(screen.getByRole("term")).toHaveTextContent("Group");
+    expect(screen.getByRole("button", { name: "All profiles" })).toBeInTheDocument();
+  });
+
+  it("does not exist without the stub core: the path goes to the dashboard", () => {
+    open("/dev/components");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Dashboard");
+  });
+});

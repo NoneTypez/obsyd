@@ -13,6 +13,7 @@ function sectionRoute(id: SectionId, dev: ScreenSelection | undefined): RouteObj
   const route: RouteObject = { path: id, handle: { titleKey: sectionTitleKey(id) } };
   // The reference `kit` board fills the dashboard, so that the rail keeps "Dashboard" highlighted.
   if (STUB && id === "dashboard" && dev?.screen === "kit") {
+    route.handle = { titleKey: "kit.title" };
     route.lazy = async () => ({ Component: (await import("./dev/KitPage")).KitPage });
   }
   return route;
