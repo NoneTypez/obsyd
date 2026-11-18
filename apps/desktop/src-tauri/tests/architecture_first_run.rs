@@ -1,5 +1,6 @@
 //! A01 (ADR 0030): only the core opens system file dialogs. The window gets no `dialog:*` permission, and the
-//! dialog crate is used by the first-run commands and the plugin registration only.
+//! dialog crate is used by the commands that open a dialog (the key file, the backup file) and the plugin
+//! registration only.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -22,9 +23,11 @@ fn rust_files(dir: &Path) -> Vec<PathBuf> {
 }
 
 #[test]
-fn the_dialog_crate_is_used_by_the_first_run_commands_and_the_plugin_registration_only() {
+fn the_dialog_crate_is_used_by_the_dialog_commands_and_the_plugin_registration_only() {
+    // The key file (A01, ADR 0030), the backup file (A03, ADR 0032) and the registration.
     let allowed = [
         manifest().join("src/commands/recovery.rs"),
+        manifest().join("src/commands/restore.rs"),
         manifest().join("src/lib.rs"),
     ];
     let mut users: Vec<PathBuf> = rust_files(&manifest().join("src"))

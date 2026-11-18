@@ -39,7 +39,7 @@ fn the_test_command_is_in_the_bindings_with_a_typed_result() {
 
 const BANNED: [&str; 5] = ["private", "seed", "mnemonic", "secret", "password"];
 
-/// The explicit exceptions (K01, ADR 0023 item 4 and 0024; K03 adds two error names, ADR 0027; T00f adds one, ADR 0028). three commands return a secret (`reveal_secret`, `create_vault`, `recover_vault`: ADR 0030 and 0031); the master password goes in as a parameter of three commands, the new one after a recovery as `newPassword` (and in their call objects); the error
+/// The explicit exceptions (K01, ADR 0023 item 4 and 0024; K03 adds two error names, ADR 0027; T00f adds one, ADR 0028). three commands return a secret (`reveal_secret`, `create_vault`, `recover_vault`: ADR 0030 and 0031); the master password goes in as a parameter of three commands and the backup password (which becomes the master password) of a fourth, `restoreBackup` (ADR 0032); the new one after a recovery is `newPassword` (and in the call objects); the error
 /// names tell what went wrong.
 /// Everything else that carries a banned word is a failure.
 const ALLOWED: [&str; 14] = [
@@ -174,14 +174,14 @@ fn the_first_run_commands_take_no_path_and_no_key_from_the_interface() {
 }
 
 #[test]
-fn the_password_is_a_parameter_of_exactly_three_commands() {
+fn the_password_is_a_parameter_of_exactly_four_commands() {
     let code = generated_code("bindings-password.ts");
     let with_password: Vec<&str> = code
         .lines()
         .filter(|l| l.contains("password: string"))
         .collect();
-    assert_eq!(with_password.len(), 3, "{with_password:?}");
-    for command in ["createVault", "unlock", "revealSecret"] {
+    assert_eq!(with_password.len(), 4, "{with_password:?}");
+    for command in ["createVault", "unlock", "revealSecret", "restoreBackup"] {
         assert!(
             with_password.iter().any(|l| l.contains(command)),
             "{command} lacks it"
@@ -206,4 +206,31 @@ fn the_vault_commands_and_events_are_in_the_bindings() {
     ] {
         assert!(code.contains(name), "no {name}");
     }
+}
+
+/// The window never sends or receives a path (ADR 0030 item 3, ADR 0032): the core opens the dialog and keeps it.
+#[test]
+fn the_backup_commands_take_no_path_and_the_progress_event_carries_a_number() {
+    let code = generated_code("bindings-restore.ts");
+    let pick = command_lines(&code, "pickBackupFile:");
+    assert_eq!(pick.len(), 1, "{pick:?}");
+    assert!(pick[0].contains("(options?: InvokeOptions)"), "{pick:?}");
+    assert!(pick[0].contains("BackupFileInfo | null"), "{pick:?}");
+    let restore = command_lines(&code, "restoreBackup:");
+    assert_eq!(restore.len(), 1, "{restore:?}");
+    assert!(restore[0].contains("(password: string"), "{restore:?}");
+    assert!(restore[0].contains("RestoreReport"), "{restore:?}");
+    for part in [
+        "export type BackupFileInfo",
+        "sizeKb: number",
+        "export type RestoreProgress",
+        "percent: number",
+    ] {
+        assert!(code.contains(part), "no {part}");
+    }
+    assert!(code.contains("restoreProgress"));
+    assert!(
+        !code.to_lowercase().contains("path"),
+        "a path in the bindings"
+    );
 }

@@ -8,8 +8,8 @@ use std::sync::{Arc, Mutex};
 use super::*;
 
 const PASSWORD: &str = "fictional-pass-1234";
-const BACKUP_PASSWORD: &str = "fictional-backup-5678";
-const NEW_PASSWORD: &str = "fictional-fresh-9012";
+pub(super) const BACKUP_PASSWORD: &str = "fictional-backup-5678";
+pub(super) const NEW_PASSWORD: &str = "fictional-fresh-9012";
 const DATABASE: &[u8] = b"fictional snapshot of an encrypted database";
 
 const CHEAP: KdfParams = KdfParams {
@@ -18,11 +18,11 @@ const CHEAP: KdfParams = KdfParams {
     lanes: 1,
 };
 
-fn password(text: &str) -> PasswordInput {
+pub(super) fn password(text: &str) -> PasswordInput {
     PasswordInput::new(text.to_owned())
 }
 
-fn file_path() -> PathBuf {
+pub(super) fn file_path() -> PathBuf {
     PathBuf::from("fictional/backup.obsyd")
 }
 
@@ -32,14 +32,14 @@ type Opened = Arc<Mutex<Vec<String>>>;
 
 /// The shared view of what the store double did, so a test can look at it after the vault took the store.
 #[derive(Clone, Default)]
-struct Shared {
+pub(super) struct Shared {
     files: Files,
     installed: Installed,
     opened: Opened,
     install_error: Arc<Mutex<Option<VaultError>>>,
 }
 
-struct BackupStore {
+pub(super) struct BackupStore {
     inner: MemoryStore,
     shared: Shared,
 }
@@ -111,9 +111,9 @@ impl SecretStore for BackupStore {
     }
 }
 
-type TestVault = Vault<BackupStore, ManualClock>;
+pub(super) type TestVault = Vault<BackupStore, ManualClock>;
 
-fn vault_on(shared: &Shared) -> TestVault {
+pub(super) fn vault_on(shared: &Shared) -> TestVault {
     let store = BackupStore {
         inner: MemoryStore::new(),
         shared: shared.clone(),
@@ -126,7 +126,7 @@ fn vault_on(shared: &Shared) -> TestVault {
 }
 
 /// A vault that has been created, with a backup made at `file_path()`.
-fn exported() -> (Shared, TestVault) {
+pub(super) fn exported() -> (Shared, TestVault) {
     let shared = Shared::default();
     let mut vault = vault_on(&shared);
     vault.create(&password(PASSWORD)).expect("creates");

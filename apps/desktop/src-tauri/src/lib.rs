@@ -17,8 +17,9 @@ use tauri::Manager;
 use tauri_specta::{Builder, collect_commands, collect_events};
 
 use crate::commands::{
-    AppVault, RevealExpired, SidecarSlot, VaultHandle, VaultStateChanged, core_info, create_vault,
-    forget_recovery_key, installed_sidecar, lock, recover_vault, reveal_secret, save_recovery_key,
+    AppVault, PickedBackup, RestoreProgress, RevealExpired, SidecarSlot, VaultHandle,
+    VaultStateChanged, core_info, create_vault, forget_recovery_key, installed_sidecar, lock,
+    pick_backup_file, recover_vault, restore_backup, reveal_secret, save_recovery_key,
     set_auto_lock_minutes, spawn_sidecar, touch_activity, unlock, vault_status, wipe_vault,
 };
 use crate::db::{Paths, SqliteStore};
@@ -44,8 +45,14 @@ fn builder() -> Builder<tauri::Wry> {
             forget_recovery_key,
             recover_vault,
             wipe_vault,
+            pick_backup_file,
+            restore_backup,
         ])
-        .events(collect_events![VaultStateChanged, RevealExpired])
+        .events(collect_events![
+            VaultStateChanged,
+            RevealExpired,
+            RestoreProgress
+        ])
 }
 
 /// The vault of this run, on the encrypted database in the data folder of the application (ADR 0026):
@@ -91,6 +98,7 @@ pub fn run() {
             let data_dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&data_dir)?;
             app.manage(new_vault(&data_dir));
+            app.manage(PickedBackup::default());
             app.manage(SidecarSlot::default());
             builder.mount_events(app);
             commands::spawn_ticker(app.handle().clone());
