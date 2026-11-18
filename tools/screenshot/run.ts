@@ -16,6 +16,9 @@ export function buildStub(): void {
   execFileSync("pnpm", ["--filter", "@obsyd/desktop", "build:stub"], {
     cwd: REPO_ROOT,
     stdio: "pipe",
+    // Vitest runs with NODE_ENV=test, and Vite would then bundle the development build of React (slower, and
+    // not what the app ships): the stub build is always a production build.
+    env: { ...process.env, NODE_ENV: "production" },
     // On Windows pnpm is pnpm.cmd, which Node starts only through a shell.
     shell: process.platform === "win32",
   });

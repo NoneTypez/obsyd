@@ -1,6 +1,6 @@
 import { type Browser, chromium, type Page } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { buildStub, STUB_BUILD } from "../screenshot/run.ts";
+import { STUB_BUILD } from "../screenshot/run.ts";
 import { type StaticServer, serveDirectory } from "../screenshot/serve.ts";
 
 // The form controls in a real browser, on the dev components page of the stub build.
@@ -8,7 +8,6 @@ let server: StaticServer;
 let browser: Browser;
 
 beforeAll(async () => {
-  buildStub();
   server = await serveDirectory(STUB_BUILD);
   browser = await chromium.launch({ channel: "chrome", headless: true });
 }, 120_000);
@@ -114,7 +113,8 @@ describe("form controls in Chrome", () => {
       );
       for (const el of targets) {
         const box = el.getBoundingClientRect();
-        if (box.width > 0 && (box.height < 32 || box.width < 32))
+        // Sub-pixel layout gives 31.99998 for a 32 px box: allow a hundredth of a pixel.
+        if (box.width > 0 && (box.height < 31.99 || box.width < 31.99))
           found.push(`${el.tagName} ${el.id || el.textContent} ${box.width}x${box.height}`);
       }
       return found;
@@ -187,25 +187,23 @@ describe("table in Chrome", () => {
     const value = table(page).getByRole("button", { name: "Value" });
     await value.focus();
     await page.keyboard.press("Enter");
-    expect(await table(page).locator("th", { hasText: "Value" }).getAttribute("aria-sort")).toBe(
-      "ascending",
-    );
-    expect(await active(page)).toBe("Value");
+    const sortOfValue = () =>
+      table(page).locator("th", { hasText: "Value" }).getAttribute("aria-sort");
+    await expect.poll(sortOfValue).toBe("ascending");
+    await expect.poll(() => active(page)).toBe("Value");
     await page.keyboard.press("Space");
-    expect(await table(page).locator("th", { hasText: "Value" }).getAttribute("aria-sort")).toBe(
-      "descending",
-    );
+    await expect.poll(sortOfValue).toBe("descending");
     const first = table(page).getByRole("checkbox", { name: "Select wallet" }).first();
     await first.focus();
     await page.keyboard.press("Space");
-    expect(await first.isChecked()).toBe(true);
+    await expect.poll(() => first.isChecked()).toBe(true);
     await page.waitForSelector('[role="toolbar"][data-open]');
     await table(page).getByRole("button", { name: "More actions" }).first().focus();
     await page.keyboard.press("Shift+F10");
     await page.getByRole("menuitem", { name: "Copy address" }).waitFor();
     await page.keyboard.press("Escape");
-    await page.getByRole("menu").waitFor({ state: "detached" });
-    expect(await active(page)).toBe("More actions");
+    // Radix gives the focus back on a timer after the menu is gone: wait for it, do not read it at once.
+    await expect.poll(() => active(page)).toBe("More actions");
     await page.close();
   }, 60_000);
 

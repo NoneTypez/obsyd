@@ -43,6 +43,18 @@ describe("row menu: the button, the right click and the keyboard show one list",
     expect(screen.getByRole("menuitem", { name: "Delete" })).toBeInTheDocument();
   });
 
+  it("gives the focus back to the control the menu was opened from with the keyboard", async () => {
+    renderTable({ menu });
+    const button = moreButton(1) as HTMLElement;
+    button.focus();
+    fireEvent.keyDown(button, { key: "F10", shiftKey: true });
+    const item = await screen.findByRole("menuitem", { name: "Edit alpha" });
+    await waitFor(() => expect(document.activeElement).toBe(item));
+    fireEvent.keyDown(item, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(button));
+  });
+
   it("does not take F10 without Shift", () => {
     renderTable({ menu });
     fireEvent.keyDown(moreButton(0) as Element, { key: "F10" });

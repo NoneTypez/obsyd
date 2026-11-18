@@ -1,6 +1,6 @@
 import { type Browser, chromium, type Page } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { buildStub, STUB_BUILD } from "../screenshot/run.ts";
+import { STUB_BUILD } from "../screenshot/run.ts";
 import { type StaticServer, serveDirectory } from "../screenshot/serve.ts";
 
 // End-to-end checks of restoring from a backup (A03), on the stub build: the file the core picks, the backup
@@ -18,7 +18,6 @@ let server: StaticServer;
 let browser: Browser;
 
 beforeAll(async () => {
-  buildStub();
   server = await serveDirectory(STUB_BUILD);
   browser = await chromium.launch({ channel: "chrome", headless: true });
 }, 120_000);

@@ -1,6 +1,6 @@
 import { type Browser, chromium, type Page } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { buildStub, STUB_BUILD } from "../screenshot/run.ts";
+import { STUB_BUILD } from "../screenshot/run.ts";
 import { type StaticServer, serveDirectory } from "../screenshot/serve.ts";
 
 // End-to-end checks of unlocking, signing in with the recovery key and resetting the vault (A02), on the stub build.
@@ -27,7 +27,6 @@ let server: StaticServer;
 let browser: Browser;
 
 beforeAll(async () => {
-  buildStub();
   server = await serveDirectory(STUB_BUILD);
   browser = await chromium.launch({ channel: "chrome", headless: true });
 }, 120_000);

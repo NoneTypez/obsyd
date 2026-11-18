@@ -3,13 +3,12 @@ import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { currentPath } from "./paths.ts";
-import { buildStub, REPO_ROOT, takeScreenshots } from "./run.ts";
+import { REPO_ROOT, takeScreenshots } from "./run.ts";
 import { loadStates, selectState } from "./select.ts";
 
-// Integration test: it builds the stub app and drives the installed Chrome.
+// Integration test: it drives the installed Chrome on the stub app (built once by the global setup).
 describe("takeScreenshots", () => {
   it("writes a 1440x900 file named like the reference, and the same bytes twice", async () => {
-    buildStub();
     const entry = selectState(loadStates(), { screen: "welcome", state: "normal", params: {} });
     const size = { width: 1440, height: 900 };
     const a = mkdtempSync(join(tmpdir(), "obsyd-shot-a-"));
