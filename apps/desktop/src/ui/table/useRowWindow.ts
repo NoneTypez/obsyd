@@ -6,7 +6,7 @@ import { readTokenPx } from "../tokens";
 const OVERSCAN = 8;
 
 // A table that has no size yet (a hidden tab, a test without layout) draws its first rows instead of none.
-const UNMEASURED_ROWS = 40;
+const UNMEASURED_ROWS = 20;
 
 /**
  * Which rows of a long list are drawn. The rest are two spacer rows (above and below) of the height they
