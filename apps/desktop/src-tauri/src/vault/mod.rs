@@ -18,7 +18,7 @@ mod wipe;
 
 use std::fmt;
 
-pub use backup::{BackupFile, RestoreMode, RestoreReport};
+pub use backup::{BackupFile, RestoreMode, RestoreReport, RestoreStep};
 pub use cipher::Sealed;
 pub use clock::{Clock, ManualClock, SystemClock};
 pub use dbkey::DbKey;
@@ -308,6 +308,8 @@ mod tests_exchange;
 mod tests_held;
 #[cfg(test)]
 mod tests_recovery;
+#[cfg(test)]
+mod tests_restore_steps;
 #[cfg(test)]
 mod tests_store;
 #[cfg(test)]

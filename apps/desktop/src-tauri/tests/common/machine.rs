@@ -43,6 +43,11 @@ pub struct Machine {
 }
 
 pub fn machine(folder: &str, scratch: &Scratch) -> Machine {
+    machine_with(folder, scratch, KdfPolicy::new(CHEAP, CHEAP))
+}
+
+/// The same installation under another key derivation policy (the production one for what the application reads).
+pub fn machine_with(folder: &str, scratch: &Scratch, policy: KdfPolicy) -> Machine {
     let dir = scratch.file(folder);
     fs::create_dir_all(&dir).expect("creates the folder");
     let paths = Paths::in_dir(&dir);
@@ -53,18 +58,18 @@ pub fn machine(folder: &str, scratch: &Scratch) -> Machine {
         wallets: Wallets::new(database.clone()),
         exchanges: Exchanges::new(database.clone()),
         database,
-        vault: Vault::new(
-            store,
-            ManualClock::new(1_000_000),
-            KdfPolicy::new(CHEAP, CHEAP),
-        ),
+        vault: Vault::new(store, ManualClock::new(1_000_000), policy),
         paths,
     }
 }
 
 /// A vault with a profile, a wallet with a private key and an exchange account with an API secret.
 pub fn filled(scratch: &Scratch) -> (Machine, SecretId, SecretId) {
-    let mut m = machine("old", scratch);
+    filled_with(scratch, KdfPolicy::new(CHEAP, CHEAP))
+}
+
+pub fn filled_with(scratch: &Scratch, policy: KdfPolicy) -> (Machine, SecretId, SecretId) {
+    let mut m = machine_with("old", scratch, policy);
     m.vault
         .create_with_recovery_key(&password(PASSWORD))
         .expect("creates");

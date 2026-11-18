@@ -1,4 +1,11 @@
-import type { RevealedSecret, VaultError, VaultState, VaultStatus } from "../bindings";
+import type {
+  BackupFileInfo,
+  RestoreReport,
+  RevealedSecret,
+  VaultError,
+  VaultState,
+  VaultStatus,
+} from "../bindings";
 import type { VaultService } from "../services";
 
 /** Only fictional values: the stub core has no real vault and no real secret. */
@@ -9,6 +16,19 @@ export const STUB_SECRET_VALUE = "fictional-secret-0001";
 export const STUB_NEW_RECOVERY_KEY = "OBSYD-4NHB-R2XQ-9WDC-T7KM-E5VZ-PJ3A-8GYF";
 /** The demo key of the reference screen (prototype data.js): fictional, opens nothing. */
 export const STUB_RECOVERY_KEY = "OBSYD-K7MQ-X94H-D3VR-8TN5-WZPC-6EAB-JY2F";
+
+/** The backup of the reference restore screen (prototype data.js): fictional, opens nothing real. */
+export const STUB_BACKUP_FILE: BackupFileInfo = { name: "obsyd-backup-2026-11-10", sizeKb: 842 };
+export const STUB_BACKUP_REPORT: RestoreReport = {
+  profiles: 52,
+  wallets: 112,
+  exchangeAccounts: 6,
+};
+/** The reference types a wrong one (`harbor-lamp-41`); this one opens the demo backup. */
+export const STUB_BACKUP_PASSWORD = "harbor-lamp-42-silent";
+/** The steps the Rust core reports while it restores (ADR 0032): the file is read, then the rest follows. */
+const RESTORE_FILE_READ = 10;
+const RESTORE_AFTER_KEY = [55, 85, 100];
 
 const MIN_AUTO_LOCK = 5;
 const MAX_AUTO_LOCK = 120;
@@ -36,6 +56,8 @@ function normalizedKey(text: string): string {
 /** `holdsRecoveryKey`: start in the middle of the key step, as on the reference `recovery-key` screen. */
 export interface StubVaultOptions {
   holdsRecoveryKey?: boolean;
+  /** Start with the demo backup already chosen, as the reference restore screens are after «Choose file…». */
+  pickedBackup?: boolean;
 }
 
 /** What the stub vault remembers; the call groups below share it. */
@@ -44,8 +66,10 @@ interface StubState {
   password: string;
   recoveryKey: string;
   holdsKey: boolean;
+  pickedBackup: boolean;
   autoLockMinutes: number;
   listeners: Set<(state: VaultState) => void>;
+  progressListeners: Set<(percent: number) => void>;
 }
 
 /** Changes the state and tells the listeners, once per real change. */
@@ -73,6 +97,8 @@ function entryCalls(vault: StubState): Entry {
       if (vault.state === "Unlocked") return refuse("AlreadyUnlocked");
       const problem = passwordProblem(newPassword);
       if (problem) return refuse(problem);
+      // A restored vault has no key (Q32): nothing a person types opens it, not even nothing.
+      if (vault.recoveryKey === "") return refuse("NoRecoveryKey");
       if (normalizedKey(typed) !== normalizedKey(vault.recoveryKey)) {
         return refuse("WrongRecoveryKey");
       }
@@ -105,8 +131,47 @@ function entryCalls(vault: StubState): Entry {
   };
 }
 
+type Restore = Pick<VaultService, "pickBackupFile" | "restoreBackup" | "onRestoreProgress">;
+
+/** Restoring from a backup (A03): the demo file, its own password, the steps of the real core. */
+function restoreCalls(vault: StubState): Restore {
+  return {
+    pickBackupFile: async () => {
+      vault.pickedBackup = true;
+      return STUB_BACKUP_FILE;
+    },
+    restoreBackup: async (typed) => {
+      if (!vault.pickedBackup) return refuse("NotABackup");
+      if (vault.state !== "Uninitialized") return refuse("AlreadyInitialized");
+      const problem = passwordProblem(typed);
+      if (problem) return refuse(problem);
+      tellProgress(vault, RESTORE_FILE_READ);
+      if (typed !== STUB_BACKUP_PASSWORD) return refuse("WrongBackupPassword");
+      for (const percent of RESTORE_AFTER_KEY) tellProgress(vault, percent);
+      Object.assign(vault, {
+        password: typed,
+        recoveryKey: "",
+        holdsKey: false,
+        pickedBackup: false,
+      });
+      become(vault, "Unlocked");
+      return STUB_BACKUP_REPORT;
+    },
+    onRestoreProgress: (listener) => {
+      vault.progressListeners.add(listener);
+      return () => vault.progressListeners.delete(listener);
+    },
+  };
+}
+
+function tellProgress(vault: StubState, percent: number): void {
+  for (const listener of [...vault.progressListeners]) listener(percent);
+}
+
 /** The calls that need an open vault: the held key, activity, auto-lock time and revealing a secret. */
-function sessionCalls(vault: StubState): Omit<VaultService, keyof Entry | "createVault"> {
+function sessionCalls(
+  vault: StubState,
+): Omit<VaultService, keyof Entry | keyof Restore | "createVault"> {
   const needUnlocked = () => (vault.state === "Unlocked" ? undefined : refuse("Locked"));
   return {
     status: async (): Promise<VaultStatus> => ({
@@ -151,8 +216,10 @@ export function createStubVault(
     password: STUB_PASSWORD,
     recoveryKey: STUB_RECOVERY_KEY,
     holdsKey: options.holdsRecoveryKey === true,
+    pickedBackup: options.pickedBackup === true,
     autoLockMinutes: 15,
     listeners: new Set(),
+    progressListeners: new Set(),
   };
-  return { ...entryCalls(vault), ...sessionCalls(vault) };
+  return { ...entryCalls(vault), ...restoreCalls(vault), ...sessionCalls(vault) };
 }

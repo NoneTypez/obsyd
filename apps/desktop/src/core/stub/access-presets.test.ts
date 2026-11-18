@@ -46,4 +46,39 @@ describe("the stub core on the reference access screens (A01)", () => {
   it("has no access preset on other screens", () => {
     expect(createStubCore("?screen=kit&state=normal").dev.access).toBeUndefined();
   });
+
+  it("starts the restore screens on a clean install, filled as the five reference states show them", async () => {
+    const preset = (state: string) => createStubCore(`?screen=restore-backup&state=${state}`);
+    for (const state of ["normal", "selected", "wrong", "loading", "done"]) {
+      expect((await preset(state).vault.status()).state).toBe("Uninitialized");
+    }
+    const file = { name: "obsyd-backup-2026-11-10", sizeKb: 842 };
+    expect(preset("normal").dev.access?.restore).toEqual({ password: "", refused: false });
+    expect(preset("selected").dev.access?.restore).toEqual({
+      file,
+      password: "",
+      refused: false,
+    });
+    expect(preset("wrong").dev.access?.restore).toEqual({
+      file,
+      password: "harbor-lamp-41",
+      refused: true,
+    });
+    expect(preset("loading").dev.access?.restore).toEqual({
+      file,
+      password: "",
+      refused: false,
+      percent: 64,
+    });
+    expect(preset("done").dev.access?.restore).toEqual({
+      password: "",
+      refused: false,
+      report: { profiles: 52, wallets: 112, exchangeAccounts: 6 },
+    });
+  });
+
+  it("lets the person restore from the filled states, as the file is already chosen", async () => {
+    const core = createStubCore("?screen=restore-backup&state=selected");
+    expect(await core.vault.restoreBackup(VALID)).toMatchObject({ profiles: 52 });
+  });
 });

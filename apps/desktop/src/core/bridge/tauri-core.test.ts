@@ -56,6 +56,34 @@ describe("the real core in the window", () => {
     expect(calls[1]?.args).toEqual({});
   });
 
+  it("picks a backup without a path and restores it with the password only", async () => {
+    const info = { name: "obsyd-backup-2026-11-10", sizeKb: 842 };
+    const report = { profiles: 52, wallets: 112, exchangeAccounts: 6 };
+    const calls = recordCalls((command) =>
+      command === "pick_backup_file" ? info : command === "restore_backup" ? report : null,
+    );
+    const vault = createTauriCore().vault;
+    expect(await vault.pickBackupFile()).toEqual(info);
+    expect(await vault.restoreBackup("fictional-backup-5678")).toEqual(report);
+    expect(calls.map((call) => call.command)).toEqual(["pick_backup_file", "restore_backup"]);
+    expect(calls[0]?.args).toEqual({});
+    expect(calls[1]?.args).toEqual({ password: "fictional-backup-5678" });
+  });
+
+  it("passes the restore progress on as a bare number, until the listener is dropped", async () => {
+    mockIPC(() => null, { shouldMockEvents: true });
+    const seen: number[] = [];
+    const stop = createTauriCore().vault.onRestoreProgress((percent) => seen.push(percent));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await emit("restore-progress", { percent: 55 });
+    await vi.waitFor(() => expect(seen).toEqual([55]));
+    stop();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await emit("restore-progress", { percent: 85 });
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(seen).toEqual([55]);
+  });
+
   it("passes the state events of the core on, until the listener is dropped", async () => {
     mockIPC(() => null, { shouldMockEvents: true });
     const seen: string[] = [];

@@ -1,6 +1,8 @@
 import { createContext, type ReactNode, useContext } from "react";
 import type {
+  BackupFileInfo,
   IssuedRecoveryKey,
+  RestoreReport,
   RevealedSecret,
   SaveOutcome,
   VaultState,
@@ -36,6 +38,18 @@ export interface VaultService {
   recover: (key: string, newPassword: string) => Promise<IssuedRecoveryKey>;
   /** Deletes the vault and all its data; only a locked vault (ADR 0031). The typed word is checked by the screen. */
   wipe: () => Promise<null>;
+  /**
+   * The core shows the system "Open" dialog for a backup and keeps the chosen path; the window gets the name and
+   * the size only, and `null` when the dialog was closed (ADR 0032).
+   */
+  pickBackupFile: () => Promise<BackupFileInfo | null>;
+  /**
+   * Restores the chosen backup onto a clean install under its own password, which becomes the master password.
+   * The restored vault is open and has no recovery key.
+   */
+  restoreBackup: (password: string) => Promise<RestoreReport>;
+  /** Tells how far the restore has got, 0 to 100; returns the way to stop listening. */
+  onRestoreProgress: (listener: (percent: number) => void) => () => void;
   /** Tells every change of the state (a lock by the timer included); returns the way to stop listening. */
   onStateChange: (listener: (state: VaultState) => void) => () => void;
   lock: () => Promise<null>;

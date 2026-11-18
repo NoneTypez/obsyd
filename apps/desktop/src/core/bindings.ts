@@ -35,15 +35,30 @@ export const commands = {
 	recoverVault: (key: string, newPassword: string, options?: InvokeOptions) => __TAURI_INVOKE<IssuedRecoveryKey>("recover_vault", { key, newPassword }, options),
 	/**  The reset of the vault. The typed word is checked by the interface; the core only refuses an open vault. */
 	wipeVault: (options?: InvokeOptions) => __TAURI_INVOKE<null>("wipe_vault", undefined, options),
+	/**  Shows the system "Open" dialog for a backup. The window passes nothing in and gets no path back. */
+	pickBackupFile: (options?: InvokeOptions) => __TAURI_INVOKE<BackupFileInfo | null>("pick_backup_file", undefined, options),
+	/**
+	 *  Restores the chosen backup under its own password, which becomes the master password (ADR 0032). The fourth
+	 *  command that takes a password; it returns counts only.
+	 */
+	restoreBackup: (password: string, options?: InvokeOptions) => __TAURI_INVOKE<RestoreReport>("restore_backup", { password }, options),
 };
 
 /** Events */
 export const events = {
+	restoreProgress: makeEvent<RestoreProgress, RestoreProgress>("restore-progress"),
 	revealExpired: makeEvent<RevealExpired, RevealExpired>("reveal-expired"),
 	vaultStateChanged: makeEvent<VaultStateChanged, VaultStateChanged>("vault-state-changed"),
 };
 
 /* Types */
+/**  What the restore screen shows about the chosen file: its name without the extension and its size. */
+export type BackupFileInfo = {
+	name: string,
+	/**  Kilobytes, rounded up. */
+	sizeKb: number,
+};
+
 /**  What the interface may know about the core: public data only. */
 export type CoreInfo = {
 	name: string,
@@ -53,6 +68,18 @@ export type CoreInfo = {
 /**  The recovery key of a new vault, handed to the interface once. The core's copy is wiped when it is dropped. */
 export type IssuedRecoveryKey = {
 	value: string,
+};
+
+/**  How far the restore has got, 0 to 100. The only thing the event carries. */
+export type RestoreProgress = {
+	percent: number,
+};
+
+/**  The counts the restore screen shows. Public data: no secret and no path. */
+export type RestoreReport = {
+	profiles: number,
+	wallets: number,
+	exchangeAccounts: number,
 };
 
 /**  A revealed secret must be hidden now (its time ran out, or the vault locked). Carries the id only. */

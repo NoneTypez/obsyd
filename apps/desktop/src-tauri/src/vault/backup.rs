@@ -6,6 +6,8 @@ use std::path::Path;
 use blake2::Blake2bMac;
 use blake2::digest::consts::U32;
 use blake2::digest::{KeyInit, Mac};
+use serde::Serialize;
+use specta::Type;
 use zeroize::Zeroizing;
 
 use super::envelope::{KeyEnvelope, KeySet, Slot};
@@ -25,12 +27,26 @@ pub struct BackupFile {
     pub database: Vec<u8>,
 }
 
-/// The counts the restore screen shows.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// The counts the restore screen shows. Public data: no secret and no path.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
 pub struct RestoreReport {
     pub profiles: u32,
     pub wallets: u32,
     pub exchange_accounts: u32,
+}
+
+/// A point a restore has reached (ADR 0032). The interface turns them into a progress bar.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RestoreStep {
+    /// The backup file was read and has the right shape.
+    FileRead,
+    /// The backup password opened the envelope and the MAC matched: the slow key derivation is done.
+    KeyOpened,
+    /// The database of the backup is in place and the new key file is written.
+    DatabaseInstalled,
+    /// The restored vault is open.
+    Opened,
 }
 
 /// What may happen to a vault that already lives in the place where a backup is restored.
@@ -126,6 +142,18 @@ impl<S: SecretStore, C: Clock> Vault<S, C> {
         new_password: &PasswordInput,
         mode: RestoreMode,
     ) -> Result<RestoreReport, VaultError> {
+        self.restore_backup_with_progress(path, backup_password, new_password, mode, &mut |_| ())
+    }
+
+    /// `restore_backup` that tells `progress` each step it reaches; a refusal stops the steps where it happened.
+    pub fn restore_backup_with_progress(
+        &mut self,
+        path: &Path,
+        backup_password: &PasswordInput,
+        new_password: &PasswordInput,
+        mode: RestoreMode,
+        progress: &mut dyn FnMut(RestoreStep),
+    ) -> Result<RestoreReport, VaultError> {
         self.expire_if_due();
         if self.session.is_some() {
             return Err(VaultError::AlreadyUnlocked);
@@ -135,6 +163,7 @@ impl<S: SecretStore, C: Clock> Vault<S, C> {
         }
         check_password_policy(new_password)?;
         let file = self.store.read_backup(path)?;
+        progress(RestoreStep::FileRead);
         let data_key = file
             .envelope
             .unwrap(
@@ -149,6 +178,7 @@ impl<S: SecretStore, C: Clock> Vault<S, C> {
         if !verify(&data_key, &file)? {
             return Err(VaultError::BackupDamaged);
         }
+        progress(RestoreStep::KeyOpened);
         let database_key = dbkey::derive(&data_key)?;
         // Everything that can fail on the cryptographic side is done before the first file is touched.
         let keys = KeySet {
@@ -164,8 +194,10 @@ impl<S: SecretStore, C: Clock> Vault<S, C> {
             .store
             .install_database(&file.database, &database_key, mode)?;
         self.store.save_keys(keys)?;
+        progress(RestoreStep::DatabaseInstalled);
         self.store.open(&database_key, OpenMode::Existing)?;
         self.open_session(data_key);
+        progress(RestoreStep::Opened);
         Ok(report)
     }
 }

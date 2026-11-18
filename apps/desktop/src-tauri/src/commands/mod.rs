@@ -3,6 +3,7 @@
 //! `create_vault` and `recover_vault`, which hand out the recovery key once (ADR 0030, 0031).
 
 mod recovery;
+mod restore;
 mod sidecar;
 #[cfg(test)]
 mod test_fixture;
@@ -10,11 +11,16 @@ mod test_fixture;
 mod tests_access;
 #[cfg(test)]
 mod tests_recovery;
+#[cfg(test)]
+mod tests_restore;
 mod vault;
 
 pub use recovery::{
     IssuedRecoveryKey, SaveOutcome, create_vault, forget_recovery_key, recover_vault,
     save_recovery_key,
+};
+pub use restore::{
+    BackupFileInfo, PickedBackup, RestoreProgress, pick_backup_file, restore_backup,
 };
 pub use sidecar::{SidecarSlot, installed_sidecar, spawn_sidecar};
 

@@ -12,6 +12,14 @@ export function createTauriCore(): { vault: VaultService } {
       unlock: (password) => commands.unlock(password),
       recover: (key, newPassword) => commands.recoverVault(key, newPassword),
       wipe: () => commands.wipeVault(),
+      pickBackupFile: () => commands.pickBackupFile(),
+      restoreBackup: (password) => commands.restoreBackup(password),
+      onRestoreProgress: (listener) => {
+        const listening = events.restoreProgress.listen((event) => listener(event.payload.percent));
+        return () => {
+          void listening.then((stop) => stop());
+        };
+      },
       onStateChange: (listener) => {
         const listening = events.vaultStateChanged.listen((event) => listener(event.payload.state));
         return () => {

@@ -9,6 +9,7 @@ import { CreatePassword } from "./CreatePassword";
 import { Forgot } from "./Forgot";
 import { NewPassword } from "./NewPassword";
 import { RecoveryKey } from "./RecoveryKey";
+import { RestoreBackup } from "./RestoreBackup";
 import { Unlock } from "./Unlock";
 import { VaultGate } from "./vault-state";
 import { Welcome } from "./Welcome";
@@ -39,7 +40,7 @@ function gated(name: string, allow: readonly VaultState[], screen: ReactNode) {
   );
 }
 
-/** `/access/*`: the first run (A01), the unlock and auto-lock screens and signing in with the recovery key (A02). */
+/** `/access/*`: the first run (A01), the unlock and auto-lock screens and signing in with the recovery key (A02) and restoring a backup (A03). */
 export function accessRoute(): RouteObject {
   return {
     path: "/access",
@@ -59,8 +60,7 @@ export function accessRoute(): RouteObject {
         element: gated("new-password", LOCKED, <NewPassword />),
       },
       { path: "new-key", element: <RecoveryKey kind="replaced" /> },
-      // Restoring from a backup arrives with task A03.
-      { path: "restore-backup", element: <Navigate to="/access/welcome" replace /> },
+      { path: "restore-backup", element: gated("restore-backup", FIRST_RUN, <RestoreBackup />) },
       { path: "*", element: <Navigate to="/" replace /> },
     ],
   };
@@ -76,4 +76,5 @@ export const ACCESS_SCREENS = [
   "forgot",
   "new-password",
   "new-key",
+  "restore-backup",
 ] as const;
