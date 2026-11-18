@@ -16,7 +16,7 @@ export function createStubCore(search: string): CoreServices {
       sources: DEMO_SOURCES,
       runs: DEMO_RUNS,
     },
-    vault: createStubVault(...stubVaultStart(selection.screen)),
+    vault: createStubVault(...stubVaultStart(selection.screen, selection.state)),
   };
 }
 

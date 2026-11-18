@@ -79,6 +79,7 @@ const SHAPES = {
   ),
   x: <path d="M6 6l12 12M18 6L6 18" />,
   edit: <path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" />,
+  file: <path d="M6 3h8l4 4v14H6zM14 3v4h4" />,
   folder: <path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z" />,
   copy: (
     <>

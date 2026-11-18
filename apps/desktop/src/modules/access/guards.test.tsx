@@ -29,9 +29,9 @@ describe("the access screens follow the state of the vault", () => {
     expect(await screen.findByRole("heading", { name: "Welcome to OBSYD" })).toBeInTheDocument();
   });
 
-  it("has no restore screen yet (A03): it goes back to the welcome", async () => {
+  it("shows the restore screen on a clean install only (A03)", async () => {
     at("/access/restore-backup", "Uninitialized");
-    expect(await screen.findByRole("heading", { name: "Welcome to OBSYD" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Restore from backup" })).toBeInTheDocument();
   });
 
   it("does not show the recovery key screen without a key just issued", async () => {
