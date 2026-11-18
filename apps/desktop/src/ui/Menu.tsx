@@ -71,6 +71,8 @@ interface DropdownProps {
   items: MenuEntry[];
   align?: "start" | "end";
   defaultOpen?: boolean;
+  /** Called when the menu opens or closes (a table row selects itself when its menu opens). */
+  onOpenChange?: (open: boolean) => void;
 }
 
 /** A menu that opens from a button («⋯»): below it, aligned to its end by default, inside the window. */
@@ -78,7 +80,11 @@ export function DropdownMenu(props: DropdownProps) {
   const { gap, edge } = useFloatingGaps();
   const keepInWindow = useKeepInWindow(edge);
   return (
-    <Dropdown.Root {...(props.defaultOpen ? { defaultOpen: true } : {})} modal={false}>
+    <Dropdown.Root
+      {...(props.defaultOpen ? { defaultOpen: true } : {})}
+      {...(props.onOpenChange ? { onOpenChange: props.onOpenChange } : {})}
+      modal={false}
+    >
       <Dropdown.Trigger asChild>{props.trigger}</Dropdown.Trigger>
       <Dropdown.Portal>
         <Dropdown.Content
@@ -97,12 +103,19 @@ export function DropdownMenu(props: DropdownProps) {
 }
 
 /** The same items on a right click, the Menu key or Shift+F10 over `children`. */
-export function ContextMenu(props: { items: MenuEntry[]; children: ReactNode }) {
+export function ContextMenu(props: {
+  items: MenuEntry[];
+  children: ReactNode;
+  onOpenChange?: (open: boolean) => void;
+}) {
   const { edge } = useFloatingGaps();
   // The context menu parts have the same shape as the dropdown ones.
   const parts = Context as unknown as Parts;
   return (
-    <Context.Root modal={false}>
+    <Context.Root
+      {...(props.onOpenChange ? { onOpenChange: props.onOpenChange } : {})}
+      modal={false}
+    >
       <Context.Trigger asChild>{props.children}</Context.Trigger>
       <Context.Portal>
         <Context.Content className={cls(styles.surface, styles.menu)} collisionPadding={edge}>

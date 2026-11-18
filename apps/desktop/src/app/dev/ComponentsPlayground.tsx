@@ -13,6 +13,7 @@ import { LayoutPlayground } from "./LayoutPlayground";
 import { MenusPlayground } from "./MenusPlayground";
 import { OverlaysPlayground } from "./OverlaysPlayground";
 import { StatesPlayground } from "./StatesPlayground";
+import { TablePlayground } from "./TablePlayground";
 
 // Dev-only page: every control and state in one place (for the eye and for the browser tests).
 // Its headings are developer labels, not interface text of the product.
@@ -52,6 +53,7 @@ export function ComponentsPlayground() {
       <OverlaysPlayground />
       <MenusPlayground />
       <LayoutPlayground />
+      <TablePlayground />
     </div>
   );
 }

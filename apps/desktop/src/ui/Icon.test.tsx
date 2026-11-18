@@ -25,6 +25,7 @@ describe("Icon", () => {
       "arrow-left",
       "alert",
       "check",
+      "minus",
       "stop",
       "clock",
       "info",

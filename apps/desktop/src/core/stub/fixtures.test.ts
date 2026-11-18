@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { FICTIONAL_EVM_PREFIX, fictionalEvmAddress, seededRandom } from "./fixtures";
+import {
+  demoWalletRows,
+  FICTIONAL_EVM_PREFIX,
+  fictionalEvmAddress,
+  seededRandom,
+} from "./fixtures";
 
 describe("seededRandom", () => {
   it("repeats the same sequence for the same seed", () => {
@@ -34,5 +39,28 @@ describe("fictionalEvmAddress", () => {
     for (let seed = 0; seed < 50; seed++) {
       expect(fictionalEvmAddress(seed)).not.toMatch(/[0-9a-f]{64}/);
     }
+  });
+});
+
+describe("demoWalletRows", () => {
+  it("makes the asked number of rows with unique ids and fictional addresses", () => {
+    const rows = demoWalletRows(48);
+    expect(rows).toHaveLength(48);
+    expect(new Set(rows.map((row) => row.id)).size).toBe(48);
+    expect(rows.every((row) => row.address.startsWith(FICTIONAL_EVM_PREFIX))).toBe(true);
+  });
+
+  it("is deterministic, and the first rows do not change when more are asked for", () => {
+    expect(demoWalletRows(10)).toEqual(demoWalletRows(10));
+    expect(demoWalletRows(5000).slice(0, 10)).toEqual(demoWalletRows(10));
+  });
+
+  it("keeps money as integer cents (bigint) and has rows without a profile", () => {
+    const rows = demoWalletRows(200);
+    expect(rows.every((row) => typeof row.valueCents === "bigint" && row.valueCents >= 0n)).toBe(
+      true,
+    );
+    expect(rows.some((row) => row.profile === null)).toBe(true);
+    expect(rows.some((row) => row.profile !== null)).toBe(true);
   });
 });

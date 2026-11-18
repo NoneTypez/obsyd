@@ -8,6 +8,7 @@ export default defineConfig({
           name: "tools",
           environment: "node",
           include: ["tools/**/*.test.ts"],
+          globalSetup: ["tools/stub-build.global-setup.ts"],
         },
       },
       {

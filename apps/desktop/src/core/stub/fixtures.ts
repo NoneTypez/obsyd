@@ -24,3 +24,39 @@ export function fictionalEvmAddress(seed: number): string {
   }
   return FICTIONAL_EVM_PREFIX + tail;
 }
+
+export interface DemoWalletRow {
+  id: string;
+  network: string;
+  label: string;
+  address: string;
+  profile: string | null;
+  /** Integer US cents: money is never a float. */
+  valueCents: bigint;
+  updatedAt: Date;
+}
+
+const DEMO_NETWORKS = ["Ethereum", "Arbitrum", "Base", "Optimism", "Polygon", "Linea"];
+const DEMO_PROFILES = ["Farm 014", "Farm 027", "Farm 031", "Pool"];
+// The reference time of the demo rows (a fixed moment, so screenshots never change).
+const DEMO_NOW = Date.UTC(2026, 10, 18, 21, 42);
+
+/**
+ * Fictional wallets for the table of the dev page and for tests. Every row depends only on its own index,
+ * so asking for more rows never changes the first ones.
+ */
+export function demoWalletRows(count: number): DemoWalletRow[] {
+  return Array.from({ length: count }, (_, index) => {
+    const next = seededRandom(1000 + index);
+    const profile = Math.floor(next() * (DEMO_PROFILES.length + 2));
+    return {
+      id: `w${index}`,
+      network: DEMO_NETWORKS[Math.floor(next() * DEMO_NETWORKS.length)] ?? "Ethereum",
+      label: `Wallet ${index + 1}`,
+      address: fictionalEvmAddress(5000 + index),
+      profile: DEMO_PROFILES[profile] ?? null,
+      valueCents: BigInt(Math.floor(next() * 2_000_000)),
+      updatedAt: new Date(DEMO_NOW - Math.floor(next() * 600) * 60_000),
+    };
+  });
+}

@@ -19,6 +19,17 @@ describe("Checkbox", () => {
     expect(onChange).toHaveBeenLastCalledWith(false);
   });
 
+  it("shows a half-checked state without changing what it reports", () => {
+    const { rerender } = render(
+      <Checkbox id="c" aria-label="All" checked={false} indeterminate onChange={() => undefined} />,
+    );
+    const box = screen.getByRole("checkbox") as HTMLInputElement;
+    expect(box.indeterminate).toBe(true);
+    expect(box).not.toBeChecked();
+    rerender(<Checkbox id="c" aria-label="All" checked={false} onChange={() => undefined} />);
+    expect(box.indeterminate).toBe(false);
+  });
+
   it("follows the checked prop when it is controlled", () => {
     const { rerender } = render(
       <Checkbox id="c" label="Skip" checked={false} onChange={() => undefined} />,

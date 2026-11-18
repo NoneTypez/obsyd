@@ -78,12 +78,14 @@
   background: var(--surface-sunken);
 }
 
-.check input:checked + .box {
+.check input:checked + .box,
+.check input:indeterminate + .box {
   background: var(--accent);
   border-color: var(--accent);
 }
 
-.check input:checked + .box svg {
+.check input:checked + .box svg,
+.check input:indeterminate + .box svg {
   opacity: 1;
   transform: none;
 }

@@ -57,6 +57,20 @@ describe("the components playground of the stub core", () => {
     expect(screen.getByRole("button", { name: "All profiles" })).toBeInTheDocument();
   });
 
+  it("shows a table of 48 wallets and a switch to 5 000 in the Table card (C05)", async () => {
+    open("/dev/components", dev("kit"));
+    expect(await screen.findByRole("heading", { name: "Table" })).toBeInTheDocument();
+    const table = screen.getByRole("table", { name: "Wallets" });
+    expect(table).toHaveAttribute("aria-rowcount", "49");
+    fireEvent.click(screen.getByRole("button", { name: "5,000 rows" }));
+    expect(screen.getByRole("table", { name: "Wallets" })).toHaveAttribute("aria-rowcount", "5001");
+    expect(screen.getByRole("checkbox", { name: "Select all wallets" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select all wallets" }));
+    expect(screen.getByRole("toolbar", { name: "Selection actions" })).toHaveTextContent(
+      "5,000 selected",
+    );
+  });
+
   it("does not exist without the stub core: the path goes to the dashboard", () => {
     open("/dev/components");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Dashboard");

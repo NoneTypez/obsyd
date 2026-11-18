@@ -64,6 +64,7 @@ const SHAPES = {
     </>
   ),
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  minus: <path d="M6 12h12" />,
   stop: <rect x="6" y="6" width="12" height="12" rx="2" />,
   clock: (
     <>
