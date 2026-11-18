@@ -1,0 +1,134 @@
+//! Criterion 1 of O01 for the other data sets: every row and every column on the fixture.
+
+use super::fixture::id;
+use super::registry::ExportSet;
+use super::test_render::all_rows;
+
+#[test]
+fn exchange_accounts_name_a_sub_account_after_its_main_one_and_point_both_secrets_to_one_record() {
+    assert_eq!(
+        all_rows(ExportSet::Exchanges),
+        [
+            "binance|Main|main|100|read trade||||#6|#6",
+            "binance|Main / Sub 1|sub|101|read|||||"
+        ]
+    );
+}
+
+#[test]
+fn the_sets_without_a_table_yet_have_no_rows() {
+    assert!(all_rows(ExportSet::ExchangeBalances).is_empty());
+    assert!(all_rows(ExportSet::ProjectVolume).is_empty());
+}
+
+#[test]
+fn deposit_addresses_name_wallet_exchange_and_account() {
+    assert_eq!(
+        all_rows(ExportSet::ExchangeAddresses),
+        [
+            "Main|binance|Main|ETH|0xdep1||",
+            "Pool|binance|Sub 1|SOL|Dep2|memo 7|"
+        ]
+    );
+}
+
+#[test]
+fn projects_count_tasks_profiles_and_profiles_that_finished() {
+    assert_eq!(
+        all_rows(ExportSet::Projects),
+        [
+            "Aurora||paused|0|0|0||",
+            "Nebula|base ethereum|active|2|2|1|claim in Q1|2026-11-12T08:00:00Z"
+        ]
+    );
+}
+
+#[test]
+fn project_tasks_keep_their_place_plugin_and_counts() {
+    assert_eq!(
+        all_rows(ExportSet::ProjectTasks),
+        ["Nebula|Bridge|swap|1|2|2", "Nebula|Swap||2|1|2"]
+    );
+}
+
+#[test]
+fn runs_hold_limits_spending_and_item_counts() {
+    assert_eq!(
+        all_rows(ExportSet::Runs),
+        [format!(
+            "{}|Nebula|swap|1.2.0|running|2|1|1|50|150|12.34|2026-11-13T19:50:00Z|",
+            id(80)
+        )]
+    );
+}
+
+#[test]
+fn run_events_name_the_item_and_its_attempts() {
+    assert_eq!(
+        all_rows(ExportSet::RunEvents),
+        [
+            format!(
+                "2026-11-13T19:51:00Z|{}|info|swap|done, 1 tx|Alpha|1",
+                id(80)
+            ),
+            format!(
+                "2026-11-13T19:52:00Z|{}|error|bridge|timeout|So1ccc3|3",
+                id(80)
+            ),
+        ]
+    );
+}
+
+#[test]
+fn the_audit_log_reads_act_object_and_result() {
+    assert_eq!(
+        all_rows(ExportSet::Audit),
+        ["2026-11-13T10:00:00.000Z|reveal|wallet Main|ok"]
+    );
+}
+
+#[test]
+fn plugins_say_whether_they_are_on_and_where_they_are_used() {
+    assert_eq!(
+        all_rows(ExportSet::Plugins),
+        ["idle|0.1.0|def456|no||", "swap|1.2.0|abc123|yes||Nebula"]
+    );
+}
+
+#[test]
+fn settings_networks_sources_and_proxies_are_area_name_value_rows() {
+    assert_eq!(
+        all_rows(ExportSet::Settings),
+        [
+            "general|autolock_minutes|15|",
+            "general|language|en|",
+            "network|Nova.chain_id|9999|",
+            "network|Nova.rpc_url|https://rpc.nova.example|",
+            "network|Nova.symbol|NOVA|",
+            "source|ethereum.rpc_url|https://eth.example|#7",
+            "proxy|socks5://10.0.0.1:1080|main proxy|",
+        ]
+    );
+}
+
+#[test]
+fn rates_turn_basis_points_into_a_percent() {
+    assert_eq!(
+        all_rows(ExportSet::Prices),
+        [
+            "ETH|2000|-1.25|2026-11-10T10:00:00Z",
+            "USDC|1||2026-11-10T10:00:00Z"
+        ]
+    );
+}
+
+#[test]
+fn a_snapshot_of_all_networks_says_all() {
+    assert_eq!(
+        all_rows(ExportSet::Snapshots),
+        [
+            "2026-11-13T19:00:00Z|all|3025",
+            "2026-11-13T19:00:00Z|ethereum|3000"
+        ]
+    );
+}

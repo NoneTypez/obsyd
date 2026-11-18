@@ -1,0 +1,129 @@
+//! Data sets of projects and runs. Item statuses `done` and `failed` are the ones the runs module writes (RN01b);
+//! a project counts as done for a profile when the profile completed every task of it.
+
+use super::registry::{SetDef, number, text};
+
+pub(super) const PROJECTS: SetDef = SetDef {
+    id: "projects",
+    columns: &[
+        text("name", &["projects.name"]),
+        text(
+            "networks",
+            &["project_networks.project_id", "project_networks.chain_key"],
+        ),
+        text("status", &["projects.status"]),
+        number("tasks", &["project_tasks.project_id"]),
+        number(
+            "profiles",
+            &["task_completions.project_id", "task_completions.profile_id"],
+        ),
+        number("done", &["task_completions.task_id"]),
+        text("notes", &["projects.notes"]),
+        text("updated", &["task_completions.completed_at"]),
+    ],
+    query: "SELECT pj.id, pj.name, \
+        (SELECT group_concat(n.chain_key, ' ' ORDER BY n.chain_key) FROM project_networks n WHERE n.project_id = pj.id), \
+        pj.status, \
+        (SELECT count(*) FROM project_tasks t WHERE t.project_id = pj.id), \
+        (SELECT count(DISTINCT c.profile_id) FROM task_completions c WHERE c.project_id = pj.id), \
+        (SELECT count(*) FROM (SELECT c.profile_id FROM task_completions c WHERE c.project_id = pj.id \
+            GROUP BY c.profile_id HAVING count(DISTINCT c.task_id) = \
+            (SELECT count(*) FROM project_tasks t WHERE t.project_id = pj.id))), \
+        pj.notes, \
+        (SELECT max(c.completed_at) FROM task_completions c WHERE c.project_id = pj.id) \
+        FROM projects pj \
+        WHERE (?1 IS NULL OR pj.id IN (SELECT value FROM json_each(?1))) \
+        ORDER BY pj.name, pj.id LIMIT ?2",
+};
+
+pub(super) const PROJECT_TASKS: SetDef = SetDef {
+    id: "project_tasks",
+    columns: &[
+        text("project", &["project_tasks.project_id"]),
+        text("task", &["project_tasks.label"]),
+        text("plugin", &["project_tasks.plugin_id", "plugins.name"]),
+        number("order", &["project_tasks.order_index"]),
+        number(
+            "done_profiles",
+            &["task_completions.task_id", "task_completions.profile_id"],
+        ),
+        number("profiles", &["task_completions.project_id"]),
+    ],
+    // `order` is the place in the checklist, counted from 1.
+    query: "SELECT t.id, pj.name, t.label, pl.name, t.order_index + 1, \
+        (SELECT count(DISTINCT c.profile_id) FROM task_completions c WHERE c.task_id = t.id), \
+        (SELECT count(DISTINCT c.profile_id) FROM task_completions c WHERE c.project_id = t.project_id) \
+        FROM project_tasks t JOIN projects pj ON pj.id = t.project_id LEFT JOIN plugins pl ON pl.id = t.plugin_id \
+        WHERE (?1 IS NULL OR t.id IN (SELECT value FROM json_each(?1))) \
+        ORDER BY pj.name, pj.id, t.order_index LIMIT ?2",
+};
+
+/// No table yet (J03): the header only.
+pub(super) const PROJECT_VOLUME: SetDef = SetDef {
+    id: "project_volume",
+    columns: &[
+        text("project", &[]),
+        text("profile", &[]),
+        number("transactions", &[]),
+        number("volume_usd", &[]),
+        number("fees_usd", &[]),
+    ],
+    query: "SELECT NULL, NULL, NULL, NULL, NULL, NULL WHERE 0 AND ?1 IS NULL LIMIT ?2",
+};
+
+pub(super) const RUNS: SetDef = SetDef {
+    id: "runs",
+    columns: &[
+        text("run", &["runs.id"]),
+        text("project", &["runs.project_id"]),
+        text("plugin", &["runs.plugin_id", "plugins.name"]),
+        text("version", &["plugins.version"]),
+        text("status", &["runs.status"]),
+        number("targets", &["run_items.run_id"]),
+        number("done", &["run_items.status"]),
+        number("failed", &["run_items.status"]),
+        number("max_usd", &["runs.max_usd_raw", "runs.max_usd_decimals"]),
+        number("max_actions", &["runs.max_actions"]),
+        number(
+            "spent_usd",
+            &["runs.spent_usd_raw", "runs.spent_usd_decimals"],
+        ),
+        text("started", &["runs.started_at"]),
+        text("finished", &["runs.finished_at"]),
+    ],
+    query: "SELECT r.id, r.id, pj.name, pl.name, pl.version, r.status, \
+        (SELECT count(*) FROM run_items i WHERE i.run_id = r.id), \
+        (SELECT count(*) FROM run_items i WHERE i.run_id = r.id AND i.status = 'done'), \
+        (SELECT count(*) FROM run_items i WHERE i.run_id = r.id AND i.status = 'failed'), \
+        obsyd_decimal(r.max_usd_raw, r.max_usd_decimals), r.max_actions, \
+        obsyd_decimal(r.spent_usd_raw, r.spent_usd_decimals), r.started_at, r.finished_at \
+        FROM runs r JOIN projects pj ON pj.id = r.project_id LEFT JOIN plugins pl ON pl.id = r.plugin_id \
+        WHERE (?1 IS NULL OR r.id IN (SELECT value FROM json_each(?1))) \
+        ORDER BY r.created_at, r.id LIMIT ?2",
+};
+
+pub(super) const RUN_EVENTS: SetDef = SetDef {
+    id: "run_events",
+    columns: &[
+        text("time", &["run_events.ts"]),
+        text("run", &["run_events.run_id"]),
+        text("level", &["run_events.level"]),
+        text("step", &["run_events.step"]),
+        text("message", &["run_events.message"]),
+        text(
+            "item",
+            &[
+                "run_events.item_id",
+                "run_items.profile_id",
+                "run_items.wallet_id",
+            ],
+        ),
+        number("attempt", &["run_items.attempts"]),
+    ],
+    // The item is its profile, or its wallet's address when it has no profile.
+    query: "SELECT e.id, e.ts, e.run_id, e.level, e.step, e.message, COALESCE(pf.label, w.address), i.attempts \
+        FROM run_events e LEFT JOIN run_items i ON i.id = e.item_id \
+        LEFT JOIN profiles pf ON pf.id = i.profile_id LEFT JOIN wallets w ON w.id = i.wallet_id \
+        WHERE (?1 IS NULL OR e.id IN (SELECT value FROM json_each(?1))) \
+        ORDER BY e.ts, e.id LIMIT ?2",
+};
