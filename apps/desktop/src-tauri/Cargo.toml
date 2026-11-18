@@ -24,7 +24,7 @@ argon2 = { version = "=0.6.0", features = ["zeroize"] }
 chacha20poly1305 = { version = "=0.11.0", features = ["zeroize"] }
 zeroize = "=1.9.1"
 subtle = "=2.6.1"
-rusqlite = { version = "=0.42.0", features = ["bundled-sqlcipher-vendored-openssl"] }
+rusqlite = { version = "=0.42.0", features = ["bundled-sqlcipher-vendored-openssl", "functions"] }
 blake2 = { version = "=0.11.0", features = ["zeroize"] }
 hmac = "=0.13.0"
 sha2 = "=0.11.1"

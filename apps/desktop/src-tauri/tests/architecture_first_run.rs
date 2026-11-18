@@ -24,8 +24,10 @@ fn rust_files(dir: &Path) -> Vec<PathBuf> {
 
 #[test]
 fn the_dialog_crate_is_used_by_the_dialog_commands_and_the_plugin_registration_only() {
-    // The key file (A01, ADR 0030), the backup file (A03, ADR 0032) and the registration.
+    // The key file (A01, ADR 0030), the backup file (A03, ADR 0032), the export place (O01, ADR 0033) and the
+    // registration.
     let allowed = [
+        manifest().join("src/commands/export/mod.rs"),
         manifest().join("src/commands/recovery.rs"),
         manifest().join("src/commands/restore.rs"),
         manifest().join("src/lib.rs"),

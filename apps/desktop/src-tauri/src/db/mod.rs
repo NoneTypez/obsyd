@@ -4,6 +4,7 @@ mod backup_file;
 mod connection;
 mod error;
 mod exchanges;
+mod export;
 mod handle;
 mod ids;
 mod keyfile;
@@ -17,6 +18,10 @@ mod wallets;
 pub use error::{DbError, Violation};
 pub use exchanges::{
     DepositAddress, ExchangeKind, Exchanges, NewDepositAddress, NewExchangeAccount,
+};
+pub use export::{
+    ALL_SETS, ColumnDef, ExportRow, ExportSet, Exports, Format, Gate, RawCell, Reading, SetDef,
+    set_def,
 };
 pub use handle::Database;
 pub use ids::new_id;
@@ -34,5 +39,7 @@ mod repo_tests;
 mod schema_rules_tests;
 #[cfg(test)]
 mod schema_tests;
+#[cfg(test)]
+pub(crate) use export::fixture as export_fixture;
 #[cfg(test)]
 pub(crate) mod test_support;

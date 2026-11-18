@@ -42,6 +42,20 @@ export const commands = {
 	 *  command that takes a password; it returns counts only.
 	 */
 	restoreBackup: (password: string, options?: InvokeOptions) => __TAURI_INVOKE<RestoreReport>("restore_backup", { password }, options),
+	/**  Every data set with its row count and columns; `gated` columns need the password and the word. */
+	exportSets: (options?: InvokeOptions) => __TAURI_INVOKE<SetInfo[]>("export_sets", undefined, options),
+	/**
+	 *  Shows "Save as" for one set (named `obsyd-<set>-<date>.csv`) or "Choose folder" for several, and keeps the place.
+	 *  The window learns the file name or the name of the folder the core will make. A closed dialog changes nothing.
+	 */
+	pickExportPlace: (sets: ExportSet[], options?: InvokeOptions) => __TAURI_INVOKE<ExportPlace | null>("pick_export_place", { sets }, options),
+	/**  A few rows of each chosen set for the dialog; a gated cell is `null`. */
+	exportPreview: (request: ExportRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<PreviewSet[]>("export_preview", { request }, options),
+	/**
+	 *  Writes the chosen sets to the chosen place. The fifth command that takes the master password (ADR 0033); it
+	 *  returns names and counts only.
+	 */
+	exportData: (request: ExportRequest_Deserialize, password: string | null, word: string | null, options?: InvokeOptions) => __TAURI_INVOKE<ExportReport>("export_data", { request, password, word }, options),
 };
 
 /** Events */
@@ -59,15 +73,81 @@ export type BackupFileInfo = {
 	sizeKb: number,
 };
 
+/**  A column as the dialog lists it; `gated` means it needs the master password and the word. */
+export type ColumnInfo = {
+	key: string,
+	gated: boolean,
+};
+
 /**  What the interface may know about the core: public data only. */
 export type CoreInfo = {
 	name: string,
 	version: string,
 };
 
+/**  Why an export did not happen. No variant carries a value, a path or a column of data. */
+export type ExportError = 
+/**  The vault is locked. */
+"Locked" | 
+/**  A gated column was chosen without the master password and the word. */
+"ConfirmationRequired" | "WrongPassword" | 
+/**  The typed word is not the word of confirmation. */
+"WrongWord" | 
+/**  No data set or no column was chosen. */
+"NothingChosen" | 
+/**  A column the data set does not have, or a data set chosen twice. */
+"UnknownColumn" | 
+/**  No place was chosen yet. */
+"NoPlace" | 
+/**  A file was chosen for several data sets, or a folder for one. */
+"PlaceMismatch" | 
+/**  A stored secret could not be read for the file. */
+"Damaged" | 
+/**  Reading the data or writing the file failed. */
+"Storage";
+
+/**  Where the export will go, as the window may know it: the file name, or the folder the core will create. */
+export type ExportPlace = {
+	name: string,
+	folder: boolean,
+};
+
+/**  What was written: counts and the name of the file or folder. */
+export type ExportReport = {
+	name: string,
+	files: number,
+	rows: number,
+	columns: number,
+	gatedColumns: number,
+};
+
+/**  Input only: specta names its type `ExportRequest_Deserialize` (missing `rows` and `columns` mean all). */
+export type ExportRequest = ExportRequest_Serialize | ExportRequest_Deserialize;
+
+/**  Input only: specta names its type `ExportRequest_Deserialize` (missing `rows` and `columns` mean all). */
+export type ExportRequest_Deserialize = {
+	sets: SetChoice_Deserialize[],
+};
+
+/**  Input only: specta names its type `ExportRequest_Deserialize` (missing `rows` and `columns` mean all). */
+export type ExportRequest_Serialize = {
+	sets: SetChoice_Serialize[],
+};
+
+/**  The data sets of the reference, in its order. */
+export type ExportSet = "wallets" | "profiles" | "balances" | "transactions" | "exchanges" | "exchange_balances" | "exchange_addresses" | "projects" | "project_tasks" | "project_volume" | "runs" | "run_events" | "audit" | "plugins" | "settings" | "prices" | "snapshots";
+
 /**  The recovery key of a new vault, handed to the interface once. The core's copy is wiped when it is dropped. */
 export type IssuedRecoveryKey = {
 	value: string,
+};
+
+/**  A few rows of a set for the dialog. A gated cell is `null`: the core does not even read it. */
+export type PreviewSet = {
+	set: ExportSet,
+	columns: string[],
+	rows: ((string | null)[])[],
+	total: number,
 };
 
 /**  How far the restore has got, 0 to 100. The only thing the event carries. */
@@ -95,6 +175,29 @@ export type RevealedSecret = {
 
 /**  What became of "Save to file": written, or the person closed the dialog (nothing is written then). */
 export type SaveOutcome = "Saved" | "Cancelled";
+
+/**  One data set to export: which rows (`None` = all) and which columns (`None` = all, gated ones included). */
+export type SetChoice = SetChoice_Serialize | SetChoice_Deserialize;
+
+/**  One data set to export: which rows (`None` = all) and which columns (`None` = all, gated ones included). */
+export type SetChoice_Deserialize = {
+	set: ExportSet,
+	rows?: string[] | null,
+	columns?: string[] | null,
+};
+
+/**  One data set to export: which rows (`None` = all) and which columns (`None` = all, gated ones included). */
+export type SetChoice_Serialize = {
+	set: ExportSet,
+	rows: string[] | null,
+	columns: string[] | null,
+};
+
+export type SetInfo = {
+	set: ExportSet,
+	rows: number,
+	columns: ColumnInfo[],
+};
 
 export type VaultError = 
 /**  The vault has not been created yet. */

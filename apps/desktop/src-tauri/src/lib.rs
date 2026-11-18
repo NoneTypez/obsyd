@@ -17,10 +17,11 @@ use tauri::Manager;
 use tauri_specta::{Builder, collect_commands, collect_events};
 
 use crate::commands::{
-    AppVault, PickedBackup, RestoreProgress, RevealExpired, SidecarSlot, VaultHandle,
-    VaultStateChanged, core_info, create_vault, forget_recovery_key, installed_sidecar, lock,
-    pick_backup_file, recover_vault, restore_backup, reveal_secret, save_recovery_key,
-    set_auto_lock_minutes, spawn_sidecar, touch_activity, unlock, vault_status, wipe_vault,
+    AppVault, PickedBackup, PickedExport, RestoreProgress, RevealExpired, SidecarSlot, VaultHandle,
+    VaultStateChanged, core_info, create_vault, export_data, export_preview, export_sets,
+    forget_recovery_key, installed_sidecar, lock, pick_backup_file, pick_export_place,
+    recover_vault, restore_backup, reveal_secret, save_recovery_key, set_auto_lock_minutes,
+    spawn_sidecar, touch_activity, unlock, vault_status, wipe_vault,
 };
 use crate::db::{Paths, SqliteStore};
 use crate::vault::{KdfPolicy, SystemClock, Vault};
@@ -47,6 +48,10 @@ fn builder() -> Builder<tauri::Wry> {
             wipe_vault,
             pick_backup_file,
             restore_backup,
+            export_sets,
+            pick_export_place,
+            export_preview,
+            export_data,
         ])
         .events(collect_events![
             VaultStateChanged,
@@ -99,6 +104,7 @@ pub fn run() {
             std::fs::create_dir_all(&data_dir)?;
             app.manage(new_vault(&data_dir));
             app.manage(PickedBackup::default());
+            app.manage(PickedExport::default());
             app.manage(SidecarSlot::default());
             builder.mount_events(app);
             commands::spawn_ticker(app.handle().clone());
