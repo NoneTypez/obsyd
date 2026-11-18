@@ -7,6 +7,7 @@ mod dbkey;
 mod envelope;
 mod error;
 mod exchange;
+mod export;
 mod kdf;
 mod mac;
 mod recovery;
@@ -24,6 +25,7 @@ pub use clock::{Clock, ManualClock, SystemClock};
 pub use dbkey::DbKey;
 pub use envelope::{KeyEnvelope, KeySet};
 pub use error::VaultError;
+pub use export::{ExportPart, ExportPass};
 pub use kdf::{KdfParams, KdfPolicy};
 pub use recovery_key::{RecoveryKey, RecoveryKeyInput};
 pub use secret::{PasswordInput, SecretBytes, SecretId, SecretKind, ct_eq};
@@ -304,6 +306,8 @@ mod tests;
 mod tests_backup;
 #[cfg(test)]
 mod tests_exchange;
+#[cfg(test)]
+mod tests_export;
 #[cfg(test)]
 mod tests_held;
 #[cfg(test)]
