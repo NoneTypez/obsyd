@@ -93,3 +93,27 @@
   gap: var(--card-gap);
   min-height: 0;
 }
+
+/* The table card spans the board; its table gets a fixed height so that it scrolls inside. */
+.wide {
+  grid-column: 1 / -1;
+}
+
+.tableBox {
+  display: flex;
+  height: calc(var(--row-height) * 16);
+}
+
+.rowLabel {
+  font-weight: var(--weight-medium);
+}
+
+.address {
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.muted {
+  color: var(--text-secondary);
+}

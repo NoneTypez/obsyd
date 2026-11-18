@@ -172,3 +172,116 @@ describe("menus in Chrome (C04)", () => {
     },
   );
 });
+
+// The table of C05 in Chrome: the keyboard, the row menu and 5 000 rows.
+describe("table in Chrome", () => {
+  const table = (page: Page) => page.getByRole("table", { name: "Wallets" });
+  const active = (page: Page) =>
+    page.evaluate(() => {
+      const el = document.activeElement as HTMLElement | null;
+      return el?.getAttribute("aria-label") || el?.textContent || "";
+    });
+
+  it("sorts, selects and opens the row menu from the keyboard, focus staying put", async () => {
+    const page = await playground();
+    const value = table(page).getByRole("button", { name: "Value" });
+    await value.focus();
+    await page.keyboard.press("Enter");
+    expect(await table(page).locator("th", { hasText: "Value" }).getAttribute("aria-sort")).toBe(
+      "ascending",
+    );
+    expect(await active(page)).toBe("Value");
+    await page.keyboard.press("Space");
+    expect(await table(page).locator("th", { hasText: "Value" }).getAttribute("aria-sort")).toBe(
+      "descending",
+    );
+    const first = table(page).getByRole("checkbox", { name: "Select wallet" }).first();
+    await first.focus();
+    await page.keyboard.press("Space");
+    expect(await first.isChecked()).toBe(true);
+    await page.waitForSelector('[role="toolbar"][data-open]');
+    await table(page).getByRole("button", { name: "More actions" }).first().focus();
+    await page.keyboard.press("Shift+F10");
+    await page.getByRole("menuitem", { name: "Copy address" }).waitFor();
+    await page.keyboard.press("Escape");
+    await page.getByRole("menu").waitFor({ state: "detached" });
+    expect(await active(page)).toBe("More actions");
+    await page.close();
+  }, 60_000);
+
+  it("opens the same menu on a right click, and the row keeps its place", async () => {
+    const page = await playground();
+    await table(page).locator('tr[data-id="w3"]').click({ button: "right" });
+    await page.getByRole("menuitem", { name: "Copy address" }).waitFor();
+    expect(await table(page).locator('tr[data-id="w3"]').getAttribute("data-selected")).toBe("");
+    await page.close();
+  }, 60_000);
+
+  // One sweep of the scroll block: `pixels` per animation frame, `steps` frames; returns every frame's length.
+  const sweep = (page: Page, pixels: number, steps: number) =>
+    table(page).evaluate(
+      async (el, [px, count]) => {
+        const box = el.parentElement as HTMLElement;
+        const times: number[] = [];
+        let last = performance.now();
+        for (let step = 0; step < (count ?? 0); step++) {
+          box.scrollTop += px ?? 0;
+          await new Promise(requestAnimationFrame);
+          const now = performance.now();
+          times.push(now - last);
+          last = now;
+        }
+        return times;
+      },
+      [pixels, steps],
+    );
+
+  const stats = (frames: number[]) => ({
+    mean: frames.reduce((sum, ms) => sum + ms, 0) / frames.length,
+    worst: Math.max(...frames),
+  });
+
+  it("draws a few rows of 5 000 and scrolls them without a long frame", async () => {
+    const page = await playground();
+    await page.getByRole("button", { name: "5,000 rows" }).click();
+    const drawn = () => table(page).locator("tbody tr[data-id]").count();
+    expect(await drawn()).toBeLessThan(80);
+    // The frame of an idle page is the yardstick: headless Chrome draws at most 30 frames a second, and a busy
+    // machine lengthens every frame, so the test compares scrolling with idling, not with fixed milliseconds.
+    const idle = stats(await sweep(page, 0, 60));
+    // like a wheel or a trackpad: a few rows per frame
+    const steady = stats(await sweep(page, 120, 200));
+    // a drag of the scrollbar: a whole window of new rows every frame
+    const jump = stats(await sweep(page, 1500, 120));
+    const show = (name: string, v: { mean: number; worst: number }) =>
+      `${name}: mean ${v.mean.toFixed(1)} ms, worst ${v.worst.toFixed(1)} ms`;
+    console.info(
+      `table scroll, 5000 rows | ${show("idle", idle)} | ${show("3 rows a frame", steady)} | ${show("a window a frame", jump)}`,
+    );
+    expect(steady.mean).toBeLessThan(idle.mean * 1.5 + 10);
+    expect(jump.mean).toBeLessThan(idle.mean * 1.5 + 10);
+    expect(steady.worst).toBeLessThan(250);
+    expect(jump.worst).toBeLessThan(250);
+    expect(await drawn()).toBeLessThan(80);
+    await table(page).evaluate((el) => {
+      (el.parentElement as HTMLElement).scrollTop = Number.MAX_SAFE_INTEGER;
+    });
+    await table(page).locator('tr[data-id="w4999"]').waitFor();
+    await page.close();
+  }, 60_000);
+
+  it("sorts 5 000 rows on one click without a long task", async () => {
+    const page = await playground();
+    await page.getByRole("button", { name: "5,000 rows" }).click();
+    const ms = await table(page).evaluate(async (el) => {
+      const button = [...el.querySelectorAll("th button")].find((b) => b.textContent === "Value");
+      const start = performance.now();
+      (button as HTMLButtonElement).click();
+      await new Promise(requestAnimationFrame);
+      return performance.now() - start;
+    });
+    console.info(`table sort, 5000 rows: click to next frame ${ms.toFixed(1)} ms`);
+    expect(ms).toBeLessThan(500);
+    await page.close();
+  }, 60_000);
+});

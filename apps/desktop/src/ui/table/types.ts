@@ -1,0 +1,52 @@
+import type { RowData } from "@tanstack/react-table";
+import type { ReactNode } from "react";
+import type { MenuEntry } from "../Menu";
+import type { SelectionStore } from "./selection";
+import type { SortKind, SortValue } from "./sorting";
+
+export interface TableColumn<Row extends RowData> {
+  /** Stable id of the column (the sort state refers to it). */
+  id: string;
+  /** The header text, already translated. */
+  header: string;
+  cell: (row: Row) => ReactNode;
+  /** Present: the column can be sorted by this value (`null` sorts last in both directions). */
+  sort?: { kind: SortKind; value: (row: Row) => SortValue | null };
+  /** Numbers and money are right-aligned. */
+  align?: "end";
+  /** Cut the cell at `--cell-max` and show the whole text as its `title`. */
+  title?: (row: Row) => string;
+  /** The column that takes the spare width; its cell is cut instead of pushing the others. */
+  grow?: boolean;
+}
+
+export interface TableLabels<Row extends RowData> {
+  /** Name of the header box that selects every row, e.g. "Select all wallets". */
+  selectAll: string;
+  /** Name of the box of one row, e.g. "Select Farm 014". */
+  row: (row: Row) => string;
+  /** Name of the «⋯» button of a row. */
+  menu: string;
+  /** Name of the selection bar (a toolbar). */
+  selection: string;
+  /** The count in the selection bar, e.g. "3 selected". */
+  selected: (count: number) => string;
+}
+
+// A table without a name cannot be understood by assistive technology: the types ask for one.
+type TableName =
+  | { "aria-label": string; "aria-labelledby"?: undefined }
+  | { "aria-labelledby": string; "aria-label"?: undefined };
+
+export type TableProps<Row extends RowData> = TableName & {
+  columns: TableColumn<Row>[];
+  rows: Row[];
+  getRowId: (row: Row) => string;
+  labels: TableLabels<Row>;
+  /** Present: every row has a checkbox, and the store is the one source of truth for the selection. */
+  selection?: SelectionStore;
+  /** Present: every row has a «⋯» button and a right-click menu with the same items. */
+  menu?: (row: Row) => MenuEntry[];
+  /** The actions of the selection bar, after the count; the bar opens while something is selected. */
+  selectionBar?: (count: number) => ReactNode;
+};
