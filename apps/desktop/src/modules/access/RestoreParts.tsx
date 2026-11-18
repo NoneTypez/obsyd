@@ -13,7 +13,7 @@ export function FileRow(props: { file: BackupFileInfo }) {
   const { t, lang } = useT();
   return (
     <div className={cls(styles.filerow)}>
-      <Icon name="file" size="sm" />
+      <Icon name="file" />
       <span className={cls(styles.filename)}>{props.file.name}</span>
       <span className={cls(styles.muted)}>
         {t("access.restore.size", { size: formatNumber(lang, props.file.sizeKb) })}
