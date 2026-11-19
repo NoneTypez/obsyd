@@ -1,0 +1,4 @@
+{
+  "about": "Recorded in the format of the DefiLlama coins API (coins.llama.fi, 2026-11-19): /prices/current/<coins> and /percentage/<coins>?period=24h. Every price and change is fictional; the contracts are public token contracts from the token list, nobody's wallets.",
+  "files": { "current": "current.json", "percentage": "percentage.json" }
+}
