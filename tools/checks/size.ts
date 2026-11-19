@@ -10,6 +10,10 @@ const LIMITS: ReadonlyArray<readonly [string, number]> = [
   [".rs", 400],
 ];
 
+// Generated files: nobody writes them, so the limit has nothing to split. tauri-specta writes every command into
+// one file; `tests/bindings.rs` keeps it equal to what the core generates (ADR 0036, Q46).
+const GENERATED = new Set(["apps/desktop/src/core/bindings.ts"]);
+
 export interface SizeViolation {
   file: string;
   lines: number;
@@ -34,7 +38,7 @@ export function checkSize(root: string): SizeViolation[] {
   const violations: SizeViolation[] = [];
   for (const file of files) {
     const limit = limitFor(file);
-    if (limit === undefined) continue;
+    if (limit === undefined || GENERATED.has(file)) continue;
     const lines = countLines(readFileSync(join(root, file), "utf8"));
     if (lines > limit) violations.push({ file, lines, limit });
   }
