@@ -44,6 +44,6 @@ Toolchain: Node 26.13.1 (`.nvmrc`), pnpm 12.18.0; every dependency version is pi
 - **Sizes:** a TS file ≤ 300 lines, a component (`.tsx`) file ≤ 150, a function ≤ 50, a Rust file ≤ 400 (`check:size` and Biome).
 - **Money** is integer raw values (BigInt), never float; numbers, money, token amounts and dates go through `core/format.ts` (`formatTokenAmount` keeps every digit).
 - **Text** reaches the screen only through `useT()` from `core/i18n` (`t(key, vars)`, `plural(key, count, vars)`); a missing key throws in dev and tests. The language switches at runtime through `useLanguage()` (only the settings screen calls it).
-- **Git:** branch `feat/<ID>-short`, Conventional Commits in English, pull requests in English with "reference / now" screenshots. Everything on GitHub is English only. Nothing is merged to `main` without the owner's explicit go-ahead given in chat.
+- **Git:** branch `feat/<ID>-short`, Conventional Commits in English, pull requests in English with "reference / now" screenshots. Everything on GitHub is English only. Merging to `main`: the owner gave a standing go-ahead on 2026-11-19, so the agent squash-merges a task's pull request itself once `pnpm check` is green locally and the vault is updated (rule 7 of the vault's working rules). Stack and security-model changes still need an ADR and the owner's consent.
 
 Detailed rules: the architecture and rules notes in the vault's product folder (files 04 and 05).
