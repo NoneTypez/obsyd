@@ -40,8 +40,9 @@ export function useTableModel<Row extends RowData>(
   columns: TableColumn<Row>[],
   rows: Row[],
   getRowId: (row: Row) => string,
+  initialSort?: { id: string; desc: boolean },
 ) {
-  const [sorting, setSorting] = useState<SortingState>([]);
+  const [sorting, setSorting] = useState<SortingState>(initialSort ? [initialSort] : []);
   const defs = useMemo(() => columns.map((column) => toColumnDef(column)), [columns]);
   const table = useTable({
     features,

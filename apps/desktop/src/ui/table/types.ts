@@ -49,4 +49,6 @@ export type TableProps<Row extends RowData> = TableName & {
   menu?: (row: Row) => MenuEntry[];
   /** The actions of the selection bar, after the count; the bar opens while something is selected. */
   selectionBar?: (count: number) => ReactNode;
+  /** The sort the table opens in (a sortable column id); the header clicks go on from it. Read once. */
+  initialSort?: { id: string; desc: boolean };
 };
