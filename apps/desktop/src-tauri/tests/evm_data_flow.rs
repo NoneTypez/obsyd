@@ -164,10 +164,12 @@ fn recorded_answers_are_stored_with_their_time_and_survive_a_dropped_network() {
         history
     );
 
-    // The application after a restart without network: the own RPC of Ethereum is the silent server.
-    ChainSources::new(db.clone())
-        .insert("evm", &server.url)
-        .expect("adds");
+    // The application after a restart without network: the own RPC of every default network is the silent server.
+    for default in obsyd_core::commands::DEFAULT_SOURCES {
+        ChainSources::new(db.clone())
+            .insert(&format!("evm:{}", default.chain_id), &server.url)
+            .expect("adds");
+    }
     let restarted = resolve_sources(Some(&db));
     let status = NetMonitor::default()
         .run_round(&restarted, &node, T2)
@@ -188,38 +190,41 @@ fn recorded_answers_are_stored_with_their_time_and_survive_a_dropped_network() {
     }
 }
 
-/// By hand, once: `cargo test -p obsyd-core --test evm_data_flow -- --ignored`. The public node and explorer are
-/// asked about the Multicall3 contract (a well-known public contract, nobody's wallet) and the token list is
-/// checked against the chain through the sidecar.
+/// By hand, once: `cargo test -p obsyd-core --test evm_data_flow -- --ignored`. The public node of every default
+/// network and the keyless explorers (Ethereum, Optimism) are asked about the Multicall3 contract (a well-known
+/// public contract, nobody's wallet) through the sidecar, with the token list of each network.
 #[test]
-#[ignore = "asks the public Ethereum node and Blockscout"]
+#[ignore = "asks the public nodes of the default networks and Blockscout"]
 fn the_public_node_and_explorer_answer_in_the_recorded_format() {
-    use obsyd_core::commands::{DEFAULT_SOURCES, EvmDataNode, HistoryItems, HistoryKind};
+    use obsyd_core::commands::{
+        DEFAULT_SOURCES, EvmDataNode, EvmNode, HistoryItems, HistoryKind, tokens_of,
+    };
     let (sidecar, _) = tapped_sidecar();
     let node = node_of(&sidecar);
-    let ethereum = &DEFAULT_SOURCES[0];
     let contract = "0xcA11bde05977b3631167028862bE2a173976CA11".to_owned();
-    let tokens = obsyd_core::commands::tokens_of("evm:1");
-    let addresses: Vec<String> = tokens.iter().map(|t| t.address.clone()).collect();
-    let reply = node
-        .balances(
-            ethereum.rpc_url,
-            std::slice::from_ref(&contract),
-            &addresses,
-        )
-        .expect("the node answers");
-    assert!(reply.native[0].is_some());
-    assert_eq!(reply.tokens[0].len(), tokens.len());
-    let api = ethereum.history_url.expect("an explorer");
-    let page = node
-        .history(api, &contract, HistoryKind::Transactions, None)
-        .expect("the explorer answers");
-    let HistoryItems::Transactions(items) = page.items else {
-        panic!("transactions")
-    };
-    assert!(!items.is_empty() && page.next.is_some());
-    let page = node
-        .history(api, &contract, HistoryKind::TokenTransfers, None)
-        .expect("the explorer answers");
-    assert!(matches!(page.items, HistoryItems::TokenTransfers(_)));
+    for source in DEFAULT_SOURCES {
+        assert_eq!(node.chain_id(source.rpc_url), Ok(source.chain_id), "{}", source.name);
+        let tokens = tokens_of(&format!("evm:{}", source.chain_id));
+        let addresses: Vec<String> = tokens.iter().map(|t| t.address.clone()).collect();
+        let reply = node
+            .balances(source.rpc_url, std::slice::from_ref(&contract), &addresses)
+            .unwrap_or_else(|_| panic!("the node of {} answers", source.name));
+        assert!(reply.native[0].is_some(), "{}", source.name);
+        assert_eq!(reply.tokens[0].len(), tokens.len());
+        assert!(reply.tokens[0].iter().all(Option::is_some), "{}", source.name);
+        let Some(api) = source.history_url else {
+            continue;
+        };
+        let page = node
+            .history(api, &contract, HistoryKind::Transactions, None)
+            .unwrap_or_else(|_| panic!("the explorer of {} answers", source.name));
+        let HistoryItems::Transactions(items) = page.items else {
+            panic!("transactions")
+        };
+        assert!(!items.is_empty() && page.next.is_some(), "{}", source.name);
+        let page = node
+            .history(api, &contract, HistoryKind::TokenTransfers, None)
+            .unwrap_or_else(|_| panic!("the explorer of {} answers", source.name));
+        assert!(matches!(page.items, HistoryItems::TokenTransfers(_)));
+    }
 }

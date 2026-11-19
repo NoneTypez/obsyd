@@ -7,13 +7,9 @@ mod common;
 
 use common::Scratch;
 use common::evm::{node_of, opened_vault, tapped_sidecar};
-use common::evm_data::{RecordedServer, WALLET, import_vector_wallets};
-use obsyd_core::commands::{
-    PRICE_API, RefreshReport, SidecarNode, Source, VaultHandle, refresh_portfolio_with,
-};
+use common::evm_data::{RecordedServer, WALLET, import_vector_wallets, redirected};
+use obsyd_core::commands::{PRICE_API, RefreshReport, Source, VaultHandle, refresh_portfolio_with};
 use obsyd_core::db::{Database, Portfolio, Prices, Usd, Wallets};
-use obsyd_core::sidecar::{Sidecar, SidecarError};
-use serde_json::{Value, json};
 
 const T1: &str = "2026-11-19T10:00:00Z";
 const T2: &str = "2026-11-19T11:00:00Z";
@@ -42,21 +38,6 @@ fn ethereum_at(url: &str) -> Source {
         history_url: None,
         last_data: None,
     }
-}
-
-/// The real sidecar, with the price source moved from DefiLlama to the local server.
-fn redirected<'a>(
-    sidecar: &'a Sidecar,
-    url: &'a str,
-) -> SidecarNode<impl Fn(&str, Value) -> Result<Value, SidecarError> + 'a> {
-    let node = node_of(sidecar);
-    SidecarNode(move |method: &str, mut params: Value| {
-        if method == "prices.current" {
-            assert_eq!(params["apiUrl"], PRICE_API);
-            params["apiUrl"] = json!(url);
-        }
-        (node.0)(method, params)
-    })
 }
 
 fn prices_of(db: &Database) -> Vec<(String, String, u32, Option<i64>, String)> {
@@ -172,16 +153,19 @@ fn recorded_prices_value_the_portfolio_exactly_and_the_last_ones_stay() {
     assert_eq!(portfolio.totals().expect("reads").total, Some(total));
 }
 
-/// By hand, once: `cargo test -p obsyd-core --test prices_flow -- --ignored`. DefiLlama is asked for every priced
-/// asset through the real sidecar; each answer must be a price the core can read.
+/// By hand, once: `cargo test -p obsyd-core --test prices_flow -- --ignored`. DefiLlama is asked for the coin of
+/// every priced asset of the five default networks through the real sidecar; each answer must be a price the core
+/// can read, with a confidence of at least 0.9 and a time (Q52).
 #[test]
 #[ignore = "asks the public DefiLlama coins API"]
 fn the_public_price_source_answers_every_priced_asset() {
     use obsyd_core::commands::{PriceNode, priced_assets};
     use obsyd_core::db::decimal::parse_decimal_text;
     let (sidecar, _) = tapped_sidecar();
-    let node = node_of(&sidecar);
-    let coins: Vec<String> = priced_assets().iter().map(|a| a.coin.clone()).collect();
+    let node = common::evm::node_of(&sidecar);
+    let mut coins: Vec<String> = priced_assets().iter().map(|a| a.coin.clone()).collect();
+    coins.sort();
+    coins.dedup();
     let quotes = node.prices(PRICE_API, &coins).expect("DefiLlama answers");
     assert_eq!(quotes.len(), coins.len(), "every listed asset has a price");
     for (coin, quote) in quotes {
@@ -190,5 +174,11 @@ fn the_public_price_source_answers_every_priced_asset() {
             "{coin}: {}",
             quote.price
         );
+        let confidence = quote.confidence.as_deref().expect("a confidence");
+        assert!(
+            confidence.parse::<f64>().is_ok_and(|c| c >= 0.9),
+            "{coin}: {confidence}"
+        );
+        assert!(quote.timestamp.is_some(), "{coin}: a time");
     }
 }
