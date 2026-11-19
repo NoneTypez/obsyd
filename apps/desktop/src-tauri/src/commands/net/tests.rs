@@ -9,8 +9,12 @@ use super::{
     Connection, DEFAULT_SOURCES, NetMonitor, Source, SourceStatus, iso_utc, resolve_sources,
 };
 use crate::commands::{EvmNode, NodeError};
+use crate::db::test_support::add_secret;
 use crate::db::test_support::memory_database;
-use crate::db::{ChainSources, EvmChains, NewEvmChain};
+use crate::db::{
+    BalanceUpdate, Balances, ChainSources, Database, EvmChains, NewEvmChain, NewWallet,
+    WalletOrigin, Wallets,
+};
 
 const T1: &str = "2026-11-19T10:05:00Z";
 const T2: &str = "2026-11-19T10:06:00Z";
@@ -45,6 +49,17 @@ fn source(name: &str, chain_id: u64, url: &str) -> Source {
         name: name.to_owned(),
         chain_id,
         rpc_url: url.to_owned(),
+        symbol: "FICT".to_owned(),
+        history_url: None,
+        last_data: None,
+    }
+}
+
+fn ethereum(url: &str) -> Source {
+    Source {
+        symbol: "ETH".to_owned(),
+        history_url: Some("https://eth.blockscout.com".to_owned()),
+        ..source("Ethereum", 1, url)
     }
 }
 
@@ -81,7 +96,8 @@ fn without_settings_ethereum_is_read_from_its_public_rpc() {
     );
     assert!(ethereum.rpc_url.starts_with("https://"));
     let sources = resolve_sources(None);
-    assert_eq!(sources, vec![source("Ethereum", 1, ethereum.rpc_url)]);
+    assert_eq!(sources, vec![self::ethereum(ethereum.rpc_url)]);
+    assert_eq!(sources[0].network_key(), "evm:1");
     assert_eq!(resolve_sources(Some(&memory_database())), sources);
 }
 
@@ -102,7 +118,7 @@ fn an_own_rpc_replaces_the_public_one_and_own_networks_follow() {
     assert_eq!(
         resolve_sources(Some(&database)),
         vec![
-            source("Ethereum", 1, "http://127.0.0.1:8545/own"),
+            ethereum("http://127.0.0.1:8545/own"),
             source("Fictional Local", 31_337, "http://127.0.0.1:8546"),
         ]
     );
@@ -198,4 +214,75 @@ fn the_monitor_wakes_on_a_check_and_ends_on_stop() {
         !monitor.wait(Duration::from_secs(30)),
         "a stopped monitor ends"
     );
+}
+
+fn stored_balance(database: &Database, network_key: &str, at: &str) {
+    let wallet_id = Wallets::new(database.clone())
+        .insert(NewWallet {
+            profile_id: None,
+            chain_key: "evm".to_owned(),
+            address: format!("0x{:0>40}", at.len() + network_key.len()),
+            secret_id: add_secret(database),
+            origin: WalletOrigin::Generated,
+            label: String::new(),
+        })
+        .expect("adds a wallet");
+    Balances::new(database.clone())
+        .write(
+            &[BalanceUpdate {
+                wallet_id,
+                chain_key: network_key.to_owned(),
+                asset: "ETH".to_owned(),
+                amount_raw: "1".to_owned(),
+                decimals: 18,
+                keep_zero: true,
+            }],
+            at,
+        )
+        .expect("writes");
+}
+
+#[test]
+fn a_source_carries_the_time_of_its_last_stored_data() {
+    let database = memory_database();
+    EvmChains::new(database.clone())
+        .insert(NewEvmChain {
+            label: "Fictional Local".to_owned(),
+            chain_id: 31_337,
+            rpc_url: "http://127.0.0.1:8546".to_owned(),
+            symbol: "FICT".to_owned(),
+        })
+        .expect("adds");
+    stored_balance(&database, "evm:1", T1);
+    let sources = resolve_sources(Some(&database));
+    assert_eq!(sources[0].last_data.as_deref(), Some(T1));
+    assert_eq!(sources[1].last_data, None);
+    assert_eq!(sources[1].history_url, None);
+    assert_eq!(sources[1].network_key(), "evm:31337");
+}
+
+#[test]
+fn after_a_restart_without_network_the_state_keeps_the_time_of_the_stored_data() {
+    let mut sources = two_sources();
+    sources[0].last_data = Some(T1.to_owned());
+    let monitor = NetMonitor::default();
+    let status = monitor
+        .run_round(&sources, &FakeNode::default(), T2)
+        .expect("changes");
+    assert_eq!(status.connection, Connection::Off);
+    assert_eq!(status.networks[0].last_ok.as_deref(), Some(T1));
+    assert_eq!(status.networks[1].last_ok, None);
+    assert_eq!(status.last_ok.as_deref(), Some(T1));
+}
+
+#[test]
+fn a_fresh_answer_is_later_than_the_stored_data() {
+    let mut sources = two_sources();
+    sources[0].last_data = Some(T1.to_owned());
+    let node = FakeNode::default();
+    node.set("http://127.0.0.1:1", Ok(31_337));
+    let status = NetMonitor::default()
+        .run_round(&sources, &node, T2)
+        .expect("changes");
+    assert_eq!(status.networks[0].last_ok.as_deref(), Some(T2));
 }

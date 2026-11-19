@@ -3,8 +3,9 @@
 //! `create_vault` and `recover_vault`, which hand out the recovery key once (ADR 0030, 0031).
 
 mod evm_chains;
+mod evm_data;
 mod export;
-mod net;
+pub(crate) mod net;
 mod recovery;
 mod restore;
 mod sidecar;
@@ -23,6 +24,11 @@ pub use evm_chains::{
     BalanceRequest, ChainError, EvmNetwork, EvmNode, NODE_CALL_TIMEOUT, NativeBalance,
     NewEvmNetwork, NodeError, SidecarNode, add_chain_with, add_evm_chain, evm_native_balance,
     list_chains_with, list_evm_chains, native_balance_with,
+};
+pub use evm_data::{
+    BalancesReply, Cursor, DataError, EvmDataNode, HistoryItems, HistoryKind, HistoryPage,
+    RawTransaction, RawTransfer, RefreshGate, RefreshReport, refresh_balances_with,
+    refresh_evm_balances, refresh_evm_history, refresh_history_with,
 };
 pub use export::{
     ExportError, ExportPlace, ExportReport, ExportRequest, PickedExport, PreviewSet, SetChoice,

@@ -27,7 +27,7 @@ pub struct SidecarNode<F>(pub F);
 /// How long the core waits for one answer: the sidecar gives the node 10 s.
 pub const NODE_CALL_TIMEOUT: Duration = Duration::from_secs(15);
 
-fn from_sidecar(error: SidecarError) -> NodeError {
+pub(crate) fn from_sidecar(error: SidecarError) -> NodeError {
     match error {
         SidecarError::Rpc(_) | SidecarError::Timeout | SidecarError::BadReply => NodeError::Network,
         SidecarError::Missing

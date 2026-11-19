@@ -69,7 +69,11 @@ fn the_same_entry_twice_is_stored_once_and_a_pending_one_settles() {
     let mut pending = entry(&id, "0xb1", "2026-11-01T00:00:00Z", TxStatus::Pending);
     pending.fee = None;
     history.write(&[pending]).expect("writes");
-    assert!(!history.is_settled(&id, "evm:1", "0xb1").expect("reads"));
+    assert!(
+        !history
+            .is_settled(&id, "evm:1", "0xb1", "ETH")
+            .expect("reads")
+    );
     history
         .write(&[entry(
             &id,
@@ -83,8 +87,22 @@ fn the_same_entry_twice_is_stored_once_and_a_pending_one_settles() {
     assert_eq!(read[0].status, TxStatus::Confirmed);
     assert_eq!(read[0].ts, "2026-11-01T00:00:05Z");
     assert_eq!(read[0].fee.as_deref(), Some("21000000000000"));
-    assert!(history.is_settled(&id, "evm:1", "0xb1").expect("reads"));
-    assert!(!history.is_settled(&id, "evm:1", "0xb2").expect("reads"));
+    assert!(
+        history
+            .is_settled(&id, "evm:1", "0xb1", "ETH")
+            .expect("reads")
+    );
+    assert!(
+        !history
+            .is_settled(&id, "evm:1", "0xb2", "ETH")
+            .expect("reads")
+    );
+    assert!(
+        !history
+            .is_settled(&id, "evm:1", "0xb1", "USDC")
+            .expect("reads"),
+        "a token side of a known hash is not known yet"
+    );
 }
 
 #[test]

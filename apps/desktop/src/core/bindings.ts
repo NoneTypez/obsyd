@@ -67,6 +67,10 @@ export const commands = {
 	netStatus: (options?: InvokeOptions) => __TAURI_INVOKE<NetStatus_Serialize>("net_status", undefined, options),
 	/**  «Retry»: asks every source again; the answer comes as `NetStatusChanged`. */
 	checkSources: (options?: InvokeOptions) => __TAURI_INVOKE<void>("check_sources", undefined, options),
+	/**  Reads the balances of the EVM wallets (all of them without `walletIds`) at every source and stores them. */
+	refreshEvmBalances: (walletIds: string[] | null, options?: InvokeOptions) => __TAURI_INVOKE<RefreshReport>("refresh_evm_balances", { walletIds }, options),
+	/**  Reads the history of the EVM wallets (all of them without `walletIds`) from every explorer and stores it. */
+	refreshEvmHistory: (walletIds: string[] | null, options?: InvokeOptions) => __TAURI_INVOKE<RefreshReport>("refresh_evm_history", { walletIds }, options),
 };
 
 /** Events */
@@ -125,6 +129,12 @@ export type CreatedWallet = {
 	chainKey: ChainKey,
 	address: string,
 };
+
+export type DataError = "Locked" | 
+/**  A named wallet is not a stored EVM wallet. */
+"UnknownWallet" | 
+/**  Another refresh is running. */
+"Busy" | "Storage";
 
 export type EvmNetwork = {
 	id: string,
@@ -251,6 +261,12 @@ export type PreviewSet = {
 	columns: string[],
 	rows: ((string | null)[])[],
 	total: number,
+};
+
+/**  What one refresh did: rows written and the sources that did not answer (their data stays as it was). */
+export type RefreshReport = {
+	written: number,
+	failed: string[],
 };
 
 /**  How far the restore has got, 0 to 100. The only thing the event carries. */

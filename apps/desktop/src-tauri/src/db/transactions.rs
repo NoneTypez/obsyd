@@ -189,18 +189,19 @@ impl Transactions {
         rows.into_iter().map(finish).collect()
     }
 
-    /// Whether the hash is stored and no longer pending: a later page of the history needs no reading.
+    /// Whether the hash of this asset is stored and no longer pending: a later page of the history needs no reading.
     pub fn is_settled(
         &self,
         wallet_id: &str,
         chain_key: &str,
         hash: &str,
+        asset: &str,
     ) -> Result<bool, DbError> {
         self.0.with(|conn| {
             Ok(conn.query_row(
                 "SELECT EXISTS (SELECT 1 FROM transactions WHERE wallet_id = ?1 AND chain_key = ?2 \
-                 AND hash = ?3 AND status <> 'pending')",
-                (wallet_id, chain_key, hash),
+                 AND hash = ?3 AND asset = ?4 AND status <> 'pending')",
+                (wallet_id, chain_key, hash, asset),
                 |row| row.get(0),
             )?)
         })
