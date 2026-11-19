@@ -3,7 +3,7 @@
 
 mod flow;
 
-pub use flow::{MAX_COUNT as MAX_GENERATE, import_evm_lines_with};
+pub use flow::{MAX_COUNT as MAX_GENERATE, generate_with, import_evm_lines_with};
 
 use serde::{Deserialize, Serialize};
 use specta::Type;
