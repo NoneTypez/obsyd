@@ -7,6 +7,8 @@ use serde_json::json;
 use super::{BalancesReply, Cursor, EvmDataNode, HistoryItems, HistoryKind, HistoryPage};
 use super::{RawTransaction, RawTransfer};
 use crate::commands::net::Source;
+use crate::commands::prices::tests::FakePrices;
+use crate::commands::prices::{PriceNode, Quote};
 use crate::commands::{EvmNode, NodeError};
 
 pub const OTHER: &str = "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed";
@@ -24,6 +26,8 @@ pub struct FakeNode {
     /// History fails from this question on (counted from 0).
     pub fail_after: Option<usize>,
     pub asked: RefCell<Vec<String>>,
+    /// The price source: ETH and USDC.
+    pub prices: FakePrices,
 }
 
 impl FakeNode {
@@ -34,6 +38,7 @@ impl FakeNode {
             pages: 2,
             fail_after: None,
             asked: RefCell::new(Vec::new()),
+            prices: FakePrices::new(),
         }
     }
 
@@ -143,6 +148,12 @@ impl EvmDataNode for FakeNode {
             next
         });
         Ok(HistoryPage { items, next })
+    }
+}
+
+impl PriceNode for FakeNode {
+    fn prices(&self, api_url: &str, coins: &[String]) -> Result<Vec<(String, Quote)>, NodeError> {
+        self.prices.prices(api_url, coins)
     }
 }
 

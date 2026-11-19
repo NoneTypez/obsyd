@@ -4,6 +4,7 @@ mod backup_file;
 mod balances;
 mod chain_sources;
 mod connection;
+pub mod decimal;
 mod error;
 mod evm_chains;
 mod exchanges;
@@ -12,11 +13,13 @@ mod handle;
 mod ids;
 mod keyfile;
 mod migrate;
+mod prices;
 mod profiles;
 mod settings;
 mod snapshot;
 mod store;
 mod transactions;
+mod valuation;
 mod wallets;
 
 pub use balances::{Balance, BalanceUpdate, Balances};
@@ -35,16 +38,20 @@ pub use ids::new_id;
 pub use migrate::{
     MIGRATIONS, Migration, apply as apply_migrations, current_version, latest_version,
 };
+pub use prices::{Price, PriceUpdate, Prices};
 pub use profiles::{NewProfile, Profile, Profiles};
 pub use settings::{ActivityEntry, ActivityLog, Settings};
 pub use store::{Paths, SqliteStore};
 pub use transactions::{NewTransaction, Transaction, Transactions, TxDirection, TxStatus};
+pub use valuation::{Portfolio, PortfolioTotals, Snapshot, Usd};
 pub use wallets::{NewWallet, Wallet, WalletOrigin, Wallets};
 
 #[cfg(test)]
 mod balances_tests;
 #[cfg(test)]
 mod chain_sources_tests;
+#[cfg(test)]
+mod decimal_tests;
 #[cfg(test)]
 mod evm_chains_tests;
 #[cfg(test)]
@@ -55,6 +62,8 @@ mod schema_rules_tests;
 mod schema_tests;
 #[cfg(test)]
 mod transactions_tests;
+#[cfg(test)]
+mod valuation_tests;
 #[cfg(test)]
 pub(crate) use export::fixture as export_fixture;
 #[cfg(test)]

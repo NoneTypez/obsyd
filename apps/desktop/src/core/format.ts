@@ -42,6 +42,25 @@ export function formatUsd(lang: Lang, cents: bigint, options?: Intl.NumberFormat
   }).format(exact(decimalString(cents, 2)));
 }
 
+/** An exact core value (`raw` digits, `decimals` of them after the point) in whole cents, half a cent up. */
+function centsOf(raw: string, decimals: number): bigint {
+  if (!/^\d+$/.test(raw)) throw new Error("a USD value is digits");
+  const value = BigInt(raw);
+  if (decimals <= 2) return value * 10n ** BigInt(2 - decimals);
+  const unit = 10n ** BigInt(decimals - 2);
+  return (value + unit / 2n) / unit;
+}
+
+/** An exact USD value of the core (digits and a scale, ADR 0039) as dollars; rounded to cents only here. */
+export function formatUsdRaw(
+  lang: Lang,
+  raw: string,
+  decimals: number,
+  options?: Intl.NumberFormatOptions,
+): string {
+  return formatUsd(lang, centsOf(raw, decimals), options);
+}
+
 const MAX_FRACTION_DIGITS = 100; // the limit of Intl.NumberFormat
 
 /** A raw token amount (a whole number of the smallest units) shown in whole tokens, without losing digits. */

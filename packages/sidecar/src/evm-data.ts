@@ -21,12 +21,12 @@ const MAX_CURSOR_KEYS = 16;
 
 type Address = `0x${string}`;
 
-function params(value: unknown): Record<string, unknown> {
+export function params(value: unknown): Record<string, unknown> {
   if (typeof value !== "object" || value === null) throw new RpcFailure(ErrorCode.InvalidParams);
   return value as Record<string, unknown>;
 }
 
-function url(value: unknown): string {
+export function url(value: unknown): string {
   if (typeof value !== "string" || !HTTP_URL.test(value))
     throw new RpcFailure(ErrorCode.InvalidParams);
   return value;
@@ -42,7 +42,7 @@ function addresses(value: unknown, min: number, max: number): Address[] {
   return value as Address[];
 }
 
-async function fromNetwork<T>(read: () => Promise<T>): Promise<T> {
+export async function fromNetwork<T>(read: () => Promise<T>): Promise<T> {
   try {
     return await read();
   } catch {

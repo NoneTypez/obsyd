@@ -7,6 +7,7 @@ import {
   formatTime,
   formatTokenAmount,
   formatUsd,
+  formatUsdRaw,
   localDate,
 } from "./format";
 
@@ -37,6 +38,35 @@ describe("formatPercent", () => {
     expect(formatPercent("en", 0.125)).toBe("13%");
     expect(plain(formatPercent("ru", 0.125))).toBe("13 %");
     expect(formatPercent("en", 0)).toBe("0%");
+  });
+});
+
+describe("formatUsdRaw", () => {
+  it("rounds an exact core value to cents only for the screen", () => {
+    // 2711.81619315250000025 $: the exact value of a portfolio (D01).
+    expect(formatUsdRaw("en", "271181619315250000025", 17)).toBe("$2,712");
+    expect(formatUsdRaw("en", "271181619315250000025", 17, { maximumFractionDigits: 2 })).toBe(
+      "$2,711.82",
+    );
+    expect(
+      plain(formatUsdRaw("ru", "271181619315250000025", 17, { maximumFractionDigits: 2 })),
+    ).toBe("2 711,82 $");
+  });
+
+  it("rounds half a cent up and keeps whole dollars of a small scale", () => {
+    expect(formatUsdRaw("en", "5", 3, { maximumFractionDigits: 2 })).toBe("$0.01");
+    expect(formatUsdRaw("en", "4999", 6, { maximumFractionDigits: 2 })).toBe("$0.00");
+    expect(formatUsdRaw("en", "12", 0)).toBe("$12");
+    expect(formatUsdRaw("en", "0", 0)).toBe("$0");
+  });
+
+  it("keeps every digit of a very large value and refuses what is not digits", () => {
+    expect(formatUsdRaw("en", `${"9".repeat(30)}`, 6)).toBe("$1,000,000,000,000,000,000,000,000");
+    expect(formatUsdRaw("en", `123456789012345678901${"0".repeat(18)}`, 18)).toBe(
+      "$123,456,789,012,345,678,901",
+    );
+    expect(() => formatUsdRaw("en", "1.5", 2)).toThrow();
+    expect(() => formatUsdRaw("en", "-1", 2)).toThrow();
   });
 });
 

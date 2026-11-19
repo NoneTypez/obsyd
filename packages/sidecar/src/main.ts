@@ -3,6 +3,7 @@
 import { coreSign } from "./core.ts";
 import { evmHandlers } from "./evm.ts";
 import { evmDataHandlers } from "./evm-data.ts";
+import { pricesHandlers } from "./prices.ts";
 import { LineSplitter, Peer, PROTOCOL_VERSION } from "./rpc.ts";
 import { spikeHandlers } from "./spike.ts";
 
@@ -21,6 +22,7 @@ const peer: Peer = new Peer((line) => process.stdout.write(line), {
   ...spikeHandlers(sign),
   ...evmHandlers(),
   ...evmDataHandlers(),
+  ...pricesHandlers(),
 });
 
 const splitter = new LineSplitter();

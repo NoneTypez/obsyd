@@ -1,0 +1,35 @@
+//! USD prices (D01, ADR 0039): asked of the DefiLlama coins API without a key through the sidecar, stored in
+//! `prices` with their time; balances are valued exactly with the stored prices, so without a network the last
+//! prices keep valuing them.
+
+mod networks;
+mod node;
+mod refresh;
+
+pub use networks::{PricedAsset, priced_assets};
+pub use refresh::{refresh_prices, value_portfolio};
+
+use crate::commands::NodeError;
+
+/// The price source: DefiLlama coins API, no key.
+pub const PRICE_API: &str = "https://coins.llama.fi";
+/// Its name in a refresh report when it did not answer.
+pub const PRICE_SOURCE: &str = "DefiLlama";
+
+/// A price as the source wrote it: the text of a JSON number (`1806.21098`, `1.25e-7`), and the 24-hour change in
+/// percent, also as text.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Quote {
+    pub price: String,
+    pub change_24h: Option<String>,
+}
+
+pub trait PriceNode {
+    /// The quotes of the asked coins that the source knows; a coin it does not know is missing.
+    fn prices(&self, api_url: &str, coins: &[String]) -> Result<Vec<(String, Quote)>, NodeError>;
+}
+
+#[cfg(test)]
+mod node_tests;
+#[cfg(test)]
+pub(crate) mod tests;

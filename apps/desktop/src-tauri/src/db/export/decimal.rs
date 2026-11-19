@@ -1,102 +1,12 @@
-//! Exact decimals for the export (ADR 0033). Money and amounts are stored as digits plus a scale; the export writes
-//! them as decimal text by moving the point in the digit string. No float, no fixed width: every digit stays.
+//! The SQL functions of the export (ADR 0033) over the exact decimals of `db::decimal`.
 
 use rusqlite::Connection;
 use rusqlite::functions::{Aggregate, Context, FunctionFlags};
 
 use crate::db::DbError;
+use crate::db::decimal::{DecimalSum, format_decimal, percent_of_basis_points};
 
 const FLAGS: FunctionFlags = FunctionFlags::SQLITE_UTF8.union(FunctionFlags::SQLITE_DETERMINISTIC);
-
-fn is_digits(raw: &str) -> bool {
-    !raw.is_empty() && raw.bytes().all(|byte| byte.is_ascii_digit())
-}
-
-/// `raw` digits with `decimals` of them after the point: `("1500", 3)` is `1.5`. Trailing zeros of the fraction go.
-pub fn format_decimal(raw: &str, decimals: u32) -> Option<String> {
-    if !is_digits(raw) {
-        return None;
-    }
-    let scale = usize::try_from(decimals).ok()?;
-    let padded = format!("{raw:0>width$}", width = scale + 1);
-    let (whole, fraction) = padded.split_at(padded.len() - scale);
-    let whole = whole.trim_start_matches('0');
-    let whole = if whole.is_empty() { "0" } else { whole };
-    let fraction = fraction.trim_end_matches('0');
-    Some(if fraction.is_empty() {
-        whole.to_owned()
-    } else {
-        format!("{whole}.{fraction}")
-    })
-}
-
-/// The sum of two digit strings of any length.
-fn add_digits(left: &str, right: &str) -> String {
-    let (mut a, mut b) = (left.bytes().rev(), right.bytes().rev());
-    let mut out = Vec::with_capacity(left.len().max(right.len()) + 1);
-    let mut carry = 0;
-    loop {
-        let (x, y) = (a.next(), b.next());
-        if x.is_none() && y.is_none() && carry == 0 {
-            break;
-        }
-        let total = x.map_or(0, |d| d - b'0') + y.map_or(0, |d| d - b'0') + carry;
-        out.push(b'0' + total % 10);
-        carry = total / 10;
-    }
-    out.reverse();
-    String::from_utf8(out).unwrap_or_default()
-}
-
-/// A running exact sum: the digits and their scale.
-#[derive(Default)]
-pub struct DecimalSum {
-    digits: Option<String>,
-    scale: u32,
-}
-
-impl DecimalSum {
-    pub fn add(&mut self, raw: &str, decimals: u32) -> Option<()> {
-        if !is_digits(raw) {
-            return None;
-        }
-        let scale = self.scale.max(decimals);
-        let widen =
-            |digits: &str, from: u32| format!("{digits}{}", "0".repeat((scale - from) as usize));
-        let incoming = widen(raw, decimals);
-        let total = match &self.digits {
-            Some(current) => add_digits(&widen(current, self.scale), &incoming),
-            None => incoming,
-        };
-        self.digits = Some(total);
-        self.scale = scale;
-        Some(())
-    }
-
-    pub fn finish(&self) -> Option<String> {
-        format_decimal(self.digits.as_deref()?, self.scale)
-    }
-}
-
-#[cfg(test)]
-/// The exact sum of `(raw, decimals)` pairs; `None` for no parts or a part that is not digits.
-pub fn add_decimals<'a>(parts: impl Iterator<Item = (&'a str, u32)>) -> Option<String> {
-    let mut sum = DecimalSum::default();
-    for (raw, decimals) in parts {
-        sum.add(raw, decimals)?;
-    }
-    sum.finish()
-}
-
-/// Whole basis points as a percent: `-125` is `-1.25`.
-pub fn percent_of_basis_points(bp: i64) -> String {
-    let magnitude = format_decimal(&bp.unsigned_abs().to_string(), 2).unwrap_or_default();
-    if bp < 0 {
-        format!("-{magnitude}")
-    } else {
-        magnitude
-    }
-}
 
 fn bad_value() -> rusqlite::Error {
     rusqlite::Error::UserFunctionError("a stored amount is not digits".into())

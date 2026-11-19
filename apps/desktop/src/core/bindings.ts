@@ -67,7 +67,10 @@ export const commands = {
 	netStatus: (options?: InvokeOptions) => __TAURI_INVOKE<NetStatus_Serialize>("net_status", undefined, options),
 	/**  «Retry»: asks every source again; the answer comes as `NetStatusChanged`. */
 	checkSources: (options?: InvokeOptions) => __TAURI_INVOKE<void>("check_sources", undefined, options),
-	/**  Reads the balances of the EVM wallets (all of them without `walletIds`) at every source and stores them. */
+	/**
+	 *  Reads the balances of the EVM wallets (all of them without `walletIds`) at every source and stores them, then
+	 *  the USD prices; values the portfolio and writes its snapshot. A silent price source is named in `failed`.
+	 */
 	refreshEvmBalances: (walletIds: string[] | null, options?: InvokeOptions) => __TAURI_INVOKE<RefreshReport>("refresh_evm_balances", { walletIds }, options),
 	/**  Reads the history of the EVM wallets (all of them without `walletIds`) from every explorer and stores it. */
 	refreshEvmHistory: (walletIds: string[] | null, options?: InvokeOptions) => __TAURI_INVOKE<RefreshReport>("refresh_evm_history", { walletIds }, options),
