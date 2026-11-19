@@ -1,57 +1,70 @@
 import { useId } from "react";
+import type { BrandVariant } from "./BrandSymbol";
+import { type WordmarkWeight, wordmark } from "./wordmark-geometry";
 
-// The bold Metal wordmark: wide flat-ended letters O B S Y D, caps 40 high, stroke 7.2. The geometry is the
-// reference's own (prototype brand.js `wordmark("bold")`); the colours are the brand tokens. The thin wordmark
-// and the other lockups arrive with task C07.
-const LETTERS: [string, number][] = [
-  ["M20 3.6H62A16.4 16.4 0 0 1 62 36.4H20A16.4 16.4 0 0 1 20 3.6Z", 0],
-  ["M0 3.6H43.8A8.2 8.2 0 0 1 43.8 20H0M0 20H43.8A8.2 8.2 0 0 1 43.8 36.4H0", 86.5],
-  ["M56 3.6H8.2A8.2 8.2 0 0 0 8.2 20H47.8A8.2 8.2 0 0 1 47.8 36.4H0", 143],
-  ["M3.24 0L29 22M54.76 0L29 22M29 20V40", 200],
-  ["M0 3.6H51.6A16.4 16.4 0 0 1 51.6 36.4H0", 254],
-];
-const STROKE = 7.2;
+// The Metal wordmark (geometry in wordmark-geometry.ts): Thin from 150 px wide, Bold below that and never below
+// 80 px. The steel version strokes a gradient of the brand tokens with a light edge line on top; the mono version
+// strokes with the current colour (docs/BRAND.md).
 
-function Letters() {
-  return LETTERS.map(([d, x]) => <path key={x} d={d} transform={`translate(${x} 0)`} />);
+function Letters(props: { weight: WordmarkWeight }) {
+  return wordmark(props.weight).letters.map(({ d, x }) => (
+    <path key={x} d={d} transform={`translate(${x} 0)`} />
+  ));
 }
 
-/** The bold wordmark, decorative: the lockup around it carries the product name. */
-export function Wordmark(props: { className?: string | undefined }) {
+const LINE = { strokeLinecap: "butt", strokeLinejoin: "round", fill: "none" } as const;
+
+/**
+ * The wordmark, decorative unless it is given a `label`. `width` is the drawn width in px, for the brand specimens;
+ * elsewhere a class sizes it with a token.
+ */
+export function Wordmark(props: {
+  weight?: WordmarkWeight | undefined;
+  variant?: BrandVariant | undefined;
+  width?: number | undefined;
+  label?: string | undefined;
+  className?: string | undefined;
+}) {
   const gradient = `${useId()}g`;
+  const weight = props.weight ?? "bold";
+  const mono = props.variant === "mono";
+  const mark = wordmark(weight);
+  const named = props.label !== undefined;
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox="-4 -4 330 62"
-      aria-hidden="true"
+      viewBox={mark.viewBox}
+      width={props.width}
+      height={props.width === undefined ? undefined : mark.heightAt(props.width)}
+      role={named ? "img" : undefined}
+      aria-label={props.label}
+      aria-hidden={named ? undefined : true}
       fill="none"
       className={props.className}
     >
       <defs>
-        <linearGradient id={gradient} gradientUnits="userSpaceOnUse" x1={0} y1={0} x2={0} y2={40}>
-          <stop offset={0} style={{ stopColor: "var(--brand-steel-light)" }} />
-          <stop offset={1} style={{ stopColor: "var(--brand-steel-mid)" }} />
-        </linearGradient>
+        {mono ? null : (
+          <linearGradient id={gradient} gradientUnits="userSpaceOnUse" x1={0} y1={0} x2={0} y2={40}>
+            <stop offset={0} style={{ stopColor: "var(--brand-steel-light)" }} />
+            <stop offset={1} style={{ stopColor: "var(--brand-steel-mid)" }} />
+          </linearGradient>
+        )}
       </defs>
-      <g
-        stroke={`url(#${gradient})`}
-        strokeWidth={STROKE}
-        strokeLinecap="butt"
-        strokeLinejoin="round"
-      >
-        <Letters />
+      <g stroke={mono ? "currentColor" : `url(#${gradient})`} strokeWidth={mark.stroke} {...LINE}>
+        <Letters weight={weight} />
       </g>
       {/* The metallic edge: a thin light line over the top of each stroke (white in the reference, a token here). */}
-      <g
-        style={{ stroke: "var(--brand-ink-on-dark)" }}
-        strokeOpacity={0.35}
-        strokeWidth={1.3}
-        strokeLinecap="butt"
-        strokeLinejoin="round"
-        transform="translate(0 -2.16)"
-      >
-        <Letters />
-      </g>
+      {mono ? null : (
+        <g
+          style={{ stroke: "var(--brand-ink-on-dark)" }}
+          strokeOpacity={0.35}
+          strokeWidth={mark.edge.width}
+          {...LINE}
+          transform={`translate(0 ${mark.edge.shift})`}
+        >
+          <Letters weight={weight} />
+        </g>
+      )}
     </svg>
   );
 }

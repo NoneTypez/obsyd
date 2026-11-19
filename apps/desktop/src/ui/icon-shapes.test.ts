@@ -1,17 +1,11 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
 import { ICON_SHAPES } from "./icon-shapes";
-
-// The reference icon set is the prototype's own file (a byte copy of the design folder in the repository).
-const PROTOTYPE = join(import.meta.dirname, "..", "..", "..", "..", "prototype", "icons.js");
+import { runPrototype } from "./prototype.testing";
 
 type Icons = { names: string[]; render: (name: string) => string };
 
 function prototypeIcons(): Icons {
-  const window: { OBSYD?: { icons: Icons } } = {};
-  runInNewContext(readFileSync(PROTOTYPE, "utf8"), { window });
+  const { window } = runPrototype("icons.js", { window: {} as { OBSYD?: { icons: Icons } } });
   if (!window.OBSYD) throw new Error("prototype/icons.js did not register its icons");
   return window.OBSYD.icons;
 }
