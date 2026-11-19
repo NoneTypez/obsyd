@@ -57,7 +57,8 @@ describe("the export dialog by keyboard", () => {
     await done.getByText("obsyd-wallets-2026-11-13.csv").waitFor();
     await page.keyboard.press("Escape");
     await done.waitFor({ state: "detached" });
-    expect(await opener.evaluate((el) => el === document.activeElement)).toBe(true);
+    // Radix gives the focus back in a timeout after the dialog unmounts: wait for it, do not race it.
+    await expect.poll(() => opener.evaluate((el) => el === document.activeElement)).toBe(true);
     expect(await page.content()).not.toContain("fictional-pass-1234");
     await page.close();
   }, 60_000);
