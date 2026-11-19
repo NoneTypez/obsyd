@@ -73,10 +73,16 @@ impl NetMonitor {
             if up {
                 inner.last_ok.insert(key.clone(), now.to_owned());
             }
+            // ISO UTC times of one format compare as text.
+            let last_ok = inner
+                .last_ok
+                .get(&key)
+                .cloned()
+                .max(source.last_data.clone());
             networks.push(SourceStatus {
                 name: source.name.clone(),
                 up,
-                last_ok: inner.last_ok.get(&key).cloned(),
+                last_ok,
             });
         }
         let status = NetStatus {

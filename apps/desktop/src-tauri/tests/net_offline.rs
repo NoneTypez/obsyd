@@ -19,6 +19,9 @@ fn a_silent_network_turns_the_state_off_and_keeps_the_time_of_the_last_answer() 
         name: "Fictional Local".to_owned(),
         chain_id: CHAIN_ID,
         rpc_url: local.url.clone(),
+        symbol: "FICT".to_owned(),
+        history_url: None,
+        last_data: None,
     }];
     let monitor = NetMonitor::default();
 

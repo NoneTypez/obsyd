@@ -2,7 +2,7 @@
 //! balance of a wallet there. The node is reached through the sidecar; only public data crosses.
 
 mod flow;
-mod node;
+pub(crate) mod node;
 
 pub use flow::{add_chain_with, list_chains_with, native_balance_with};
 pub use node::{EvmNode, NODE_CALL_TIMEOUT, NodeError, SidecarNode};
