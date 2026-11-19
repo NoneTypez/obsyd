@@ -2,11 +2,13 @@ import { useT } from "../../core/i18n/I18nProvider";
 import { Button } from "../../ui/Button";
 import { Dialog, DialogClose } from "../../ui/Dialog";
 import { Drawer } from "../../ui/Drawer";
+import { ExportDialog } from "../../ui/export/ExportDialog";
 import { ToastProvider, useToasts } from "../../ui/Toasts";
 import { TypedConfirmDialog } from "../../ui/TypedConfirmDialog";
 import { KitCard, KitRow } from "./KitCard";
 
-// Dev-only card of task C03: every dialog, the drawer and a toast, opened by buttons with developer labels.
+// Dev-only card of tasks C03 and C08: every dialog, the drawer, a toast and the export dialog, opened by buttons
+// with developer labels.
 function Confirm(props: { danger: boolean; label: string }) {
   const { t } = useT();
   const key = props.danger ? "shell.dialog.danger" : "shell.dialog.confirm";
@@ -67,6 +69,7 @@ export function OverlaysPlayground() {
             <p>{t("dash.action.add")}</p>
           </Drawer>
           <ToastButton />
+          <ExportDialog trigger={<Button>Export CSV</Button>} start={{ sets: ["wallets"] }} />
         </KitRow>
       </KitCard>
     </ToastProvider>

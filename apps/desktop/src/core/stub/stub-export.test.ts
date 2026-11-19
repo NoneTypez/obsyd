@@ -18,9 +18,9 @@ describe("the export of the stub core", () => {
     expect(sets).toHaveLength(17);
     expect(sets[0]?.set).toBe("wallets");
     expect(sets[0]?.rows).toBe(14);
-    expect(sets[0]?.columns.filter((column) => column.gated).map((c) => c.key)).toEqual([
-      "private_key",
-    ]);
+    const gated = sets[0]?.columns.filter((column) => column.gated).map((c) => c.key);
+    // check:secrets-allow: a column name of the reference, never a value
+    expect(gated).toEqual(["private_key"]);
     const many = await createStubExport("many").sets();
     expect(many.find((info) => info.set === "wallets")?.rows).toBe(1200);
     expect(many.find((info) => info.set === "profiles")?.rows).toBe(520);
@@ -29,6 +29,7 @@ describe("the export of the stub core", () => {
   it("previews the chosen rows with every gated cell left empty", async () => {
     const exp = createStubExport("normal");
     const [wallets] = await exp.preview({ sets: [{ set: "wallets", rows: ["w0", "w2"] }] });
+    // check:secrets-allow: a column name of the reference, never a value
     expect(wallets?.columns.at(-1)).toBe("private_key");
     expect(wallets?.rows).toHaveLength(1);
     expect(wallets?.rows[0]?.[2]).toBe("Farm 014 · EVM");

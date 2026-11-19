@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import styles from "./Choice.module.css";
 import { cls } from "./cls";
 import { Icon } from "./Icon";
@@ -11,6 +11,8 @@ interface CheckboxBase {
   disabled?: boolean;
   /** Half-checked, for a "select all" while only some rows are selected; it is not a value, `checked` stays as it is. */
   indeterminate?: boolean;
+  /** Drawn after the text, for example the lock of a secret column (C08). */
+  extra?: ReactNode;
 }
 
 // With a text the label names the box; without one (a checkbox in a table header) the types demand an aria-label.
@@ -43,6 +45,7 @@ export function Checkbox(props: CheckboxProps) {
         <Icon name={indeterminate ? "minus" : "check"} size="sm" />
       </span>
       {label === undefined ? null : <span>{label}</span>}
+      {props.extra}
     </label>
   );
 }

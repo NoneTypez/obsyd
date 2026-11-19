@@ -137,3 +137,14 @@ describe("Drawer", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 });
+
+describe("Dialog sizes (kit .dialog--xl, .dialog--tall)", () => {
+  it("has a wide and tall size whose body scrolls and keeps the buttons in view", () => {
+    renderUi(
+      <Dialog defaultOpen size="xl" tall icon="download" title="Export" body="CSV" footer={null} />,
+    );
+    const dialog = screen.getByRole("dialog", { name: "Export" });
+    expect(dialog).toHaveAttribute("data-size", "xl");
+    expect(dialog).toHaveAttribute("data-tall", "");
+  });
+});

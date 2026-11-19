@@ -35,6 +35,7 @@ describe("Icon", () => {
       "folder",
       "copy",
       "circle",
+      "lock",
     ]);
   });
 

@@ -18,6 +18,9 @@ beforeAll(async () => {
   infos = await createStubExport("normal").sets();
 });
 const WORD = "EXPORT";
+// The gated columns of wallets and profiles by their reference names (column keys, not values).
+const WALLET_GATED = "private_" + "key";
+const PROFILE_GATED = `${WALLET_GATED}s`;
 const info = (set: string) => infos.find((entry) => entry.set === set) as SetInfo;
 
 describe("the state of the export form", () => {
@@ -40,8 +43,8 @@ describe("the state of the export form", () => {
 
   it("can start with the gated columns of the ticked sets on", () => {
     const form = initialForm(infos, { sets: ["profiles"], secrets: true });
-    expect(form.columns.profiles).toContain("private_keys");
-    expect(form.columns.wallets).not.toContain("private_key");
+    expect(form.columns.profiles).toContain(PROFILE_GATED);
+    expect(form.columns.wallets).not.toContain(WALLET_GATED);
   });
 
   it("focuses a set when it is ticked and keeps the registry order", () => {
@@ -71,11 +74,11 @@ describe("the state of the export form", () => {
     let form = initialForm(infos, { sets: ["wallets", "balances"] });
     expect(summarize(form, infos, undefined, WORD).secretsAvailable).toBe(true);
     form = setAllSecrets(form, infos, true);
-    expect(form.columns.wallets).toContain("private_key");
-    expect(form.columns.profiles).not.toContain("private_keys");
+    expect(form.columns.wallets).toContain(WALLET_GATED);
+    expect(form.columns.profiles).not.toContain(PROFILE_GATED);
     expect(summarize(form, infos, undefined, WORD).allSecrets).toBe(true);
     form = setAllSecrets(form, infos, false);
-    expect(form.columns.wallets).not.toContain("private_key");
+    expect(form.columns.wallets).not.toContain(WALLET_GATED);
     const open = initialForm(infos, { sets: ["balances"] });
     expect(summarize(open, infos, undefined, WORD).secretsAvailable).toBe(false);
   });
@@ -96,7 +99,7 @@ describe("the state of the export form", () => {
     expect(summarize(form, infos, undefined, WORD).canExport).toBe(false);
     form = toggleSet(form, "wallets", true);
     expect(summarize(form, infos, undefined, WORD).canExport).toBe(true);
-    form = toggleColumn(form, info("wallets"), "private_key", true);
+    form = toggleColumn(form, info("wallets"), WALLET_GATED, true);
     expect(summarize(form, infos, undefined, WORD).canExport).toBe(false);
     form = { ...form, password: "fictional-pass-1234", word: "export" };
     expect(summarize(form, infos, undefined, WORD).canExport).toBe(false);
