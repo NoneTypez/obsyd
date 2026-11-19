@@ -1,5 +1,6 @@
 // `prices.current` (D01, ADR 0039) on recorded DefiLlama answers served by a local server: the price comes back as
-// the exact text of the JSON number, the 24-hour change too, and nothing else is asked.
+// the exact text of the JSON number, the 24-hour change and the confidence too, the time of the price in whole
+// seconds (Q52, ADR 0040), and nothing else is asked.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { failureCode, serve } from "./evm-data.testing.ts";
@@ -36,9 +37,19 @@ describe("prices.current", () => {
     const reply = await ask({ apiUrl, coins: [ETH, USDC, LINK, AAVE] });
     expect(reply).toEqual({
       prices: {
-        [ETH]: { price: "1806.21098", change24h: "0.6566448210687557" },
-        [USDC]: { price: "0.9998889110000001", change24h: "-0.005" },
-        [LINK]: { price: "1.25e-7", change24h: null },
+        [ETH]: {
+          price: "1806.21098",
+          change24h: "0.6566448210687557",
+          confidence: "0.99",
+          timestamp: 1795093657,
+        },
+        [USDC]: {
+          price: "0.9998889110000001",
+          change24h: "-0.005",
+          confidence: "0.99",
+          timestamp: 1795093657,
+        },
+        [LINK]: { price: "1.25e-7", change24h: null, confidence: "0.99", timestamp: 1795093656 },
       },
     });
     const coins = [ETH, USDC, LINK, AAVE].join(",");
@@ -48,7 +59,18 @@ describe("prices.current", () => {
   it("keeps the prices when only the change does not answer", async () => {
     const { apiUrl } = await llama([500, "{}"]);
     const reply = (await ask({ apiUrl, coins: [ETH] })) as { prices: Record<string, unknown> };
-    expect(reply.prices[ETH]).toEqual({ price: "1806.21098", change24h: null });
+    expect(reply.prices[ETH]).toMatchObject({ price: "1806.21098", change24h: null });
+  });
+
+  it("gives no confidence and no time when the source leaves them out", async () => {
+    const apiUrl = await serve(() => [200, '{"coins":{"coingecko:ethereum":{"price":2000}}}']);
+    const reply = (await ask({ apiUrl, coins: [ETH] })) as { prices: Record<string, unknown> };
+    expect(reply.prices[ETH]).toEqual({
+      price: "2000",
+      change24h: null,
+      confidence: null,
+      timestamp: null,
+    });
   });
 
   it("fails as the network when the prices do not answer or are not the expected shape", async () => {
@@ -57,6 +79,10 @@ describe("prices.current", () => {
       [200, "not json"],
       [200, '{"coins":[]}'],
       [200, '{"coins":{"coingecko:ethereum":{"price":"1806"}}}'],
+      [200, '{"coins":{"coingecko:ethereum":{"price":1806,"confidence":"0.99"}}}'],
+      [200, '{"coins":{"coingecko:ethereum":{"price":1806,"timestamp":"1795093657"}}}'],
+      [200, '{"coins":{"coingecko:ethereum":{"price":1806,"timestamp":1795093657.5}}}'],
+      [200, '{"coins":{"coingecko:ethereum":{"price":1806,"timestamp":-1}}}'],
     ] as const) {
       const apiUrl = await serve(() => [answer[0], answer[1]]);
       expect(await failureCode(() => ask({ apiUrl, coins: [ETH] }))).toBe(

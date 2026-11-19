@@ -1,6 +1,6 @@
-//! For the N02 and D01 tests (ADR 0038, 0039): one local server that is the node, the explorer and the price source
-//! of Ethereum and answers only with the recorded files of `packages/sidecar/test/fixtures` (`evm-data`, `prices`).
-//! No public network.
+//! For the N02, D01 and N08 tests (ADR 0038–0040): a local server that is the node, the explorer and the price
+//! source of one network and answers only with the recorded files of `packages/sidecar/test/fixtures` (`evm-data`,
+//! `prices`). No public network.
 
 use std::fs;
 use std::io::{BufRead, BufReader, Read, Write};
@@ -10,8 +10,11 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread;
 
-use obsyd_core::commands::{VaultHandle, import_evm_lines_with};
+use obsyd_core::commands::{PRICE_API, SidecarNode, VaultHandle, import_evm_lines_with};
+use obsyd_core::sidecar::{Sidecar, SidecarError};
 use serde_json::{Value, json};
+
+use super::evm::node_of;
 
 pub const WALLET: &str = "0xCD2a3d9F938E13CD947Ec05AbC7FE734Df8DD826";
 const EMPTY_PAGE: &str = r#"{"items":[],"next_page_params":null}"#;
@@ -33,6 +36,13 @@ pub struct RecordedServer {
     prices_down: Arc<AtomicBool>,
 }
 
+/// What one server answers: the chain id it reports, its recorded Multicall3 call and the price file.
+struct Recorded {
+    chain_id: u64,
+    multicall: Value,
+    prices: &'static str,
+}
+
 /// The first two public key vectors of ethereum/tests imported as wallets (the wallets of the recorded answers).
 /// Returns their keys, to check that none leaves the core.
 pub fn import_vector_wallets(vault: &VaultHandle) -> Vec<String> {
@@ -50,6 +60,21 @@ pub fn import_vector_wallets(vault: &VaultHandle) -> Vec<String> {
         .expect("imports");
     assert_eq!(report.accepted.len(), 2);
     lines.iter().map(|line| line[2..].to_owned()).collect()
+}
+
+/// The real sidecar, with the price source moved from DefiLlama to the local server.
+pub fn redirected<'a>(
+    sidecar: &'a Sidecar,
+    url: &'a str,
+) -> SidecarNode<impl Fn(&str, Value) -> Result<Value, SidecarError> + 'a> {
+    let node = node_of(sidecar);
+    SidecarNode(move |method: &str, mut params: Value| {
+        if method == "prices.current" {
+            assert_eq!(params["apiUrl"], PRICE_API);
+            params["apiUrl"] = json!(url);
+        }
+        (node.0)(method, params)
+    })
 }
 
 /// The request line and the body.
@@ -76,10 +101,11 @@ fn read_request(stream: &TcpStream) -> Option<(String, String)> {
     Some((first, String::from_utf8(body).ok()?))
 }
 
-fn rpc(body: &str, multicall: &Value) -> String {
+fn rpc(body: &str, recorded: &Recorded) -> String {
     let request: Value = serde_json::from_str(body).unwrap_or(Value::Null);
+    let multicall = &recorded.multicall;
     let result = match request["method"].as_str() {
-        Some("eth_chainId") => json!("0x1"),
+        Some("eth_chainId") => json!(format!("{:#x}", recorded.chain_id)),
         Some("eth_call") if request["params"][0]["data"] == multicall["request"]["data"] => {
             multicall["result"].clone()
         }
@@ -102,9 +128,9 @@ fn explorer(path: &str) -> String {
 }
 
 /// The DefiLlama coins API: `/prices/current/<coins>` and `/percentage/<coins>?period=24h`.
-fn price_source(path: &str, down: bool) -> Option<(u16, String)> {
+fn price_source(path: &str, current: &str, down: bool) -> Option<(u16, String)> {
     let file = if path.starts_with("/prices/current/") {
-        "current.json"
+        current
     } else if path.starts_with("/percentage/") {
         "percentage.json"
     } else {
@@ -117,15 +143,14 @@ fn price_source(path: &str, down: bool) -> Option<(u16, String)> {
     })
 }
 
-fn serve(stream: &mut TcpStream, multicall: &Value, prices_down: bool) {
+fn serve(stream: &mut TcpStream, recorded: &Recorded, prices_down: bool) {
     let Some((first, body)) = read_request(stream) else {
         return;
     };
     let (status, reply) = match first.split_whitespace().nth(1) {
-        Some(path) if first.starts_with("GET") => {
-            price_source(path, prices_down).unwrap_or_else(|| (200, explorer(path)))
-        }
-        _ => (200, rpc(&body, multicall)),
+        Some(path) if first.starts_with("GET") => price_source(path, recorded.prices, prices_down)
+            .unwrap_or_else(|| (200, explorer(path))),
+        _ => (200, rpc(&body, recorded)),
     };
     let head = format!(
         "HTTP/1.1 {status} OK\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n",
@@ -136,17 +161,44 @@ fn serve(stream: &mut TcpStream, multicall: &Value, prices_down: bool) {
 }
 
 impl RecordedServer {
+    /// Ethereum with the recorded prices of D01.
     pub fn start() -> Self {
+        let multicall: Value = serde_json::from_str(&fixture("multicall.json")).expect("json");
+        Self::serving(Recorded {
+            chain_id: 1,
+            multicall,
+            prices: "current.json",
+        })
+    }
+
+    /// A default network of N08 (`evm:<chain id>`) that reports `reported` as its chain id, with the recorded
+    /// prices of every network.
+    pub fn network(chain_id: u64, reported: u64) -> Self {
+        let multicall: Value = if chain_id == 1 {
+            serde_json::from_str(&fixture("multicall.json")).expect("json")
+        } else {
+            let all: Value =
+                serde_json::from_str(&fixture("multicall-networks.json")).expect("json");
+            all[format!("evm:{chain_id}")].clone()
+        };
+        assert!(multicall["request"].is_object(), "recorded for {chain_id}");
+        Self::serving(Recorded {
+            chain_id: reported,
+            multicall,
+            prices: "current-networks.json",
+        })
+    }
+
+    fn serving(recorded: Recorded) -> Self {
         let listener = TcpListener::bind("127.0.0.1:0").expect("binds a free port");
         let url = format!("http://{}", listener.local_addr().expect("address"));
-        let multicall: Value = serde_json::from_str(&fixture("multicall.json")).expect("json");
         let silent = Arc::new(AtomicBool::new(false));
         let prices_down = Arc::new(AtomicBool::new(false));
         let (quiet, no_prices) = (Arc::clone(&silent), Arc::clone(&prices_down));
         thread::spawn(move || {
             for mut stream in listener.incoming().flatten() {
                 if !quiet.load(Ordering::SeqCst) {
-                    serve(&mut stream, &multicall, no_prices.load(Ordering::SeqCst));
+                    serve(&mut stream, &recorded, no_prices.load(Ordering::SeqCst));
                 }
             }
         });

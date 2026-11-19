@@ -87,25 +87,10 @@ fn time_is_written_in_iso_utc() {
 }
 
 #[test]
-fn without_settings_ethereum_is_read_from_its_public_rpc() {
-    assert_eq!(DEFAULT_SOURCES.len(), 1);
-    let ethereum = &DEFAULT_SOURCES[0];
-    assert_eq!(
-        (ethereum.name, ethereum.chain_key, ethereum.chain_id),
-        ("Ethereum", "evm", 1)
-    );
-    assert!(ethereum.rpc_url.starts_with("https://"));
-    let sources = resolve_sources(None);
-    assert_eq!(sources, vec![self::ethereum(ethereum.rpc_url)]);
-    assert_eq!(sources[0].network_key(), "evm:1");
-    assert_eq!(resolve_sources(Some(&memory_database())), sources);
-}
-
-#[test]
 fn an_own_rpc_replaces_the_public_one_and_own_networks_follow() {
     let database = memory_database();
     ChainSources::new(database.clone())
-        .insert("evm", "http://127.0.0.1:8545/own")
+        .insert("evm:1", "http://127.0.0.1:8545/own")
         .expect("adds");
     EvmChains::new(database.clone())
         .insert(NewEvmChain {
@@ -115,13 +100,13 @@ fn an_own_rpc_replaces_the_public_one_and_own_networks_follow() {
             symbol: "FICT".to_owned(),
         })
         .expect("adds");
+    let sources = resolve_sources(Some(&database));
+    assert_eq!(sources[0], ethereum("http://127.0.0.1:8545/own"));
     assert_eq!(
-        resolve_sources(Some(&database)),
-        vec![
-            ethereum("http://127.0.0.1:8545/own"),
-            source("Fictional Local", 31_337, "http://127.0.0.1:8546"),
-        ]
+        sources.last(),
+        Some(&source("Fictional Local", 31_337, "http://127.0.0.1:8546"))
     );
+    assert_eq!(sources.len(), DEFAULT_SOURCES.len() + 1);
 }
 
 #[test]
@@ -255,10 +240,12 @@ fn a_source_carries_the_time_of_its_last_stored_data() {
         .expect("adds");
     stored_balance(&database, "evm:1", T1);
     let sources = resolve_sources(Some(&database));
+    let own = sources.last().expect("the own network");
     assert_eq!(sources[0].last_data.as_deref(), Some(T1));
-    assert_eq!(sources[1].last_data, None);
-    assert_eq!(sources[1].history_url, None);
-    assert_eq!(sources[1].network_key(), "evm:31337");
+    assert_eq!(sources[1].last_data, None, "BSC has no stored data");
+    assert_eq!(own.last_data, None);
+    assert_eq!(own.history_url, None);
+    assert_eq!(own.network_key(), "evm:31337");
 }
 
 #[test]

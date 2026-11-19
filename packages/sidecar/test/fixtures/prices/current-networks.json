@@ -1,0 +1,58 @@
+{
+  "coins": {
+    "coingecko:ethereum": {
+      "price": 1806.21098,
+      "symbol": "ETH",
+      "timestamp": 1795093657,
+      "confidence": 0.99
+    },
+    "ethereum:0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48": {
+      "decimals": 6,
+      "symbol": "USDC",
+      "price": 0.9998889110000001,
+      "timestamp": 1795093657,
+      "confidence": 0.99
+    },
+    "ethereum:0x514910771AF9Ca656af840dff83E8264EcF986CA": {
+      "decimals": 18,
+      "symbol": "LINK",
+      "price": 1.25e-7,
+      "timestamp": 1795093656,
+      "confidence": 0.99
+    },
+    "ethereum:0x6B175474E89094C44Da98b954EedeAC495271d0F": {
+      "decimals": 18,
+      "symbol": "DAI",
+      "price": 1,
+      "timestamp": 1795093656,
+      "confidence": 0.99
+    },
+    "coingecko:binancecoin": {
+      "price": 590.5,
+      "symbol": "BNB",
+      "timestamp": 1795093657,
+      "confidence": 0.99
+    },
+    "ethereum:0xdAC17F958D2ee523a2206206994597C13D831ec7": {
+      "decimals": 6,
+      "symbol": "USDT",
+      "price": 1,
+      "timestamp": 1795093657,
+      "confidence": 0.99
+    },
+    "arbitrum:0x912CE59144191C1204E64559FE8253a0e49E6548": {
+      "decimals": 18,
+      "symbol": "ARB",
+      "price": 0.125,
+      "timestamp": 1795093656,
+      "confidence": 0.99
+    },
+    "optimism:0x4200000000000000000000000000000000000042": {
+      "decimals": 18,
+      "symbol": "OP",
+      "price": 0.075,
+      "timestamp": 1795093656,
+      "confidence": 0.4
+    }
+  }
+}
