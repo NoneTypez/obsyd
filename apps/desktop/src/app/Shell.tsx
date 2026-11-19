@@ -8,6 +8,7 @@ import { PageTitle } from "../ui/PageTitle";
 import { ReadySignal, useReadyHold } from "../ui/ReadySignal";
 import { Rail } from "./Rail";
 import styles from "./Shell.module.css";
+import { StaleBanner } from "./StaleBanner";
 import { StatusBar } from "./StatusBar";
 
 // The dev overlays exist only in `pnpm dev` and in the stub build mode; a production build drops them.
@@ -60,6 +61,7 @@ export function Shell() {
               className={cls(styles.body, styles.entering)}
               data-entering=""
             >
+              <StaleBanner />
               <Outlet />
             </main>
             <StatusBar />

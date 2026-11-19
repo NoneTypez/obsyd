@@ -15,7 +15,7 @@ import { LockLayout } from "./LockWatcher";
 import { accessRoute } from "./routes";
 import { ShellStandIn } from "./testing";
 
-const IDLE: ShellStatus = { runsActive: 0, logErrors: 0, connection: "ok" };
+const IDLE: ShellStatus = { runsActive: 0, logErrors: 0 };
 const BUSY: ShellStatus = { ...IDLE, runsActive: 2 };
 
 function open(path: string, vault: VaultService, shell: ShellStatus = IDLE, access?: AccessPreset) {

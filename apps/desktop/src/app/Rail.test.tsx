@@ -37,7 +37,7 @@ const PATHS = [
   "settings",
 ];
 const status = (runsActive: number, logErrors: number) => ({
-  shell: { runsActive, logErrors, connection: "ok" as const },
+  shell: { runsActive, logErrors },
 });
 
 beforeEach(() => {

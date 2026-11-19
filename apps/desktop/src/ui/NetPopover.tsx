@@ -2,7 +2,7 @@ import * as Radix from "@radix-ui/react-popover";
 import { useState } from "react";
 import { formatTime } from "../core/format";
 import { useT } from "../core/i18n/I18nProvider";
-import type { Connection, NetSources } from "../core/services";
+import type { Connection, NetStatus, SourceStatus } from "../core/net-service";
 import { cls } from "./cls";
 import floating from "./Floating.module.css";
 import { NetIndicator } from "./NetIndicator";
@@ -10,49 +10,61 @@ import styles from "./NetPopover.module.css";
 import { useFloatingGaps } from "./placement";
 import { readTokenPx } from "./tokens";
 
-function Group(props: { label: string; names: string[]; state: Connection; sources: NetSources }) {
+/** «Not responding», and when the source last answered if it did. */
+function DownRow(props: { source: SourceStatus }) {
   const { t, lang } = useT();
-  const down =
-    props.state === "partial" ? props.names.filter((n) => props.sources.down.includes(n)) : [];
-  const up = props.state === "off" ? 0 : props.names.length - down.length;
-  const lastOk = t("shell.net.popover.lastOk", {
-    time: formatTime(lang, props.sources.lastOk, { timeZone: "UTC" }),
+  const { lastOk } = props.source;
+  const words = [t("shell.net.popover.down")];
+  if (lastOk) words.push(t("shell.net.popover.lastOk", { time: formatTime(lang, lastOk) }));
+  return (
+    <div className={cls(styles.source)}>
+      <span className={cls(styles.name)}>{props.source.name}</span>
+      <span className={cls(styles.state)}>
+        <span className={cls(styles.dot)} aria-hidden="true" />
+        {words.join(" · ")}
+      </span>
+    </div>
+  );
+}
+
+/** Stable keys for names that may repeat (two own networks can share a label): the name and its repeat. */
+function keyed(sources: SourceStatus[]): { key: string; source: SourceStatus }[] {
+  const seen = new Map<string, number>();
+  return sources.map((source) => {
+    const repeat = seen.get(source.name) ?? 0;
+    seen.set(source.name, repeat + 1);
+    return { key: `${source.name}#${repeat}`, source };
   });
+}
+
+/** A group of sources: how many answer and, when only part does, each one that does not. */
+function Group(props: { label: string; sources: SourceStatus[]; state: Connection }) {
+  const { t } = useT();
+  if (props.sources.length === 0) return null;
+  const up = props.sources.filter((source) => source.up).length;
+  const down = props.state === "partial" ? props.sources.filter((source) => !source.up) : [];
   return (
     <>
       <div className={cls(styles.source)}>
         <span className={cls(styles.name)}>{props.label}</span>
         <span className={cls(styles.state)}>
-          {t("shell.net.popover.count", { up, total: props.names.length })}
+          {t("shell.net.popover.count", { up, total: props.sources.length })}
         </span>
       </div>
-      {down.map((name) => (
-        <div key={name} className={cls(styles.source)}>
-          <span className={cls(styles.name)}>{name}</span>
-          <span className={cls(styles.state)}>
-            <span className={cls(styles.dot)} aria-hidden="true" />
-            {`${t("shell.net.popover.down")} · ${lastOk}`}
-          </span>
-        </div>
+      {keyed(down).map(({ key, source }) => (
+        <DownRow key={key} source={source} />
       ))}
     </>
   );
 }
-
-const NO_SOURCES: NetSources = {
-  networks: [],
-  exchanges: [],
-  down: [],
-  lastOk: "1970-01-01T00:00:00Z",
-};
 
 /**
  * The connection indicator of the status bar and its popover (SH-04): the sources that answer, those that do
  * not and when they last did. It opens above the status bar at the page gutter, inside the window.
  */
 export function NetPopover(props: {
-  state: Connection;
-  sources?: NetSources | undefined;
+  /** Not connected until the core answers. */
+  status?: NetStatus | undefined;
   defaultOpen?: boolean;
 }) {
   const { t } = useT();
@@ -66,12 +78,12 @@ export function NetPopover(props: {
         readTokenPx("--target-min")) /
         2,
   );
-  const sources = props.sources ?? NO_SOURCES;
+  const state = props.status?.connection ?? "off";
   const title = t("shell.net.popover.title");
   return (
     <Radix.Root {...(props.defaultOpen ? { defaultOpen: true } : {})}>
       <Radix.Trigger asChild>
-        <NetIndicator button state={props.state} aria-haspopup="dialog" />
+        <NetIndicator button state={state} aria-haspopup="dialog" />
       </Radix.Trigger>
       <Radix.Portal>
         <Radix.Content
@@ -85,17 +97,15 @@ export function NetPopover(props: {
           <p className={cls(styles.title)}>{title}</p>
           <Group
             label={t("shell.net.popover.networks")}
-            names={sources.networks}
-            state={props.state}
-            sources={sources}
+            sources={props.status?.networks ?? []}
+            state={state}
           />
           <Group
             label={t("shell.net.popover.exchanges")}
-            names={sources.exchanges}
-            state={props.state}
-            sources={sources}
+            sources={props.status?.exchanges ?? []}
+            state={state}
           />
-          {props.state === "off" ? (
+          {state === "off" ? (
             <p className={cls(styles.note)}>{t("shell.net.popover.offline")}</p>
           ) : null}
         </Radix.Content>

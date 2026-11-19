@@ -52,7 +52,7 @@ describe("ServiceGate: data only through useService", () => {
       <ServiceGate service="shell" empty={{ title: "No core" }}>
         {(shell) => <p>runs {shell.runsActive}</p>}
       </ServiceGate>,
-      { services: { shell: { runsActive: 2, logErrors: 0, connection: "ok" } } },
+      { services: { shell: { runsActive: 2, logErrors: 0 } } },
     );
     expect(screen.getByText("runs 2")).toBeInTheDocument();
   });

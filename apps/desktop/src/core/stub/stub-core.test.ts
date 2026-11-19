@@ -13,34 +13,48 @@ describe("createStubCore", () => {
   });
 
   describe("shell status", () => {
-    it("shows two active runs, three log errors and a working connection by default", () => {
+    it("shows two active runs and three log errors", () => {
       expect(createStubCore("?screen=kit&state=normal").shell).toMatchObject({
         runsActive: 2,
         logErrors: 3,
-        connection: "ok",
       });
     });
+  });
 
-    it("offers the demo data sources of the reference for the connection popover (C04)", () => {
-      const sources = createStubCore("?screen=kit&state=normal").shell.sources;
-      expect(sources?.networks).toHaveLength(6);
-      expect(sources?.exchanges).toHaveLength(6);
-      expect(sources?.down).toEqual(["Sui", "OKX"]);
+  describe("data sources (X02)", () => {
+    const status = (search: string) => createStubCore(search).net.status();
+
+    it("answers with every demo source of the reference by default", async () => {
+      const net = await status("?screen=kit&state=normal");
+      expect(net.connection).toBe("ok");
+      expect(net.networks).toHaveLength(6);
+      expect(net.exchanges).toHaveLength(6);
+      expect([...net.networks, ...net.exchanges].every((source) => source.up)).toBe(true);
     });
 
-    it("takes the connection from the net parameter", () => {
-      expect(createStubCore("?screen=kit&state=normal&net=partial").shell.connection).toBe(
-        "partial",
-      );
-      expect(createStubCore("?screen=kit&state=normal&net=off").shell.connection).toBe("off");
+    it("leaves Sui and OKX silent since 21:31 in the partial state", async () => {
+      const net = await status("?screen=kit&state=normal&net=partial");
+      expect(net.connection).toBe("partial");
+      const down = [...net.networks, ...net.exchanges].filter((source) => !source.up);
+      expect(down.map((source) => [source.name, source.lastOk])).toEqual([
+        ["Sui", "2026-11-13T21:31:00"],
+        ["OKX", "2026-11-13T21:31:00"],
+      ]);
     });
 
-    it("is not connected in the offline state", () => {
-      expect(createStubCore("?screen=kit&state=offline").shell.connection).toBe("off");
+    it("has nothing answering since 20:58 when offline", async () => {
+      for (const search of ["?screen=kit&state=offline", "?screen=kit&state=normal&net=off"]) {
+        const net = await status(search);
+        expect(net.connection).toBe("off");
+        expect(net.lastOk).toBe("2026-11-13T20:58:00");
+        expect(net.networks.some((source) => source.up)).toBe(false);
+      }
     });
 
-    it("ignores an unknown net value", () => {
-      expect(createStubCore("?screen=kit&state=normal&net=weird").shell.connection).toBe("ok");
+    it("ignores an unknown net value, and a check changes nothing", async () => {
+      const core = createStubCore("?screen=kit&state=normal&net=weird");
+      expect((await core.net.status()).connection).toBe("ok");
+      expect(await core.net.check()).toBeNull();
     });
   });
 });

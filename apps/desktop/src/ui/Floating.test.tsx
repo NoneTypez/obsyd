@@ -1,5 +1,6 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import type { Connection, NetStatus } from "../core/net-service";
 import { Button } from "./Button";
 import { NetPopover } from "./NetPopover";
 import { SelectMenu } from "./SelectMenu";
@@ -45,27 +46,43 @@ describe("Tooltip", () => {
 });
 
 describe("NetPopover (SH-04)", () => {
-  const sources = {
-    networks: ["Ethereum", "Sui"],
-    exchanges: ["Binance", "OKX"],
-    down: ["Sui", "OKX"],
-    lastOk: "2026-11-13T21:31:00Z",
-  };
+  // Times without a zone are local: the popover shows the time of the system zone.
+  const status = (connection: Connection, exchanges = true): NetStatus => ({
+    connection,
+    networks: [
+      { name: "Ethereum", up: connection !== "off", lastOk: "2026-11-13T21:42:00" },
+      { name: "Sui", up: false, lastOk: "2026-11-13T21:31:00" },
+      { name: "Fictional Local", up: false, lastOk: null },
+    ],
+    exchanges: exchanges ? [{ name: "Binance", up: true, lastOk: "2026-11-13T21:42:00" }] : [],
+    lastOk: "2026-11-13T21:42:00",
+  });
 
-  it("counts the sources and lists the ones that do not answer", async () => {
-    renderUi(<NetPopover state="partial" sources={sources} defaultOpen />);
+  it("counts the sources and lists each one that does not answer with its own last reply", async () => {
+    renderUi(<NetPopover status={status("partial")} defaultOpen />);
     const popover = await screen.findByRole("dialog", { name: "Data sources" });
     expect(popover).toHaveTextContent("Networks");
-    expect(popover).toHaveTextContent("1 of 2 responding");
-    expect(popover).toHaveTextContent("Sui");
-    expect(popover).toHaveTextContent("Not responding · Last reply at 21:31");
+    expect(popover).toHaveTextContent("1 of 3 responding");
+    expect(popover).toHaveTextContent("Exchanges");
+    expect(popover).toHaveTextContent("1 of 1 responding");
+    expect(popover).toHaveTextContent("SuiNot responding · Last reply at 21:31");
+    expect(popover).toHaveTextContent("Fictional LocalNot responding");
+    expect(popover).not.toHaveTextContent("Fictional LocalNot responding ·");
+    expect(popover).not.toHaveTextContent("Ethereum");
   });
 
   it("says that nothing answers when offline", async () => {
-    renderUi(<NetPopover state="off" sources={sources} defaultOpen />);
+    renderUi(<NetPopover status={status("off")} defaultOpen />);
     const popover = await screen.findByRole("dialog");
-    expect(popover).toHaveTextContent("0 of 2 responding");
+    expect(popover).toHaveTextContent("0 of 3 responding");
     expect(popover).toHaveTextContent("No network. OBSYD shows the last saved data.");
     expect(popover).not.toHaveTextContent("Sui");
+  });
+
+  it("leaves out a group without sources (no exchange before E01)", async () => {
+    renderUi(<NetPopover status={status("partial", false)} defaultOpen />);
+    const popover = await screen.findByRole("dialog");
+    expect(popover).toHaveTextContent("Networks");
+    expect(popover).not.toHaveTextContent("Exchanges");
   });
 });
