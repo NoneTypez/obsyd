@@ -43,6 +43,27 @@ describe("the real core in the window", () => {
     expect(seen).toEqual([off]);
   });
 
+  it("reads the wallet list and refreshes every EVM balance through their commands (W01)", async () => {
+    const row = {
+      id: "w1",
+      chain: "evm",
+      address: "0xCD2a3d9F938E13CD947Ec05AbC7FE734Df8DD826",
+      label: "",
+      profile: null,
+      usd: { raw: "246912", decimals: 2 },
+      updatedAt: "2026-11-19T11:00:00Z",
+    };
+    const report = { written: 3, failed: ["BSC"] };
+    const calls = recordCalls((command) => (command === "list_wallets" ? [row] : report));
+    const wallets = createTauriCore().wallets;
+    expect(await wallets.list()).toEqual([row]);
+    expect(await wallets.refresh()).toEqual(report);
+    expect(calls).toEqual([
+      { command: "list_wallets", args: {} },
+      { command: "refresh_evm_balances", args: { walletIds: null } },
+    ]);
+  });
+
   it("maps the vault contract onto the generated commands", async () => {
     const calls = recordCalls((command) =>
       command === "create_vault"

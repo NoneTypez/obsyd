@@ -1,6 +1,7 @@
 import type { Lang } from "../i18n/lang";
 import type { AccessPreset } from "./access-presets";
 import states from "./states.json";
+import type { WalletsPreset } from "./stub-wallets";
 
 /** What the stub core is told through the URL: which reference screen and state to show. */
 export interface ScreenSelection {
@@ -12,6 +13,8 @@ export interface ScreenSelection {
   extra: Record<string, string>;
   /** How the access screens are filled for the reference state (A01); set by the stub core. */
   access?: AccessPreset | undefined;
+  /** How the wallets screen opens in the reference state (W01); set by the stub core. */
+  wallets?: WalletsPreset | undefined;
 }
 
 const KNOWN = new Set(["screen", "state", "overlay", "lang"]);

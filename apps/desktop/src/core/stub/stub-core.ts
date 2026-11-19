@@ -4,11 +4,16 @@ import { parseDevParams } from "./dev-params";
 import { createStubExport } from "./stub-export";
 import { createStubNet } from "./stub-net";
 import { createStubVault } from "./stub-vault";
+import { createStubWallets, walletsPreset } from "./stub-wallets";
 
 /** The stand-in for the Rust core in the browser (`pnpm dev` and the `stub` build mode). */
 export function createStubCore(search: string): CoreServices {
   const selection = parseDevParams(search);
-  const dev = { ...selection, access: accessPreset(selection.screen, selection.state) };
+  const dev = {
+    ...selection,
+    access: accessPreset(selection.screen, selection.state),
+    wallets: walletsPreset(selection),
+  };
   return {
     dev,
     export: createStubExport(selection.state),
@@ -19,6 +24,7 @@ export function createStubCore(search: string): CoreServices {
       runs: DEMO_RUNS,
     },
     vault: createStubVault(...stubVaultStart(selection.screen, selection.state)),
+    wallets: createStubWallets(selection),
   };
 }
 
