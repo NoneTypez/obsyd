@@ -142,7 +142,11 @@ fn a_fetch_stores_each_price_exactly_with_its_change_in_basis_points() {
     let asked = node.asked.borrow();
     assert_eq!(asked.len(), 1, "one question for every coin");
     assert_eq!(asked[0].0, PRICE_API);
-    assert_eq!(asked[0].1.len(), 19, "each coin once, whatever networks hold it");
+    assert_eq!(
+        asked[0].1.len(),
+        19,
+        "each coin once, whatever networks hold it"
+    );
 }
 
 #[test]

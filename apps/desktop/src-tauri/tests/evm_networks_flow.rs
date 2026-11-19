@@ -30,7 +30,11 @@ fn servers(lying: Option<u64>) -> Vec<RecordedServer> {
     DEFAULT_SOURCES
         .iter()
         .map(|d| {
-            let reported = if lying == Some(d.chain_id) { 1 } else { d.chain_id };
+            let reported = if lying == Some(d.chain_id) {
+                1
+            } else {
+                d.chain_id
+            };
             RecordedServer::network(d.chain_id, reported)
         })
         .collect()

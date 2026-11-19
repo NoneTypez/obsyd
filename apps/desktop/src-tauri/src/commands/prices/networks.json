@@ -3,7 +3,12 @@
   "networks": [
     { "network": "evm:1", "chain": "ethereum", "symbol": "ETH", "native": "coingecko:ethereum" },
     { "network": "evm:56", "chain": "bsc", "symbol": "BNB", "native": "coingecko:binancecoin" },
-    { "network": "evm:42161", "chain": "arbitrum", "symbol": "ETH", "native": "coingecko:ethereum" },
+    {
+      "network": "evm:42161",
+      "chain": "arbitrum",
+      "symbol": "ETH",
+      "native": "coingecko:ethereum"
+    },
     { "network": "evm:10", "chain": "optimism", "symbol": "ETH", "native": "coingecko:ethereum" },
     { "network": "evm:8453", "chain": "base", "symbol": "ETH", "native": "coingecko:ethereum" }
   ]

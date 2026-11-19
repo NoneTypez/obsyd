@@ -28,10 +28,22 @@ fn coin_of(network_key: &str, asset: &str) -> &'static str {
 #[test]
 fn every_default_network_reads_a_short_list_of_large_tokens() {
     let lists = [
-        ("evm:56", vec!["USDT", "USDC", "WBNB", "ETH", "BTCB", "Cake", "DAI"]),
-        ("evm:42161", vec!["USDC", "USDT", "WETH", "WBTC", "DAI", "ARB", "LINK"]),
-        ("evm:10", vec!["USDC", "USDT", "WETH", "WBTC", "DAI", "OP", "LINK"]),
-        ("evm:8453", vec!["USDC", "USDT", "WETH", "cbBTC", "DAI", "AERO"]),
+        (
+            "evm:56",
+            vec!["USDT", "USDC", "WBNB", "ETH", "BTCB", "Cake", "DAI"],
+        ),
+        (
+            "evm:42161",
+            vec!["USDC", "USDT", "WETH", "WBTC", "DAI", "ARB", "LINK"],
+        ),
+        (
+            "evm:10",
+            vec!["USDC", "USDT", "WETH", "WBTC", "DAI", "OP", "LINK"],
+        ),
+        (
+            "evm:8453",
+            vec!["USDC", "USDT", "WETH", "cbBTC", "DAI", "AERO"],
+        ),
     ];
     for (network, expected) in lists {
         assert_eq!(symbols(network), expected, "{network}");
@@ -41,7 +53,10 @@ fn every_default_network_reads_a_short_list_of_large_tokens() {
         let tokens = tokens_of(&key);
         let unique: HashSet<&str> = tokens.iter().map(|t| t.symbol.as_str()).collect();
         assert_eq!(unique.len(), tokens.len(), "one row per asset on {key}");
-        assert!(!unique.contains(source.symbol), "the native coin is no token");
+        assert!(
+            !unique.contains(source.symbol),
+            "the native coin is no token"
+        );
         for token in tokens {
             let parsed = EvmAddress::parse(&token.address).expect("an address");
             assert_eq!(parsed.to_string(), token.address, "EIP-55 on {key}");
@@ -70,7 +85,11 @@ fn an_asset_held_on_several_networks_has_the_price_of_its_first_listing() {
     for network in ["evm:56", "evm:42161", "evm:10", "evm:8453"] {
         assert_eq!(coin_of(network, "USDC"), USDC_ETHEREUM, "{network}");
     }
-    assert_eq!(coin_of("evm:56", "ETH"), ETH, "Binance-Peg ETH is priced as ETH");
+    assert_eq!(
+        coin_of("evm:56", "ETH"),
+        ETH,
+        "Binance-Peg ETH is priced as ETH"
+    );
     assert_eq!(
         coin_of("evm:42161", "ARB"),
         "arbitrum:0x912CE59144191C1204E64559FE8253a0e49E6548"
@@ -81,8 +100,15 @@ fn an_asset_held_on_several_networks_has_the_price_of_its_first_listing() {
     );
     let assets = priced_assets();
     for asset in assets {
-        let first = assets.iter().find(|a| a.asset == asset.asset).expect("itself");
-        assert_eq!(asset.coin, first.coin, "{} on {}", asset.asset, asset.chain_key);
+        let first = assets
+            .iter()
+            .find(|a| a.asset == asset.asset)
+            .expect("itself");
+        assert_eq!(
+            asset.coin, first.coin,
+            "{} on {}",
+            asset.asset, asset.chain_key
+        );
     }
     let coins: HashSet<&str> = assets.iter().map(|a| a.coin.as_str()).collect();
     let names: HashSet<&str> = assets.iter().map(|a| a.asset.as_str()).collect();

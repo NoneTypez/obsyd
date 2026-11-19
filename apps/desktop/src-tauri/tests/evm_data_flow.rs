@@ -203,7 +203,12 @@ fn the_public_node_and_explorer_answer_in_the_recorded_format() {
     let node = node_of(&sidecar);
     let contract = "0xcA11bde05977b3631167028862bE2a173976CA11".to_owned();
     for source in DEFAULT_SOURCES {
-        assert_eq!(node.chain_id(source.rpc_url), Ok(source.chain_id), "{}", source.name);
+        assert_eq!(
+            node.chain_id(source.rpc_url),
+            Ok(source.chain_id),
+            "{}",
+            source.name
+        );
         let tokens = tokens_of(&format!("evm:{}", source.chain_id));
         let addresses: Vec<String> = tokens.iter().map(|t| t.address.clone()).collect();
         let reply = node
@@ -211,7 +216,11 @@ fn the_public_node_and_explorer_answer_in_the_recorded_format() {
             .unwrap_or_else(|_| panic!("the node of {} answers", source.name));
         assert!(reply.native[0].is_some(), "{}", source.name);
         assert_eq!(reply.tokens[0].len(), tokens.len());
-        assert!(reply.tokens[0].iter().all(Option::is_some), "{}", source.name);
+        assert!(
+            reply.tokens[0].iter().all(Option::is_some),
+            "{}",
+            source.name
+        );
         let Some(api) = source.history_url else {
             continue;
         };

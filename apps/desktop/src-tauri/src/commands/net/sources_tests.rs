@@ -77,7 +77,10 @@ fn an_own_rpc_is_kept_under_the_network_key_and_replaces_only_its_network() {
     own.insert("evm", "http://127.0.0.1:8545/old-key")
         .expect("adds");
     let sources = resolve_sources(Some(&database));
-    assert_eq!(rpc_of(&sources, "Arbitrum"), "http://127.0.0.1:8545/arbitrum");
+    assert_eq!(
+        rpc_of(&sources, "Arbitrum"),
+        "http://127.0.0.1:8545/arbitrum"
+    );
     for name in ["Ethereum", "BSC", "Optimism", "Base"] {
         assert_eq!(rpc_of(&sources, name), public_rpc(name));
     }
@@ -91,7 +94,11 @@ fn an_own_network_with_a_default_chain_id_lends_its_rpc_and_adds_no_second_sourc
     assert_eq!(sources.len(), DEFAULT_SOURCES.len());
     let arbitrum = &sources[2];
     assert_eq!(
-        (arbitrum.name.as_str(), arbitrum.chain_id, arbitrum.rpc_url.as_str()),
+        (
+            arbitrum.name.as_str(),
+            arbitrum.chain_id,
+            arbitrum.rpc_url.as_str()
+        ),
         ("Arbitrum", 42_161, "http://127.0.0.1:8547")
     );
 }
@@ -105,5 +112,8 @@ fn the_own_rpc_of_a_network_wins_over_an_own_network_with_its_chain_id() {
         .expect("adds");
     let sources = resolve_sources(Some(&database));
     assert_eq!(sources.len(), DEFAULT_SOURCES.len());
-    assert_eq!(rpc_of(&sources, "Arbitrum"), "http://127.0.0.1:8545/arbitrum");
+    assert_eq!(
+        rpc_of(&sources, "Arbitrum"),
+        "http://127.0.0.1:8545/arbitrum"
+    );
 }

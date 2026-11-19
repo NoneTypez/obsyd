@@ -60,5 +60,8 @@ fn a_quote_without_confidence_or_time_has_none() {
         "coingecko:ethereum": { "price": "1", "change24h": null, "confidence": null, "timestamp": null }
     }});
     let quotes = prices_reply(&reply, &coins()).expect("reads");
-    assert_eq!((quotes[0].1.confidence.clone(), quotes[0].1.timestamp), (None, None));
+    assert_eq!(
+        (quotes[0].1.confidence.clone(), quotes[0].1.timestamp),
+        (None, None)
+    );
 }

@@ -162,7 +162,7 @@ fn the_public_price_source_answers_every_priced_asset() {
     use obsyd_core::commands::{PriceNode, priced_assets};
     use obsyd_core::db::decimal::parse_decimal_text;
     let (sidecar, _) = tapped_sidecar();
-    let node = common::evm::node_of(&sidecar);
+    let node = node_of(&sidecar);
     let mut coins: Vec<String> = priced_assets().iter().map(|a| a.coin.clone()).collect();
     coins.sort();
     coins.dedup();
