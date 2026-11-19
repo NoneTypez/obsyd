@@ -1,6 +1,7 @@
 //! The encrypted SQLCipher database and its migrations (K02). SQL and `rusqlite` live here and nowhere else.
 
 mod backup_file;
+mod balances;
 mod chain_sources;
 mod connection;
 mod error;
@@ -15,8 +16,10 @@ mod profiles;
 mod settings;
 mod snapshot;
 mod store;
+mod transactions;
 mod wallets;
 
+pub use balances::{Balance, BalanceUpdate, Balances};
 pub use chain_sources::ChainSources;
 pub use error::{DbError, Violation};
 pub use evm_chains::{EvmChain, EvmChains, NewEvmChain};
@@ -35,8 +38,11 @@ pub use migrate::{
 pub use profiles::{NewProfile, Profile, Profiles};
 pub use settings::{ActivityEntry, ActivityLog, Settings};
 pub use store::{Paths, SqliteStore};
+pub use transactions::{NewTransaction, Transaction, Transactions, TxDirection, TxStatus};
 pub use wallets::{NewWallet, Wallet, WalletOrigin, Wallets};
 
+#[cfg(test)]
+mod balances_tests;
 #[cfg(test)]
 mod chain_sources_tests;
 #[cfg(test)]
@@ -47,6 +53,8 @@ mod repo_tests;
 mod schema_rules_tests;
 #[cfg(test)]
 mod schema_tests;
+#[cfg(test)]
+mod transactions_tests;
 #[cfg(test)]
 pub(crate) use export::fixture as export_fixture;
 #[cfg(test)]
