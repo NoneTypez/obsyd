@@ -13,8 +13,9 @@ import sui from "./logos/networks-sui.svg";
 import ton from "./logos/networks-ton.svg";
 import usdc from "./logos/tokens-usdc.svg";
 
-// Logos of networks, exchanges and tokens (ADR 0018, Дизайн/Логотипы.md in the vault): the reference files of
-// @web3icons/core, unchanged, drawn as pictures, so their brand colours and inner ids stay inside each file.
+// Logos of networks, exchanges and tokens (ADR 0018 and the logo note of the design folder in the vault): the
+// reference files of @web3icons/core (MIT, logos/LICENSE), unchanged, drawn as pictures, so their brand colours
+// and inner ids stay inside each file.
 // MEXC, BingX and HTX have no cleared mark yet (Q04): a monogram tile of the same size stands in.
 
 const FILES = {

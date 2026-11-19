@@ -29,9 +29,9 @@ Wide letters with flat terminals and soft rounded corners: a stadium O, a B of t
 - **Never:** recolour outside the tokens, stretch or rotate, add a frame, a container, a glow or a shadow, put the symbol on a busy background, or set the wordmark in a font.
 - **Lockup:** the symbol on the left, the wordmark on its right, vertically centred; a vertical lockup puts the symbol over the wordmark with a gap of half the symbol height.
 
-## React components (stage P3b)
-The repository has no application code yet, so the components are specified here and written when the app has a `src/`:
-- `ObsydLogo`: props `size` (number, px), `className`, `variant` (`"default" | "mono"`).
-- `ObsydWordmark`: props `width` (number, px), `className`, `variant` (`"default" | "mono"`), `weight` (`"thin" | "bold"`).
-- `ObsydBrand`: props `layout` (`"horizontal" | "vertical"`), `symbolSize`, `wordmarkWidth`, `className`, `variant`; renders the symbol and the wordmark with separately controlled sizes.
-They wrap the same SVG markup (inline, so `currentColor` and the brand tokens apply) and keep `aria-hidden` unless a label is given.
+## React components (`apps/desktop/src/ui/brand`, task C07)
+The geometry is a port of `prototype/brand.js` (`brand-geometry.ts`, `wordmark-geometry.ts`); `brand-reference.test.tsx` renders every variant and compares the SVG with the prototype builder, so the two cannot drift. The edge line of the steel wordmark uses the `--brand-ink-on-dark` token where the prototype writes white.
+- `BrandSymbol`: props `label` (the name; without it the mark is decorative), `variant` (`"default" | "mono"`), `size` (drawn width in px, for specimens), `className`.
+- `Wordmark`: props `weight` (`"thin" | "bold"`, bold by default), `variant`, `width`, `label`, `className`.
+- `BrandLockup`: props `label` (required: the lockup is one image, the marks inside are hidden), `layout` (`"horizontal" | "vertical"`), `weight`, `symbolSize`, `wordWidth`, `variant`, `className`.
+The mono variant paints with `currentColor`; a ground gives the colour with `--brand-ink-on-dark` or `--brand-ink-on-light`. Gradient ids come from `useId`, so any number of marks share a page. In the interface a class sizes the marks with tokens (`--brand-rail-size`, `--brand-auth-*`, `--brand-about-*`); the pixel sizes are for the brand page of the dev build (`?screen=brand`, route `/dev/brand`).
