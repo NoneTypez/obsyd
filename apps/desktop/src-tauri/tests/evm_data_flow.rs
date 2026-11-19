@@ -221,7 +221,11 @@ fn the_public_node_and_explorer_answer_in_the_recorded_format() {
     let tokens = obsyd_core::commands::tokens_of("evm:1");
     let addresses: Vec<String> = tokens.iter().map(|t| t.address.clone()).collect();
     let reply = node
-        .balances(ethereum.rpc_url, std::slice::from_ref(&contract), &addresses)
+        .balances(
+            ethereum.rpc_url,
+            std::slice::from_ref(&contract),
+            &addresses,
+        )
         .expect("the node answers");
     assert!(reply.native[0].is_some());
     assert_eq!(reply.tokens[0].len(), tokens.len());

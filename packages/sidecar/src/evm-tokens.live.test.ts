@@ -11,7 +11,10 @@ interface Token {
   decimals: number;
 }
 
-const LIST = new URL("../../../apps/desktop/src-tauri/src/commands/evm_data/tokens.json", import.meta.url);
+const LIST = new URL(
+  "../../../apps/desktop/src-tauri/src/commands/evm_data/tokens.json",
+  import.meta.url,
+);
 const TOKENS = JSON.parse(readFileSync(LIST, "utf8"))["evm:1"] as Token[];
 const PUBLIC_RPC = "https://ethereum-rpc.publicnode.com";
 
