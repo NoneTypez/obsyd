@@ -30,6 +30,8 @@ pub trait PriceNode {
 }
 
 #[cfg(test)]
+mod networks_tests;
+#[cfg(test)]
 mod node_tests;
 #[cfg(test)]
 pub(crate) mod tests;

@@ -76,9 +76,9 @@ fn stored(prices: &Prices) -> Vec<(String, String, u32, Option<i64>, String)> {
 }
 
 #[test]
-fn ethereum_prices_its_coin_and_listed_tokens_and_nothing_else_has_a_price() {
+fn ethereum_prices_its_coin_and_listed_tokens_first() {
     let assets = priced_assets();
-    assert_eq!(assets.len(), 11, "ETH and the ten listed tokens");
+    assert_eq!(assets.len(), 42, "every (network, asset) pair");
     assert_eq!(
         (
             assets[0].chain_key.as_str(),
@@ -91,7 +91,7 @@ fn ethereum_prices_its_coin_and_listed_tokens_and_nothing_else_has_a_price() {
         (assets[1].asset.as_str(), assets[1].coin.as_str()),
         ("USDC", USDC)
     );
-    assert!(assets.iter().all(|a| a.chain_key == "evm:1"));
+    assert!(assets[..11].iter().all(|a| a.chain_key == "evm:1"));
     assert_eq!(PRICE_API, "https://coins.llama.fi");
 }
 
@@ -122,7 +122,7 @@ fn a_fetch_stores_each_price_exactly_with_its_change_in_basis_points() {
     let asked = node.asked.borrow();
     assert_eq!(asked.len(), 1, "one question for every coin");
     assert_eq!(asked[0].0, PRICE_API);
-    assert_eq!(asked[0].1.len(), 11);
+    assert_eq!(asked[0].1.len(), 19, "each coin once, whatever networks hold it");
 }
 
 #[test]

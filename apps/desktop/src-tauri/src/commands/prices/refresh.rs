@@ -22,10 +22,15 @@ fn update(asset: &str, quote: &Quote) -> Option<PriceUpdate> {
 
 /// Asks the price of every priced asset and stores what came back in one write. `Ok(false)` when the source did
 /// not answer or answered a price that is not a plain positive number: nothing is written, the last prices stay.
-/// An asset listed under several networks takes the first price.
+/// Each coin is asked once: an asset listed under several networks has the coin of its first listing.
 pub fn refresh_prices(prices: &Prices, node: &dyn PriceNode, now: &str) -> Result<bool, DbError> {
     let assets = priced_assets();
-    let coins: Vec<String> = assets.iter().map(|a| a.coin.clone()).collect();
+    let mut coins: Vec<String> = Vec::new();
+    for asset in assets {
+        if !coins.contains(&asset.coin) {
+            coins.push(asset.coin.clone());
+        }
+    }
     let mut updates: Vec<PriceUpdate> = Vec::new();
     for chunk in coins.chunks(CHUNK) {
         let Ok(quotes) = node.prices(PRICE_API, chunk) else {

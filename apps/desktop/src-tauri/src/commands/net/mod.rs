@@ -14,4 +14,6 @@ pub use sources::{DEFAULT_SOURCES, DefaultSource, Source, resolve_sources};
 pub use status::{Connection, NetStatus, SourceStatus, iso_utc};
 
 #[cfg(test)]
+mod sources_tests;
+#[cfg(test)]
 mod tests;
