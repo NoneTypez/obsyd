@@ -1,5 +1,6 @@
 // USD prices of the coins the core names (D01, ADR 0039), from the DefiLlama coins API without a key. A price is
 // handed back as the exact text of its JSON number (the source text, never a float); the core reads and stores it.
+// The confidence (text too) and the time of the price (whole seconds) go along: the core judges them (Q52, ADR 0040).
 import { fromNetwork, params, url } from "./evm-data.ts";
 import { ErrorCode, type Handler, RpcFailure } from "./rpc.ts";
 
@@ -8,7 +9,12 @@ const MAX_COINS = 100;
 /** `coingecko:ethereum`, `ethereum:0x…`: a DefiLlama coin id, nothing that could change the path or the list. */
 const COIN = /^[a-z0-9-]+:[A-Za-z0-9-]+$/;
 
-type Quote = { price: string; change24h: string | null };
+type Quote = {
+  price: string;
+  change24h: string | null;
+  confidence: string | null;
+  timestamp: number | null;
+};
 
 function coins(value: unknown): string[] {
   const valid =
@@ -45,6 +51,22 @@ async function coinsOf(target: string): Promise<Record<string, unknown>> {
 
 const numberText = (value: unknown) => (value instanceof NumberText ? value.text : null);
 
+/** A field the source may leave out; when it is there it must be a JSON number. */
+function optionalNumber(value: unknown): string | null {
+  if (value === undefined) return null;
+  const text = numberText(value);
+  if (text === null) throw new Error("malformed");
+  return text;
+}
+
+/** The time of a price: whole seconds since 1970, or nothing. */
+function seconds(value: unknown): number | null {
+  const text = optionalNumber(value);
+  if (text === null) return null;
+  if (!/^\d{1,15}$/.test(text)) throw new Error("malformed");
+  return Number(text);
+}
+
 async function changes(target: string): Promise<Record<string, unknown>> {
   try {
     return await coinsOf(target);
@@ -57,9 +79,15 @@ function quotes(asked: string[], prices: Record<string, unknown>, moves: Record<
   const out: Record<string, Quote> = {};
   for (const coin of asked) {
     if (!(coin in prices)) continue;
-    const price = numberText(params(prices[coin]).price);
+    const quote = params(prices[coin]);
+    const price = numberText(quote.price);
     if (price === null) throw new Error("malformed");
-    out[coin] = { price, change24h: numberText(moves[coin]) };
+    out[coin] = {
+      price,
+      change24h: numberText(moves[coin]),
+      confidence: optionalNumber(quote.confidence),
+      timestamp: seconds(quote.timestamp),
+    };
   }
   return out;
 }

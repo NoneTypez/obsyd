@@ -17,6 +17,8 @@ const USDC: &str = "ethereum:0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48";
 pub struct FakePrices {
     pub down: Cell<bool>,
     pub eth: RefCell<(String, Option<String>)>,
+    /// The confidence and the time of the ETH price.
+    pub eth_quality: RefCell<(Option<String>, Option<u64>)>,
     pub asked: RefCell<Vec<(String, Vec<String>)>>,
 }
 
@@ -28,6 +30,7 @@ impl FakePrices {
                 "1806.21098".to_owned(),
                 Some("0.6566448210687557".to_owned()),
             )),
+            eth_quality: RefCell::new((None, None)),
             asked: RefCell::new(Vec::new()),
         }
     }
@@ -50,10 +53,27 @@ impl PriceNode for FakePrices {
                 Some("-0.005".to_owned()),
             ),
         ];
+        let (confidence, timestamp) = self.eth_quality.borrow().clone();
         Ok(quotes
             .into_iter()
             .filter(|(coin, ..)| coins.iter().any(|c| c == coin))
-            .map(|(coin, price, change_24h)| (coin.to_owned(), Quote { price, change_24h }))
+            .map(|(coin, price, change_24h)| {
+                let quote = Quote {
+                    price,
+                    change_24h,
+                    ..Quote::default()
+                };
+                let quote = if coin == ETH {
+                    Quote {
+                        confidence: confidence.clone(),
+                        timestamp,
+                        ..quote
+                    }
+                } else {
+                    quote
+                };
+                (coin.to_owned(), quote)
+            })
             .collect())
     }
 }
@@ -166,4 +186,46 @@ fn a_coin_the_source_does_not_know_keeps_its_last_price() {
     let all = stored(&prices);
     assert_eq!(all.len(), 3);
     assert_eq!((all[1].0.as_str(), all[1].4.as_str()), ("LINK", T1));
+}
+
+/// Q52 (ADR 0040): a price the source doubts (confidence below 0.9) or one older than a day is not taken; the asset
+/// keeps its last price, the other prices of the answer are stored and the source counts as answered.
+#[test]
+fn a_doubtful_or_day_old_price_is_not_taken_and_the_last_one_stays() {
+    let prices = Prices::new(memory_database());
+    let node = FakePrices::new();
+    refresh_prices(&prices, &node, T1).expect("stores");
+    let eth_at_t1 = stored(&prices)[0].clone();
+    *node.eth.borrow_mut() = ("2000".to_owned(), None);
+    for (confidence, timestamp) in [
+        (Some("0.5"), None),
+        (Some("0.8999"), Some(1_795_086_000)),
+        (None, Some(1_794_999_599)),
+    ] {
+        *node.eth_quality.borrow_mut() = (confidence.map(str::to_owned), timestamp);
+        assert_eq!(refresh_prices(&prices, &node, T2), Ok(true));
+        let all = stored(&prices);
+        assert_eq!(all[0], eth_at_t1, "{confidence:?} {timestamp:?}");
+        assert_eq!(all[1].4, T2, "USDC is still taken");
+    }
+    for (confidence, timestamp) in [
+        (Some("0.9"), Some(1_794_999_600)),
+        (Some("1"), Some(1_795_090_000)),
+        (Some("9e-1"), None),
+    ] {
+        *node.eth_quality.borrow_mut() = (confidence.map(str::to_owned), timestamp);
+        let old_eth = PriceUpdate {
+            asset: "ETH".to_owned(),
+            usd_raw: "1".to_owned(),
+            usd_decimals: 0,
+            change_24h_bp: None,
+        };
+        prices.write(&[old_eth], T1).expect("writes");
+        assert_eq!(refresh_prices(&prices, &node, T2), Ok(true));
+        assert_eq!(
+            (stored(&prices)[0].1.as_str(), stored(&prices)[0].4.as_str()),
+            ("2000", T2),
+            "{confidence:?} {timestamp:?}"
+        );
+    }
 }

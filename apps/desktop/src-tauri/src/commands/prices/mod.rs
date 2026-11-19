@@ -17,11 +17,14 @@ pub const PRICE_API: &str = "https://coins.llama.fi";
 pub const PRICE_SOURCE: &str = "DefiLlama";
 
 /// A price as the source wrote it: the text of a JSON number (`1806.21098`, `1.25e-7`), and the 24-hour change in
-/// percent, also as text.
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// percent, also as text. The confidence of the source (text, 0 to 1) and the time of the price (seconds since
+/// 1970) when the source gives them (Q52, ADR 0040).
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Quote {
     pub price: String,
     pub change_24h: Option<String>,
+    pub confidence: Option<String>,
+    pub timestamp: Option<u64>,
 }
 
 pub trait PriceNode {
