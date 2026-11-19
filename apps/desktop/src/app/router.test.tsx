@@ -132,6 +132,10 @@ describe("initialRoute", () => {
     expect(initialRoute(dev("settings"))).toBe("/settings");
   });
 
+  it("opens the dev brand page for the reference brand screen (Q06)", () => {
+    expect(initialRoute(dev("brand"))).toBe("/dev/brand");
+  });
+
   it("opens the dashboard for any other screen and for no screen", () => {
     expect(initialRoute(dev("kit"))).toBe("/dashboard");
     expect(initialRoute(dev(undefined))).toBe("/dashboard");
