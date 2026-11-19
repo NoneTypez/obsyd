@@ -99,3 +99,9 @@ export function formatDuration(
     ? t("common.duration.hm", { h: hours, m: rest })
     : t("common.duration.m", { m: rest });
 }
+
+/** The local calendar date as `YYYY-MM-DD` (the date the core puts in export file names). */
+export function localDate(value: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`;
+}

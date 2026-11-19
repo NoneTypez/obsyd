@@ -8,6 +8,7 @@ import type {
   VaultState,
   VaultStatus,
 } from "./bindings";
+import type { ExportService } from "./export-service";
 import type { ScreenSelection } from "./stub/dev-params";
 
 /**
@@ -16,6 +17,7 @@ import type { ScreenSelection } from "./stub/dev-params";
  */
 export interface CoreServices {
   dev: ScreenSelection;
+  export: ExportService;
   shell: ShellStatus;
   vault: VaultService;
 }
