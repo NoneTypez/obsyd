@@ -74,6 +74,17 @@ describe("Card", () => {
     act(() => fireEvent.scroll(body));
     expect(body).not.toHaveAttribute("data-more");
   });
+
+  it("may have no title, when its own sections carry the headings, and a class for its scroll body", () => {
+    const { container } = renderUi(
+      <Card scrollClassName="extra">
+        <p>row</p>
+      </Card>,
+    );
+    expect(screen.queryByRole("heading")).toBeNull();
+    expect(container.querySelector("section")).not.toHaveAttribute("aria-labelledby");
+    expect(screen.getByText("row").parentElement).toHaveClass("extra");
+  });
 });
 
 describe("KeyValue", () => {

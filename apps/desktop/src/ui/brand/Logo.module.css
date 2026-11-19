@@ -1,0 +1,24 @@
+/* A network, exchange or token logo on its own tile (the files carry their brand colours), or a monogram tile. */
+.logo {
+  display: inline-block;
+  flex: none;
+  width: var(--logo-size);
+  height: var(--logo-size);
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.lg {
+  width: var(--logo-size-lg);
+  height: var(--logo-size-lg);
+}
+
+.mono {
+  display: inline-grid;
+  place-items: center;
+  background: var(--surface-raised);
+  border: var(--border-width) solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+}

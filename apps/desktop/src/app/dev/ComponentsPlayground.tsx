@@ -10,6 +10,7 @@ import styles from "./Kit.module.css";
 import { KitButtons } from "./KitButtons";
 import { KitCard, KitRow } from "./KitCard";
 import { LayoutPlayground } from "./LayoutPlayground";
+import { LogosPlayground } from "./LogosPlayground";
 import { MenusPlayground } from "./MenusPlayground";
 import { OverlaysPlayground } from "./OverlaysPlayground";
 import { StatesPlayground } from "./StatesPlayground";
@@ -54,6 +55,7 @@ export function ComponentsPlayground() {
       <MenusPlayground />
       <LayoutPlayground />
       <TablePlayground />
+      <LogosPlayground />
     </div>
   );
 }

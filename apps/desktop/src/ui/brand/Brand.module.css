@@ -1,0 +1,10 @@
+/* The lockup: the symbol and the wordmark side by side, or the symbol over the wordmark (docs/BRAND.md). */
+.lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.vertical {
+  flex-direction: column;
+}

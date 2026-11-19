@@ -16,6 +16,7 @@
       "!apps/desktop/src/ui/fonts.css",
       "!apps/desktop/src/core/i18n/strings.json",
       "!apps/desktop/src/core/stub/states.json",
+      "!apps/desktop/src/ui/brand/logos",
       "!**/dist-stub",
       "!target",
       "!apps/desktop/src-tauri/gen",

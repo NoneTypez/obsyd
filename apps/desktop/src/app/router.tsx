@@ -33,6 +33,12 @@ function devRoutes(dev: ScreenSelection | undefined): RouteObject[] {
         Component: (await import("./dev/ComponentsPlayground")).ComponentsPlayground,
       }),
     },
+    {
+      // The reference `brand` screen: the marks on their grounds, outside the nine sections (Q06).
+      path: "dev/brand",
+      handle: { titleKey: "brand.title" },
+      lazy: async () => ({ Component: (await import("./dev/BrandPage")).BrandPage }),
+    },
   ];
 }
 
@@ -84,5 +90,6 @@ function isAccessScreen(screen: string | undefined): screen is (typeof ACCESS_SC
 /** Where the stub core starts: the access or section screen that the reference names, otherwise the dashboard. */
 export function initialRoute(dev: ScreenSelection | undefined): string {
   if (dev && isAccessScreen(dev.screen)) return `/access/${dev.screen}`;
+  if (STUB && dev?.screen === "brand") return "/dev/brand";
   return dev && isSectionId(dev.screen) ? sectionPath(dev.screen) : HOME;
 }
