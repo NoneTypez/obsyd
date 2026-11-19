@@ -232,3 +232,17 @@ fn a_locked_database_stops_every_repository() {
     assert_eq!(Profiles::new(db.clone()).list(), Err(DbError::Closed));
     assert_eq!(Wallets::new(db).list(), Err(DbError::Closed));
 }
+
+#[test]
+fn a_batch_keeps_its_writes_only_when_committed() {
+    let database = memory_database();
+    let settings = Settings::new(database.clone());
+    let batch = database.begin_batch().expect("begins");
+    settings.set("fictional", "dropped").expect("writes inside");
+    drop(batch);
+    assert_eq!(settings.get("fictional"), Ok(None));
+    let batch = database.begin_batch().expect("begins again");
+    settings.set("fictional", "kept").expect("writes inside");
+    batch.commit().expect("commits");
+    assert_eq!(settings.get("fictional"), Ok(Some("kept".to_owned())));
+}

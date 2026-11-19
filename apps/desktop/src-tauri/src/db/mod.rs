@@ -25,7 +25,7 @@ pub use export::{
     ALL_SETS, ColumnDef, ExportRow, ExportSet, Exports, Format, Gate, RawCell, Reading, SetDef,
     set_def,
 };
-pub use handle::Database;
+pub use handle::{Batch, Database};
 pub use ids::new_id;
 pub use migrate::{
     MIGRATIONS, Migration, apply as apply_migrations, current_version, latest_version,

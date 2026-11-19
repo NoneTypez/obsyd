@@ -15,6 +15,7 @@ mod tests_recovery;
 #[cfg(test)]
 mod tests_restore;
 mod vault;
+mod wallets;
 
 pub use export::{
     ExportError, ExportPlace, ExportReport, ExportRequest, PickedExport, PreviewSet, SetChoice,
@@ -28,6 +29,10 @@ pub use restore::{
     BackupFileInfo, PickedBackup, RestoreProgress, pick_backup_file, restore_backup,
 };
 pub use sidecar::{SidecarSlot, installed_sidecar, spawn_sidecar};
+pub use wallets::{
+    ChainKey, CreatedWallet, GenerateWallets, ImportReport, LineRefusal, MAX_GENERATE, RefusedLine,
+    WalletError, generate_wallets, import_evm_lines_with,
+};
 
 use serde::Serialize;
 use specta::Type;
