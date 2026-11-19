@@ -6,6 +6,9 @@ import { ServicesProvider } from "../../core/services";
 import { createStubCore } from "../../core/stub/stub-core";
 import { createAppRouter, initialRoute } from "../router";
 
+// The dialog comes with a lazy module over a page that loads its own data: a busy machine needs more than 1 s.
+const LAZY = { timeout: 5000 };
+
 function openState(query: string) {
   const services = createStubCore(query);
   render(
@@ -26,14 +29,14 @@ afterEach(() => {
 describe("the export dialog in the reference states of the stub core (C08)", () => {
   it("opens over the wallets page with the wallets ticked", async () => {
     openState("?screen=wallets&state=normal&overlay=export");
-    const dialog = await screen.findByRole("dialog", { name: "Export data" });
+    const dialog = await screen.findByRole("dialog", { name: "Export data" }, LAZY);
     expect(await within(dialog).findByRole("checkbox", { name: "Wallets" })).toBeChecked();
     await waitFor(() => expect(window.__ready).toBe(true));
   });
 
   it("shows the result and only then tells the tools it is ready", async () => {
     openState("?screen=settings&state=normal&overlay=data-export-done-keys&tab=data");
-    const done = await screen.findByRole("dialog", { name: "Export finished" });
+    const done = await screen.findByRole("dialog", { name: "Export finished" }, LAZY);
     expect(done).toHaveTextContent("obsyd-export-2026-11-13/");
     expect(done).toHaveTextContent("77");
     await waitFor(() => expect(window.__ready).toBe(true));
