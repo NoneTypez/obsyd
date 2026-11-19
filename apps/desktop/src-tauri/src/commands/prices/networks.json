@@ -1,4 +1,6 @@
 {
   "about": "Networks whose assets have a USD price (D01, ADR 0039): the DefiLlama chain name for token contracts and the coin id of the native coin. A network not listed here (own networks, test networks) has no price, even if its coin is called ETH.",
-  "networks": [{ "network": "evm:1", "chain": "ethereum", "symbol": "ETH", "native": "coingecko:ethereum" }]
+  "networks": [
+    { "network": "evm:1", "chain": "ethereum", "symbol": "ETH", "native": "coingecko:ethereum" }
+  ]
 }
