@@ -56,6 +56,14 @@ export const commands = {
 	 *  returns names and counts only.
 	 */
 	exportData: (request: ExportRequest_Deserialize, password: string | null, word: string | null, options?: InvokeOptions) => __TAURI_INVOKE<ExportReport>("export_data", { request, password, word }, options),
+	/**  Makes `count` new wallets of one network in the pool (1 to 1000). Keys stay in the vault. */
+	generateWallets: (request: GenerateWallets, options?: InvokeOptions) => __TAURI_INVOKE<CreatedWallet[]>("generate_wallets", { request }, options),
+	/**  Adds an own EVM network once its RPC reports the same chain id. */
+	addEvmChain: (network: NewEvmNetwork, options?: InvokeOptions) => __TAURI_INVOKE<EvmNetwork>("add_evm_chain", { network }, options),
+	/**  The own EVM networks in the order they were added. */
+	listEvmChains: (options?: InvokeOptions) => __TAURI_INVOKE<EvmNetwork[]>("list_evm_chains", undefined, options),
+	/**  The native balance of a stored EVM wallet on an own network. */
+	evmNativeBalance: (request: BalanceRequest, options?: InvokeOptions) => __TAURI_INVOKE<NativeBalance>("evm_native_balance", { request }, options),
 };
 
 /** Events */
@@ -73,6 +81,26 @@ export type BackupFileInfo = {
 	sizeKb: number,
 };
 
+export type BalanceRequest = {
+	chainId: number,
+	walletId: string,
+};
+
+export type ChainError = "Locked" | "InvalidLabel" | "InvalidChainId" | "InvalidRpcUrl" | "InvalidSymbol" | 
+/**  An own network with this chain id exists. */
+"ChainIdTaken" | 
+/**  The RPC belongs to another chain. */
+{ ChainIdMismatch: {
+	reported: number,
+} } | 
+/**  The RPC did not answer or answered with an error. */
+"NetworkUnavailable" | 
+/**  The sidecar is not running (starting, restarting or given up). */
+"SidecarUnavailable" | "UnknownChain" | "UnknownWallet" | "Storage";
+
+/**  The networks a wallet can belong to. N01 brings EVM; N03–N07 add the others. */
+export type ChainKey = "evm";
+
 /**  A column as the dialog lists it; `gated` means it needs the master password and the word. */
 export type ColumnInfo = {
 	key: string,
@@ -83,6 +111,21 @@ export type ColumnInfo = {
 export type CoreInfo = {
 	name: string,
 	version: string,
+};
+
+/**  A wallet that was just made: public data only. */
+export type CreatedWallet = {
+	id: string,
+	chainKey: ChainKey,
+	address: string,
+};
+
+export type EvmNetwork = {
+	id: string,
+	label: string,
+	chainId: number,
+	rpcUrl: string,
+	symbol: string,
 };
 
 /**  Why an export did not happen. No variant carries a value, a path or a column of data. */
@@ -137,9 +180,32 @@ export type ExportRequest_Serialize = {
 /**  The data sets of the reference, in its order. */
 export type ExportSet = "wallets" | "profiles" | "balances" | "transactions" | "exchanges" | "exchange_balances" | "exchange_addresses" | "projects" | "project_tasks" | "project_volume" | "runs" | "run_events" | "audit" | "plugins" | "settings" | "prices" | "snapshots";
 
+export type GenerateWallets = {
+	chain: ChainKey,
+	count: number,
+};
+
 /**  The recovery key of a new vault, handed to the interface once. The core's copy is wiped when it is dropped. */
 export type IssuedRecoveryKey = {
 	value: string,
+};
+
+/**  The native balance in the smallest unit (wei) as digits, with its scale and symbol. */
+export type NativeBalance = {
+	amountRaw: string,
+	decimals: number,
+	symbol: string,
+};
+
+/**
+ *  A network to add. `chainId` is a whole number from 1 to 2^53 − 1: a `u64` in the core and on the wire, a plain
+ *  `number` in the bindings (`#[specta(type = u32)]` only names the TypeScript type; `f64` would add `| null`).
+ */
+export type NewEvmNetwork = {
+	label: string,
+	chainId: number,
+	rpcUrl: string,
+	symbol: string,
 };
 
 /**  A few rows of a set for the dialog. A gated cell is `null`: the core does not even read it. */
@@ -249,6 +315,10 @@ export type VaultStatus = {
 	state: VaultState,
 	autoLockMinutes: number,
 };
+
+export type WalletError = "Locked" | 
+/**  Generation takes 1 to 1000 wallets at a time. */
+"CountOutOfRange" | "Storage";
 
 /* Tauri Specta runtime */
 type EventEmit<T> = [T] extends [null] ? () => Promise<void> : (payload: T) => Promise<void>;

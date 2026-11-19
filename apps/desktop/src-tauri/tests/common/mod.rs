@@ -2,6 +2,7 @@
 //! SQLite reader (the `sqlite3` tool, otherwise the `sqlite3` module of Python).
 #![allow(dead_code)]
 
+pub mod evm;
 pub mod machine;
 pub mod node;
 

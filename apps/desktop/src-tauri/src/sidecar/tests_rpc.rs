@@ -137,6 +137,7 @@ fn error_codes_are_the_standard_ones_and_ours_from_minus_32010() {
         ErrorCode::SigningFailed,
         ErrorCode::ExchangeRefused,
         ErrorCode::Busy,
+        ErrorCode::NetworkUnavailable,
     ]
     .into_iter()
     .map(ErrorCode::code)
@@ -145,7 +146,7 @@ fn error_codes_are_the_standard_ones_and_ours_from_minus_32010() {
         codes,
         [
             -32700, -32600, -32601, -32602, -32603, -32010, -32011, -32012, -32013, -32014, -32015,
-            -32016, -32017
+            -32016, -32017, -32018
         ]
     );
     assert_eq!(PROTOCOL_VERSION, 1);
@@ -155,7 +156,7 @@ fn error_codes_are_the_standard_ones_and_ours_from_minus_32010() {
 #[test]
 fn the_sidecar_uses_the_same_codes_and_texts() {
     let source = include_str!("../../../../../packages/sidecar/src/rpc.ts");
-    for code in [
+    let codes = [
         ErrorCode::ParseError,
         ErrorCode::InvalidRequest,
         ErrorCode::MethodNotFound,
@@ -169,7 +170,9 @@ fn the_sidecar_uses_the_same_codes_and_texts() {
         ErrorCode::SigningFailed,
         ErrorCode::ExchangeRefused,
         ErrorCode::Busy,
-    ] {
+        ErrorCode::NetworkUnavailable,
+    ];
+    for code in codes {
         let name = format!("{code:?}");
         assert!(
             source.contains(&format!("{name}: {},", code.code())),
@@ -180,5 +183,14 @@ fn the_sidecar_uses_the_same_codes_and_texts() {
             "rpc.ts lacks the text of {name}"
         );
     }
+    let in_sidecar = source
+        .lines()
+        .filter(|line| line.trim_start().starts_with("[ErrorCode."))
+        .count();
+    assert_eq!(
+        in_sidecar,
+        codes.len(),
+        "rpc.ts and rpc.rs list other codes"
+    );
     assert!(source.contains(&format!("PROTOCOL_VERSION = {PROTOCOL_VERSION};")));
 }

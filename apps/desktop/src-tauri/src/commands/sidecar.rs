@@ -13,11 +13,20 @@ use super::vault::{VaultHandle, emit_events};
 use crate::sidecar::{RestartPolicy, SidecarCommand, SidecarError, Supervisor, SystemTiming};
 use crate::signer::exchange::{NoAccounts, SignError, SigningHandler, sign_request};
 
-/// The managed state: the supervisor of the one sidecar of the application.
+/// The managed state: the supervisor of the one sidecar of the application. Shared, so that a long call does not
+/// hold the slot.
 #[derive(Default)]
-pub struct SidecarSlot(Mutex<Option<Supervisor>>);
+pub struct SidecarSlot(Mutex<Option<Arc<Supervisor>>>);
 
 impl SidecarSlot {
+    /// The supervisor, once the background start has installed it.
+    pub fn current(&self) -> Option<Arc<Supervisor>> {
+        self.0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+
     /// Ends the sidecar for good (on exit of the application).
     pub fn stop(&self) {
         let supervisor = self.0.lock().unwrap_or_else(PoisonError::into_inner).take();
@@ -59,7 +68,7 @@ pub fn spawn_sidecar(app: AppHandle) {
             let started = Supervisor::start(command, handler, RestartPolicy::default(), timing);
             if let Ok(supervisor) = started {
                 let slot = app.state::<SidecarSlot>();
-                *slot.0.lock().unwrap_or_else(PoisonError::into_inner) = Some(supervisor);
+                *slot.0.lock().unwrap_or_else(PoisonError::into_inner) = Some(Arc::new(supervisor));
             }
         });
     drop(started);

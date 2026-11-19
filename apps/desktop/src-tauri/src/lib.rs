@@ -18,10 +18,11 @@ use tauri_specta::{Builder, collect_commands, collect_events};
 
 use crate::commands::{
     AppVault, PickedBackup, PickedExport, RestoreProgress, RevealExpired, SidecarSlot, VaultHandle,
-    VaultStateChanged, core_info, create_vault, export_data, export_preview, export_sets,
-    forget_recovery_key, installed_sidecar, lock, pick_backup_file, pick_export_place,
-    recover_vault, restore_backup, reveal_secret, save_recovery_key, set_auto_lock_minutes,
-    spawn_sidecar, touch_activity, unlock, vault_status, wipe_vault,
+    VaultStateChanged, add_evm_chain, core_info, create_vault, evm_native_balance, export_data,
+    export_preview, export_sets, forget_recovery_key, generate_wallets, installed_sidecar,
+    list_evm_chains, lock, pick_backup_file, pick_export_place, recover_vault, restore_backup,
+    reveal_secret, save_recovery_key, set_auto_lock_minutes, spawn_sidecar, touch_activity, unlock,
+    vault_status, wipe_vault,
 };
 use crate::db::{Paths, SqliteStore};
 use crate::vault::{KdfPolicy, SystemClock, Vault};
@@ -52,6 +53,10 @@ fn builder() -> Builder<tauri::Wry> {
             pick_export_place,
             export_preview,
             export_data,
+            generate_wallets,
+            add_evm_chain,
+            list_evm_chains,
+            evm_native_balance,
         ])
         .events(collect_events![
             VaultStateChanged,

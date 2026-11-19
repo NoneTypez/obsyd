@@ -6,6 +6,7 @@ mod clock;
 mod dbkey;
 mod envelope;
 mod error;
+mod evm;
 mod exchange;
 mod export;
 mod kdf;
@@ -25,6 +26,7 @@ pub use clock::{Clock, ManualClock, SystemClock};
 pub use dbkey::DbKey;
 pub use envelope::{KeyEnvelope, KeySet};
 pub use error::VaultError;
+pub use evm::{EvmKey, EvmKeyRefusal, EvmPublicKey};
 pub use export::{ExportPart, ExportPass};
 pub use kdf::{KdfParams, KdfPolicy};
 pub use recovery_key::{RecoveryKey, RecoveryKeyInput};
@@ -253,6 +255,22 @@ impl<S: SecretStore, C: Clock> Vault<S, C> {
         }
     }
 
+    /// Decrypts one record of the expected kind for an operation inside the vault (the value never leaves it).
+    fn open_record(&mut self, id: SecretId, kind: SecretKind) -> Result<SecretBytes, VaultError> {
+        self.require_unlocked()?;
+        let record = self.store.get(id)?.ok_or(VaultError::UnknownSecret)?;
+        if record.kind != kind {
+            return Err(VaultError::WrongSecretKind);
+        }
+        let plain = cipher::decrypt(
+            self.data_key()?,
+            &record_aad(record.id, record.kind),
+            &record.sealed,
+        )?;
+        self.mark_active();
+        Ok(plain)
+    }
+
     fn open_session(&mut self, data_key: secret::Key) {
         self.session = Some(Session {
             data_key,
@@ -304,6 +322,8 @@ impl<S: SecretStore, C: Clock> Vault<S, C> {
 mod tests;
 #[cfg(test)]
 mod tests_backup;
+#[cfg(test)]
+mod tests_evm;
 #[cfg(test)]
 mod tests_exchange;
 #[cfg(test)]

@@ -63,6 +63,8 @@ pub enum ErrorCode {
     SigningFailed,
     ExchangeRefused,
     Busy,
+    /// The network node did not answer, or answered with an error (N01).
+    NetworkUnavailable,
 }
 
 impl ErrorCode {
@@ -81,6 +83,7 @@ impl ErrorCode {
             Self::SigningFailed => -32015,
             Self::ExchangeRefused => -32016,
             Self::Busy => -32017,
+            Self::NetworkUnavailable => -32018,
         }
     }
 
@@ -99,6 +102,7 @@ impl ErrorCode {
             Self::SigningFailed => "the request could not be signed",
             Self::ExchangeRefused => "the exchange refused the request",
             Self::Busy => "the core is busy, try again",
+            Self::NetworkUnavailable => "the network request failed",
         }
     }
 }

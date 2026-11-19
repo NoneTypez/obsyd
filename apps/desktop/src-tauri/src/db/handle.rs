@@ -51,6 +51,42 @@ impl Database {
     }
 }
 
+/// A transaction over several repository calls (and the secret store, which shares the connection). It rolls back
+/// on drop unless committed, so a failure halfway leaves nothing behind.
+#[must_use = "a batch rolls back when dropped"]
+pub struct Batch {
+    database: Database,
+    done: bool,
+}
+
+impl Database {
+    pub fn begin_batch(&self) -> Result<Batch, DbError> {
+        self.with(|conn| Ok(conn.execute_batch("BEGIN IMMEDIATE")?))?;
+        Ok(Batch {
+            database: self.clone(),
+            done: false,
+        })
+    }
+}
+
+impl Batch {
+    pub fn commit(mut self) -> Result<(), DbError> {
+        self.done = true;
+        self.database.with(|conn| Ok(conn.execute_batch("COMMIT")?))
+    }
+}
+
+impl Drop for Batch {
+    fn drop(&mut self) {
+        if !self.done {
+            // A closed database has nothing to roll back; the error is not worth more than that.
+            let _ = self
+                .database
+                .with(|conn| Ok(conn.execute_batch("ROLLBACK")?));
+        }
+    }
+}
+
 impl std::fmt::Debug for Database {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("Database")

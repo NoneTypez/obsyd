@@ -1,6 +1,7 @@
 // The sidecar process (ADR 0028). The core starts it and owns it; stdin and stdout carry protocol v1 and
 // nothing else, so every console output goes to stderr. When the core goes away (stdin ends) the sidecar exits.
 import { coreSign } from "./core.ts";
+import { evmHandlers } from "./evm.ts";
 import { LineSplitter, Peer, PROTOCOL_VERSION } from "./rpc.ts";
 import { spikeHandlers } from "./spike.ts";
 
@@ -17,6 +18,7 @@ const sign = coreSign((method, params, timeoutMs) => peer.request(method, params
 const peer: Peer = new Peer((line) => process.stdout.write(line), {
   ping: async () => ({ protocol: PROTOCOL_VERSION, node: process.version, pid: process.pid }),
   ...spikeHandlers(sign),
+  ...evmHandlers(),
 });
 
 const splitter = new LineSplitter();

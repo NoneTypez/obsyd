@@ -3,6 +3,7 @@
 mod backup_file;
 mod connection;
 mod error;
+mod evm_chains;
 mod exchanges;
 mod export;
 mod handle;
@@ -16,6 +17,7 @@ mod store;
 mod wallets;
 
 pub use error::{DbError, Violation};
+pub use evm_chains::{EvmChain, EvmChains, NewEvmChain};
 pub use exchanges::{
     DepositAddress, ExchangeKind, Exchanges, NewDepositAddress, NewExchangeAccount,
 };
@@ -23,7 +25,7 @@ pub use export::{
     ALL_SETS, ColumnDef, ExportRow, ExportSet, Exports, Format, Gate, RawCell, Reading, SetDef,
     set_def,
 };
-pub use handle::Database;
+pub use handle::{Batch, Database};
 pub use ids::new_id;
 pub use migrate::{
     MIGRATIONS, Migration, apply as apply_migrations, current_version, latest_version,
@@ -33,6 +35,8 @@ pub use settings::{ActivityEntry, ActivityLog, Settings};
 pub use store::{Paths, SqliteStore};
 pub use wallets::{NewWallet, Wallet, WalletOrigin, Wallets};
 
+#[cfg(test)]
+mod evm_chains_tests;
 #[cfg(test)]
 mod repo_tests;
 #[cfg(test)]

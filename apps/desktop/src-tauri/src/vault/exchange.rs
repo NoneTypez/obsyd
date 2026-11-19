@@ -2,10 +2,7 @@
 //! exchange that sends it in clear (OKX), the passphrase; the HMAC secret itself never leaves this module.
 
 use super::mac::{self, ExchangeCredentials};
-use super::{
-    Clock, EncryptedRecord, SecretBytes, SecretId, SecretKind, SecretStore, Vault, VaultError,
-    cipher, record_aad,
-};
+use super::{Clock, SecretBytes, SecretId, SecretKind, SecretStore, Vault, VaultError};
 
 impl<S: SecretStore, C: Clock> Vault<S, C> {
     /// Stores the credentials of one exchange account in one record: the HMAC secret and an optional passphrase.
@@ -30,17 +27,7 @@ impl<S: SecretStore, C: Clock> Vault<S, C> {
     }
 
     fn exchange_credentials(&mut self, id: SecretId) -> Result<ExchangeCredentials, VaultError> {
-        self.require_unlocked()?;
-        let record: EncryptedRecord = self.store.get(id)?.ok_or(VaultError::UnknownSecret)?;
-        if record.kind != SecretKind::ExchangeApiSecret {
-            return Err(VaultError::WrongSecretKind);
-        }
-        let plain = cipher::decrypt(
-            self.data_key()?,
-            &record_aad(record.id, record.kind),
-            &record.sealed,
-        )?;
-        self.mark_active();
+        let plain = self.open_record(id, SecretKind::ExchangeApiSecret)?;
         mac::unpack_credentials(plain.expose()).ok_or(VaultError::Corrupt)
     }
 }

@@ -19,6 +19,7 @@ export const ErrorCode = {
   SigningFailed: -32015,
   ExchangeRefused: -32016,
   Busy: -32017,
+  NetworkUnavailable: -32018,
 } as const;
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
 
@@ -37,6 +38,7 @@ const MESSAGES: Record<number, string> = {
   [ErrorCode.SigningFailed]: "the request could not be signed",
   [ErrorCode.ExchangeRefused]: "the exchange refused the request",
   [ErrorCode.Busy]: "the core is busy, try again",
+  [ErrorCode.NetworkUnavailable]: "the network request failed",
 };
 
 /** A failure with a protocol code. Thrown by handlers, and by `request` when the core answers with an error. */

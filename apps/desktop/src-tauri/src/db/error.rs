@@ -11,6 +11,8 @@ pub enum Violation {
     AddressTaken,
     /// The deposit address already belongs to another wallet on the exchange side.
     ExchangeAddressShared,
+    /// An own EVM network with this chain id already exists.
+    ChainIdTaken,
     /// A row points to a row that does not exist (or is still pointed to).
     ForeignKey,
     /// Any other constraint: a CHECK, a trigger, another unique index.
@@ -99,6 +101,8 @@ fn classify(error: &rusqlite::Error) -> DbError {
         Violation::ForeignKey
     } else if text.contains("wallets.profile_id") {
         Violation::ProfileChainTaken
+    } else if text.contains("custom_evm_chains.chain_id") {
+        Violation::ChainIdTaken
     } else if text.contains("wallets.chain_key") {
         Violation::AddressTaken
     } else if text.contains("wallet_exchange_addresses.network, wallet_exchange_addresses.address")

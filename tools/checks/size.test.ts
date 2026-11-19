@@ -50,6 +50,16 @@ describe("checkSize", () => {
     expect(checkSize(project({ "packages/sidecar/src/index.ts": 300 }))).toEqual([]);
   });
 
+  it("skips the generated bindings and nothing else of the same folder", () => {
+    const root = project({
+      "apps/desktop/src/core/bindings.ts": 999,
+      "apps/desktop/src/core/other.ts": 301,
+    });
+    expect(checkSize(root)).toEqual([
+      { file: "apps/desktop/src/core/other.ts", lines: 301, limit: 300 },
+    ]);
+  });
+
   it("skips dependencies, build output and the frozen prototype", () => {
     const root = project({
       "node_modules/pkg/index.ts": 999,
