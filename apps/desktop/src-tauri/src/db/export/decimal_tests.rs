@@ -1,6 +1,7 @@
 //! Exact decimals for the export (ADR 0033): digit strings, never floats.
 
-use super::decimal::{add_decimals, format_decimal, percent_of_basis_points, register};
+use super::decimal::register;
+use crate::db::decimal::{add_decimals, format_decimal, percent_of_basis_points};
 use crate::db::test_support::memory_database;
 
 #[test]
