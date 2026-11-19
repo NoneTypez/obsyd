@@ -8,6 +8,8 @@ export const MULTICALL3 = "0xcA11bde05977b3631167028862bE2a173976CA11";
 const GET_ETH_BALANCE = parseAbi(["function getEthBalance(address) view returns (uint256)"]);
 const HTTP_URL = /^https?:\/\//;
 const TIMEOUT_MS = 10_000;
+/** An explorer page carries the raw input of 50 transactions: a busy contract's page is near 1 MB and takes ~8 s. */
+const EXPLORER_TIMEOUT_MS = 30_000;
 const MAX_WALLETS = 200;
 const MAX_TOKENS = 50;
 /** Calldata bytes per `eth_call`: about 150 balance questions. */
@@ -152,7 +154,7 @@ function pacedFetch() {
     const at = Math.max(Date.now(), nextAt.get(host) ?? 0);
     nextAt.set(host, at + EXPLORER_PAUSE_MS);
     await sleep(at - Date.now());
-    return fetch(target, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+    return fetch(target, { signal: AbortSignal.timeout(EXPLORER_TIMEOUT_MS) });
   };
   return async (target: string) => {
     const first = await paced(target);

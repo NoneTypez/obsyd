@@ -15,8 +15,8 @@ use crate::commands::{NODE_CALL_TIMEOUT, SidecarNode, SidecarSlot, VaultHandle};
 use crate::sidecar::SidecarError;
 use crate::vault::{Clock, SystemClock};
 
-/// One page of history may wait out a rate limit (up to 10 s) between two requests of 10 s each.
-const HISTORY_CALL_TIMEOUT: Duration = Duration::from_secs(45);
+/// One page of history may wait out a rate limit (up to 10 s) between two requests of up to 30 s each.
+const HISTORY_CALL_TIMEOUT: Duration = Duration::from_secs(80);
 
 type Refresh = fn(
     &VaultHandle,

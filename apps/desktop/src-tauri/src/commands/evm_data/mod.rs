@@ -17,6 +17,7 @@ pub use node::{
     BalancesReply, Cursor, EvmDataNode, HistoryItems, HistoryKind, HistoryPage, RawTransaction,
     RawTransfer,
 };
+pub use tokens::{Token, tokens_of};
 
 use serde::Serialize;
 use specta::Type;

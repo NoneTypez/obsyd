@@ -27,8 +27,8 @@ pub use evm_chains::{
 };
 pub use evm_data::{
     BalancesReply, Cursor, DataError, EvmDataNode, HistoryItems, HistoryKind, HistoryPage,
-    RawTransaction, RawTransfer, RefreshGate, RefreshReport, refresh_balances_with,
-    refresh_evm_balances, refresh_evm_history, refresh_history_with,
+    RawTransaction, RawTransfer, RefreshGate, RefreshReport, Token, refresh_balances_with,
+    refresh_evm_balances, refresh_evm_history, refresh_history_with, tokens_of,
 };
 pub use export::{
     ExportError, ExportPlace, ExportReport, ExportRequest, PickedExport, PreviewSet, SetChoice,

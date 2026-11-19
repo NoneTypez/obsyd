@@ -3,6 +3,7 @@
 #![allow(dead_code)]
 
 pub mod evm;
+pub mod evm_data;
 pub mod machine;
 pub mod node;
 
