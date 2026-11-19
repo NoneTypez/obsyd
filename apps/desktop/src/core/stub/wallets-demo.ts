@@ -1,4 +1,5 @@
 import type { WalletRow } from "../wallets-service";
+import { seededRandom as rng } from "./fixtures";
 
 // The demo wallets of the reference, built the way prototype/data.js builds them (its seeded generator, ported
 // here; `wallets-demo.test.ts` runs the prototype and compares). Fictional names and addresses, already shortened
@@ -18,18 +19,6 @@ const CHAIN_LABEL: Record<Chain, string> = {
 };
 const HEX = "0123456789abcdef";
 const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
-
-/** The prototype's deterministic pseudo-random numbers (mulberry32). */
-function rng(start: number): () => number {
-  let seed = start;
-  return () => {
-    seed |= 0;
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 function address(chain: string, r: () => number): string {
   const pick = (alphabet: string, n: number) => {

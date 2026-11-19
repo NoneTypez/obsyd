@@ -3,6 +3,7 @@ import type { ScreenSelection } from "../core/stub/dev-params";
 import { LockLayout } from "../modules/access/LockWatcher";
 import { ACCESS_SCREENS, accessRoute } from "../modules/access/routes";
 import { VaultGate } from "../modules/access/vault-state";
+import { WalletsPage } from "../modules/wallets/WalletsPage";
 import { Shell } from "./Shell";
 import { isSectionId, SECTION_IDS, type SectionId, sectionPath, sectionTitleKey } from "./sections";
 
@@ -12,9 +13,14 @@ const UNLOCKED = ["Unlocked"] as const;
 // The dev pages exist only in `pnpm dev` and in the stub build mode; a production build drops them.
 const STUB = import.meta.env.DEV || import.meta.env.MODE === "stub";
 
-// Nine sections under one shell. Each page is an empty stub for now: the title comes from the route.
+// The sections that have their page; the others are empty stubs until their module task.
+const PAGES: Partial<Record<SectionId, () => React.JSX.Element>> = { wallets: WalletsPage };
+
+// Nine sections under one shell; the title comes from the route.
 function sectionRoute(id: SectionId, dev: ScreenSelection | undefined): RouteObject {
   const route: RouteObject = { path: id, handle: { titleKey: sectionTitleKey(id) } };
+  const Page = PAGES[id];
+  if (Page) route.element = <Page />;
   // The reference `kit` board fills the dashboard, so that the rail keeps "Dashboard" highlighted.
   if (STUB && id === "dashboard" && dev?.screen === "kit") {
     route.handle = { titleKey: "kit.title" };

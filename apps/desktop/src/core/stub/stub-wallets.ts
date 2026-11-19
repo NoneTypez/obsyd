@@ -5,8 +5,8 @@ import { demoWallets } from "./wallets-demo";
 /** How the wallets screen opens in a reference state: the owner filter, selected rows and the sort. */
 export interface WalletsPreset {
   owner: "all" | "pool";
-  /** The first rows of the shown order that start selected. */
-  selected: number;
+  /** The rows that start selected: the first three the reference shows (the most valuable). */
+  selected: string[];
   /** A column the reference sorts by, instead of the default (value, descending). */
   sort?: { id: string; desc: boolean };
 }
@@ -14,13 +14,21 @@ export interface WalletsPreset {
 // The reference names its sort columns `label`, `usd` and `upd`; the table calls them so.
 const COLUMN: Record<string, string> = { label: "label", usd: "value", upd: "updated" };
 
+/** The first `count` wallets of the default order (value, descending; ties keep the order of the data). */
+function mostValuable(rows: WalletRow[], count: number): string[] {
+  const cents = (row: WalletRow) => Number(row.usd?.raw ?? -1);
+  return [...rows]
+    .sort((a, b) => cents(b) - cents(a))
+    .slice(0, count)
+    .map((row) => row.id);
+}
+
 export function walletsPreset(dev: ScreenSelection): WalletsPreset | undefined {
   if (dev.screen !== "wallets") return undefined;
+  const owner = dev.state === "pool" ? "pool" : "all";
+  const shown = listOf(dev.state).filter((row) => owner === "all" || row.profile === null);
   const picked = dev.state === "selected" || dev.state === "pool";
-  const preset: WalletsPreset = {
-    owner: dev.state === "pool" ? "pool" : "all",
-    selected: picked ? 3 : 0,
-  };
+  const preset: WalletsPreset = { owner, selected: picked ? mostValuable(shown, 3) : [] };
   const column = COLUMN[dev.extra.by ?? ""];
   if (column && (dev.extra.sort === "asc" || dev.extra.sort === "desc")) {
     preset.sort = { id: column, desc: dev.extra.sort === "desc" };

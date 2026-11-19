@@ -43,13 +43,19 @@ describe("the stub wallets (W01)", () => {
 
 describe("the reference states of the wallets screen", () => {
   it("shows every wallet, no selection and the default order elsewhere", () => {
-    expect(preset("?screen=wallets&state=normal")).toEqual({ owner: "all", selected: 0 });
+    expect(preset("?screen=wallets&state=normal")).toEqual({ owner: "all", selected: [] });
     expect(preset("?screen=dashboard&state=normal")).toBeUndefined();
   });
 
-  it("selects three rows, in the pool for the pool state", () => {
-    expect(preset("?screen=wallets&state=selected")).toEqual({ owner: "all", selected: 3 });
-    expect(preset("?screen=wallets&state=pool")).toEqual({ owner: "pool", selected: 3 });
+  it("selects the three most valuable rows, of the pool in the pool state", () => {
+    expect(preset("?screen=wallets&state=selected")).toEqual({
+      owner: "all",
+      selected: ["w0", "w1", "w2"],
+    });
+    expect(preset("?screen=wallets&state=pool")).toEqual({
+      owner: "pool",
+      selected: ["w8", "w9", "w10"],
+    });
   });
 
   it("sorts by the column the reference names", () => {

@@ -15,7 +15,7 @@ describe("createStubCore", () => {
   it("offers the demo wallets and the way the reference state opens them (W01)", async () => {
     const services = createStubCore("?screen=wallets&state=pool");
     expect(await services.wallets.list()).toHaveLength(14);
-    expect(services.dev.wallets).toEqual({ owner: "pool", selected: 3 });
+    expect(services.dev.wallets).toEqual({ owner: "pool", selected: ["w8", "w9", "w10"] });
   });
 
   describe("shell status", () => {

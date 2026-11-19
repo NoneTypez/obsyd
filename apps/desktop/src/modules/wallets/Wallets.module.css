@@ -1,0 +1,70 @@
+/* The wallets screen (prototype profiles.css .pr__main .pr__toolbar .pr__table .skelrow, wallets.css). Sizes
+   and colors come from tokens only. */
+.main {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--surface-card-lit), var(--surface-card) 60%);
+  border: var(--border-width) solid var(--border-subtle);
+  border-top-color: var(--border-card-top);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-4) var(--space-5);
+  border-bottom: var(--border-width) solid var(--border-subtle);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.trail {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.pad {
+  padding: 0 var(--space-5) var(--space-4);
+}
+
+.skelrow {
+  display: grid;
+  grid-template-columns: 4% 34% 14% 20% 12%;
+  gap: var(--space-5);
+  align-items: center;
+  height: calc(var(--control-height) + var(--space-3));
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.cell {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.label {
+  font-weight: var(--weight-medium);
+}
+
+.address {
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.muted {
+  color: var(--text-secondary);
+}

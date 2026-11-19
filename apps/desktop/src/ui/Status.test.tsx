@@ -16,6 +16,13 @@ describe("status is never shown by colour alone", () => {
     expect(pill.querySelector("svg")).not.toBeNull();
   });
 
+  it("a plain tag (no status) is a neutral pill without an icon, such as «Pool»", () => {
+    renderUi(<Pill>Pool</Pill>);
+    const pill = screen.getByText("Pool");
+    expect(pill).not.toHaveAttribute("data-kind");
+    expect(pill.querySelector("svg")).toBeNull();
+  });
+
   it.each([
     ["ok", "Connected"],
     ["partial", "Partial"],

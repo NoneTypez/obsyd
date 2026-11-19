@@ -12,7 +12,7 @@ interface SegmentedProps<Value extends string> {
 /** A row of buttons of which one is pressed (a filter such as All / Pool / In profiles). */
 export function Segmented<Value extends string>(props: SegmentedProps<Value>) {
   return (
-    <div role="group" aria-label={props.label} className={cls(styles.seg)}>
+    <fieldset aria-label={props.label} className={cls(styles.seg)}>
       {props.options.map((option) => (
         <button
           key={option.value}
@@ -24,6 +24,6 @@ export function Segmented<Value extends string>(props: SegmentedProps<Value>) {
           {option.label}
         </button>
       ))}
-    </div>
+    </fieldset>
   );
 }
