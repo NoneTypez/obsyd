@@ -6,6 +6,7 @@ mod evm_chains;
 mod evm_data;
 mod export;
 pub(crate) mod net;
+mod prices;
 mod recovery;
 mod restore;
 mod sidecar;
@@ -27,8 +28,9 @@ pub use evm_chains::{
 };
 pub use evm_data::{
     BalancesReply, Cursor, DataError, EvmDataNode, HistoryItems, HistoryKind, HistoryPage,
-    RawTransaction, RawTransfer, RefreshGate, RefreshReport, Token, refresh_balances_with,
-    refresh_evm_balances, refresh_evm_history, refresh_history_with, tokens_of,
+    PortfolioNode, RawTransaction, RawTransfer, RefreshGate, RefreshReport, Token,
+    refresh_balances_with, refresh_evm_balances, refresh_evm_history, refresh_history_with,
+    refresh_portfolio_with, tokens_of,
 };
 pub use export::{
     ExportError, ExportPlace, ExportReport, ExportRequest, PickedExport, PreviewSet, SetChoice,
@@ -38,6 +40,10 @@ pub use net::{
     Connection, DEFAULT_SOURCES, DefaultSource, NetMonitor, NetStatus, NetStatusChanged,
     ROUND_PERIOD, Source, SourceStatus, check_sources, iso_utc, net_status, resolve_sources,
     spawn_net_monitor,
+};
+pub use prices::{
+    PRICE_API, PRICE_SOURCE, PriceNode, PricedAsset, Quote, priced_assets, refresh_prices,
+    value_portfolio,
 };
 pub use recovery::{
     IssuedRecoveryKey, SaveOutcome, create_vault, forget_recovery_key, recover_vault,

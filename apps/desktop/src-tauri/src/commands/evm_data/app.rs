@@ -1,13 +1,14 @@
-//! The refresh commands (N02, ADR 0038): run off the async workers, one at a time, with the sidecar as the node
-//! and the sources of this moment; the connection monitor is woken afterwards (it reads the new data time).
+//! The refresh commands (N02, ADR 0038; D01, ADR 0039): run off the async workers, one at a time, with the sidecar
+//! as the node and the sources of this moment; a balance refresh also values the portfolio. The connection monitor
+//! is woken afterwards (it reads the new data time).
 
 use std::time::Duration;
 
 use tauri::{AppHandle, Manager};
 
 use super::{
-    DataError, EvmDataNode, Outcome, RefreshGate, RefreshReport, open_database,
-    refresh_balances_with, refresh_history_with,
+    DataError, Outcome, PortfolioNode, RefreshGate, RefreshReport, open_database,
+    refresh_history_with, refresh_portfolio_with,
 };
 use crate::commands::net::{iso_utc, resolve_sources, wake_net_monitor};
 use crate::commands::vault::emit_events;
@@ -20,7 +21,7 @@ const HISTORY_CALL_TIMEOUT: Duration = Duration::from_secs(80);
 
 type Refresh = fn(
     &VaultHandle,
-    &dyn EvmDataNode,
+    &dyn PortfolioNode,
     &[crate::commands::net::Source],
     Option<&[String]>,
     &str,
@@ -66,14 +67,15 @@ async fn spawn(
     task.await.unwrap_or(Err(DataError::Storage))
 }
 
-/// Reads the balances of the EVM wallets (all of them without `walletIds`) at every source and stores them.
+/// Reads the balances of the EVM wallets (all of them without `walletIds`) at every source and stores them, then
+/// the USD prices; values the portfolio and writes its snapshot. A silent price source is named in `failed`.
 #[tauri::command]
 #[specta::specta]
 pub async fn refresh_evm_balances(
     app: AppHandle,
     wallet_ids: Option<Vec<String>>,
 ) -> Result<RefreshReport, DataError> {
-    spawn(app, refresh_balances_with, wallet_ids).await
+    spawn(app, refresh_portfolio_with, wallet_ids).await
 }
 
 /// Reads the history of the EVM wallets (all of them without `walletIds`) from every explorer and stores it.
@@ -83,5 +85,10 @@ pub async fn refresh_evm_history(
     app: AppHandle,
     wallet_ids: Option<Vec<String>>,
 ) -> Result<RefreshReport, DataError> {
-    spawn(app, refresh_history_with, wallet_ids).await
+    spawn(
+        app,
+        |vault, node, sources, ids, now| refresh_history_with(vault, node, sources, ids, now),
+        wallet_ids,
+    )
+    .await
 }

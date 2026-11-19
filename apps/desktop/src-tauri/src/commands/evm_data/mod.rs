@@ -7,6 +7,7 @@ mod gate;
 mod history;
 mod node;
 mod normalize;
+mod portfolio;
 mod tokens;
 
 pub use app::{refresh_evm_balances, refresh_evm_history};
@@ -17,6 +18,7 @@ pub use node::{
     BalancesReply, Cursor, EvmDataNode, HistoryItems, HistoryKind, HistoryPage, RawTransaction,
     RawTransfer,
 };
+pub use portfolio::{PortfolioNode, refresh_portfolio_with};
 pub use tokens::{Token, tokens_of};
 
 use serde::Serialize;
@@ -94,3 +96,5 @@ mod history_tests;
 mod node_tests;
 #[cfg(test)]
 mod normalize_tests;
+#[cfg(test)]
+mod portfolio_tests;
