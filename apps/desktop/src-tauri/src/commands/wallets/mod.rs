@@ -2,8 +2,10 @@
 //! public data come back; a key line is never repeated in a report, a log or an error.
 
 mod flow;
+mod list;
 
 pub use flow::{MAX_COUNT as MAX_GENERATE, generate_with, import_evm_lines_with};
+pub use list::{UsdAmount, WalletRow, list_wallets, list_with};
 
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -89,5 +91,7 @@ pub async fn generate_wallets(
     outer.map_err(WalletError::from).and_then(|inner| inner)
 }
 
+#[cfg(test)]
+mod list_tests;
 #[cfg(test)]
 mod tests;

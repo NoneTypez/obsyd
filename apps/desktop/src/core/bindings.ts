@@ -58,6 +58,8 @@ export const commands = {
 	exportData: (request: ExportRequest_Deserialize, password: string | null, word: string | null, options?: InvokeOptions) => __TAURI_INVOKE<ExportReport>("export_data", { request, password, word }, options),
 	/**  Makes `count` new wallets of one network in the pool (1 to 1000). Keys stay in the vault. */
 	generateWallets: (request: GenerateWallets, options?: InvokeOptions) => __TAURI_INVOKE<CreatedWallet[]>("generate_wallets", { request }, options),
+	/**  Every wallet of the vault for the wallets screen, in the order they were made. */
+	listWallets: (options?: InvokeOptions) => __TAURI_INVOKE<WalletRow_Serialize[]>("list_wallets", undefined, options),
 	/**  Adds an own EVM network once its RPC reports the same chain id. */
 	addEvmChain: (network: NewEvmNetwork, options?: InvokeOptions) => __TAURI_INVOKE<EvmNetwork>("add_evm_chain", { network }, options),
 	/**  The own EVM networks in the order they were added. */
@@ -340,6 +342,12 @@ export type SourceStatus_Serialize = {
 	lastOk: string | null,
 };
 
+/**  An exact USD amount: `raw` digits with `decimals` of them after the point. Only the screen rounds. */
+export type UsdAmount = {
+	raw: string,
+	decimals: number,
+};
+
 export type VaultError = 
 /**  The vault has not been created yet. */
 "NotInitialized" | "AlreadyInitialized" | 
@@ -394,6 +402,41 @@ export type VaultStatus = {
 export type WalletError = "Locked" | 
 /**  Generation takes 1 to 1000 wallets at a time. */
 "CountOutOfRange" | "Storage";
+
+/**  One wallet of the list. */
+export type WalletRow = WalletRow_Serialize | WalletRow_Deserialize;
+
+/**  One wallet of the list. */
+export type WalletRow_Deserialize = {
+	id: string,
+	/**  The stored network of the wallet (`evm`; N03–N07 add others), so the screen needs no change for them. */
+	chain: string,
+	/**  The whole address in its canonical form (EIP-55 for EVM). */
+	address: string,
+	label: string,
+	/**  The name of the profile; `null` is the pool. */
+	profile?: string | null,
+	/**  The sum of the valued balances over every network; `null` before any is valued. */
+	usd?: UsdAmount | null,
+	/**  ISO 8601 UTC of the oldest data of the wallet; `null` before the first read. */
+	updatedAt?: string | null,
+};
+
+/**  One wallet of the list. */
+export type WalletRow_Serialize = {
+	id: string,
+	/**  The stored network of the wallet (`evm`; N03–N07 add others), so the screen needs no change for them. */
+	chain: string,
+	/**  The whole address in its canonical form (EIP-55 for EVM). */
+	address: string,
+	label: string,
+	/**  The name of the profile; `null` is the pool. */
+	profile: string | null,
+	/**  The sum of the valued balances over every network; `null` before any is valued. */
+	usd: UsdAmount | null,
+	/**  ISO 8601 UTC of the oldest data of the wallet; `null` before the first read. */
+	updatedAt: string | null,
+};
 
 /* Tauri Specta runtime */
 type EventEmit<T> = [T] extends [null] ? () => Promise<void> : (payload: T) => Promise<void>;

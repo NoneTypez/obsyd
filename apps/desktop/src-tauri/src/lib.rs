@@ -20,10 +20,11 @@ use crate::commands::{
     AppVault, NetMonitor, NetStatusChanged, PickedBackup, PickedExport, RefreshGate,
     RestoreProgress, RevealExpired, SidecarSlot, VaultHandle, VaultStateChanged, add_evm_chain,
     check_sources, core_info, create_vault, evm_native_balance, export_data, export_preview,
-    export_sets, forget_recovery_key, generate_wallets, installed_sidecar, list_evm_chains, lock,
-    net_status, pick_backup_file, pick_export_place, recover_vault, refresh_evm_balances,
-    refresh_evm_history, restore_backup, reveal_secret, save_recovery_key, set_auto_lock_minutes,
-    spawn_net_monitor, spawn_sidecar, touch_activity, unlock, vault_status, wipe_vault,
+    export_sets, forget_recovery_key, generate_wallets, installed_sidecar, list_evm_chains,
+    list_wallets, lock, net_status, pick_backup_file, pick_export_place, recover_vault,
+    refresh_evm_balances, refresh_evm_history, restore_backup, reveal_secret, save_recovery_key,
+    set_auto_lock_minutes, spawn_net_monitor, spawn_sidecar, touch_activity, unlock, vault_status,
+    wipe_vault,
 };
 use crate::db::{Paths, SqliteStore};
 use crate::vault::{KdfPolicy, SystemClock, Vault};
@@ -55,6 +56,7 @@ fn builder() -> Builder<tauri::Wry> {
             export_preview,
             export_data,
             generate_wallets,
+            list_wallets,
             add_evm_chain,
             list_evm_chains,
             evm_native_balance,
