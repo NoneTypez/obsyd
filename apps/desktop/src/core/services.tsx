@@ -9,6 +9,7 @@ import type {
   VaultStatus,
 } from "./bindings";
 import type { ExportService } from "./export-service";
+import type { NetService } from "./net-service";
 import type { ScreenSelection } from "./stub/dev-params";
 
 /**
@@ -18,6 +19,7 @@ import type { ScreenSelection } from "./stub/dev-params";
 export interface CoreServices {
   dev: ScreenSelection;
   export: ExportService;
+  net: NetService;
   shell: ShellStatus;
   vault: VaultService;
 }
@@ -61,18 +63,7 @@ export interface VaultService {
   revealSecret: (id: number, password: string) => Promise<RevealedSecret>;
 }
 
-export type Connection = "ok" | "partial" | "off";
-
-/**
- * The data sources behind the connection indicator (SH-04): proper names of the connected networks and
- * exchanges, those that do not answer, and when the last of them answered. The real sources come with X02.
- */
-export interface NetSources {
-  networks: string[];
-  exchanges: string[];
-  down: string[];
-  lastOk: string;
-}
+export type { Connection } from "./net-service";
 
 /** A run that goes on, as the auto-lock screen lists it. The real runs come with RN01; money is raw cents. */
 export interface ActiveRun {
@@ -86,12 +77,10 @@ export interface ActiveRun {
   minutesLeft: number;
 }
 
-/** What the application shell shows: the rail counters and the connection indicator. */
+/** The rail counters of the application shell; the connection is the `net` service (X02). */
 export interface ShellStatus {
   runsActive: number;
   logErrors: number;
-  connection: Connection;
-  sources?: NetSources;
   /** The runs behind `runsActive`, for the auto-lock screen; the stub core serves demo runs. */
   runs?: ActiveRun[];
 }

@@ -1,10 +1,15 @@
 import { commands, events } from "../bindings";
 import type { ExportService } from "../export-service";
 import { localDate } from "../format";
+import type { NetService } from "../net-service";
 import type { VaultService } from "../services";
 
 /** The services of the Rust core, over the generated commands. The other contracts come with their tasks. */
-export function createTauriCore(): { export: ExportService; vault: VaultService } {
+export function createTauriCore(): {
+  export: ExportService;
+  net: NetService;
+  vault: VaultService;
+} {
   return {
     export: {
       sets: () => commands.exportSets(),
@@ -12,6 +17,16 @@ export function createTauriCore(): { export: ExportService; vault: VaultService 
       pickPlace: (sets) => commands.pickExportPlace(sets),
       run: (request, password, word) => commands.exportData(request, password, word),
       fileDate: () => localDate(new Date()),
+    },
+    net: {
+      status: () => commands.netStatus(),
+      onChange: (listener) => {
+        const listening = events.netStatusChanged.listen((event) => listener(event.payload.status));
+        return () => {
+          void listening.then((stop) => stop());
+        };
+      },
+      check: () => commands.checkSources().then(() => null),
     },
     vault: {
       status: () => commands.vaultStatus(),

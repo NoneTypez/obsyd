@@ -64,10 +64,14 @@ export const commands = {
 	listEvmChains: (options?: InvokeOptions) => __TAURI_INVOKE<EvmNetwork[]>("list_evm_chains", undefined, options),
 	/**  The native balance of a stored EVM wallet on an own network. */
 	evmNativeBalance: (request: BalanceRequest, options?: InvokeOptions) => __TAURI_INVOKE<NativeBalance>("evm_native_balance", { request }, options),
+	netStatus: (options?: InvokeOptions) => __TAURI_INVOKE<NetStatus_Serialize>("net_status", undefined, options),
+	/**  «Retry»: asks every source again; the answer comes as `NetStatusChanged`. */
+	checkSources: (options?: InvokeOptions) => __TAURI_INVOKE<void>("check_sources", undefined, options),
 };
 
 /** Events */
 export const events = {
+	netStatusChanged: makeEvent<NetStatusChanged_Serialize, NetStatusChanged_Deserialize>("net-status-changed"),
 	restoreProgress: makeEvent<RestoreProgress, RestoreProgress>("restore-progress"),
 	revealExpired: makeEvent<RevealExpired, RevealExpired>("reveal-expired"),
 	vaultStateChanged: makeEvent<VaultStateChanged, VaultStateChanged>("vault-state-changed"),
@@ -106,6 +110,8 @@ export type ColumnInfo = {
 	key: string,
 	gated: boolean,
 };
+
+export type Connection = "ok" | "partial" | "off";
 
 /**  What the interface may know about the core: public data only. */
 export type CoreInfo = {
@@ -197,6 +203,37 @@ export type NativeBalance = {
 	symbol: string,
 };
 
+export type NetStatus = NetStatus_Serialize | NetStatus_Deserialize;
+
+/**  The state of the sources changed. Names and times only. */
+export type NetStatusChanged = NetStatusChanged_Serialize | NetStatusChanged_Deserialize;
+
+/**  The state of the sources changed. Names and times only. */
+export type NetStatusChanged_Deserialize = {
+	status: NetStatus_Deserialize,
+};
+
+/**  The state of the sources changed. Names and times only. */
+export type NetStatusChanged_Serialize = {
+	status: NetStatus_Serialize,
+};
+
+export type NetStatus_Deserialize = {
+	connection: Connection,
+	networks: SourceStatus_Deserialize[],
+	exchanges: SourceStatus_Deserialize[],
+	/**  The latest answer of any source: the time of the last data. */
+	lastOk?: string | null,
+};
+
+export type NetStatus_Serialize = {
+	connection: Connection,
+	networks: SourceStatus_Serialize[],
+	exchanges: SourceStatus_Serialize[],
+	/**  The latest answer of any source: the time of the last data. */
+	lastOk: string | null,
+};
+
 /**
  *  A network to add. `chainId` is a whole number from 1 to 2^53 − 1: a `u64` in the core and on the wire, a plain
  *  `number` in the bindings (`#[specta(type = u32)]` only names the TypeScript type; `f64` would add `| null`).
@@ -263,6 +300,25 @@ export type SetInfo = {
 	set: ExportSet,
 	rows: number,
 	columns: ColumnInfo[],
+};
+
+/**  One source as the popover lists it: no address, no secret. */
+export type SourceStatus = SourceStatus_Serialize | SourceStatus_Deserialize;
+
+/**  One source as the popover lists it: no address, no secret. */
+export type SourceStatus_Deserialize = {
+	name: string,
+	up: boolean,
+	/**  When it last answered (ISO 8601 UTC), if it ever did in this run. */
+	lastOk?: string | null,
+};
+
+/**  One source as the popover lists it: no address, no secret. */
+export type SourceStatus_Serialize = {
+	name: string,
+	up: boolean,
+	/**  When it last answered (ISO 8601 UTC), if it ever did in this run. */
+	lastOk: string | null,
 };
 
 export type VaultError = 

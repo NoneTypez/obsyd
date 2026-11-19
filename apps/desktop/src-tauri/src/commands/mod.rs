@@ -4,6 +4,7 @@
 
 mod evm_chains;
 mod export;
+mod net;
 mod recovery;
 mod restore;
 mod sidecar;
@@ -26,6 +27,11 @@ pub use evm_chains::{
 pub use export::{
     ExportError, ExportPlace, ExportReport, ExportRequest, PickedExport, PreviewSet, SetChoice,
     SetInfo, export_data, export_preview, export_sets, pick_export_place,
+};
+pub use net::{
+    Connection, DEFAULT_SOURCES, DefaultSource, NetMonitor, NetStatus, NetStatusChanged,
+    ROUND_PERIOD, Source, SourceStatus, check_sources, iso_utc, net_status, resolve_sources,
+    spawn_net_monitor,
 };
 pub use recovery::{
     IssuedRecoveryKey, SaveOutcome, create_vault, forget_recovery_key, recover_vault,

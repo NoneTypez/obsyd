@@ -27,7 +27,7 @@ const RUNS: ShellStatus["runs"] = [
   },
 ];
 
-const SHELL: ShellStatus = { runsActive: 2, logErrors: 0, connection: "ok", runs: RUNS };
+const SHELL: ShellStatus = { runsActive: 2, logErrors: 0, runs: RUNS };
 
 describe("the auto-lock screen", () => {
   it("says how many runs go on and lists them with progress, limit and time left", async () => {

@@ -17,12 +17,13 @@ use tauri::Manager;
 use tauri_specta::{Builder, collect_commands, collect_events};
 
 use crate::commands::{
-    AppVault, PickedBackup, PickedExport, RestoreProgress, RevealExpired, SidecarSlot, VaultHandle,
-    VaultStateChanged, add_evm_chain, core_info, create_vault, evm_native_balance, export_data,
-    export_preview, export_sets, forget_recovery_key, generate_wallets, installed_sidecar,
-    list_evm_chains, lock, pick_backup_file, pick_export_place, recover_vault, restore_backup,
-    reveal_secret, save_recovery_key, set_auto_lock_minutes, spawn_sidecar, touch_activity, unlock,
-    vault_status, wipe_vault,
+    AppVault, NetMonitor, NetStatusChanged, PickedBackup, PickedExport, RestoreProgress,
+    RevealExpired, SidecarSlot, VaultHandle, VaultStateChanged, add_evm_chain, check_sources,
+    core_info, create_vault, evm_native_balance, export_data, export_preview, export_sets,
+    forget_recovery_key, generate_wallets, installed_sidecar, list_evm_chains, lock, net_status,
+    pick_backup_file, pick_export_place, recover_vault, restore_backup, reveal_secret,
+    save_recovery_key, set_auto_lock_minutes, spawn_net_monitor, spawn_sidecar, touch_activity,
+    unlock, vault_status, wipe_vault,
 };
 use crate::db::{Paths, SqliteStore};
 use crate::vault::{KdfPolicy, SystemClock, Vault};
@@ -57,11 +58,14 @@ fn builder() -> Builder<tauri::Wry> {
             add_evm_chain,
             list_evm_chains,
             evm_native_balance,
+            net_status,
+            check_sources,
         ])
         .events(collect_events![
             VaultStateChanged,
             RevealExpired,
-            RestoreProgress
+            RestoreProgress,
+            NetStatusChanged
         ])
 }
 
@@ -111,15 +115,23 @@ pub fn run() {
             app.manage(PickedBackup::default());
             app.manage(PickedExport::default());
             app.manage(SidecarSlot::default());
+            app.manage(NetMonitor::default());
             builder.mount_events(app);
             commands::spawn_ticker(app.handle().clone());
             spawn_sidecar(app.handle().clone());
+            spawn_net_monitor(app.handle().clone());
             Ok(())
         })
         .build(context())
         .expect("the OBSYD window could not start")
         .run(|app, event| {
-            if let (tauri::RunEvent::Exit, Some(slot)) = (event, app.try_state::<SidecarSlot>()) {
+            if !matches!(event, tauri::RunEvent::Exit) {
+                return;
+            }
+            if let Some(monitor) = app.try_state::<NetMonitor>() {
+                monitor.stop();
+            }
+            if let Some(slot) = app.try_state::<SidecarSlot>() {
                 slot.stop();
             }
         });

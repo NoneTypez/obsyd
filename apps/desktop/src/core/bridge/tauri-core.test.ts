@@ -19,6 +19,30 @@ function recordCalls(answer: (command: string) => unknown) {
 }
 
 describe("the real core in the window", () => {
+  it("reads the data sources and asks them again through their commands (X02)", async () => {
+    const status = { connection: "partial", networks: [], exchanges: [], lastOk: null };
+    const calls = recordCalls((command) => (command === "net_status" ? status : null));
+    const net = createTauriCore().net;
+    expect(await net.status()).toEqual(status);
+    expect(await net.check()).toBeNull();
+    expect(calls.map((call) => call.command)).toEqual(["net_status", "check_sources"]);
+  });
+
+  it("passes every change of the data sources on, until the listener is dropped", async () => {
+    mockIPC(() => null, { shouldMockEvents: true });
+    const off = { connection: "off", networks: [], exchanges: [], lastOk: null };
+    const seen: unknown[] = [];
+    const stop = createTauriCore().net.onChange((status) => seen.push(status));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await emit("net-status-changed", { status: off });
+    await vi.waitFor(() => expect(seen).toEqual([off]));
+    stop();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await emit("net-status-changed", { status: { ...off, connection: "ok" } });
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(seen).toEqual([off]);
+  });
+
   it("maps the vault contract onto the generated commands", async () => {
     const calls = recordCalls((command) =>
       command === "create_vault"

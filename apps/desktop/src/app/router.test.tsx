@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { I18nProvider } from "../core/i18n/I18nProvider";
 import type { Lang } from "../core/i18n/lang";
 import { type CoreServices, ServicesProvider } from "../core/services";
+import { fakeNet } from "./net-testing";
 import { createAppRouter, initialRoute } from "./router";
 
 const TITLES = {
@@ -91,13 +92,13 @@ describe("app routes", () => {
 });
 
 describe("shell layout", () => {
-  it("has the rail, the page and the status bar", () => {
-    open("/runs", "en", { shell: { runsActive: 2, logErrors: 3, connection: "partial" } });
+  it("has the rail, the page and the status bar", async () => {
+    const net = fakeNet({ connection: "partial", networks: [], exchanges: [], lastOk: null });
+    open("/runs", "en", { shell: { runsActive: 2, logErrors: 3 }, net });
     expect(screen.getByRole("navigation", { name: "Main sections" })).toBeInTheDocument();
     expect(screen.getByRole("main")).toBeInTheDocument();
-    expect(within(screen.getByRole("contentinfo")).getByRole("status")).toHaveTextContent(
-      "Partial",
-    );
+    const bar = within(screen.getByRole("contentinfo"));
+    expect(await bar.findByText("Partial")).toBeInTheDocument();
   });
 
   it("leaves the page body empty for a section stub", () => {

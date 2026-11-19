@@ -48,7 +48,7 @@ describe("the kit page of the stub core", () => {
   it("puts the offline banner with Retry over the board in the offline state", async () => {
     open("/dashboard", { ...dev("kit"), state: "offline" });
     const main = await screen.findByRole("main");
-    await within(main).findByRole("heading", { name: "Status" });
+    await within(main).findAllByText(/Showing saved data from 20:58\./);
     const banners = within(main).getAllByRole("status");
     expect(banners[0]).toHaveTextContent("Showing saved data from 20:58.");
     expect(

@@ -1,7 +1,9 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import { RouterProvider } from "react-router";
 import { describe, expect, it } from "vitest";
 import { I18nProvider } from "../core/i18n/I18nProvider";
+import { ServicesProvider } from "../core/services";
+import { fakeNet } from "./net-testing";
 import { createAppRouter } from "./router";
 
 describe("the soft entry of a screen (C06)", () => {
@@ -20,5 +22,26 @@ describe("the soft entry of a screen (C06)", () => {
     expect(screen.getByRole("main")).not.toBe(firstBody);
     expect(screen.getByRole("main")).toHaveAttribute("data-entering");
     expect(screen.getByRole("banner")).toHaveAttribute("data-entering");
+  });
+});
+
+describe("the offline banner of the shell (SH-05)", () => {
+  it("stands over the page of any section when no source answers", async () => {
+    const net = fakeNet({
+      connection: "off",
+      networks: [{ name: "Ethereum", up: false, lastOk: "2026-11-13T20:58:00" }],
+      exchanges: [],
+      lastOk: "2026-11-13T20:58:00",
+    });
+    render(
+      <ServicesProvider services={{ net }}>
+        <I18nProvider>
+          <RouterProvider router={createAppRouter("memory", "/log")} />
+        </I18nProvider>
+      </ServicesProvider>,
+    );
+    const main = screen.getByRole("main");
+    expect(await within(main).findByText(/Showing saved data from 20:58/)).toBeInTheDocument();
+    expect(within(main).getByRole("button", { name: "Retry" })).toBeInTheDocument();
   });
 });
