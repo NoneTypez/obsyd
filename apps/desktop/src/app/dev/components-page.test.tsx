@@ -1,11 +1,19 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { RouterProvider } from "react-router";
 import { describe, expect, it } from "vitest";
+import { I18nProvider } from "../../core/i18n/I18nProvider";
+import { ServicesProvider } from "../../core/services";
+import { createStubCore } from "../../core/stub/stub-core";
+import { createAppRouter } from "../router";
 import { dev, open } from "./dev-test-utils";
 
 describe("the components playground of the stub core", () => {
   it("is at /dev/components and shows every control", async () => {
     open("/dev/components", dev("kit"));
-    expect(await screen.findByRole("heading", { name: "Switch" })).toBeInTheDocument();
+    // The first test pays for loading the lazy page; under the load of the whole run that can pass a second.
+    expect(
+      await screen.findByRole("heading", { name: "Switch" }, { timeout: 5000 }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("radiogroup", { name: "Side" })).toBeInTheDocument();
     expect(screen.getByRole("switch", { name: "Enabled" })).toBeInTheDocument();
     expect(screen.getByLabelText("Description")).toBeInTheDocument();
@@ -74,5 +82,19 @@ describe("the components playground of the stub core", () => {
   it("does not exist without the stub core: the path goes to the dashboard", () => {
     open("/dev/components");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Dashboard");
+  });
+
+  it("opens the export dialog over the stub export from the Overlays card (C08)", async () => {
+    const services = createStubCore("?screen=kit&state=normal");
+    render(
+      <ServicesProvider services={services}>
+        <I18nProvider>
+          <RouterProvider router={createAppRouter("memory", "/dev/components", services.dev)} />
+        </I18nProvider>
+      </ServicesProvider>,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Export CSV" }, { timeout: 5000 }));
+    const dialog = await screen.findByRole("dialog", { name: "Export data" });
+    expect(await within(dialog).findByRole("checkbox", { name: "Wallets" })).toBeChecked();
   });
 });

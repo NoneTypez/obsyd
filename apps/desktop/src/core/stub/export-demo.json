@@ -1,0 +1,1077 @@
+{
+  "_note": "Demo export data of the reference (prototype exportdata.js, state normal; many overrides wallets and profiles). Fictional values; a gated cell is null.",
+  "normal": [
+    {
+      "set": "wallets",
+      "rows": 14,
+      "columns": [
+        {
+          "key": "address",
+          "gated": false
+        },
+        {
+          "key": "network",
+          "gated": false
+        },
+        {
+          "key": "label",
+          "gated": false
+        },
+        {
+          "key": "profile",
+          "gated": false
+        },
+        {
+          "key": "balances",
+          "gated": false
+        },
+        {
+          "key": "value_usd",
+          "gated": false
+        },
+        {
+          "key": "updated",
+          "gated": false
+        },
+        {
+          "key": "private_key",
+          "gated": true
+        }
+      ],
+      "sample": [
+        {
+          "id": "w0",
+          "cells": [
+            "0x7a3e…f21c",
+            "EVM",
+            "Farm 014 · EVM",
+            "Farm 014",
+            "Ethereum\nETH 171.8475\nUSDC 2060\nArbitrum\nETH 93.735\nUSDC 1236\nARB 1980.2\nOptimism\nETH 31.245\nOP 420\nBase\nETH 15.6225\nUSDC 824",
+            "14280.00",
+            "2026-11-13T21:42:00Z",
+            null
+          ]
+        },
+        {
+          "id": "w1",
+          "cells": [
+            "R3hV…7ptn",
+            "SOL",
+            "Farm 007 · SOL",
+            "Farm 007",
+            "Solana\nSOL 32.150688\nUSDC 2953.5",
+            "9845.00",
+            "2026-11-13T21:42:00Z",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "set": "profiles",
+      "rows": 8,
+      "columns": [
+        {
+          "key": "name",
+          "gated": false
+        },
+        {
+          "key": "group",
+          "gated": false
+        },
+        {
+          "key": "notes",
+          "gated": false
+        },
+        {
+          "key": "wallets",
+          "gated": false
+        },
+        {
+          "key": "balances",
+          "gated": false
+        },
+        {
+          "key": "proxy",
+          "gated": false
+        },
+        {
+          "key": "proxy_login",
+          "gated": false
+        },
+        {
+          "key": "proxy_password",
+          "gated": true
+        },
+        {
+          "key": "accounts",
+          "gated": false
+        },
+        {
+          "key": "account_secrets",
+          "gated": true
+        },
+        {
+          "key": "private_keys",
+          "gated": true
+        },
+        {
+          "key": "progress",
+          "gated": false
+        },
+        {
+          "key": "value_usd",
+          "gated": false
+        }
+      ],
+      "sample": [
+        {
+          "id": "farm014",
+          "cells": [
+            "Farm 014",
+            "Main farm",
+            "Main farm profile. Season 2 snapshot expected mid-December. Keep bridge volume under the weekly cap; do not touch the Sui wallet before the claim opens.",
+            "EVM\n0xe88f…2e00\nSOL\nHDJJ…JJ0G\nSUI\n0x82a7…5e00",
+            "Ethereum\nETH 0.641215\nUSDC 891.8\nBSC\nBNB 0.449836\nArbitrum\nETH 0.349753\nUSDC 535.079999\nARB 669.268292\nOptimism\nETH 0.116584\nOP 140.717948\nBase\nETH 0.058292\nUSDC 356.72\nSolana\nSOL 22.402612\nUSDC 2058\nSui\nSUI 1273.317865\nUSDC 1372",
+            "socks5://198.51.100.24:1080",
+            "user014",
+            null,
+            "twitter farm014_x\ndiscord farm014#2210\ntelegram @farm014\nemail farm014@mailbox.example\ngithub farm014-dev",
+            null,
+            null,
+            "14/18",
+            "20580.00"
+          ]
+        },
+        {
+          "id": "farm007",
+          "cells": [
+            "Farm 007",
+            "Main farm",
+            "",
+            "EVM\n0x2471…7000\nSOL\n0RXU…XUYO\nTON\n1C55…5JPC\nATOM\n96Y8…Y8ZK",
+            "Ethereum\nETH 0.385219\nUSDC 535.7625\nBSC\nBNB 0.270245\nArbitrum\nETH 0.210119\nUSDC 321.4575\nARB 402.07317\nOptimism\nETH 0.070039\nOP 84.538461\nBase\nETH 0.035019\nUSDC 214.305\nSolana\nSOL 13.458712\nUSDC 1236.375\nTON\nTON 505.055147\nUSDC 1030.3125\nCosmos\nATOM 525",
+            "socks5://198.51.100.31:1080",
+            "user007",
+            null,
+            "x farm007_x\ndiscord farm007_discord",
+            null,
+            null,
+            "18/18",
+            "16485.00"
+          ]
+        }
+      ]
+    },
+    {
+      "set": "balances",
+      "rows": 640,
+      "columns": [
+        {
+          "key": "wallet",
+          "gated": false
+        },
+        {
+          "key": "network",
+          "gated": false
+        },
+        {
+          "key": "token",
+          "gated": false
+        },
+        {
+          "key": "amount",
+          "gated": false
+        },
+        {
+          "key": "price_usd",
+          "gated": false
+        },
+        {
+          "key": "value_usd",
+          "gated": false
+        }
+      ],
+      "sample": [
+        {
+          "id": "balances-0",
+          "cells": ["Farm 014 · EVM", "Ethereum", "ETH", "171.8475", "NaN", "NaN"]
+        },
+        {
+          "id": "balances-1",
+          "cells": ["Farm 014 · EVM", "Arbitrum", "ETH", "93.735", "NaN", "NaN"]
+        }
+      ]
+    },
+    {
+      "set": "transactions",
+      "rows": 3204,
+      "columns": [
+        {
+          "key": "wallet",
+          "gated": false
+        },
+        {
+          "key": "network",
+          "gated": false
+        },
+        {
+          "key": "hash",
+          "gated": false
+        },
+        {
+          "key": "direction",
+          "gated": false
+        },
+        {
+          "key": "token",
+          "gated": false
+        },
+        {
+          "key": "amount",
+          "gated": false
+        },
+        {
+          "key": "fee",
+          "gated": false
+        },
+        {
+          "key": "status",
+          "gated": false
+        },
+        {
+          "key": "time",
+          "gated": false
+        }
+      ],
+      "sample": [
+        {
+          "id": "transactions-0",
+          "cells": [
+            "Farm 014 · EVM",
+            "Ethereum",
+            "0x0000000009000000…",
+            "out",
+            "ETH",
+            "0.4",
+            "0.0004",
+            "ok",
+            "2026-11-13T19:12:00Z"
+          ]
+        },
+        {
+          "id": "transactions-1",
+          "cells": [
+            "Farm 014 · EVM",
+            "Ethereum",
+            "0x0000000000000000…",
+            "in",
+            "USDC",
+            "250",
+            "0",
+            "ok",
+            "2026-11-13T11:40:00Z"
+          ]
+        }
+      ]
+    },
+    {
+      "set": "exchanges",
+      "rows": 24,
+      "columns": [
+        {
+          "key": "exchange",
+          "gated": false
+        },
+        {
+          "key": "account",
+          "gated": false
+        },
+        {
+          "key": "kind",
+          "gated": false
+        },
+        {
+          "key": "uid",
+          "gated": false
+        },
+        {
+          "key": "permissions",
+          "gated": false
+        },
+        {
+          "key": "status",
+          "gated": false
+        },
+        {
+          "key": "value_usd",
+          "gated": false
+        },
+        {
+          "key": "api_key",
+          "gated": true
+        },
+        {
+          "key": "api_secret",
+          "gated": true
+        },
+        {
+          "key": "passphrase",
+          "gated": true
+        }
+      ],
+      "sample": [
+        {
+          "id": "a0",
+          "cells": [
+            "Binance",
+            "Main account",
+            "main",
+            "48210937",
+            "read trade withdraw",
+            "ok",
+            "12162.89",
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "a1",
+          "cells": [
+            "Binance",
+            "Farm 014 deposit",
+            "sub",
+            "48219875",
+            "read trade",
+            "ok",
+            "4948.38",
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "set": "exchange_balances",
+      "rows": 240,
+      "columns": [
+        {
+          "key": "exchange",
+          "gated": false
+        },
+        {
+          "key": "account",
+          "gated": false
+        },
+        {
+          "key": "token",
+          "gated": false
+        },
+        {
+          "key": "free",
+          "gated": false
+        },
+        {
+          "key": "locked",
+          "gated": false
+        },
+        {
+          "key": "value_usd",
+          "gated": false
+        }
+      ],
+      "sample": [
+        {
+          "id": "exchange_balances-0",
+          "cells": ["Binance", "Main account", "USDC", "3619.99", "0", "3619.99"]
+        },
+        {
+          "id": "exchange_balances-1",
+          "cells": ["Binance", "Main account", "ETH", "3.2", "0.5", "12627.36"]
+        }
+      ]
+    },
+    {
+      "set": "exchange_addresses",
+      "rows": 108,
+      "columns": [
+        {
+          "key": "wallet",
+          "gated": false
+        },
+        {
+          "key": "exchange",
+          "gated": false
+        },
+        {
+          "key": "account",
+          "gated": false
+        },
+        {
+          "key": "network",
+          "gated": false
+        },
+        {
+          "key": "address",
+          "gated": false
+        },
+        {
+          "key": "memo",
+          "gated": false
+        },
+        {
+          "key": "source",
+          "gated": false
+        }
+      ],
+      "sample": [
+        {
+          "id": "d0",
+          "cells": ["Farm 014 · EVM", "Binance", "a1", "EVM", "0x4b19…70ae", "", "manual"]
+        },
+        {
+          "id": "d1",
+          "cells": ["Farm 007 · SOL", "Binance", "a2", "SOL", "9fRc…Xk2p", "", "csv"]
+        }
+      ]
+    },
+    {
+      "set": "projects",
+      "rows": 7,
+      "columns": [
+        {
+          "key": "name",
+          "gated": false
+        },
+        {
+          "key": "networks",
+          "gated": false
+        },
+        {
+          "key": "status",
+          "gated": false
+        },
+        {
+          "key": "tasks",
+          "gated": false
+        },
+        {
+          "key": "profiles",
+          "gated": false
+        },
+        {
+          "key": "done",
+          "gated": false
+        },
+        {
+          "key": "notes",
+          "gated": false
+        },
+        {
+          "key": "updated",
+          "gated": false
+        }
+      ],
+      "sample": [
+        {
+          "id": "nebula",
+          "cells": [
+            "Nebula L2",
+            "evm",
+            "claim",
+            "8",
+            "52",
+            "45",
+            "Claim opens in two weeks. Keep the bridge volume under the weekly cap. Farm 014 and Farm 022 need the form re-submitted after the email change.",
+            "2026-11-13T21:42:00Z"
+          ]
+        },
+        {
+          "id": "helix",
+          "cells": ["Helix Lend", "evm", "active", "6", "52", "14", "", "2026-11-13T20:20:00Z"]
+        }
+      ]
+    },
+    {
+      "set": "project_tasks",
+      "rows": 38,
+      "columns": [
+        {
+          "key": "project",
+          "gated": false
+        },
+        {
+          "key": "task",
+          "gated": false
+        },
+        {
+          "key": "plugin",
+          "gated": false
+        },
+        {
+          "key": "order",
+          "gated": false
+        },
+        {
+          "key": "done_profiles",
+          "gated": false
+        },
+        {
+          "key": "profiles",
+          "gated": false
+        }
+      ],
+      "sample": [
+        {
+          "id": "t1",
+          "cells": ["Nebula L2", "Bridge ETH to Nebula", "bridge", "1", "52", "52"]
+        },
+        {
+          "id": "t2",
+          "cells": ["Nebula L2", "Swap on Nebula DEX", "swap", "2", "52", "52"]
+        }
+      ]
+    },
+    {
+      "set": "project_volume",
+      "rows": 364,
+      "columns": [
+        {
+          "key": "project",
+          "gated": false
+        },
+        {
+          "key": "profile",
+          "gated": false
+        },
+        {
+          "key": "transactions",
+          "gated": false
+        },
+        {
+          "key": "volume_usd",
+          "gated": false
+        },
+        {
+          "key": "fees_usd",
+          "gated": false
+        }
+      ],
+      "sample": [
+        {
+          "id": "project_volume-0",
+          "cells": ["Nebula L2", "Farm 001", "203", "19267.01", "132.73"]
+        },
+        {
+          "id": "project_volume-1",
+          "cells": ["Nebula L2", "Farm 002", "271", "19663.41", "139.93"]
+        }
+      ]
+    },
+    {
+      "set": "runs",
+      "rows": 35,
+      "columns": [
+        {
+          "key": "run",
+          "gated": false
+        },
+        {
+          "key": "project",
+          "gated": false
+        },
+        {
+          "key": "plugin",
+          "gated": false
+        },
+        {
+          "key": "version",
+          "gated": false
+        },
+        {
+          "key": "status",
+          "gated": false
+        },
+        {
+          "key": "targets",
+          "gated": false
+        },
+        {
+          "key": "done",
+          "gated": false
+        },
+        {
+          "key": "failed",
+          "gated": false
+        },
+        {
+          "key": "max_usd",
+          "gated": false
+        },
+        {
+          "key": "max_actions",
+          "gated": false
+        },
+        {
+          "key": "spent_usd",
+          "gated": false
+        },
+        {
+          "key": "started",
+          "gated": false
+        },
+        {
+          "key": "finished",
+          "gated": false
+        }
+      ],
+      "sample": [
+        {
+          "id": "runs-0",
+          "cells": [
+            "r1",
+            "Nebula L2",
+            "claim",
+            "1.2.0",
+            "running",
+            "50",
+            "62",
+            "0",
+            "800.00",
+            "150",
+            "412.00",
+            "2026-11-13T19:50:00Z",
+            ""
+          ]
+        },
+        {
+          "id": "runs-1",
+          "cells": [
+            "r2",
+            "Helix Lend",
+            "daily",
+            "1.2.0",
+            "running",
+            "50",
+            "38",
+            "0",
+            "300.00",
+            "150",
+            "96.00",
+            "2026-11-13T19:50:00Z",
+            ""
+          ]
+        }
+      ]
+    },
+    {
+      "set": "run_events",
+      "rows": 10482,
+      "columns": [
+        {
+          "key": "time",
+          "gated": false
+        },
+        {
+          "key": "run",
+          "gated": false
+        },
+        {
+          "key": "level",
+          "gated": false
+        },
+        {
+          "key": "step",
+          "gated": false
+        },
+        {
+          "key": "message",
+          "gated": false
+        },
+        {
+          "key": "item",
+          "gated": false
+        },
+        {
+          "key": "attempt",
+          "gated": false
+        }
+      ],
+      "sample": [
+        {
+          "id": "t0",
+          "cells": [
+            "2026-11-13T21:42:00Z",
+            "",
+            "error",
+            "",
+            "Sui RPC: rate limit (429), retry in 30 s",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": "r1-10",
+          "cells": [
+            "2026-11-13T21:39:00Z",
+            "Nebula L2 · claim",
+            "info",
+            "check",
+            "Farm 033: step started",
+            "Farm 033",
+            "1"
+          ]
+        }
+      ]
+    },
+    {
+      "set": "audit",
+      "rows": 1806,
+      "columns": [
+        {
+          "key": "time",
+          "gated": false
+        },
+        {
+          "key": "action",
+          "gated": false
+        },
+        {
+          "key": "object",
+          "gated": false
+        },
+        {
+          "key": "result",
+          "gated": false
+        }
+      ],
+      "sample": [
+        {
+          "id": "a0",
+          "cells": ["2026-11-13T21:15:00Z", "Export", "Run log, CSV", "ok"]
+        },
+        {
+          "id": "a1",
+          "cells": [
+            "2026-11-13T19:50:00Z",
+            "Run permission",
+            "Helix Lend · daily, up to $300",
+            "ok"
+          ]
+        }
+      ]
+    },
+    {
+      "set": "plugins",
+      "rows": 11,
+      "columns": [
+        {
+          "key": "name",
+          "gated": false
+        },
+        {
+          "key": "version",
+          "gated": false
+        },
+        {
+          "key": "hash",
+          "gated": false
+        },
+        {
+          "key": "enabled",
+          "gated": false
+        },
+        {
+          "key": "requests",
+          "gated": false
+        },
+        {
+          "key": "used_in",
+          "gated": false
+        }
+      ],
+      "sample": [
+        {
+          "id": "bridge",
+          "cells": [
+            "bridge",
+            "0.9.3",
+            "cb113a6e1e850435…",
+            "yes",
+            "network signing",
+            "Nebula L2 Orbit Bridge"
+          ]
+        },
+        {
+          "id": "swap",
+          "cells": [
+            "swap",
+            "0.9.3",
+            "9f34da25cc945823…",
+            "yes",
+            "network signing",
+            "Nebula L2 Orbit Bridge Kite DEX Prism Perps"
+          ]
+        }
+      ]
+    },
+    {
+      "set": "settings",
+      "rows": 31,
+      "columns": [
+        {
+          "key": "area",
+          "gated": false
+        },
+        {
+          "key": "name",
+          "gated": false
+        },
+        {
+          "key": "value",
+          "gated": false
+        },
+        {
+          "key": "service_api_key",
+          "gated": true
+        }
+      ],
+      "sample": [
+        {
+          "id": "settings-0",
+          "cells": ["general", "language", "en", null]
+        },
+        {
+          "id": "settings-1",
+          "cells": ["general", "autolock_minutes", "15", null]
+        }
+      ]
+    },
+    {
+      "set": "prices",
+      "rows": 48,
+      "columns": [
+        {
+          "key": "token",
+          "gated": false
+        },
+        {
+          "key": "price_usd",
+          "gated": false
+        },
+        {
+          "key": "change_24h",
+          "gated": false
+        },
+        {
+          "key": "updated",
+          "gated": false
+        }
+      ],
+      "sample": [
+        {
+          "id": "prices-0",
+          "cells": ["ETH", "3412.80", "0.012", "2026-11-13T21:42:00Z"]
+        },
+        {
+          "id": "prices-1",
+          "cells": ["BTC", "97420.00", "0.004", "2026-11-13T21:42:00Z"]
+        }
+      ]
+    },
+    {
+      "set": "snapshots",
+      "rows": 2160,
+      "columns": [
+        {
+          "key": "time",
+          "gated": false
+        },
+        {
+          "key": "network",
+          "gated": false
+        },
+        {
+          "key": "value_usd",
+          "gated": false
+        }
+      ],
+      "sample": [
+        {
+          "id": "snapshots-0",
+          "cells": ["2026-11-13T19:00:00Z", "all", "183966.40"]
+        },
+        {
+          "id": "snapshots-1",
+          "cells": ["2026-11-13T20:00:00Z", "all", "184146.40"]
+        }
+      ]
+    }
+  ],
+  "many": [
+    {
+      "set": "wallets",
+      "rows": 1200,
+      "columns": [
+        {
+          "key": "address",
+          "gated": false
+        },
+        {
+          "key": "network",
+          "gated": false
+        },
+        {
+          "key": "label",
+          "gated": false
+        },
+        {
+          "key": "profile",
+          "gated": false
+        },
+        {
+          "key": "balances",
+          "gated": false
+        },
+        {
+          "key": "value_usd",
+          "gated": false
+        },
+        {
+          "key": "updated",
+          "gated": false
+        },
+        {
+          "key": "private_key",
+          "gated": true
+        }
+      ],
+      "sample": [
+        {
+          "id": "wm0",
+          "cells": [
+            "0xe389…5230",
+            "EVM",
+            "Farm 001 · EVM",
+            "",
+            "Ethereum\nETH 1.528891\nUSDC 2126.3775\nBSC\nBNB 1.072573\nArbitrum\nETH 0.83394\nUSDC 1275.8265\nARB 1595.780487\nOptimism\nETH 0.27798\nOP 335.523076\nBase\nETH 0.13899\nUSDC 850.551",
+            "16356.75",
+            "2026-11-13T20:58:00Z",
+            null
+          ]
+        },
+        {
+          "id": "wm1",
+          "cells": [
+            "bc1q6j…ddd",
+            "BTC",
+            "Farm 001 · BTC",
+            "Farm 001",
+            "Bitcoin\nBTC 0.146312",
+            "14253.79",
+            "2026-11-13T21:42:00Z",
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "set": "profiles",
+      "rows": 520,
+      "columns": [
+        {
+          "key": "name",
+          "gated": false
+        },
+        {
+          "key": "group",
+          "gated": false
+        },
+        {
+          "key": "notes",
+          "gated": false
+        },
+        {
+          "key": "wallets",
+          "gated": false
+        },
+        {
+          "key": "balances",
+          "gated": false
+        },
+        {
+          "key": "proxy",
+          "gated": false
+        },
+        {
+          "key": "proxy_login",
+          "gated": false
+        },
+        {
+          "key": "proxy_password",
+          "gated": true
+        },
+        {
+          "key": "accounts",
+          "gated": false
+        },
+        {
+          "key": "account_secrets",
+          "gated": true
+        },
+        {
+          "key": "private_keys",
+          "gated": true
+        },
+        {
+          "key": "progress",
+          "gated": false
+        },
+        {
+          "key": "value_usd",
+          "gated": false
+        }
+      ],
+      "sample": [
+        {
+          "id": "m0",
+          "cells": [
+            "Farm 001",
+            "Main farm",
+            "",
+            "BTC\nbc1q17DF…F08W\nATOM\n1D2P…P9VK\nTON\nCZEY…EY2O",
+            "Bitcoin\nBTC 0.058207\nCosmos\nATOM 722.369426\nTON\nTON 694.92647\nUSDC 1417.65",
+            "socks5://198.51.100.0:1080",
+            "user0",
+            null,
+            "x farm001_x\ndiscord farm001_discord\ntelegram farm001_telegram\nemail farm001@mailbox.example",
+            null,
+            null,
+            "5/18",
+            "17011.80"
+          ]
+        },
+        {
+          "id": "m1",
+          "cells": [
+            "Farm 002",
+            "Second batch",
+            "",
+            "EVM\n0x156d…f700\nSOL\n1EXX…XY4G\nATOM\n1NCY…YC5C\nTON\n12Y1…169S\nSUI\n0x7b55…c800",
+            "Ethereum\nETH 0.446523\nUSDC 621.023\nBSC\nBNB 0.313252\nArbitrum\nETH 0.243558\nUSDC 372.6138\nARB 466.058536\nOptimism\nETH 0.081186\nOP 97.991794\nBase\nETH 0.040593\nUSDC 248.4092\nSolana\nSOL 15.600513\nUSDC 1433.13\nCosmos\nATOM 608.54777\nTON\nTON 585.428921\nUSDC 1194.275\nSui\nSUI 886.700696\nUSDC 955.42",
+            "socks5://198.51.100.1:1080",
+            "user1",
+            null,
+            "x farm002_x\ndiscord farm002_discord",
+            null,
+            null,
+            "15/18",
+            "23885.51"
+          ]
+        }
+      ]
+    }
+  ]
+}

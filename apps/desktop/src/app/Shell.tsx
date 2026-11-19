@@ -1,13 +1,26 @@
+import { lazy, Suspense } from "react";
 import { Outlet, useLocation, useMatches } from "react-router";
 import { useT } from "../core/i18n/I18nProvider";
 import { useService } from "../core/services";
 import { cls } from "../ui/cls";
 import { PageActionsSlot } from "../ui/PageHead";
 import { PageTitle } from "../ui/PageTitle";
-import { ReadySignal } from "../ui/ReadySignal";
+import { ReadySignal, useReadyHold } from "../ui/ReadySignal";
 import { Rail } from "./Rail";
 import styles from "./Shell.module.css";
 import { StatusBar } from "./StatusBar";
+
+// The dev overlays exist only in `pnpm dev` and in the stub build mode; a production build drops them.
+const STUB = import.meta.env.DEV || import.meta.env.MODE === "stub";
+const DevOverlay = STUB
+  ? lazy(async () => ({ default: (await import("./dev/DevOverlay")).DevOverlay }))
+  : undefined;
+
+/** Holds the ready signal while the dev overlay loads. */
+function Holding() {
+  useReadyHold(true);
+  return null;
+}
 
 /** The catalog key of the page title, set by the route (`handle.titleKey`). */
 function useTitleKey(): string | undefined {
@@ -53,6 +66,11 @@ export function Shell() {
           </div>
         )}
       </PageActionsSlot>
+      {DevOverlay && dev?.overlay ? (
+        <Suspense fallback={<Holding />}>
+          <DevOverlay />
+        </Suspense>
+      ) : null}
       <ReadySignal />
     </div>
   );

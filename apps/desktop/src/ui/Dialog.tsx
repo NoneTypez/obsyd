@@ -32,6 +32,10 @@ export interface DialogProps extends OpenProps {
   footer: ReactNode;
   /** The focus goes to the first control on open (default); the reference board turns it off for still shots. */
   autoFocus?: boolean;
+  /** `xl` is the wide dialog of the export (kit `.dialog--xl`); the default is the narrow one. */
+  size?: "sm" | "xl";
+  /** Taller than the window: the dialog scrolls inside and keeps its buttons in view (kit `.dialog--tall`). */
+  tall?: boolean;
 }
 
 /** A button that closes the dialog it is in. */
@@ -56,6 +60,8 @@ export function Dialog(props: DialogProps) {
           <Radix.Content
             className={cls(styles.dialog)}
             data-tone={props.tone ?? "default"}
+            data-size={props.size ?? "sm"}
+            data-tall={props.tall ? "" : undefined}
             onOpenAutoFocus={keepFocus}
           >
             <div className={cls(styles.icon)}>

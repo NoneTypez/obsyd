@@ -98,6 +98,34 @@ describe("the real core in the window", () => {
     expect(seen).toEqual(["Locked"]);
   });
 
+  it("maps the export contract onto the export commands, without a path", async () => {
+    const place = { name: "obsyd-wallets-2026-11-13.csv", folder: false };
+    const report = { name: place.name, files: 1, rows: 14, columns: 8, gatedColumns: 1 };
+    const answers: Record<string, unknown> = {
+      export_sets: [],
+      export_preview: [],
+      pick_export_place: place,
+      export_data: report,
+    };
+    const calls = recordCalls((command) => answers[command] ?? null);
+    const exp = createTauriCore().export;
+    const request = { sets: [{ set: "wallets" as const, rows: ["w0"] }] };
+    await exp.sets();
+    await exp.preview(request);
+    expect(await exp.pickPlace(["wallets"])).toEqual(place);
+    expect(await exp.run(request, "fictional-pass-1234", "EXPORT")).toEqual(report);
+    expect(calls.map((call) => call.command)).toEqual([
+      "export_sets",
+      "export_preview",
+      "pick_export_place",
+      "export_data",
+    ]);
+    expect(calls[1]?.args).toEqual({ request });
+    expect(calls[2]?.args).toEqual({ sets: ["wallets"] });
+    expect(calls[3]?.args).toEqual({ request, password: "fictional-pass-1234", word: "EXPORT" });
+    expect(exp.fileDate()).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
   it("passes a refusal of the core through as the error name", async () => {
     mockIPC(() => {
       throw "PasswordTooShort";

@@ -1,0 +1,47 @@
+import { render, screen, waitFor, within } from "@testing-library/react";
+import { RouterProvider } from "react-router";
+import { afterEach, describe, expect, it } from "vitest";
+import { I18nProvider } from "../../core/i18n/I18nProvider";
+import { ServicesProvider } from "../../core/services";
+import { createStubCore } from "../../core/stub/stub-core";
+import { createAppRouter, initialRoute } from "../router";
+
+function openState(query: string) {
+  const services = createStubCore(query);
+  render(
+    <ServicesProvider services={services}>
+      <I18nProvider initial={services.dev.lang}>
+        <RouterProvider
+          router={createAppRouter("memory", initialRoute(services.dev), services.dev)}
+        />
+      </I18nProvider>
+    </ServicesProvider>,
+  );
+}
+
+afterEach(() => {
+  window.__ready = undefined;
+});
+
+describe("the export dialog in the reference states of the stub core (C08)", () => {
+  it("opens over the wallets page with the wallets ticked", async () => {
+    openState("?screen=wallets&state=normal&overlay=export");
+    const dialog = await screen.findByRole("dialog", { name: "Export data" });
+    expect(await within(dialog).findByRole("checkbox", { name: "Wallets" })).toBeChecked();
+    await waitFor(() => expect(window.__ready).toBe(true));
+  });
+
+  it("shows the result and only then tells the tools it is ready", async () => {
+    openState("?screen=settings&state=normal&overlay=data-export-done-keys&tab=data");
+    const done = await screen.findByRole("dialog", { name: "Export finished" });
+    expect(done).toHaveTextContent("obsyd-export-2026-11-13/");
+    expect(done).toHaveTextContent("77");
+    await waitFor(() => expect(window.__ready).toBe(true));
+  });
+
+  it("does nothing for an overlay that is not an export", async () => {
+    openState("?screen=wallets&state=normal&overlay=assign");
+    await waitFor(() => expect(window.__ready).toBe(true));
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+});

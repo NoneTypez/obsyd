@@ -7,6 +7,11 @@ describe("createStubCore", () => {
     expect(services.dev).toMatchObject({ screen: "unlock", state: "error", lang: "ru" });
   });
 
+  it("offers the demo export of the reference state", async () => {
+    const sets = await createStubCore("?screen=wallets&state=many&overlay=export").export.sets();
+    expect(sets.find((info) => info.set === "wallets")?.rows).toBe(1200);
+  });
+
   describe("shell status", () => {
     it("shows two active runs, three log errors and a working connection by default", () => {
       expect(createStubCore("?screen=kit&state=normal").shell).toMatchObject({

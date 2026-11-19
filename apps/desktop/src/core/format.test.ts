@@ -7,6 +7,7 @@ import {
   formatTime,
   formatTokenAmount,
   formatUsd,
+  localDate,
 } from "./format";
 
 // Russian formats use no-break spaces; compare with ordinary ones to keep the tests readable.
@@ -122,5 +123,12 @@ describe("formatDuration", () => {
     expect(formatDuration(t, 45)).toBe('common.duration.m:{"m":45}');
     expect(formatDuration(t, 84)).toBe('common.duration.hm:{"h":1,"m":24}');
     expect(formatDuration(t, 0)).toBe('common.duration.m:{"m":0}');
+  });
+});
+
+describe("localDate", () => {
+  it("gives the local calendar date as YYYY-MM-DD, zero-padded", () => {
+    expect(localDate(new Date(2026, 0, 5, 23, 59))).toBe("2026-01-05");
+    expect(localDate(new Date(2026, 10, 13, 0, 1))).toBe("2026-11-13");
   });
 });

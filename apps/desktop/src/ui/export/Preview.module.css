@@ -1,0 +1,61 @@
+/* The preview of a set (prototype exports.css, transfer.css): the header line, then the first row as
+   "column: value"; it never scrolls sideways. */
+.preview {
+  max-height: calc(var(--preview-height) * 1.25);
+  overflow: auto;
+  padding: var(--space-3);
+  background: var(--surface-sunken);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.head {
+  margin: 0 0 var(--space-3);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.record {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.record > div {
+  display: grid;
+  grid-template-columns: minmax(0, var(--export-key-width)) minmax(0, 1fr);
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.record dt {
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.record dd {
+  margin: 0;
+  min-width: 0;
+}
+
+.cell {
+  margin: 0;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
+.none {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  color: var(--text-secondary);
+}
