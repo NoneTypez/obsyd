@@ -8,38 +8,19 @@ mod common;
 
 use common::Scratch;
 use common::evm::{node_of, opened_vault, tapped_sidecar};
-use common::evm_data::{RecordedServer, WALLET};
+use common::evm_data::{RecordedServer, WALLET, import_vector_wallets};
 use obsyd_core::commands::{
-    Connection, NetMonitor, RefreshReport, Source, VaultHandle, import_evm_lines_with,
-    refresh_balances_with, refresh_history_with, resolve_sources,
+    Connection, NetMonitor, RefreshReport, Source, VaultHandle, refresh_balances_with,
+    refresh_history_with, resolve_sources,
 };
 use obsyd_core::db::{
     Balances, ChainSources, Database, Transactions, TxDirection, TxStatus, Wallets,
 };
-use serde_json::Value;
 
 const T1: &str = "2026-11-19T10:00:00Z";
 const T2: &str = "2026-11-19T11:00:00Z";
 const USDC: &str = "USDC";
 const UNLISTED: &str = "0xdbF03B407c01E7cD3CBea99509d93f8DDDC8C6FB";
-
-/// The first two public key vectors of ethereum/tests: the wallets of the recorded answers. Returns their keys.
-fn import_vector_wallets(vault: &VaultHandle) -> Vec<String> {
-    let vectors: Value = serde_json::from_str(include_str!("../src/signer/evm/vectors.json"))
-        .expect("vectors parse");
-    let lines: Vec<String> = vectors["keyaddr"].as_array().expect("pairs")[..2]
-        .iter()
-        .map(|pair| format!("0x{}", pair["key"].as_str().expect("key")))
-        .collect();
-    let lines: Vec<&str> = lines.iter().map(String::as_str).collect();
-    let report = vault
-        .call(|v| Ok(import_evm_lines_with(v, &lines)))
-        .0
-        .expect("runs")
-        .expect("imports");
-    assert_eq!(report.accepted.len(), 2);
-    lines.iter().map(|line| line[2..].to_owned()).collect()
-}
 
 fn database(vault: &VaultHandle) -> Database {
     vault

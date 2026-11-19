@@ -1,5 +1,6 @@
-//! For the N02 tests (ADR 0038): one local server that is both the node and the explorer of Ethereum and answers
-//! only with the recorded files of `packages/sidecar/test/fixtures/evm-data`. No public network.
+//! For the N02 and D01 tests (ADR 0038, 0039): one local server that is the node, the explorer and the price source
+//! of Ethereum and answers only with the recorded files of `packages/sidecar/test/fixtures` (`evm-data`, `prices`).
+//! No public network.
 
 use std::fs;
 use std::io::{BufRead, BufReader, Read, Write};
@@ -9,20 +10,46 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread;
 
+use obsyd_core::commands::{VaultHandle, import_evm_lines_with};
 use serde_json::{Value, json};
 
 pub const WALLET: &str = "0xCD2a3d9F938E13CD947Ec05AbC7FE734Df8DD826";
 const EMPTY_PAGE: &str = r#"{"items":[],"next_page_params":null}"#;
 
 pub fn fixture(name: &str) -> String {
+    recorded("evm-data", name)
+}
+
+fn recorded(dir: &str, name: &str) -> String {
     let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../packages/sidecar/test/fixtures/evm-data");
+        .join("../../../packages/sidecar/test/fixtures")
+        .join(dir);
     fs::read_to_string(dir.join(name)).expect("the recorded file is there")
 }
 
 pub struct RecordedServer {
     pub url: String,
     silent: Arc<AtomicBool>,
+    prices_down: Arc<AtomicBool>,
+}
+
+/// The first two public key vectors of ethereum/tests imported as wallets (the wallets of the recorded answers).
+/// Returns their keys, to check that none leaves the core.
+pub fn import_vector_wallets(vault: &VaultHandle) -> Vec<String> {
+    let vectors: Value = serde_json::from_str(include_str!("../../src/signer/evm/vectors.json"))
+        .expect("vectors parse");
+    let lines: Vec<String> = vectors["keyaddr"].as_array().expect("pairs")[..2]
+        .iter()
+        .map(|pair| format!("0x{}", pair["key"].as_str().expect("key")))
+        .collect();
+    let lines: Vec<&str> = lines.iter().map(String::as_str).collect();
+    let report = vault
+        .call(|v| Ok(import_evm_lines_with(v, &lines)))
+        .0
+        .expect("runs")
+        .expect("imports");
+    assert_eq!(report.accepted.len(), 2);
+    lines.iter().map(|line| line[2..].to_owned()).collect()
 }
 
 /// The request line and the body.
@@ -74,16 +101,34 @@ fn explorer(path: &str) -> String {
     }
 }
 
-fn serve(stream: &mut TcpStream, multicall: &Value) {
+/// The DefiLlama coins API: `/prices/current/<coins>` and `/percentage/<coins>?period=24h`.
+fn price_source(path: &str, down: bool) -> Option<(u16, String)> {
+    let file = if path.starts_with("/prices/current/") {
+        "current.json"
+    } else if path.starts_with("/percentage/") {
+        "percentage.json"
+    } else {
+        return None;
+    };
+    Some(if down {
+        (503, "{}".to_owned())
+    } else {
+        (200, recorded("prices", file))
+    })
+}
+
+fn serve(stream: &mut TcpStream, multicall: &Value, prices_down: bool) {
     let Some((first, body)) = read_request(stream) else {
         return;
     };
-    let reply = match first.split_whitespace().nth(1) {
-        Some(path) if first.starts_with("GET") => explorer(path),
-        _ => rpc(&body, multicall),
+    let (status, reply) = match first.split_whitespace().nth(1) {
+        Some(path) if first.starts_with("GET") => {
+            price_source(path, prices_down).unwrap_or_else(|| (200, explorer(path)))
+        }
+        _ => (200, rpc(&body, multicall)),
     };
     let head = format!(
-        "HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n",
+        "HTTP/1.1 {status} OK\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n",
         reply.len()
     );
     let _ = stream.write_all(head.as_bytes());
@@ -96,15 +141,25 @@ impl RecordedServer {
         let url = format!("http://{}", listener.local_addr().expect("address"));
         let multicall: Value = serde_json::from_str(&fixture("multicall.json")).expect("json");
         let silent = Arc::new(AtomicBool::new(false));
-        let quiet = Arc::clone(&silent);
+        let prices_down = Arc::new(AtomicBool::new(false));
+        let (quiet, no_prices) = (Arc::clone(&silent), Arc::clone(&prices_down));
         thread::spawn(move || {
             for mut stream in listener.incoming().flatten() {
                 if !quiet.load(Ordering::SeqCst) {
-                    serve(&mut stream, &multicall);
+                    serve(&mut stream, &multicall, no_prices.load(Ordering::SeqCst));
                 }
             }
         });
-        Self { url, silent }
+        Self {
+            url,
+            silent,
+            prices_down,
+        }
+    }
+
+    /// From now on the price source answers 503; the node and the explorer still answer.
+    pub fn fail_prices(&self) {
+        self.prices_down.store(true, Ordering::SeqCst);
     }
 
     /// From now on no request gets an answer: the network dropped.
