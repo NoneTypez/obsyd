@@ -69,6 +69,8 @@ pub fn spawn_sidecar(app: AppHandle) {
             if let Ok(supervisor) = started {
                 let slot = app.state::<SidecarSlot>();
                 *slot.0.lock().unwrap_or_else(PoisonError::into_inner) = Some(Arc::new(supervisor));
+                // The sources can be asked now (X02).
+                super::net::wake_net_monitor(&app);
             }
         });
     drop(started);

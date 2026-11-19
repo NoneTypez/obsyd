@@ -106,6 +106,10 @@ fn reveal_text(
 /// but the interface asks `vault_status` when it opens.
 pub(crate) fn emit_events(app: &AppHandle, events: Vec<VaultEvent>) {
     for event in events {
+        if event == VaultEvent::StateChanged(VaultState::Unlocked) {
+            // Own RPC and own networks are readable now (X02).
+            super::net::wake_net_monitor(app);
+        }
         let _ = match event {
             VaultEvent::StateChanged(state) => VaultStateChanged { state }.emit(app),
             VaultEvent::RevealExpired(id) => RevealExpired { id: id.0 }.emit(app),

@@ -3,6 +3,7 @@
 
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{TcpListener, TcpStream};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::thread;
 use std::time::Duration;
@@ -25,10 +26,12 @@ const CHEAP: KdfParams = KdfParams {
     lanes: 1,
 };
 
-/// The node: answers `eth_chainId` and `eth_getBalance`, keeps every request body it was sent.
+/// The node: answers `eth_chainId` and `eth_getBalance`, keeps every request body it was sent. Once silenced
+/// it closes every connection without a word, as a node behind a dropped network.
 pub struct LocalNode {
     pub url: String,
     pub seen: Arc<Mutex<Vec<String>>>,
+    silent: Arc<AtomicBool>,
 }
 
 fn read_request(stream: &TcpStream) -> Option<String> {
@@ -88,13 +91,22 @@ impl LocalNode {
         let listener = TcpListener::bind("127.0.0.1:0").expect("binds a free port");
         let url = format!("http://{}", listener.local_addr().expect("address"));
         let seen = Arc::new(Mutex::new(Vec::new()));
+        let silent = Arc::new(AtomicBool::new(false));
         let log = Arc::clone(&seen);
+        let quiet = Arc::clone(&silent);
         thread::spawn(move || {
             for mut stream in listener.incoming().flatten() {
-                serve(&mut stream, &log);
+                if !quiet.load(Ordering::SeqCst) {
+                    serve(&mut stream, &log);
+                }
             }
         });
-        Self { url, seen }
+        Self { url, seen, silent }
+    }
+
+    /// From now on no request gets an answer.
+    pub fn silence(&self) {
+        self.silent.store(true, Ordering::SeqCst);
     }
 
     pub fn requests(&self) -> Vec<String> {
