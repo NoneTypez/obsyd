@@ -14,6 +14,10 @@ describe("the Wallets section (W01)", () => {
       refresh: vi.fn(),
       panel: vi.fn(),
       refreshWallet: vi.fn(),
+      networks: vi.fn(),
+      generate: vi.fn(),
+      cancelGenerate: vi.fn(),
+      onGenerateProgress: () => () => undefined,
     };
     render(
       <ServicesProvider services={{ wallets }}>

@@ -56,8 +56,12 @@ export const commands = {
 	 *  returns names and counts only.
 	 */
 	exportData: (request: ExportRequest_Deserialize, password: string | null, word: string | null, options?: InvokeOptions) => __TAURI_INVOKE<ExportReport>("export_data", { request, password, word }, options),
-	/**  Makes `count` new wallets of one network in the pool (1 to 1000). Keys stay in the vault. */
-	generateWallets: (request: GenerateWallets, options?: InvokeOptions) => __TAURI_INVOKE<CreatedWallet[]>("generate_wallets", { request }, options),
+	/**  Makes a batch of new wallets in the pool; the window hears `GenerationProgress` meanwhile. Counts only come back. */
+	generateWallets: (request: GenerateBatch, options?: InvokeOptions) => __TAURI_INVOKE<GenerationReport>("generate_wallets", { request }, options),
+	/**  The networks the generation dialog offers. */
+	listGenerationNetworks: (options?: InvokeOptions) => __TAURI_INVOKE<ChainKey[]>("list_generation_networks", undefined, options),
+	/**  «Cancel» of the generation dialog: the running batch stops before its next wallet and stores nothing. */
+	cancelGeneration: (options?: InvokeOptions) => __TAURI_INVOKE<void>("cancel_generation", undefined, options),
 	/**  Every wallet of the vault for the wallets screen, in the order they were made. */
 	listWallets: (options?: InvokeOptions) => __TAURI_INVOKE<WalletRow_Serialize[]>("list_wallets", undefined, options),
 	/**  The tokens and the history of one wallet for its panel. */
@@ -91,6 +95,7 @@ export const commands = {
 
 /** Events */
 export const events = {
+	generationProgress: makeEvent<GenerationProgress, GenerationProgress>("generation-progress"),
 	netStatusChanged: makeEvent<NetStatusChanged_Serialize, NetStatusChanged_Deserialize>("net-status-changed"),
 	restoreProgress: makeEvent<RestoreProgress, RestoreProgress>("restore-progress"),
 	revealExpired: makeEvent<RevealExpired, RevealExpired>("reveal-expired"),
@@ -137,13 +142,6 @@ export type Connection = "ok" | "partial" | "off";
 export type CoreInfo = {
 	name: string,
 	version: string,
-};
-
-/**  A wallet that was just made: public data only. */
-export type CreatedWallet = {
-	id: string,
-	chainKey: ChainKey,
-	address: string,
 };
 
 export type DataError = "Locked" | 
@@ -212,9 +210,26 @@ export type ExportRequest_Serialize = {
 /**  The data sets of the reference, in its order. */
 export type ExportSet = "wallets" | "profiles" | "balances" | "transactions" | "exchanges" | "exchange_balances" | "exchange_addresses" | "projects" | "project_tasks" | "project_volume" | "runs" | "run_events" | "audit" | "plugins" | "settings" | "prices" | "snapshots";
 
-export type GenerateWallets = {
+export type GenerateBatch = {
+	chains: ChainKey[],
+	/**  Wallets per network, 1 to 1000. */
+	count: number,
+};
+
+/**  How many wallets of one network a batch made. */
+export type GeneratedCount = {
 	chain: ChainKey,
 	count: number,
+};
+
+/**  How far the batch has got. The only thing the event carries. */
+export type GenerationProgress = {
+	done: number,
+	total: number,
+};
+
+export type GenerationReport = {
+	created: GeneratedCount[],
 };
 
 export type GroupRow = {
@@ -534,8 +549,10 @@ export type VaultStatus = {
 export type WalletError = "Locked" | 
 /**  No wallet with this id. */
 "UnknownWallet" | 
-/**  Generation takes 1 to 1000 wallets at a time. */
-"CountOutOfRange" | "Storage";
+/**  Generation takes 1 to 1000 wallets per network and at least one network. */
+"CountOutOfRange" | 
+/**  «Cancel» stopped the batch; nothing of it was stored. */
+"Cancelled" | "Storage";
 
 export type WalletPanel = WalletPanel_Serialize | WalletPanel_Deserialize;
 

@@ -113,3 +113,48 @@ describe("the stub wallet panel (W02)", () => {
     expect(preset("?screen=wallets&state=normal")?.panel).toBeUndefined();
   });
 });
+
+describe("the stub wallet generation (W03)", () => {
+  it("offers the six networks of the reference", async () => {
+    expect(await service("?screen=wallets&state=normal").networks()).toEqual([
+      "evm",
+      "bitcoin",
+      "solana",
+      "cosmos",
+      "ton",
+      "sui",
+    ]);
+  });
+
+  it("makes the batch, reporting progress to the total", async () => {
+    const wallets = service("?screen=wallets&state=normal");
+    const seen: [number, number][] = [];
+    wallets.onGenerateProgress((done, total) => seen.push([done, total]));
+    const report = await wallets.generate({ chains: ["evm", "ton"], count: 10 });
+    expect(report.created).toEqual([
+      { chain: "evm", count: 10 },
+      { chain: "ton", count: 10 },
+    ]);
+    expect(seen.at(-1)).toEqual([20, 20]);
+  });
+
+  it("stands at 38 of 60 in the progress state until cancelled", async () => {
+    const wallets = service("?screen=wallets&state=normal&overlay=gen-progress");
+    const seen: [number, number][] = [];
+    wallets.onGenerateProgress((done, total) => seen.push([done, total]));
+    const running = wallets.generate({ chains: ["evm"], count: 60 });
+    expect(await settled(running)).toBe(false);
+    expect(seen).toEqual([[38, 60]]);
+    await wallets.cancelGenerate();
+    await expect(running).rejects.toBe("Cancelled");
+  });
+
+  it.each([
+    ["gen-config", "config"],
+    ["gen-preview", "preview"],
+    ["gen-progress", "progress"],
+    ["gen-done", "progress"],
+  ])("opens the dialog of %s at its %s step", (overlay, step) => {
+    expect(preset(`?screen=wallets&state=normal&overlay=${overlay}`)?.generate).toBe(step);
+  });
+});

@@ -33,6 +33,16 @@
   outline: none;
 }
 
+/* An option whose task has not come yet: shown, not chosen, no hover. */
+.item[data-disabled] {
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
+
+.item[data-disabled]::before {
+  display: none;
+}
+
 .item::before {
   content: "";
   position: absolute;

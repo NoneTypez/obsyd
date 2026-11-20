@@ -4,7 +4,13 @@ import { I18nProvider } from "../../core/i18n/I18nProvider";
 import type { Lang } from "../../core/i18n/lang";
 import { type CoreServices, ServicesProvider } from "../../core/services";
 import { demoWalletPanel } from "../../core/stub/wallet-panel-demo";
-import type { RefreshReport, WalletRow, WalletsService } from "../../core/wallets-service";
+import type {
+  GenerateRequest,
+  GenerationReport,
+  RefreshReport,
+  WalletRow,
+  WalletsService,
+} from "../../core/wallets-service";
 import { PageActionsSlot } from "../../ui/PageHead";
 import { WalletsPage } from "./WalletsPage";
 
@@ -15,7 +21,12 @@ export function fakeWallets(...answers: WalletRow[][]): WalletsService & {
   refresh: ReturnType<typeof vi.fn>;
   panel: ReturnType<typeof vi.fn>;
   refreshWallet: ReturnType<typeof vi.fn>;
+  generate: ReturnType<typeof vi.fn>;
+  cancelGenerate: ReturnType<typeof vi.fn>;
+  /** Tells the dialog how far the batch has got, as the core's event would. */
+  progress: (done: number, total: number) => void;
 } {
+  const listeners = new Set<(done: number, total: number) => void>();
   let call = 0;
   const report: RefreshReport = { written: 1, failed: [] };
   return {
@@ -27,6 +38,20 @@ export function fakeWallets(...answers: WalletRow[][]): WalletsService & {
     refresh: vi.fn(() => Promise.resolve(report)),
     panel: vi.fn(() => Promise.resolve(demoWalletPanel())),
     refreshWallet: vi.fn(() => Promise.resolve()),
+    networks: () => Promise.resolve(["evm", "bitcoin", "solana", "cosmos", "ton", "sui"]),
+    generate: vi.fn((request: GenerateRequest) =>
+      Promise.resolve({
+        created: request.chains.map((chain) => ({ chain, count: request.count })),
+      } as GenerationReport),
+    ),
+    cancelGenerate: vi.fn(() => Promise.resolve()),
+    onGenerateProgress: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    progress: (done, total) => {
+      for (const listener of listeners) listener(done, total);
+    },
   };
 }
 

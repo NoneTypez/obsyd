@@ -8,6 +8,8 @@ import { Select } from "./Select";
 export interface SelectOption {
   value: string;
   label: string;
+  /** Shown but not chosen yet (an option whose task has not come, Q57). */
+  disabled?: boolean;
 }
 
 interface SelectMenuProps {
@@ -43,6 +45,7 @@ export function SelectMenu(props: SelectMenuProps) {
               <Dropdown.RadioItem
                 key={option.value}
                 value={option.value}
+                disabled={option.disabled === true}
                 className={cls(styles.item)}
               >
                 <span>{option.label}</span>

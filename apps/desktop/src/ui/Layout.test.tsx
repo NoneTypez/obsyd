@@ -93,6 +93,11 @@ describe("KeyValue", () => {
     expect(screen.getByRole("term")).toHaveTextContent("Group");
     expect(screen.getByRole("definition")).toHaveTextContent("Main farm");
   });
+
+  it("can draw a term with more than its text, such as a logo before a network name", () => {
+    renderUi(<KeyValue rows={[{ key: "evm", term: <b data-testid="mark" />, value: "10" }]} />);
+    expect(screen.getByRole("term")).toContainElement(screen.getByTestId("mark"));
+  });
 });
 
 describe("Steps", () => {

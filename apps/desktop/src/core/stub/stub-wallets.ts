@@ -1,5 +1,6 @@
 import type { WalletPanel, WalletRow, WalletsService } from "../wallets-service";
 import type { ScreenSelection } from "./dev-params";
+import { createStubGeneration } from "./stub-generate";
 import { demoWalletPanel } from "./wallet-panel-demo";
 import { demoWallets } from "./wallets-demo";
 
@@ -14,7 +15,18 @@ export interface WalletsPreset {
   sort?: { id: string; desc: boolean };
   /** The wallet panel the reference opens (W02): on the first wallet, at its tab. */
   panel?: { walletId: string; tab: PanelTab };
+  /** The step the generation dialog opens at (W03); the done state runs the batch from its progress. */
+  generate?: GenerateStep;
 }
+
+export type GenerateStep = "config" | "preview" | "progress";
+
+const GENERATE: Record<string, GenerateStep> = {
+  "gen-config": "config",
+  "gen-preview": "preview",
+  "gen-progress": "progress",
+  "gen-done": "progress",
+};
 
 const PANEL = /^wallet-panel(-loading|-error|-empty)?$/;
 
@@ -50,6 +62,8 @@ export function walletsPreset(dev: ScreenSelection): WalletsPreset | undefined {
   }
   const panel = panelOf(dev);
   if (panel) preset.panel = panel;
+  const generate = GENERATE[dev.overlay ?? ""];
+  if (generate) preset.generate = generate;
   return preset;
 }
 
@@ -79,5 +93,6 @@ export function createStubWallets(dev: ScreenSelection): WalletsService {
     refresh: () => Promise.resolve({ written: rows.length, failed: [] }),
     panel: () => panelFor(dev.overlay),
     refreshWallet: () => Promise.resolve(),
+    ...createStubGeneration(dev.overlay),
   };
 }
