@@ -100,7 +100,12 @@ describe("the wallet panel (W02)", () => {
 
 describe("the wallet panel in a reference state (W02)", () => {
   it("opens on the first wallet at the asked tab and focuses no control for the still shot", async () => {
-    const dev = { screen: "wallets", state: "normal", overlay: "wallet-panel", lang: "en" as const };
+    const dev = {
+      screen: "wallets",
+      state: "normal",
+      overlay: "wallet-panel",
+      lang: "en" as const,
+    };
     const wallets = {
       owner: "all" as const,
       selected: [],

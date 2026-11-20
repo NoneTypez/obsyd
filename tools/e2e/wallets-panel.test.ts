@@ -72,9 +72,13 @@ describe("the wallet panel in Chrome (W02)", () => {
         const root = document.documentElement;
         const dialog = document.querySelector('[role="dialog"]');
         const inside = [...(dialog?.querySelectorAll("*") ?? [])].some(
-          (el) => el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX !== "visible",
+          (el) =>
+            el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX !== "visible",
         );
-        return [root.scrollWidth > root.clientWidth || root.scrollHeight > root.clientHeight, inside];
+        return [
+          root.scrollWidth > root.clientWidth || root.scrollHeight > root.clientHeight,
+          inside,
+        ];
       });
       expect(scrolls).toEqual([false, false]);
       await page.close();
