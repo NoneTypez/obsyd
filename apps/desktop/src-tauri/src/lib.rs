@@ -25,7 +25,7 @@ use crate::commands::{
     list_wallets, lock, net_status, pick_backup_file, pick_export_place, recover_vault,
     refresh_evm_balances, refresh_evm_history, rename_profile_group, restore_backup, reveal_secret,
     save_recovery_key, set_auto_lock_minutes, spawn_net_monitor, spawn_sidecar, touch_activity,
-    unlock, vault_status, wipe_vault,
+    unlock, vault_status, wallet_panel, wipe_vault,
 };
 use crate::db::{Paths, SqliteStore};
 use crate::vault::{KdfPolicy, SystemClock, Vault};
@@ -58,6 +58,7 @@ fn builder() -> Builder<tauri::Wry> {
             export_data,
             generate_wallets,
             list_wallets,
+            wallet_panel,
             list_profiles,
             list_profile_groups,
             create_profile_group,

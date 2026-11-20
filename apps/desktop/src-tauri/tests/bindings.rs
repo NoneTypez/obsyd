@@ -286,3 +286,17 @@ fn the_export_commands_take_no_path_and_return_no_value_of_a_gated_column() {
         "a path in the bindings"
     );
 }
+
+#[test]
+fn the_wallet_panel_takes_a_wallet_id_and_returns_public_data() {
+    let code = generated_code("wallet-panel.ts");
+    let lines = command_lines(&code, "walletPanel");
+    assert!(
+        lines
+            .iter()
+            .any(|line| line.contains("walletPanel: (walletId: string, options?: InvokeOptions)")),
+        "walletPanel(walletId) is in the bindings: {lines:?}"
+    );
+    assert!(code.contains("export type WalletPanel"));
+    assert!(code.contains("\"in\" | \"out\" | \"self\""));
+}
