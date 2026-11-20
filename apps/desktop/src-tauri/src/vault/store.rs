@@ -52,6 +52,11 @@ pub trait SecretStore {
     fn allocate_id(&mut self) -> Result<SecretId, VaultError>;
     fn put(&mut self, record: EncryptedRecord) -> Result<(), VaultError>;
     fn get(&self, id: SecretId) -> Result<Option<EncryptedRecord>, VaultError>;
+    /// Deletes one record; `false` when there was none. Stores that cannot say `Storage`.
+    fn delete(&mut self, id: SecretId) -> Result<bool, VaultError> {
+        let _ = id;
+        Err(VaultError::Storage)
+    }
 
     /// A consistent copy of the open database, still encrypted (ADR 0027). Stores without a database cannot.
     fn snapshot(&self) -> Result<Vec<u8>, VaultError> {
@@ -136,6 +141,10 @@ impl SecretStore for MemoryStore {
 
     fn get(&self, id: SecretId) -> Result<Option<EncryptedRecord>, VaultError> {
         Ok(self.records.get(&id).cloned())
+    }
+
+    fn delete(&mut self, id: SecretId) -> Result<bool, VaultError> {
+        Ok(self.records.remove(&id).is_some())
     }
 }
 

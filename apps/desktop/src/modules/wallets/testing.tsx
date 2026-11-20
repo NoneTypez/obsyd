@@ -15,6 +15,9 @@ import type {
 import { PageActionsSlot } from "../../ui/PageHead";
 import { WalletsPage } from "./WalletsPage";
 
+/** The key the fake shows: 64 hex digits that are nobody's key (it is 1). */
+export const FAKE_KEY = `${"0".repeat(63)}1`;
+
 /** A wallets service that answers with `rows` (later answers may change) and records its calls; the panel of
  * every wallet is the demo panel of the reference. */
 export function fakeWallets(...answers: WalletRow[][]): WalletsService & {
@@ -33,9 +36,15 @@ export function fakeWallets(...answers: WalletRow[][]): WalletsService & {
   forgetKeyFile: ReturnType<typeof vi.fn>;
   /** Tells the import dialog how far the core has read, as its event would. */
   importProgress: (done: number, total: number) => void;
+  assign: ReturnType<typeof vi.fn>;
+  remove: ReturnType<typeof vi.fn>;
+  revealKey: ReturnType<typeof vi.fn>;
+  /** Hides a revealed key, as the core's `RevealExpired` would. */
+  expire: (id: number) => void;
 } {
   const listeners = new Set<(done: number, total: number) => void>();
   const reading = new Set<(done: number, total: number) => void>();
+  const expiring = new Set<(id: number) => void>();
   let call = 0;
   const report: RefreshReport = { written: 1, failed: [] };
   return {
@@ -72,6 +81,20 @@ export function fakeWallets(...answers: WalletRow[][]): WalletsService & {
     forgetKeyFile: vi.fn(() => Promise.resolve()),
     importProgress: (done, total) => {
       for (const listener of reading) listener(done, total);
+    },
+    assign: vi.fn(() => Promise.resolve()),
+    remove: vi.fn(() => Promise.resolve()),
+    revealKey: vi.fn((_walletId: string, password: string) =>
+      password === "fictional-pass-1234"
+        ? Promise.resolve({ id: 7, value: FAKE_KEY, hideAfterMs: 30000 })
+        : Promise.reject("WrongPassword"),
+    ),
+    onRevealExpired: (listener) => {
+      expiring.add(listener);
+      return () => expiring.delete(listener);
+    },
+    expire: (id) => {
+      for (const listener of expiring) listener(id);
     },
   };
 }

@@ -2,13 +2,14 @@ import type { WalletPanel, WalletRow, WalletsService } from "../wallets-service"
 import type { ScreenSelection } from "./dev-params";
 import { createStubGeneration } from "./stub-generate";
 import { createStubImport } from "./stub-import";
+import { createStubManage, type ManagePreset, managePreset } from "./stub-manage";
 import { demoWalletPanel } from "./wallet-panel-demo";
 import { demoWallets } from "./wallets-demo";
 
 export type PanelTab = "tokens" | "history";
 
 /** How the wallets screen opens in a reference state: the owner filter, selected rows and the sort. */
-export interface WalletsPreset {
+export interface WalletsPreset extends ManagePreset {
   owner: "all" | "pool";
   /** The rows that start selected: the first three the reference shows (the most valuable). */
   selected: string[];
@@ -72,7 +73,7 @@ export function walletsPreset(dev: ScreenSelection): WalletsPreset | undefined {
   if (generate) preset.generate = generate;
   const step = IMPORT.exec(dev.overlay ?? "")?.[1];
   if (step) preset.import = step as ImportStep;
-  return preset;
+  return { ...preset, ...managePreset(dev.overlay, listOf(dev.state)) };
 }
 
 function listOf(state: string | undefined): WalletRow[] {
@@ -103,5 +104,6 @@ export function createStubWallets(dev: ScreenSelection): WalletsService {
     refreshWallet: () => Promise.resolve(),
     ...createStubGeneration(dev.overlay),
     ...createStubImport(dev.overlay),
+    ...createStubManage(),
   };
 }

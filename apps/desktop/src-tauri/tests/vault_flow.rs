@@ -45,8 +45,8 @@ fn the_whole_life_of_a_vault_under_the_production_key_derivation() {
 
     let shown = vault.reveal(id, &password(PASSWORD)).expect("reveals");
     assert_eq!(shown.value.expose(), SECRET);
-    assert_eq!(shown.hide_after_ms, 20_000);
-    clock.advance_ms(20_000);
+    assert_eq!(shown.hide_after_ms, 30_000);
+    clock.advance_ms(30_000);
     assert!(vault.tick().contains(&VaultEvent::RevealExpired(id)));
 }
 

@@ -20,6 +20,8 @@ mod wipe;
 
 use std::fmt;
 
+use zeroize::Zeroizing;
+
 pub use backup::{BackupFile, RestoreMode, RestoreReport, RestoreStep};
 pub use cipher::Sealed;
 pub use clock::{Clock, ManualClock, SystemClock};
@@ -31,7 +33,9 @@ pub use export::{ExportPart, ExportPass};
 pub use kdf::{KdfParams, KdfPolicy};
 pub use recovery_key::{RecoveryKey, RecoveryKeyInput};
 pub use secret::{PasswordInput, SecretBytes, SecretId, SecretKind, ct_eq};
-pub use session::{AutoLockMinutes, REVEAL_VISIBLE_MS, VaultEvent, VaultState};
+pub use session::{
+    AutoLockMinutes, KEY_REVEAL_VISIBLE_MS, REVEAL_VISIBLE_MS, VaultEvent, VaultState,
+};
 pub use store::{EncryptedRecord, MemoryStore, OpenMode, SecretStore};
 
 use envelope::Slot;
@@ -46,6 +50,21 @@ pub fn random_id_bytes() -> [u8; 16] {
 pub struct Revealed {
     pub value: SecretBytes,
     pub hide_after_ms: u32,
+}
+
+/// A revealed secret in the form the screen shows (a wallet key as hex); the text is wiped on drop.
+pub struct RevealedText {
+    pub value: Zeroizing<String>,
+    pub hide_after_ms: u32,
+}
+
+impl fmt::Debug for RevealedText {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("RevealedText")
+            .field("value", &"<redacted>")
+            .field("hide_after_ms", &self.hide_after_ms)
+            .finish()
+    }
 }
 
 impl fmt::Debug for Revealed {
@@ -211,14 +230,25 @@ impl<S: SecretStore, C: Clock> Vault<S, C> {
             &record.sealed,
         )?;
         let now = self.mark_active();
+        let hide_after_ms = session::reveal_visible_ms(record.kind);
         self.reveals.push(ActiveReveal {
             id,
-            until_ms: now + u64::from(REVEAL_VISIBLE_MS),
+            until_ms: now + u64::from(hide_after_ms),
         });
         Ok(Revealed {
             value,
-            hide_after_ms: REVEAL_VISIBLE_MS,
+            hide_after_ms,
         })
+    }
+
+    /// Deletes a record for good (a deleted wallet, W05). The caller deletes what points to it first.
+    pub fn delete_secret(&mut self, id: SecretId) -> Result<(), VaultError> {
+        self.require_unlocked()?;
+        if !self.store.delete(id)? {
+            return Err(VaultError::UnknownSecret);
+        }
+        self.mark_active();
+        Ok(())
     }
 
     /// Called about once a second: locks an idle vault, ends reveals that ran out, returns what happened.
@@ -336,5 +366,7 @@ mod tests_recovery;
 mod tests_restore_steps;
 #[cfg(test)]
 mod tests_store;
+#[cfg(test)]
+mod tests_wallet_keys;
 #[cfg(test)]
 mod tests_wipe;

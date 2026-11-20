@@ -5,13 +5,23 @@ use specta::Type;
 
 use super::error::VaultError;
 use super::recovery_key::RecoveryKey;
-use super::secret::{Key, SecretId};
+use super::secret::{Key, SecretId, SecretKind};
 
 pub const MIN_AUTO_LOCK_MINUTES: u32 = 5;
 pub const MAX_AUTO_LOCK_MINUTES: u32 = 120;
 pub const DEFAULT_AUTO_LOCK_MINUTES: u32 = 15;
-/// How long a revealed secret stays visible ([[0020]]).
+/// How long a revealed API secret stays visible ([[0020]]).
 pub const REVEAL_VISIBLE_MS: u32 = 20_000;
+/// How long a wallet key or seed stays visible: the 30 seconds the screen promises (`wl.key.body`, ADR 0046).
+pub const KEY_REVEAL_VISIBLE_MS: u32 = 30_000;
+
+/// The visible time of a revealed secret by its kind.
+pub fn reveal_visible_ms(kind: SecretKind) -> u32 {
+    match kind {
+        SecretKind::PrivateKey | SecretKind::Seed => KEY_REVEAL_VISIBLE_MS,
+        _ => REVEAL_VISIBLE_MS,
+    }
+}
 
 /// The idle time after which the vault locks itself: 5 minutes to 2 hours. There is no "never" ([[0020]]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

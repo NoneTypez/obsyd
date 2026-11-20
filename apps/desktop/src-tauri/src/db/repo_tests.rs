@@ -246,3 +246,26 @@ fn a_batch_keeps_its_writes_only_when_committed() {
     batch.commit().expect("commits");
     assert_eq!(settings.get("fictional"), Ok(Some("kept".to_owned())));
 }
+
+#[test]
+fn a_deleted_wallet_is_gone_and_its_secret_waits_for_the_vault() {
+    let db = memory_database();
+    let wallets = Wallets::new(db.clone());
+    let wallet = new_wallet(&db, None, "evm", "fictional-a");
+    let secret = wallet.secret_id;
+    let id = wallets.insert(wallet).expect("inserts");
+
+    wallets.delete(&id).expect("deletes");
+    assert_eq!(wallets.get(&id).err(), Some(DbError::NotFound));
+    assert_eq!(wallets.delete(&id), Err(DbError::NotFound));
+    let left: i64 = db
+        .with(|conn| {
+            Ok(conn.query_row(
+                "SELECT count(*) FROM secrets WHERE id = ?1",
+                [secret.0],
+                |row| row.get(0),
+            )?)
+        })
+        .expect("counts");
+    assert_eq!(left, 1, "the vault deletes the record itself");
+}

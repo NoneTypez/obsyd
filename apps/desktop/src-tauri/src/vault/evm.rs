@@ -7,7 +7,10 @@ use k256::elliptic_curve::sec1::ToSec1Point;
 use zeroize::Zeroizing;
 
 use super::secret::{Key, KeyBytes};
-use super::{Clock, SecretBytes, SecretId, SecretKind, SecretStore, Vault, VaultError, cipher};
+use super::{
+    Clock, PasswordInput, RevealedText, SecretBytes, SecretId, SecretKind, SecretStore, Vault,
+    VaultError, cipher,
+};
 
 /// How many draws `generate` makes before it gives up (a draw outside `[1, n-1]` has odds of about 2^-128).
 const MAX_DRAWS: usize = 8;
@@ -128,4 +131,31 @@ impl<S: SecretStore, C: Clock> Vault<S, C> {
         let plain = self.open_record(id, SecretKind::PrivateKey)?;
         Ok(EvmKey::from_record(&plain)?.public_key())
     }
+
+    /// «Show key» of an EVM wallet (W05, ADR 0046): the password again, then the key as 64 lower-case hex
+    /// digits without `0x` (the form wallets take), visible for the time of a private key.
+    pub fn reveal_evm_key(
+        &mut self,
+        id: SecretId,
+        password: &PasswordInput,
+    ) -> Result<RevealedText, VaultError> {
+        self.require_unlocked()?;
+        let record = self.store.get(id)?.ok_or(VaultError::UnknownSecret)?;
+        if record.kind != SecretKind::PrivateKey {
+            return Err(VaultError::WrongSecretKind);
+        }
+        let revealed = self.reveal(id, password)?;
+        let key = EvmKey::from_record(&revealed.value)?;
+        let mut value = Zeroizing::new(String::with_capacity(64));
+        for byte in key.0.0.iter() {
+            value.push(char::from(HEX[usize::from(byte >> 4)]));
+            value.push(char::from(HEX[usize::from(byte & 0x0f)]));
+        }
+        Ok(RevealedText {
+            value,
+            hide_after_ms: revealed.hide_after_ms,
+        })
+    }
 }
+
+const HEX: &[u8; 16] = b"0123456789abcdef";

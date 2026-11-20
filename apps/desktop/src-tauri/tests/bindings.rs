@@ -39,10 +39,10 @@ fn the_test_command_is_in_the_bindings_with_a_typed_result() {
 
 const BANNED: [&str; 5] = ["private", "seed", "mnemonic", "secret", "password"];
 
-/// The explicit exceptions (K01, ADR 0023 item 4 and 0024; K03 adds two error names, ADR 0027; T00f adds one, ADR 0028). three commands return a secret (`reveal_secret`, `create_vault`, `recover_vault`: ADR 0030 and 0031); the master password goes in as a parameter of three commands and the backup password (which becomes the master password) of a fourth, `restoreBackup` (ADR 0032), and the master password again of a fifth, `exportData`, with the word (ADR 0033); the new one after a recovery is `newPassword` (and in the call objects); the error
+/// The explicit exceptions (K01, ADR 0023 item 4 and 0024; K03 adds two error names, ADR 0027; T00f adds one, ADR 0028). four commands return a secret (`reveal_secret`, `reveal_wallet_key`, `create_vault`, `recover_vault`: ADR 0030, 0031 and 0046); the master password goes in as a parameter of three commands and the backup password (which becomes the master password) of a fourth, `restoreBackup` (ADR 0032), and the master password again of a fifth, `exportData`, with the word (ADR 0033), and of a sixth, `revealWalletKey` (ADR 0046); the new one after a recovery is `newPassword` (and in the call objects); the error
 /// names tell what went wrong.
 /// Everything else that carries a banned word is a failure.
-const ALLOWED: [&str; 15] = [
+const ALLOWED: [&str; 16] = [
     "revealSecret",
     "reveal_secret",
     "RevealedSecret",
@@ -50,6 +50,7 @@ const ALLOWED: [&str; 15] = [
     "newPassword",
     "{ password }",
     "{ id, password }",
+    "{ walletId, password }",
     "{ request, password, word }",
     "WrongPassword",
     "UnknownSecret",
@@ -115,10 +116,11 @@ fn command_lines<'a>(code: &'a str, name: &str) -> Vec<&'a str> {
         .collect()
 }
 
-/// Exactly three commands return a secret (ADR 0024 item 9, ADR 0030, ADR 0031): `revealSecret` (a stored secret,
-/// after the password again), `createVault` and `recoverVault` (the recovery key, once). A fourth one is a failure.
+/// Exactly four commands return a secret (ADR 0024 item 9, ADR 0030, ADR 0031, ADR 0046): `revealSecret` (a stored
+/// secret, after the password again), `revealWalletKey` (the key of a wallet as text, after the password again),
+/// `createVault` and `recoverVault` (the recovery key, once). A fifth one is a failure.
 #[test]
-fn exactly_three_commands_return_a_secret() {
+fn exactly_four_commands_return_a_secret() {
     let code = generated_code("bindings-reveal.ts");
     assert_eq!(
         code.matches("RevealedSecret").count(),
@@ -142,7 +144,11 @@ fn exactly_three_commands_return_a_secret() {
             "{command} lacks it: {issuing:?}"
         );
     }
-    for name in ["revealSecret", "createVault", "recoverVault"] {
+    assert_eq!(code.matches("RevealedKey").count(), 2, "type and one result");
+    let wallet_key = command_lines(&code, "RevealedKey");
+    assert_eq!(wallet_key.len(), 1, "{wallet_key:?}");
+    assert!(wallet_key[0].contains("revealWalletKey:"), "{wallet_key:?}");
+    for name in ["revealSecret", "revealWalletKey", "createVault", "recoverVault"] {
         assert_eq!(code.matches(name).count(), 1, "{name}");
     }
 }
@@ -175,17 +181,18 @@ fn the_first_run_commands_take_no_path_and_no_key_from_the_interface() {
 }
 
 #[test]
-fn the_password_is_a_parameter_of_exactly_five_commands() {
+fn the_password_is_a_parameter_of_exactly_six_commands() {
     let code = generated_code("bindings-password.ts");
     let with_password: Vec<&str> = code
         .lines()
         .filter(|l| l.contains("password: string"))
         .collect();
-    assert_eq!(with_password.len(), 5, "{with_password:?}");
+    assert_eq!(with_password.len(), 6, "{with_password:?}");
     for command in [
         "createVault",
         "unlock",
         "revealSecret",
+        "revealWalletKey",
         "restoreBackup",
         "exportData",
     ] {
