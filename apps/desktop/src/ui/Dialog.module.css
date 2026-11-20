@@ -32,6 +32,10 @@
   outline: none;
 }
 
+.dialog[data-size="md"] {
+  width: var(--modal-width-md);
+}
+
 .dialog[data-size="xl"] {
   width: var(--modal-width-xl);
 }

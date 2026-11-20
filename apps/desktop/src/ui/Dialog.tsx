@@ -32,8 +32,9 @@ export interface DialogProps extends OpenProps {
   footer: ReactNode;
   /** The focus goes to the first control on open (default); the reference board turns it off for still shots. */
   autoFocus?: boolean;
-  /** `xl` is the wide dialog of the export (kit `.dialog--xl`); the default is the narrow one. */
-  size?: "sm" | "xl";
+  /** `md` is the prototype `.dialog--wide` (the wallet generation), `xl` the wide dialog of the export (kit
+   * `.dialog--xl`); the default is the narrow one. */
+  size?: "sm" | "md" | "xl";
   /** Taller than the window: the dialog scrolls inside and keeps its buttons in view (kit `.dialog--tall`). */
   tall?: boolean;
 }

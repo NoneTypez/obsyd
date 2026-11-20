@@ -1,0 +1,27 @@
+/* The generation dialog (prototype profiles.css .form, wallets.css .checks, dashboard.css .cell). Tokens only. */
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.checks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-4);
+}
+
+.cell {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+/* The reference draws «Put into» as a native select (prototype profiles.css .select-wrap .icon): its chevron sits
+   at --space-4 from the outer edge, over the border, in the secondary colour. */
+.target svg {
+  margin-right: calc(var(--border-width) * -1);
+  color: var(--text-secondary);
+}

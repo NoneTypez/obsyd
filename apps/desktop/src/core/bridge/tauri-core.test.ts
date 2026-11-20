@@ -236,3 +236,41 @@ describe("the wallet panel of the real core (W02)", () => {
     ]);
   });
 });
+
+describe("the wallet generation of the real core (W03)", () => {
+  it("lists the networks, generates a batch and cancels it through their commands", async () => {
+    const report = { created: [{ chain: "evm", count: 10 }] };
+    const calls = recordCalls((command) =>
+      command === "list_generation_networks"
+        ? ["evm"]
+        : command === "generate_wallets"
+          ? report
+          : null,
+    );
+    const wallets = createTauriCore().wallets;
+    expect(await wallets.networks()).toEqual(["evm"]);
+    expect(await wallets.generate({ chains: ["evm"], count: 10 })).toEqual(report);
+    await wallets.cancelGenerate();
+    expect(calls).toEqual([
+      { command: "list_generation_networks", args: {} },
+      { command: "generate_wallets", args: { request: { chains: ["evm"], count: 10 } } },
+      { command: "cancel_generation", args: {} },
+    ]);
+  });
+
+  it("passes the progress on as counts, until the listener is dropped", async () => {
+    mockIPC(() => null, { shouldMockEvents: true });
+    const seen: [number, number][] = [];
+    const stop = createTauriCore().wallets.onGenerateProgress((done, total) =>
+      seen.push([done, total]),
+    );
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await emit("generation-progress", { done: 38, total: 60 });
+    await vi.waitFor(() => expect(seen).toEqual([[38, 60]]));
+    stop();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await emit("generation-progress", { done: 60, total: 60 });
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(seen).toEqual([[38, 60]]);
+  });
+});

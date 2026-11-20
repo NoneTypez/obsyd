@@ -4,7 +4,7 @@ import { localDate } from "../format";
 import type { NetService } from "../net-service";
 import type { ProfilesService } from "../profiles-service";
 import type { VaultService } from "../services";
-import type { WalletsService } from "../wallets-service";
+import { asChainKeys, type WalletsService } from "../wallets-service";
 
 /** The services of the Rust core, over the generated commands. The other contracts come with their tasks. */
 export function createTauriCore(): {
@@ -66,14 +66,31 @@ export function createTauriCore(): {
       setAutoLockMinutes: (minutes) => commands.setAutoLockMinutes(minutes),
       revealSecret: (id, password) => commands.revealSecret(id, password),
     },
-    wallets: {
-      list: () => commands.listWallets(),
-      refresh: () => commands.refreshEvmBalances(null),
-      panel: (walletId) => commands.walletPanel(walletId),
-      refreshWallet: async (walletId) => {
-        await commands.refreshEvmBalances([walletId]);
-        await commands.refreshEvmHistory([walletId]);
-      },
+    wallets: walletsCore(),
+  };
+}
+
+/** The wallets contract: the list, the panel (W02) and the generation with its progress events (W03). */
+function walletsCore(): WalletsService {
+  return {
+    list: () => commands.listWallets(),
+    refresh: () => commands.refreshEvmBalances(null),
+    panel: (walletId) => commands.walletPanel(walletId),
+    refreshWallet: async (walletId) => {
+      await commands.refreshEvmBalances([walletId]);
+      await commands.refreshEvmHistory([walletId]);
+    },
+    networks: () => commands.listGenerationNetworks(),
+    generate: (request) =>
+      commands.generateWallets({ chains: asChainKeys(request.chains), count: request.count }),
+    cancelGenerate: () => commands.cancelGeneration(),
+    onGenerateProgress: (listener) => {
+      const listening = events.generationProgress.listen((event) =>
+        listener(event.payload.done, event.payload.total),
+      );
+      return () => {
+        void listening.then((stop) => stop());
+      };
     },
   };
 }

@@ -1,4 +1,6 @@
 import type {
+  ChainKey,
+  GenerationReport,
   PanelToken_Serialize,
   PanelTx_Serialize,
   RefreshReport,
@@ -13,7 +15,16 @@ export type WalletRow = WalletRow_Serialize;
 export type WalletPanel = WalletPanel_Serialize;
 export type PanelToken = PanelToken_Serialize;
 export type PanelTx = PanelTx_Serialize;
-export type { RefreshReport, UsdAmount };
+export type { GenerationReport, RefreshReport, UsdAmount };
+
+/**
+ * A batch to generate (W03, ADR 0044): stored network keys (the core takes those it can make keys for, see
+ * `networks`) and wallets per network, 1 to 1000.
+ */
+export interface GenerateRequest {
+  chains: string[];
+  count: number;
+}
 
 /**
  * The wallets of the vault (WL-01, WL-02). The list comes whole; the window filters, searches and sorts it, and
@@ -27,4 +38,15 @@ export interface WalletsService {
   panel: (walletId: string) => Promise<WalletPanel>;
   /** The refresh button of the panel: the balances of this wallet, then its history. */
   refreshWallet: (walletId: string) => Promise<void>;
+  /** The networks the core can make keys for, as stored network keys. */
+  networks: () => Promise<string[]>;
+  /** Makes the batch in the pool; counts per network come back, keys stay in the core. */
+  generate: (request: GenerateRequest) => Promise<GenerationReport>;
+  /** Stops the running batch; it stores nothing and `generate` refuses with `Cancelled`. */
+  cancelGenerate: () => Promise<void>;
+  /** The progress of the running batch; returns the function that stops listening. */
+  onGenerateProgress: (listener: (done: number, total: number) => void) => () => void;
 }
+
+/** The core names its networks with `ChainKey`; the window keeps them as stored network keys. */
+export const asChainKeys = (chains: string[]) => chains as ChainKey[];

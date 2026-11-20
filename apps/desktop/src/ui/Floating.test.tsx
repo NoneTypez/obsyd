@@ -32,6 +32,27 @@ describe("SelectMenu", () => {
     fireEvent.click(screen.getByRole("menuitemradio", { name: "Pool" }));
     expect(onChange).toHaveBeenCalledWith("pool");
   });
+
+  it("shows an option that is not available yet but does not choose it", async () => {
+    const onChange = vi.fn();
+    renderUi(
+      <SelectMenu
+        id="target"
+        label="Put into"
+        value="pool"
+        options={[
+          { value: "pool", label: "Pool" },
+          { value: "profiles", label: "Profiles", disabled: true },
+        ]}
+        onChange={onChange}
+      />,
+    );
+    fireEvent.keyDown(screen.getByRole("button", { name: /Put into/ }), { key: "Enter" });
+    const later = await screen.findByRole("menuitemradio", { name: "Profiles" });
+    expect(later).toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(later);
+    expect(onChange).not.toHaveBeenCalled();
+  });
 });
 
 describe("Tooltip", () => {
