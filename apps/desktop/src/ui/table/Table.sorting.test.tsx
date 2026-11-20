@@ -14,6 +14,15 @@ describe("table sorting (05-Interactions: aria-sort, focus kept, numeric and sta
     expect(order()).toEqual(["r1", "r2", "r3", "r4"]);
   });
 
+  it("opens in the sort a page asks for, and the clicks go on from there", () => {
+    renderTable({ initialSort: { id: "balance", desc: true } });
+    expect(header("Balance")).toHaveAttribute("aria-sort", "descending");
+    expect(order()).toEqual(["r4", "r1", "r2", "r3"]);
+    fireEvent.click(sortButton("Balance"));
+    expect(header("Balance")).toHaveAttribute("aria-sort", "none");
+    expect(order()).toEqual(["r1", "r2", "r3", "r4"]);
+  });
+
   it("cycles ascending, descending, none on repeated clicks", () => {
     renderTable();
     fireEvent.click(sortButton("Label"));

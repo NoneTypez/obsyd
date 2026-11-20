@@ -11,6 +11,7 @@ import type {
 import type { ExportService } from "./export-service";
 import type { NetService } from "./net-service";
 import type { ScreenSelection } from "./stub/dev-params";
+import type { WalletsService } from "./wallets-service";
 
 /**
  * The contracts the interface gets from the core. Modules reach data only through `useService`.
@@ -22,6 +23,7 @@ export interface CoreServices {
   net: NetService;
   shell: ShellStatus;
   vault: VaultService;
+  wallets: WalletsService;
 }
 
 /**

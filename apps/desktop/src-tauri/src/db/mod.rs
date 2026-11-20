@@ -20,6 +20,7 @@ mod snapshot;
 mod store;
 mod transactions;
 mod valuation;
+mod wallet_overview;
 mod wallets;
 
 pub use balances::{Balance, BalanceUpdate, Balances};
@@ -44,6 +45,7 @@ pub use settings::{ActivityEntry, ActivityLog, Settings};
 pub use store::{Paths, SqliteStore};
 pub use transactions::{NewTransaction, Transaction, Transactions, TxDirection, TxStatus};
 pub use valuation::{Portfolio, PortfolioTotals, Snapshot, Usd};
+pub use wallet_overview::{WalletOverview, WalletSummary};
 pub use wallets::{NewWallet, Wallet, WalletOrigin, Wallets};
 
 #[cfg(test)]
@@ -64,6 +66,8 @@ mod schema_tests;
 mod transactions_tests;
 #[cfg(test)]
 mod valuation_tests;
+#[cfg(test)]
+mod wallet_overview_tests;
 #[cfg(test)]
 pub(crate) use export::fixture as export_fixture;
 #[cfg(test)]

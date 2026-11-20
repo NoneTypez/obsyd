@@ -18,7 +18,7 @@ fn from_vault(error: VaultError) -> WalletError {
     WalletError::from(error)
 }
 
-fn from_db(error: DbError) -> WalletError {
+pub(super) fn from_db(error: DbError) -> WalletError {
     match error {
         DbError::Closed => WalletError::Locked,
         _ => WalletError::Storage,
@@ -26,7 +26,7 @@ fn from_db(error: DbError) -> WalletError {
 }
 
 /// The database of an unlocked vault (an idle vault locks itself here first).
-fn open_database(vault: &mut AppVault) -> Result<Database, WalletError> {
+pub(super) fn open_database(vault: &mut AppVault) -> Result<Database, WalletError> {
     match vault.status().map_err(from_vault)? {
         VaultState::Unlocked => Ok(vault.store_mut().database()),
         _ => Err(WalletError::Locked),

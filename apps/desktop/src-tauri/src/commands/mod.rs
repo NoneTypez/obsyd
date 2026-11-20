@@ -55,7 +55,8 @@ pub use restore::{
 pub use sidecar::{SidecarSlot, installed_sidecar, spawn_sidecar};
 pub use wallets::{
     ChainKey, CreatedWallet, GenerateWallets, ImportReport, LineRefusal, MAX_GENERATE, RefusedLine,
-    WalletError, generate_wallets, generate_with, import_evm_lines_with,
+    UsdAmount, WalletError, WalletRow, generate_wallets, generate_with, import_evm_lines_with,
+    list_wallets, list_with as list_wallets_with,
 };
 
 use serde::Serialize;

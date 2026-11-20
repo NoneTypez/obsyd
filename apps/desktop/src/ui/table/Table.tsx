@@ -27,7 +27,7 @@ function Spacer(props: { height: number; span: number }) {
  */
 export function Table<Row extends RowData>(props: TableProps<Row>) {
   const { columns, rows, getRowId, labels, menu, selectionBar } = props;
-  const model = useTableModel(columns, rows, getRowId);
+  const model = useTableModel(columns, rows, getRowId, props.initialSort);
   const allIds = useMemo(() => rows.map(getRowId), [rows, getRowId]);
   const chosen = useRowSelection(props.selection, allIds, labels.selectAll);
   const fade = useScrollFade<HTMLDivElement>(model.sorted);

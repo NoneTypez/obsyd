@@ -3,12 +3,14 @@ import type { ExportService } from "../export-service";
 import { localDate } from "../format";
 import type { NetService } from "../net-service";
 import type { VaultService } from "../services";
+import type { WalletsService } from "../wallets-service";
 
 /** The services of the Rust core, over the generated commands. The other contracts come with their tasks. */
 export function createTauriCore(): {
   export: ExportService;
   net: NetService;
   vault: VaultService;
+  wallets: WalletsService;
 } {
   return {
     export: {
@@ -54,6 +56,10 @@ export function createTauriCore(): {
       touchActivity: () => commands.touchActivity(),
       setAutoLockMinutes: (minutes) => commands.setAutoLockMinutes(minutes),
       revealSecret: (id, password) => commands.revealSecret(id, password),
+    },
+    wallets: {
+      list: () => commands.listWallets(),
+      refresh: () => commands.refreshEvmBalances(null),
     },
   };
 }

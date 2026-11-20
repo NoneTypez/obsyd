@@ -9,7 +9,9 @@
   background: var(--caution-wash);
 }
 
-.icon {
+/* Every icon of the banner, the one of its action too (prototype `.banner .icon`). */
+.icon,
+.banner svg {
   color: var(--caution);
 }
 

@@ -13,11 +13,15 @@ const ICONS: Record<PillKind, IconName> = {
   queued: "clock",
 };
 
-/** A status pill: the icon and the word always come with the colour. */
-export function Pill(props: { kind: PillKind; icon?: IconName; children: ReactNode }) {
+/**
+ * A status pill: the icon and the word always come with the colour. Without a kind it is a neutral tag (the word
+ * «Pool» of the wallets list), with no icon and no colour of its own.
+ */
+export function Pill(props: { kind?: PillKind; icon?: IconName; children: ReactNode }) {
+  const icon = props.icon ?? (props.kind ? ICONS[props.kind] : undefined);
   return (
     <span className={cls(styles.pill)} data-kind={props.kind}>
-      <Icon name={props.icon ?? ICONS[props.kind]} size="sm" className={styles.icon} />
+      {icon ? <Icon name={icon} size="sm" className={styles.icon} /> : null}
       {props.children}
     </span>
   );
