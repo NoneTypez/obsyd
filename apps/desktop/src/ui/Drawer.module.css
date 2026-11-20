@@ -49,6 +49,26 @@
   line-height: var(--leading-tight);
 }
 
+/* The reference wallet panel: a logo, then the title over its address (wallets.css `.wp__title`). */
+.lead {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.titleBox {
+  display: grid;
+  min-width: 0;
+}
+
+.titleBox .title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .body {
   display: grid;
   gap: var(--space-3);

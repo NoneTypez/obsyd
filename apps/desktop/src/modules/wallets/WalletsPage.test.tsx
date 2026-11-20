@@ -52,7 +52,8 @@ describe("the wallets screen (W01)", () => {
   });
 
   it("draws placeholder rows while the list loads", () => {
-    openWallets({ wallets: { list: () => new Promise(() => undefined), refresh: vi.fn() } });
+    const list = () => new Promise<never>(() => undefined);
+    openWallets({ wallets: { list, refresh: vi.fn(), panel: vi.fn(), refreshWallet: vi.fn() } });
     expect(document.querySelectorAll("[data-skeleton]").length).toBeGreaterThan(0);
     expect(screen.queryByRole("table")).toBeNull();
     expect(

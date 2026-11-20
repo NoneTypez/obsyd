@@ -6,10 +6,41 @@ import { cls } from "./cls";
 import { type OpenProps, rootProps } from "./Dialog";
 import styles from "./Drawer.module.css";
 
+export interface DrawerProps extends OpenProps {
+  size?: "md" | "lg";
+  title: string;
+  /** A mark before the title (a logo). */
+  lead?: ReactNode;
+  /** A line under the title (an address). */
+  subtitle?: ReactNode;
+  /** A part between the head and the body that does not scroll (sums, actions, tabs). */
+  top?: ReactNode;
+  /**
+   * Where the focus goes on close when the drawer was opened without its `trigger` (a row button): a click does
+   * not focus a button in WebKit, so the element is named here instead of taken from the focus.
+   */
+  returnFocus?: () => HTMLElement | null | undefined;
+  /** The focus goes to the first control on open (default); a still reference shot turns it off. */
+  autoFocus?: boolean;
+  children: ReactNode;
+}
+
+function Head(props: Pick<DrawerProps, "title" | "lead" | "subtitle">) {
+  const title = <Radix.Title className={cls(styles.title)}>{props.title}</Radix.Title>;
+  if (props.lead === undefined && props.subtitle === undefined) return title;
+  return (
+    <div className={cls(styles.lead)}>
+      {props.lead}
+      <div className={cls(styles.titleBox)}>
+        {title}
+        {props.subtitle}
+      </div>
+    </div>
+  );
+}
+
 /** A modal panel on the right: 380 px, or 520 px for `lg`. The same focus rules as a dialog. */
-export function Drawer(
-  props: OpenProps & { size?: "md" | "lg"; title: string; children: ReactNode },
-) {
+export function Drawer(props: DrawerProps) {
   const { t } = useT();
   return (
     <Radix.Root {...rootProps(props)}>
@@ -21,13 +52,23 @@ export function Drawer(
             className={cls(styles.drawer)}
             data-size={props.size ?? "md"}
             aria-describedby={undefined}
+            onOpenAutoFocus={(event) => {
+              if (props.autoFocus === false) event.preventDefault();
+            }}
+            onCloseAutoFocus={(event) => {
+              const target = props.returnFocus?.();
+              if (!target?.isConnected) return;
+              event.preventDefault();
+              target.focus();
+            }}
           >
             <div className={cls(styles.head)}>
-              <Radix.Title className={cls(styles.title)}>{props.title}</Radix.Title>
+              <Head title={props.title} lead={props.lead} subtitle={props.subtitle} />
               <Radix.Close asChild>
                 <Button kind="ghost" iconOnly icon="x" aria-label={t("common.button.close")} />
               </Radix.Close>
             </div>
+            {props.top}
             <div className={cls(styles.body)}>{props.children}</div>
           </Radix.Content>
         </Radix.Overlay>

@@ -73,3 +73,43 @@ describe("the reference states of the wallets screen", () => {
     });
   });
 });
+
+describe("the stub wallet panel (W02)", () => {
+  const panel = (overlay: string) =>
+    service(`?screen=wallets&state=normal&overlay=${overlay}`).panel("w0");
+
+  it("gives the demo tokens and history of the reference", async () => {
+    const read = await service("?screen=wallets&state=normal").panel("w0");
+    expect([read.tokens.length, read.history.length]).toEqual([4, 6]);
+  });
+
+  it("never answers while loading, refuses in the error state, has no history when empty", async () => {
+    expect(await settled(panel("wallet-panel-loading"))).toBe(false);
+    await expect(panel("wallet-panel-error")).rejects.toBe("Storage");
+    const empty = await panel("wallet-panel-empty");
+    expect([empty.tokens.length, empty.history]).toEqual([4, []]);
+  });
+
+  it("refreshes one wallet without an error", async () => {
+    await expect(service("?screen=wallets&state=normal").refreshWallet("w0")).resolves.toBe(
+      undefined,
+    );
+  });
+
+  it.each([
+    ["wallet-panel", "", "tokens"],
+    ["wallet-panel", "&tab=history", "history"],
+    ["wallet-panel-loading", "", "tokens"],
+    ["wallet-panel-error", "", "tokens"],
+    ["wallet-panel-empty", "", "history"],
+  ])("opens the panel of the first wallet for %s%s on %s", (overlay, tab, shown) => {
+    expect(preset(`?screen=wallets&state=normal&overlay=${overlay}${tab}`)?.panel).toEqual({
+      walletId: "w0",
+      tab: shown,
+    });
+  });
+
+  it("opens no panel without its overlay", () => {
+    expect(preset("?screen=wallets&state=normal")?.panel).toBeUndefined();
+  });
+});

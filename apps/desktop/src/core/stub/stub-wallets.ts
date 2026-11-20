@@ -1,6 +1,9 @@
-import type { WalletRow, WalletsService } from "../wallets-service";
+import type { WalletPanel, WalletRow, WalletsService } from "../wallets-service";
 import type { ScreenSelection } from "./dev-params";
+import { demoWalletPanel } from "./wallet-panel-demo";
 import { demoWallets } from "./wallets-demo";
+
+export type PanelTab = "tokens" | "history";
 
 /** How the wallets screen opens in a reference state: the owner filter, selected rows and the sort. */
 export interface WalletsPreset {
@@ -9,6 +12,18 @@ export interface WalletsPreset {
   selected: string[];
   /** A column the reference sorts by, instead of the default (value, descending). */
   sort?: { id: string; desc: boolean };
+  /** The wallet panel the reference opens (W02): on the first wallet, at its tab. */
+  panel?: { walletId: string; tab: PanelTab };
+}
+
+const PANEL = /^wallet-panel(-loading|-error|-empty)?$/;
+
+/** The reference panel shows the first wallet of the list; its empty state is the empty history. */
+function panelOf(dev: ScreenSelection): WalletsPreset["panel"] {
+  const first = listOf(dev.state)[0];
+  if (!first || !PANEL.test(dev.overlay ?? "")) return undefined;
+  const history = dev.overlay === "wallet-panel-empty" || dev.extra.tab === "history";
+  return { walletId: first.id, tab: history ? "history" : "tokens" };
 }
 
 // The reference names its sort columns `label`, `usd` and `upd`; the table calls them so.
@@ -33,6 +48,8 @@ export function walletsPreset(dev: ScreenSelection): WalletsPreset | undefined {
   if (column && (dev.extra.sort === "asc" || dev.extra.sort === "desc")) {
     preset.sort = { id: column, desc: dev.extra.sort === "desc" };
   }
+  const panel = panelOf(dev);
+  if (panel) preset.panel = panel;
   return preset;
 }
 
@@ -40,6 +57,14 @@ function listOf(state: string | undefined): WalletRow[] {
   if (state === "empty") return [];
   if (state === "long" || state === "many") return demoWallets(state);
   return demoWallets("normal");
+}
+
+/** The demo panel of the reference: loading never answers, error refuses, empty has no history. */
+function panelFor(overlay: string | undefined): Promise<WalletPanel> {
+  if (overlay === "wallet-panel-loading") return new Promise<WalletPanel>(() => undefined);
+  if (overlay === "wallet-panel-error") return Promise.reject("Storage");
+  const panel = demoWalletPanel();
+  return Promise.resolve(overlay === "wallet-panel-empty" ? { ...panel, history: [] } : panel);
 }
 
 /** The stand-in wallets: the demo list of the state; loading never answers, error refuses. */
@@ -52,5 +77,7 @@ export function createStubWallets(dev: ScreenSelection): WalletsService {
       return Promise.resolve(rows);
     },
     refresh: () => Promise.resolve({ written: rows.length, failed: [] }),
+    panel: () => panelFor(dev.overlay),
+    refreshWallet: () => Promise.resolve(),
   };
 }

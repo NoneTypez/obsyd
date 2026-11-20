@@ -63,6 +63,28 @@
   font-weight: var(--weight-medium);
 }
 
+/* prototype .rowlink: the label is a button that opens the wallet panel (W02); its text is cut like the cell. */
+.rowlink {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  min-height: var(--target-min);
+  color: var(--text-primary);
+  text-align: start;
+}
+
+.rowlink:hover {
+  color: var(--accent);
+}
+
+.rowlink > .label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .address {
   color: var(--text-secondary);
   font-family: var(--font-mono);

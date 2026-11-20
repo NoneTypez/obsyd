@@ -84,6 +84,37 @@ export function formatTokenAmount(
   }).format(exact(decimalString(BigInt(raw), decimals)));
 }
 
+// A small amount or price keeps two significant digits instead of becoming a zero (`morePrecision` picks the
+// more precise of the two roundings).
+const SMALL: Intl.NumberFormatOptions = {
+  maximumSignificantDigits: 2,
+  roundingPriority: "morePrecision",
+};
+
+/**
+ * A raw token amount shortened for a table (the reference panel): a whole amount without fractions, a fractional
+ * one with two to four digits, a small one with two significant digits. The exact amount is `formatTokenAmount`.
+ */
+export function formatTokenShort(lang: Lang, raw: string, decimals: number): string {
+  const whole = BigInt(raw) % 10n ** BigInt(decimals) === 0n;
+  return new Intl.NumberFormat(localeOf(lang), {
+    minimumFractionDigits: whole ? 0 : 2,
+    maximumFractionDigits: whole ? 0 : 4,
+    ...(whole ? {} : SMALL),
+  }).format(exact(decimalString(BigInt(raw), decimals)));
+}
+
+/** An exact USD price of the core in cents, never rounded to cents first; a price below a cent keeps two digits. */
+export function formatPriceRaw(lang: Lang, raw: string, decimals: number): string {
+  return new Intl.NumberFormat(localeOf(lang), {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+    ...SMALL,
+  }).format(exact(decimalString(BigInt(raw), decimals)));
+}
+
 function zone(options?: TimeOptions): Pick<Intl.DateTimeFormatOptions, "timeZone"> {
   return options?.timeZone === undefined ? {} : { timeZone: options.timeZone };
 }
@@ -93,6 +124,18 @@ export function formatDate(lang: Lang, value: Date | string, options?: TimeOptio
     day: "numeric",
     month: "short",
     year: "numeric",
+    ...zone(options),
+  }).format(new Date(value));
+}
+
+/** The day, the short month and a 24-hour time, in the system time zone unless one is given. */
+export function formatDateTime(lang: Lang, value: Date | string, options?: TimeOptions): string {
+  return new Intl.DateTimeFormat(localeOf(lang), {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
     ...zone(options),
   }).format(new Date(value));
 }

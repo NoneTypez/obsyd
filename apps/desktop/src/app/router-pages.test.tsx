@@ -9,7 +9,12 @@ import { createAppRouter } from "./router";
 
 describe("the Wallets section (W01)", () => {
   it("shows the wallets of the core with the actions of the page", async () => {
-    const wallets = { list: () => Promise.resolve(demoWallets("normal")), refresh: vi.fn() };
+    const wallets = {
+      list: () => Promise.resolve(demoWallets("normal")),
+      refresh: vi.fn(),
+      panel: vi.fn(),
+      refreshWallet: vi.fn(),
+    };
     render(
       <ServicesProvider services={{ wallets }}>
         <I18nProvider initial="en">
