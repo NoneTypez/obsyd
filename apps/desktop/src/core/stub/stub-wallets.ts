@@ -1,6 +1,7 @@
 import type { WalletPanel, WalletRow, WalletsService } from "../wallets-service";
 import type { ScreenSelection } from "./dev-params";
 import { createStubGeneration } from "./stub-generate";
+import { createStubImport } from "./stub-import";
 import { demoWalletPanel } from "./wallet-panel-demo";
 import { demoWallets } from "./wallets-demo";
 
@@ -17,9 +18,14 @@ export interface WalletsPreset {
   panel?: { walletId: string; tab: PanelTab };
   /** The step the generation dialog opens at (W03); the done state runs the batch from its progress. */
   generate?: GenerateStep;
+  /** The step the import dialog opens at (W04); later steps run the stub import up to it. */
+  import?: ImportStep;
 }
 
 export type GenerateStep = "config" | "preview" | "progress";
+export type ImportStep = "pick" | "selected" | "loading" | "report" | "allrejected";
+
+const IMPORT = /^import-(pick|selected|loading|report|allrejected)$/;
 
 const GENERATE: Record<string, GenerateStep> = {
   "gen-config": "config",
@@ -64,6 +70,8 @@ export function walletsPreset(dev: ScreenSelection): WalletsPreset | undefined {
   if (panel) preset.panel = panel;
   const generate = GENERATE[dev.overlay ?? ""];
   if (generate) preset.generate = generate;
+  const step = IMPORT.exec(dev.overlay ?? "")?.[1];
+  if (step) preset.import = step as ImportStep;
   return preset;
 }
 
@@ -94,5 +102,6 @@ export function createStubWallets(dev: ScreenSelection): WalletsService {
     panel: () => panelFor(dev.overlay),
     refreshWallet: () => Promise.resolve(),
     ...createStubGeneration(dev.overlay),
+    ...createStubImport(dev.overlay),
   };
 }

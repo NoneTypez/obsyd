@@ -319,3 +319,31 @@ fn the_generation_reports_counts_only() {
     );
     assert!(code.contains("export type GenerationReport = {\n\tcreated: GeneratedCount[],\n};"));
 }
+
+/// The import (W04, ADR 0045): the window sends nothing but the call; it gets a file name, line counts and refused
+/// line numbers with reasons. No path, no line, no address.
+#[test]
+fn the_import_commands_take_nothing_and_report_numbers_and_reasons_only() {
+    let code = generated_code("import.ts");
+    for (command, returns) in [
+        ("pickKeyFile:", "<KeyFileInfo | null>"),
+        ("importKeyFile:", "<ImportSummary>"),
+        ("cancelImport:", "<void>"),
+        ("deleteKeyFile:", "<null>"),
+        ("forgetKeyFile:", "<void>"),
+    ] {
+        let lines = command_lines(&code, command);
+        assert_eq!(lines.len(), 1, "{command} {lines:?}");
+        assert!(lines[0].contains("(options?: InvokeOptions)"), "{lines:?}");
+        assert!(lines[0].contains(returns), "{lines:?}");
+    }
+    for part in [
+        "export type ImportProgress = {\n\tdone: number,\n\ttotal: number,\n};",
+        "export type ImportSummary = {\n\taccepted: number,\n\trefused: RefusedLine[],\n};",
+        "\tname: string,",
+        "\tlines: number,",
+    ] {
+        assert!(code.contains(part), "no {part}");
+    }
+    assert!(code.contains("importProgress"));
+}

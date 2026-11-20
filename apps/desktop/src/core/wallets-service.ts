@@ -1,6 +1,9 @@
 import type {
   ChainKey,
   GenerationReport,
+  ImportSummary,
+  KeyFileInfo,
+  LineRefusal,
   PanelToken_Serialize,
   PanelTx_Serialize,
   RefreshReport,
@@ -15,7 +18,7 @@ export type WalletRow = WalletRow_Serialize;
 export type WalletPanel = WalletPanel_Serialize;
 export type PanelToken = PanelToken_Serialize;
 export type PanelTx = PanelTx_Serialize;
-export type { GenerationReport, RefreshReport, UsdAmount };
+export type { GenerationReport, ImportSummary, KeyFileInfo, LineRefusal, RefreshReport, UsdAmount };
 
 /**
  * A batch to generate (W03, ADR 0044): stored network keys (the core takes those it can make keys for, see
@@ -46,6 +49,21 @@ export interface WalletsService {
   cancelGenerate: () => Promise<void>;
   /** The progress of the running batch; returns the function that stops listening. */
   onGenerateProgress: (listener: (done: number, total: number) => void) => () => void;
+  /**
+   * The system "Open" dialog for a key file (W04, ADR 0045): the core keeps the path; the window gets the name and
+   * the non-blank lines, or `null` when the dialog was closed.
+   */
+  pickKeyFile: () => Promise<KeyFileInfo | null>;
+  /** Imports the chosen file; refused lines come back by number and reason, keys stay in the core. */
+  importKeys: () => Promise<ImportSummary>;
+  /** Stops the running import; it stores nothing and `importKeys` refuses with `Cancelled`. */
+  cancelImport: () => Promise<void>;
+  /** The progress of the running import in non-blank lines; returns the function that stops listening. */
+  onImportProgress: (listener: (done: number, total: number) => void) => () => void;
+  /** «Delete file» after an import: the core deletes the file by the path it kept. */
+  deleteKeyFile: () => Promise<void>;
+  /** «Keep file» or a closed dialog: the core forgets the file. */
+  forgetKeyFile: () => Promise<void>;
 }
 
 /** The core names its networks with `ChainKey`; the window keeps them as stored network keys. */

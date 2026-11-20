@@ -47,6 +47,12 @@ describe("the wallet generation in Chrome (W03)", () => {
     "has no page scroll and nothing sideways at 1200×800: %s",
     async (overlay) => {
       const page = await wallets(`state=normal&overlay=${overlay}`, { width: 1200, height: 800 });
+      // The dialog enters with a short scale: measure it once its own animation is over (a loaded machine is slow).
+      await page.waitForFunction(() =>
+        (document.querySelector('[role="dialog"]')?.getAnimations() ?? []).every(
+          (animation) => animation.playState === "finished",
+        ),
+      );
       const box = await page.getByRole("dialog").boundingBox();
       expect(box?.width).toBe(560);
       const scrolls = await page.evaluate(() => {

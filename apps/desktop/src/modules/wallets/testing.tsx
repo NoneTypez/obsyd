@@ -3,6 +3,7 @@ import { vi } from "vitest";
 import { I18nProvider } from "../../core/i18n/I18nProvider";
 import type { Lang } from "../../core/i18n/lang";
 import { type CoreServices, ServicesProvider } from "../../core/services";
+import { DEMO_IMPORT, DEMO_KEY_FILE } from "../../core/stub/stub-import";
 import { demoWalletPanel } from "../../core/stub/wallet-panel-demo";
 import type {
   GenerateRequest,
@@ -25,8 +26,16 @@ export function fakeWallets(...answers: WalletRow[][]): WalletsService & {
   cancelGenerate: ReturnType<typeof vi.fn>;
   /** Tells the dialog how far the batch has got, as the core's event would. */
   progress: (done: number, total: number) => void;
+  pickKeyFile: ReturnType<typeof vi.fn>;
+  importKeys: ReturnType<typeof vi.fn>;
+  cancelImport: ReturnType<typeof vi.fn>;
+  deleteKeyFile: ReturnType<typeof vi.fn>;
+  forgetKeyFile: ReturnType<typeof vi.fn>;
+  /** Tells the import dialog how far the core has read, as its event would. */
+  importProgress: (done: number, total: number) => void;
 } {
   const listeners = new Set<(done: number, total: number) => void>();
+  const reading = new Set<(done: number, total: number) => void>();
   let call = 0;
   const report: RefreshReport = { written: 1, failed: [] };
   return {
@@ -51,6 +60,18 @@ export function fakeWallets(...answers: WalletRow[][]): WalletsService & {
     },
     progress: (done, total) => {
       for (const listener of listeners) listener(done, total);
+    },
+    pickKeyFile: vi.fn(() => Promise.resolve({ ...DEMO_KEY_FILE })),
+    importKeys: vi.fn(() => Promise.resolve(DEMO_IMPORT)),
+    cancelImport: vi.fn(() => Promise.resolve()),
+    onImportProgress: (listener) => {
+      reading.add(listener);
+      return () => reading.delete(listener);
+    },
+    deleteKeyFile: vi.fn(() => Promise.resolve()),
+    forgetKeyFile: vi.fn(() => Promise.resolve()),
+    importProgress: (done, total) => {
+      for (const listener of reading) listener(done, total);
     },
   };
 }

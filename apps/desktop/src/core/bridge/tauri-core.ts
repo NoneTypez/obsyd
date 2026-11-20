@@ -70,7 +70,7 @@ export function createTauriCore(): {
   };
 }
 
-/** The wallets contract: the list, the panel (W02) and the generation with its progress events (W03). */
+/** The wallets contract: the list, the panel (W02), the generation (W03) and the key file import (W04). */
 function walletsCore(): WalletsService {
   return {
     list: () => commands.listWallets(),
@@ -84,14 +84,28 @@ function walletsCore(): WalletsService {
     generate: (request) =>
       commands.generateWallets({ chains: asChainKeys(request.chains), count: request.count }),
     cancelGenerate: () => commands.cancelGeneration(),
-    onGenerateProgress: (listener) => {
-      const listening = events.generationProgress.listen((event) =>
-        listener(event.payload.done, event.payload.total),
-      );
-      return () => {
-        void listening.then((stop) => stop());
-      };
+    onGenerateProgress: (listener) => counts(events.generationProgress, listener),
+    pickKeyFile: () => commands.pickKeyFile(),
+    importKeys: () => commands.importKeyFile(),
+    cancelImport: () => commands.cancelImport(),
+    onImportProgress: (listener) => counts(events.importProgress, listener),
+    deleteKeyFile: async () => {
+      await commands.deleteKeyFile();
     },
+    forgetKeyFile: () => commands.forgetKeyFile(),
+  };
+}
+
+type Counts = { done: number; total: number };
+
+/** Passes a progress event of the core on as two counts; returns the function that stops listening. */
+function counts(
+  event: { listen: (handler: (event: { payload: Counts }) => void) => Promise<() => void> },
+  listener: (done: number, total: number) => void,
+) {
+  const listening = event.listen((heard) => listener(heard.payload.done, heard.payload.total));
+  return () => {
+    void listening.then((stop) => stop());
   };
 }
 
