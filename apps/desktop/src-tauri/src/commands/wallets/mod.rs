@@ -3,6 +3,7 @@
 
 mod flow;
 mod generate;
+mod import;
 mod list;
 mod panel;
 
@@ -10,6 +11,10 @@ pub use flow::{MAX_COUNT as MAX_GENERATE, generate_with, import_evm_lines_with};
 pub use generate::{
     GenerateBatch, GenerationCancel, GenerationProgress, GenerationReport, cancel_generation,
     generate_wallets, list_generation_networks,
+};
+pub use import::{
+    ImportCancel, ImportProgress, ImportSummary, KeyFileInfo, PickedKeyFile, cancel_import,
+    delete_key_file, forget_key_file, import_key_file, pick_key_file,
 };
 pub use list::{UsdAmount, WalletRow, list_wallets, list_with};
 pub use panel::wallet_panel;
@@ -56,6 +61,10 @@ pub enum LineRefusal {
     Format,
     OutOfRange,
     Duplicate,
+    /// A line in the form of a key that fits no network's form.
+    Network,
+    /// A key of a network the core holds no keys for yet (Bitcoin, Solana, Sui, TON until N03–N07).
+    Unsupported,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
@@ -82,6 +91,8 @@ pub enum WalletError {
     CountOutOfRange,
     /// «Cancel» stopped the batch; nothing of it was stored.
     Cancelled,
+    /// No key file is chosen (or no import ran before a delete), or it cannot be read or is over 1 MiB.
+    FileUnreadable,
     Storage,
 }
 

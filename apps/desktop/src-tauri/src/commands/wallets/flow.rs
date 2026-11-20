@@ -2,13 +2,13 @@
 //! record; the address is computed here from the public key and stored in its EIP-55 form (Q29). The audit log
 //! gets the network and the counts, never an address or a line.
 
-use super::{
-    ChainKey, CreatedWallet, GenerateWallets, ImportReport, LineRefusal, RefusedLine, WalletError,
-};
+use std::sync::atomic::AtomicBool;
+
+use super::{ChainKey, CreatedWallet, GenerateWallets, ImportReport, WalletError};
 use crate::commands::AppVault;
 use crate::db::{ActivityLog, Database, DbError, NewWallet, WalletOrigin, Wallets};
 use crate::signer::evm::{CHAIN_KEY, EvmAddress};
-use crate::vault::{EvmKey, EvmKeyRefusal, VaultError, VaultState};
+use crate::vault::{EvmKey, VaultError, VaultState};
 
 /// The most wallets one generation makes (ADR 0036 item 5).
 pub const MAX_COUNT: u32 = 1000;
@@ -34,7 +34,7 @@ pub(super) fn open_database(vault: &mut AppVault) -> Result<Database, WalletErro
 }
 
 /// Stores the key and its wallet in the pool.
-fn store(
+pub(super) fn store(
     vault: &mut AppVault,
     database: &Database,
     key: EvmKey,
@@ -101,67 +101,10 @@ pub fn generate_with(
     Ok(created)
 }
 
-fn refusal(reason: EvmKeyRefusal) -> LineRefusal {
-    match reason {
-        EvmKeyRefusal::Format => LineRefusal::Format,
-        EvmKeyRefusal::OutOfRange => LineRefusal::OutOfRange,
-    }
-}
-
-/// Imports EVM key lines (the file is read by the core, W04). Blank lines are skipped; a key whose address is
-/// already stored is refused before its secret is written.
+/// Imports EVM key lines without progress or cancel (N01, ADR 0036); the file import of W04 runs the same code.
 pub fn import_evm_lines_with(
     vault: &mut AppVault,
     lines: &[&str],
 ) -> Result<ImportReport, WalletError> {
-    let database = open_database(vault)?;
-    let wallets = Wallets::new(database.clone());
-    let batch = database.begin_batch().map_err(from_db)?;
-    let mut report = ImportReport {
-        accepted: Vec::new(),
-        refused: Vec::new(),
-    };
-    for (index, text) in lines.iter().enumerate() {
-        if text.trim().is_empty() {
-            continue;
-        }
-        let line = u32::try_from(index + 1).unwrap_or(u32::MAX);
-        let key = match EvmKey::parse(text) {
-            Ok(key) => key,
-            Err(reason) => {
-                report.refused.push(RefusedLine {
-                    line,
-                    reason: refusal(reason),
-                });
-                continue;
-            }
-        };
-        let address = EvmAddress::from_public_key(&key.public_key());
-        if wallets
-            .find(CHAIN_KEY, &address.to_string())
-            .map_err(from_db)?
-            .is_some()
-        {
-            report.refused.push(RefusedLine {
-                line,
-                reason: LineRefusal::Duplicate,
-            });
-            continue;
-        }
-        report.accepted.push(store(
-            vault,
-            &database,
-            key,
-            address,
-            WalletOrigin::Imported,
-        )?);
-    }
-    let details = format!(
-        "chain={CHAIN_KEY}; count={}; refused={}",
-        report.accepted.len(),
-        report.refused.len()
-    );
-    audit(&database, "import", &details)?;
-    batch.commit().map_err(from_db)?;
-    Ok(report)
+    super::import::import_lines_with(vault, lines, &AtomicBool::new(false), &mut |_, _| ())
 }

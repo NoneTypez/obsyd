@@ -38,10 +38,17 @@ fn the_vault_and_its_commands_do_not_name_the_sidecar() {
     }
 }
 
+/// The one deletion outside `db` that is not a vault file: the key file the person chose for an import, deleted
+/// on «Delete file» by the path the core remembered (W04, ADR 0045).
+const KEY_FILE: &str = "commands/wallets/import/file.rs";
+
 #[test]
 fn only_the_db_module_deletes_the_vault_files() {
     for file in rust_files(&manifest().join("src")) {
-        if file.starts_with(manifest().join("src/db")) || file.ends_with("commands/recovery.rs") {
+        if file.starts_with(manifest().join("src/db"))
+            || file.ends_with("commands/recovery.rs")
+            || file.ends_with(KEY_FILE)
+        {
             continue;
         }
         let text = fs::read_to_string(&file).expect("source file is readable");

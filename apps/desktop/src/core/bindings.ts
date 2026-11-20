@@ -62,6 +62,16 @@ export const commands = {
 	listGenerationNetworks: (options?: InvokeOptions) => __TAURI_INVOKE<ChainKey[]>("list_generation_networks", undefined, options),
 	/**  «Cancel» of the generation dialog: the running batch stops before its next wallet and stores nothing. */
 	cancelGeneration: (options?: InvokeOptions) => __TAURI_INVOKE<void>("cancel_generation", undefined, options),
+	/**  Shows the system "Open" dialog for a key file; the window gets its name and number of lines, never the path. */
+	pickKeyFile: (options?: InvokeOptions) => __TAURI_INVOKE<KeyFileInfo | null>("pick_key_file", undefined, options),
+	/**  Imports the chosen file; the window hears `ImportProgress` meanwhile. A refusal keeps the file chosen. */
+	importKeyFile: (options?: InvokeOptions) => __TAURI_INVOKE<ImportSummary>("import_key_file", undefined, options),
+	/**  «Cancel» of the import dialog: the running import stops before its next line and stores nothing. */
+	cancelImport: (options?: InvokeOptions) => __TAURI_INVOKE<void>("cancel_import", undefined, options),
+	/**  «Delete file» after an import: the core deletes the file it remembered and forgets it. */
+	deleteKeyFile: (options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_key_file", undefined, options),
+	/**  «Keep file» or a closed dialog: the core forgets the chosen file. */
+	forgetKeyFile: (options?: InvokeOptions) => __TAURI_INVOKE<void>("forget_key_file", undefined, options),
 	/**  Every wallet of the vault for the wallets screen, in the order they were made. */
 	listWallets: (options?: InvokeOptions) => __TAURI_INVOKE<WalletRow_Serialize[]>("list_wallets", undefined, options),
 	/**  The tokens and the history of one wallet for its panel. */
@@ -96,6 +106,7 @@ export const commands = {
 /** Events */
 export const events = {
 	generationProgress: makeEvent<GenerationProgress, GenerationProgress>("generation-progress"),
+	importProgress: makeEvent<ImportProgress, ImportProgress>("import-progress"),
 	netStatusChanged: makeEvent<NetStatusChanged_Serialize, NetStatusChanged_Deserialize>("net-status-changed"),
 	restoreProgress: makeEvent<RestoreProgress, RestoreProgress>("restore-progress"),
 	revealExpired: makeEvent<RevealExpired, RevealExpired>("reveal-expired"),
@@ -238,10 +249,37 @@ export type GroupRow = {
 	count: number,
 };
 
+/**  How far the import has got, in non-blank lines. The only thing the event carries. */
+export type ImportProgress = {
+	done: number,
+	total: number,
+};
+
+/**  What the window learns of an import: how many wallets came in, and the refused lines by number and reason. */
+export type ImportSummary = {
+	accepted: number,
+	refused: RefusedLine[],
+};
+
 /**  The recovery key of a new vault, handed to the interface once. The core's copy is wiped when it is dropped. */
 export type IssuedRecoveryKey = {
 	value: string,
 };
+
+/**  What the import dialog shows about the chosen file. */
+export type KeyFileInfo = {
+	/**  The file name with its extension, as the reference shows it. */
+	name: string,
+	/**  The lines that are not blank: one key each. */
+	lines: number,
+};
+
+/**  Why one import line was not taken. The line itself is never kept. */
+export type LineRefusal = "Format" | "OutOfRange" | "Duplicate" | 
+/**  A line in the form of a key that fits no network's form. */
+"Network" | 
+/**  A key of a network the core holds no keys for yet (Bitcoin, Solana, Sui, TON until N03–N07). */
+"Unsupported";
 
 /**  The native balance in the smallest unit (wei) as digits, with its scale and symbol. */
 export type NativeBalance = {
@@ -405,6 +443,12 @@ export type RefreshReport = {
 	failed: string[],
 };
 
+export type RefusedLine = {
+	/**  From 1, as an editor counts. */
+	line: number,
+	reason: LineRefusal,
+};
+
 /**  How far the restore has got, 0 to 100. The only thing the event carries. */
 export type RestoreProgress = {
 	percent: number,
@@ -552,7 +596,9 @@ export type WalletError = "Locked" |
 /**  Generation takes 1 to 1000 wallets per network and at least one network. */
 "CountOutOfRange" | 
 /**  «Cancel» stopped the batch; nothing of it was stored. */
-"Cancelled" | "Storage";
+"Cancelled" | 
+/**  No key file is chosen (or no import ran before a delete), or it cannot be read or is over 1 MiB. */
+"FileUnreadable" | "Storage";
 
 export type WalletPanel = WalletPanel_Serialize | WalletPanel_Deserialize;
 
