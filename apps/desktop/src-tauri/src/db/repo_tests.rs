@@ -58,7 +58,7 @@ fn profiles_and_groups_are_stored_and_a_group_name_is_unique() {
     let group = profiles.create_group("fictional-group").expect("creates");
     assert_eq!(
         profiles.create_group("fictional-group"),
-        Err(DbError::Violation(Violation::Other))
+        Err(DbError::Violation(Violation::GroupNameTaken))
     );
     let id = profiles
         .create(NewProfile {
