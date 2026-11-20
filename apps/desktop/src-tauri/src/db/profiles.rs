@@ -21,6 +21,13 @@ pub struct Profile {
     pub notes: String,
 }
 
+/// A profile group: a name the person gives to a set of profiles.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ProfileGroup {
+    pub id: String,
+    pub name: String,
+}
+
 #[derive(Debug, Clone)]
 pub struct Profiles(Database);
 
@@ -51,6 +58,47 @@ impl Profiles {
             Ok(())
         })?;
         Ok(id)
+    }
+
+    /// Every group in the order it was made.
+    pub fn groups(&self) -> Result<Vec<ProfileGroup>, DbError> {
+        self.0.with(|conn| {
+            let mut query =
+                conn.prepare("SELECT id, name FROM profile_groups ORDER BY created_at, rowid")?;
+            let rows = query.query_map([], |row| {
+                Ok(ProfileGroup {
+                    id: row.get(0)?,
+                    name: row.get(1)?,
+                })
+            })?;
+            Ok(rows.collect::<Result<_, _>>()?)
+        })
+    }
+
+    pub fn rename_group(&self, id: &str, name: &str) -> Result<(), DbError> {
+        let changed = self.0.with(|conn| {
+            Ok(conn.execute(
+                "UPDATE profile_groups SET name = ?2 WHERE id = ?1",
+                [id, name],
+            )?)
+        })?;
+        if changed == 0 {
+            Err(DbError::NotFound)
+        } else {
+            Ok(())
+        }
+    }
+
+    /// The profiles of the group stay; they are left without a group (`ON DELETE SET NULL`).
+    pub fn delete_group(&self, id: &str) -> Result<(), DbError> {
+        let removed = self
+            .0
+            .with(|conn| Ok(conn.execute("DELETE FROM profile_groups WHERE id = ?1", [id])?))?;
+        if removed == 0 {
+            Err(DbError::NotFound)
+        } else {
+            Ok(())
+        }
     }
 
     pub fn create(&self, profile: NewProfile) -> Result<String, DbError> {

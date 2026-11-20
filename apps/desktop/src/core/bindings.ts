@@ -60,6 +60,15 @@ export const commands = {
 	generateWallets: (request: GenerateWallets, options?: InvokeOptions) => __TAURI_INVOKE<CreatedWallet[]>("generate_wallets", { request }, options),
 	/**  Every wallet of the vault for the wallets screen, in the order they were made. */
 	listWallets: (options?: InvokeOptions) => __TAURI_INVOKE<WalletRow_Serialize[]>("list_wallets", undefined, options),
+	/**  Every profile with its group, networks, proxy, value and task progress, in the order they were made. */
+	listProfiles: (options?: InvokeOptions) => __TAURI_INVOKE<ProfileRow_Serialize[]>("list_profiles", undefined, options),
+	/**  The groups with their counts, the profiles without a group and all profiles. */
+	listProfileGroups: (options?: InvokeOptions) => __TAURI_INVOKE<ProfileGroups>("list_profile_groups", undefined, options),
+	/**  A new group; returns its id. */
+	createProfileGroup: (name: string, options?: InvokeOptions) => __TAURI_INVOKE<string>("create_profile_group", { name }, options),
+	renameProfileGroup: (id: string, name: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("rename_profile_group", { id, name }, options),
+	/**  Deletes a group; its profiles stay, without a group. */
+	deleteProfileGroup: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_profile_group", { id }, options),
 	/**  Adds an own EVM network once its RPC reports the same chain id. */
 	addEvmChain: (network: NewEvmNetwork, options?: InvokeOptions) => __TAURI_INVOKE<EvmNetwork>("add_evm_chain", { network }, options),
 	/**  The own EVM networks in the order they were added. */
@@ -206,6 +215,12 @@ export type GenerateWallets = {
 	count: number,
 };
 
+export type GroupRow = {
+	id: string,
+	name: string,
+	count: number,
+};
+
 /**  The recovery key of a new vault, handed to the interface once. The core's copy is wiped when it is dropped. */
 export type IssuedRecoveryKey = {
 	value: string,
@@ -267,6 +282,59 @@ export type PreviewSet = {
 	rows: ((string | null)[])[],
 	total: number,
 };
+
+export type ProfileError = "Locked" | 
+/**  A group name is empty once the spaces around it are cut. */
+"NameEmpty" | 
+/**  Another group has this name. */
+"NameTaken" | "NotFound" | "Storage";
+
+/**
+ *  The group panel: the groups with their counts. Read apart from the list, so the panel stands while the list
+ *  loads or fails (the reference shows it so).
+ */
+export type ProfileGroups = {
+	/**  In the order they were made. */
+	groups: GroupRow[],
+	/**  Profiles without a group. */
+	ungrouped: number,
+	/**  All profiles. */
+	total: number,
+};
+
+/**  One profile of the list. */
+export type ProfileRow = ProfileRow_Serialize | ProfileRow_Deserialize;
+
+/**  One profile of the list. */
+export type ProfileRow_Deserialize = {
+	id: string,
+	name: string,
+	/**  `null`: no group. */
+	groupId?: string | null,
+	/**  The stored network of each kind of its wallets (`evm`…), once each. */
+	chains: string[],
+	proxy: ProxyState,
+	/**  The sum of the valued balances of its wallets; `null` before any is valued. */
+	usd?: UsdAmount | null,
+	tasks: TaskProgress,
+};
+
+/**  One profile of the list. */
+export type ProfileRow_Serialize = {
+	id: string,
+	name: string,
+	/**  `null`: no group. */
+	groupId: string | null,
+	/**  The stored network of each kind of its wallets (`evm`…), once each. */
+	chains: string[],
+	proxy: ProxyState,
+	/**  The sum of the valued balances of its wallets; `null` before any is valued. */
+	usd: UsdAmount | null,
+	tasks: TaskProgress,
+};
+
+/**  The proxy of a profile as the list shows it. The core gives `none` or `unchecked` until the proxy check. */
+export type ProxyState = "none" | "unchecked" | "ok" | "fail";
 
 /**  What one refresh did: rows written and the sources that did not answer (their data stays as it was). */
 export type RefreshReport = {
@@ -340,6 +408,12 @@ export type SourceStatus_Serialize = {
 	up: boolean,
 	/**  When it last answered (ISO 8601 UTC), if it ever did in this run. */
 	lastOk: string | null,
+};
+
+export type TaskProgress = {
+	done: number,
+	/**  `0`: no tasks. */
+	total: number,
 };
 
 /**  An exact USD amount: `raw` digits with `decimals` of them after the point. Only the screen rounds. */

@@ -1,14 +1,16 @@
 import { useMemo } from "react";
 import { formatTime, formatUsdRaw } from "../../core/format";
 import { useT } from "../../core/i18n/I18nProvider";
+import { usdSortKey } from "../../core/money";
 import type { WalletRow } from "../../core/wallets-service";
 import { Button } from "../../ui/Button";
+import { chainOf } from "../../ui/brand/chains";
 import { Logo } from "../../ui/brand/Logo";
 import { cls } from "../../ui/cls";
 import { Pill } from "../../ui/Pill";
 import type { TableColumn } from "../../ui/table/types";
 import styles from "./Wallets.module.css";
-import { chainOf, shortAddress, usdSortKey } from "./wallets-view";
+import { shortAddress } from "./wallets-view";
 
 /** The whole address goes to the clipboard; the list shows it shortened. */
 export function copyAddress(row: WalletRow) {

@@ -3,6 +3,7 @@ import { RouterProvider } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "../core/i18n/I18nProvider";
 import { ServicesProvider } from "../core/services";
+import { DEMO_GROUPS, demoProfiles } from "../core/stub/profiles-demo";
 import { demoWallets } from "../core/stub/wallets-demo";
 import { createAppRouter } from "./router";
 
@@ -18,5 +19,27 @@ describe("the Wallets section (W01)", () => {
     );
     expect(await screen.findByRole("table", { name: "Wallets" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Generate wallets" })).toBeInTheDocument();
+  });
+});
+
+describe("the Profiles section (P01)", () => {
+  it("shows the profiles of the core with the group panel and the action of the page", async () => {
+    const profiles = {
+      list: () => Promise.resolve(demoProfiles("normal")),
+      groups: () => Promise.resolve(DEMO_GROUPS),
+      createGroup: vi.fn(),
+      renameGroup: vi.fn(),
+      deleteGroup: vi.fn(),
+    };
+    render(
+      <ServicesProvider services={{ profiles }}>
+        <I18nProvider initial="en">
+          <RouterProvider router={createAppRouter("memory", "/profiles")} />
+        </I18nProvider>
+      </ServicesProvider>,
+    );
+    expect(await screen.findByRole("table", { name: "Profiles" })).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Groups" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "New profile" })).toBeInTheDocument();
   });
 });

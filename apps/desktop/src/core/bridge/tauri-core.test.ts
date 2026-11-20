@@ -194,3 +194,28 @@ describe("which core the interface uses", () => {
     expect(coreKind({ inWindow: false, dev: false, stubMode: false })).toBe("none");
   });
 });
+
+describe("the profiles of the real core (P01)", () => {
+  it("reads the profiles and changes groups through their commands (P01)", async () => {
+    const counts = { groups: [{ id: "g1", name: "Main farm", count: 0 }], ungrouped: 0, total: 0 };
+    const answers: Record<string, unknown> = {
+      list_profiles: [],
+      list_profile_groups: counts,
+      create_profile_group: "g2",
+    };
+    const calls = recordCalls((command) => answers[command] ?? null);
+    const profiles = createTauriCore().profiles;
+    expect(await profiles.list()).toEqual([]);
+    expect(await profiles.groups()).toEqual(counts);
+    expect(await profiles.createGroup("Cold storage")).toBe("g2");
+    expect(await profiles.renameGroup("g2", "Cold")).toBeNull();
+    expect(await profiles.deleteGroup("g2")).toBeNull();
+    expect(calls).toEqual([
+      { command: "list_profiles", args: {} },
+      { command: "list_profile_groups", args: {} },
+      { command: "create_profile_group", args: { name: "Cold storage" } },
+      { command: "rename_profile_group", args: { id: "g2", name: "Cold" } },
+      { command: "delete_profile_group", args: { id: "g2" } },
+    ]);
+  });
+});

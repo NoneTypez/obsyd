@@ -14,6 +14,7 @@ mod ids;
 mod keyfile;
 mod migrate;
 mod prices;
+mod profile_overview;
 mod profiles;
 mod settings;
 mod snapshot;
@@ -40,7 +41,8 @@ pub use migrate::{
     MIGRATIONS, Migration, apply as apply_migrations, current_version, latest_version,
 };
 pub use prices::{Price, PriceUpdate, Prices};
-pub use profiles::{NewProfile, Profile, Profiles};
+pub use profile_overview::{GroupCounts, GroupSummary, ProfileOverview, ProfileSummary};
+pub use profiles::{NewProfile, Profile, ProfileGroup, Profiles};
 pub use settings::{ActivityEntry, ActivityLog, Settings};
 pub use store::{Paths, SqliteStore};
 pub use transactions::{NewTransaction, Transaction, Transactions, TxDirection, TxStatus};
@@ -56,6 +58,10 @@ mod chain_sources_tests;
 mod decimal_tests;
 #[cfg(test)]
 mod evm_chains_tests;
+#[cfg(test)]
+mod profile_overview_tests;
+#[cfg(test)]
+mod profiles_tests;
 #[cfg(test)]
 mod repo_tests;
 #[cfg(test)]

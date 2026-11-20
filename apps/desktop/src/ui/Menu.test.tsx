@@ -87,3 +87,28 @@ describe("ContextMenu", () => {
     expect(names).toEqual(["Edit", "Move to", "Copy address", "Delete"]);
   });
 });
+
+describe("a menu with no items yet", () => {
+  it("draws its trigger and never opens, on the button or on a right click", async () => {
+    const onOpenChange = vi.fn();
+    renderUi(
+      <>
+        <DropdownMenu
+          trigger={<Button iconOnly icon="more" aria-label="More actions" />}
+          items={[]}
+          onOpenChange={onOpenChange}
+        />
+        <ContextMenu items={[]} onOpenChange={onOpenChange}>
+          <div>Farm 014</div>
+        </ContextMenu>
+      </>,
+    );
+    const button = screen.getByRole("button", { name: "More actions" });
+    fireEvent.keyDown(button, { key: "Enter" });
+    fireEvent.pointerDown(button, { button: 0, pointerType: "mouse" });
+    fireEvent.contextMenu(screen.getByText("Farm 014"));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+});

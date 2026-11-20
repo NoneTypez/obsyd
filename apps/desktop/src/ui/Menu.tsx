@@ -75,10 +75,14 @@ interface DropdownProps {
   onOpenChange?: (open: boolean) => void;
 }
 
-/** A menu that opens from a button («⋯»): below it, aligned to its end by default, inside the window. */
+/**
+ * A menu that opens from a button («⋯»): below it, aligned to its end by default, inside the window. With no items
+ * (a page draws its «⋯» before the task that fills it) only the button is drawn and nothing opens.
+ */
 export function DropdownMenu(props: DropdownProps) {
   const { gap, edge } = useFloatingGaps();
   const keepInWindow = useKeepInWindow(edge);
+  if (props.items.length === 0) return <>{props.trigger}</>;
   return (
     <Dropdown.Root
       {...(props.defaultOpen ? { defaultOpen: true } : {})}
@@ -102,7 +106,7 @@ export function DropdownMenu(props: DropdownProps) {
   );
 }
 
-/** The same items on a right click, the Menu key or Shift+F10 over `children`. */
+/** The same items on a right click, the Menu key or Shift+F10 over `children`; none, no menu. */
 export function ContextMenu(props: {
   items: MenuEntry[];
   children: ReactNode;
@@ -111,6 +115,7 @@ export function ContextMenu(props: {
   const { edge } = useFloatingGaps();
   // The context menu parts have the same shape as the dropdown ones.
   const parts = Context as unknown as Parts;
+  if (props.items.length === 0) return <>{props.children}</>;
   return (
     <Context.Root
       {...(props.onOpenChange ? { onOpenChange: props.onOpenChange } : {})}

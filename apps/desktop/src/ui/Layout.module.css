@@ -153,11 +153,16 @@
   margin-left: calc(var(--space-3) * -1);
 }
 
+/* prototype components.css and profiles.css (loaded on every screen): a long title is cut, never wrapped, and a
+   descender below the line box is clipped as the reference shows it ("Профили"). */
 .title {
+  overflow: hidden;
   font-size: var(--text-xl);
   font-weight: var(--weight-bold);
   letter-spacing: var(--tracking-tight);
   line-height: var(--leading-tight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .back + .title::before {

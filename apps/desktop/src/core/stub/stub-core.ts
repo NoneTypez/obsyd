@@ -3,6 +3,7 @@ import { accessPreset, stubVaultStart } from "./access-presets";
 import { parseDevParams } from "./dev-params";
 import { createStubExport } from "./stub-export";
 import { createStubNet } from "./stub-net";
+import { createStubProfiles, profilesPreset } from "./stub-profiles";
 import { createStubVault } from "./stub-vault";
 import { createStubWallets, walletsPreset } from "./stub-wallets";
 
@@ -12,12 +13,14 @@ export function createStubCore(search: string): CoreServices {
   const dev = {
     ...selection,
     access: accessPreset(selection.screen, selection.state),
+    profiles: profilesPreset(selection),
     wallets: walletsPreset(selection),
   };
   return {
     dev,
     export: createStubExport(selection.state),
     net: createStubNet(dev),
+    profiles: createStubProfiles(selection),
     shell: {
       runsActive: DEMO_RUNS.length,
       logErrors: 3,

@@ -19,12 +19,13 @@ use tauri_specta::{Builder, collect_commands, collect_events};
 use crate::commands::{
     AppVault, NetMonitor, NetStatusChanged, PickedBackup, PickedExport, RefreshGate,
     RestoreProgress, RevealExpired, SidecarSlot, VaultHandle, VaultStateChanged, add_evm_chain,
-    check_sources, core_info, create_vault, evm_native_balance, export_data, export_preview,
-    export_sets, forget_recovery_key, generate_wallets, installed_sidecar, list_evm_chains,
+    check_sources, core_info, create_profile_group, create_vault, delete_profile_group,
+    evm_native_balance, export_data, export_preview, export_sets, forget_recovery_key,
+    generate_wallets, installed_sidecar, list_evm_chains, list_profile_groups, list_profiles,
     list_wallets, lock, net_status, pick_backup_file, pick_export_place, recover_vault,
-    refresh_evm_balances, refresh_evm_history, restore_backup, reveal_secret, save_recovery_key,
-    set_auto_lock_minutes, spawn_net_monitor, spawn_sidecar, touch_activity, unlock, vault_status,
-    wipe_vault,
+    refresh_evm_balances, refresh_evm_history, rename_profile_group, restore_backup, reveal_secret,
+    save_recovery_key, set_auto_lock_minutes, spawn_net_monitor, spawn_sidecar, touch_activity,
+    unlock, vault_status, wipe_vault,
 };
 use crate::db::{Paths, SqliteStore};
 use crate::vault::{KdfPolicy, SystemClock, Vault};
@@ -57,6 +58,11 @@ fn builder() -> Builder<tauri::Wry> {
             export_data,
             generate_wallets,
             list_wallets,
+            list_profiles,
+            list_profile_groups,
+            create_profile_group,
+            rename_profile_group,
+            delete_profile_group,
             add_evm_chain,
             list_evm_chains,
             evm_native_balance,
