@@ -57,6 +57,16 @@ describe("status is never shown by colour alone", () => {
     expect(banner.querySelector("svg")).not.toBeNull();
     expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
   });
+
+  it("a banner with a title sets it in bold above the text", () => {
+    renderUi(<Banner title="Delete the source file?">The file holds keys.</Banner>);
+    const paragraphs = screen.getByRole("status").querySelectorAll("p");
+    expect([...paragraphs].map((p) => p.textContent)).toEqual([
+      "Delete the source file?",
+      "The file holds keys.",
+    ]);
+    expect(paragraphs[0]?.querySelector("b")).not.toBeNull();
+  });
 });
 
 describe("Meter", () => {

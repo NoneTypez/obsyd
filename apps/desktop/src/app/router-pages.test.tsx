@@ -18,6 +18,12 @@ describe("the Wallets section (W01)", () => {
       generate: vi.fn(),
       cancelGenerate: vi.fn(),
       onGenerateProgress: () => () => undefined,
+      pickKeyFile: vi.fn(),
+      importKeys: vi.fn(),
+      cancelImport: vi.fn(),
+      onImportProgress: () => () => undefined,
+      deleteKeyFile: vi.fn(),
+      forgetKeyFile: vi.fn(),
     };
     render(
       <ServicesProvider services={{ wallets }}>

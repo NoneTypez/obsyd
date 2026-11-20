@@ -30,14 +30,14 @@ function Loading() {
 }
 
 /** No wallet yet: generate (W03) or import (W04). */
-function NoWallets(props: { onGenerate: () => void }) {
+function NoWallets(props: { onGenerate: () => void; onImport: () => void }) {
   const { t } = useT();
   const actions = (
     <div className={cls(styles.actions)}>
       <Button kind="primary" icon="plus" onClick={props.onGenerate}>
         {t("wl.action.generate")}
       </Button>
-      <Button>{t("wl.action.import")}</Button>
+      <Button onClick={props.onImport}>{t("wl.action.import")}</Button>
     </div>
   );
   return (
@@ -58,6 +58,7 @@ export function WalletsBody(props: {
   onRetry: () => void;
   onOpen: OpenWallet;
   onGenerate: () => void;
+  onImport: () => void;
   selected?: readonly string[] | undefined;
   sort?: { id: string; desc: boolean } | undefined;
 }) {
@@ -79,7 +80,7 @@ export function WalletsBody(props: {
   if (load.rows.length === 0)
     return (
       <div className={cls(styles.pad)}>
-        <NoWallets onGenerate={props.onGenerate} />
+        <NoWallets onGenerate={props.onGenerate} onImport={props.onImport} />
       </div>
     );
   if (props.rows.length === 0) {

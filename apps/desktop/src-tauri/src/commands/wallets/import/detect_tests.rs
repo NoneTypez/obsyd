@@ -2,7 +2,6 @@
 
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
-use sha2::{Digest, Sha256};
 
 use super::super::super::LineRefusal;
 use super::detect::{KeyShape, classify};
@@ -36,8 +35,8 @@ fn wif(version: u8, compressed: bool) -> String {
     if compressed {
         payload.push(1);
     }
-    let check = Sha256::digest(Sha256::digest(&payload));
-    payload.extend(&check[..4]);
+    // The form only: the checksum is the vault's to check (N03), so any four bytes do here.
+    payload.extend([9u8; 4]);
     base58(&payload)
 }
 
@@ -70,11 +69,15 @@ fn wif_is_bitcoin_on_mainnet_and_testnet_compressed_or_not() {
 }
 
 #[test]
-fn a_wif_with_a_broken_checksum_is_no_bitcoin_key() {
-    let mut line = wif(0x80, true);
-    let last = line.pop().expect("char");
-    line.push(if last == 'a' { 'b' } else { 'a' });
-    assert_eq!(classify(&line), Err(LineRefusal::Network));
+fn a_wif_with_another_version_or_flag_is_no_bitcoin_key() {
+    let mut payload = vec![0x81];
+    payload.extend([7u8; 32]);
+    payload.extend([9u8; 4]);
+    assert_eq!(classify(&base58(&payload)), Err(LineRefusal::Network));
+    let mut flagged = vec![0x80];
+    flagged.extend([7u8; 32]);
+    flagged.extend([2u8, 9, 9, 9, 9]);
+    assert_eq!(classify(&base58(&flagged)), Err(LineRefusal::Network));
 }
 
 #[test]

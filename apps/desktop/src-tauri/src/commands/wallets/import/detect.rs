@@ -4,7 +4,6 @@
 
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
-use sha2::{Digest, Sha256};
 use zeroize::Zeroizing;
 
 use super::super::LineRefusal;
@@ -54,14 +53,12 @@ fn base58(text: &str) -> Option<Zeroizing<Vec<u8>>> {
     Some(bytes)
 }
 
-/// Wallet import format: version 0x80 (mainnet) or 0xEF (testnet), 32 key bytes, an optional 0x01, a checksum.
+/// Wallet import format: version 0x80 (mainnet) or 0xEF (testnet), 32 key bytes, an optional 0x01, 4 checksum
+/// bytes. Hashing a key line is the vault's work (`sha2` stays there, T00f): the Bitcoin parser of N03 checks the
+/// sum and refuses a wrong one as a format.
 fn is_wif(bytes: &[u8]) -> bool {
     let compressed = bytes.len() == 38 && bytes[33] == 1;
-    if !(bytes.len() == 37 || compressed) || !matches!(bytes[0], 0x80 | 0xef) {
-        return false;
-    }
-    let (payload, check) = bytes.split_at(bytes.len() - 4);
-    Sha256::digest(Sha256::digest(payload))[..4] == *check
+    (bytes.len() == 37 || compressed) && matches!(bytes[0], 0x80 | 0xef)
 }
 
 /// A `solana-keygen` file line: a JSON array of 64 numbers from 0 to 255.

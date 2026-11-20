@@ -12,12 +12,14 @@ import { useWalletsOverlays, WalletsOverlays } from "./WalletsOverlays";
 import { WalletsToolbar } from "./WalletsToolbar";
 import { filterWallets, type Owner } from "./wallets-view";
 
-/** Import (W04) and generation (W03) in the head of the page, as the reference shows them (Q54). */
-function HeadActions(props: { onGenerate: () => void }) {
+/** Import (W04) and generation (W03) in the head of the page. */
+function HeadActions(props: { onGenerate: () => void; onImport: () => void }) {
   const { t } = useT();
   return (
     <PageActions>
-      <Button icon="download">{t("wl.action.import")}</Button>
+      <Button icon="download" onClick={props.onImport}>
+        {t("wl.action.import")}
+      </Button>
       <Button kind="primary" icon="plus" onClick={props.onGenerate}>
         {t("wl.action.generate")}
       </Button>
@@ -46,7 +48,7 @@ export function WalletsPage() {
 
   return (
     <>
-      <HeadActions onGenerate={overlays.openGenerate} />
+      <HeadActions onGenerate={overlays.openGenerate} onImport={overlays.openImport} />
       <section className={cls(styles.main)}>
         <WalletsToolbar
           query={query}
@@ -62,6 +64,7 @@ export function WalletsPage() {
           onRetry={retry}
           onOpen={overlays.openPanel}
           onGenerate={overlays.openGenerate}
+          onImport={overlays.openImport}
           selected={preset?.selected}
           sort={preset?.sort}
         />
