@@ -2,28 +2,23 @@ import { render } from "@testing-library/react";
 import { vi } from "vitest";
 import { I18nProvider } from "../../core/i18n/I18nProvider";
 import type { Lang } from "../../core/i18n/lang";
-import type { ProfilesOverview, ProfilesService } from "../../core/profiles-service";
+import type { ProfileGroups, ProfileRow, ProfilesService } from "../../core/profiles-service";
 import { type CoreServices, ServicesProvider } from "../../core/services";
 import { DEMO_GROUPS, demoProfiles } from "../../core/stub/profiles-demo";
 import { PageActionsSlot } from "../../ui/PageHead";
 import { ProfilesPage } from "./ProfilesPage";
 
-/** The reference vault: the eight demo profiles with the groups and counts of the panel. */
-export function demoOverview(over: Partial<ProfilesOverview> = {}): ProfilesOverview {
-  return { profiles: demoProfiles("normal"), ...DEMO_GROUPS, ...over };
-}
+/** The group panel of an empty vault. */
+export const NO_GROUPS: ProfileGroups = { ...DEMO_GROUPS, ungrouped: 0, total: 0 };
 
-/** A profiles service that answers with `overview` (later answers may change) and records its calls. */
-export function fakeProfiles(...answers: ProfilesOverview[]): ProfilesService & {
-  list: ReturnType<typeof vi.fn>;
-} {
-  let call = 0;
+/** A profiles service that answers with the reference profiles and panel (or the given ones) and records its calls. */
+export function fakeProfiles(
+  rows: ProfileRow[] = demoProfiles("normal"),
+  counts: ProfileGroups = DEMO_GROUPS,
+): ProfilesService & { list: ReturnType<typeof vi.fn>; groups: ReturnType<typeof vi.fn> } {
   return {
-    list: vi.fn(() => {
-      const answer = answers[Math.min(call, answers.length - 1)] ?? demoOverview();
-      call += 1;
-      return Promise.resolve(answer);
-    }),
+    list: vi.fn(() => Promise.resolve(rows)),
+    groups: vi.fn(() => Promise.resolve(counts)),
     createGroup: vi.fn(() => Promise.resolve("g1")),
     renameGroup: vi.fn(() => Promise.resolve(null)),
     deleteGroup: vi.fn(() => Promise.resolve(null)),

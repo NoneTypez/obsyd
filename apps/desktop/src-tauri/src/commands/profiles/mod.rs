@@ -1,5 +1,5 @@
-//! Profiles and their groups for the profiles screen (P01, ADR 0042): one list with the groups and their counts,
-//! and the group commands. Deleting a group keeps its profiles. The window filters, searches, sorts and rounds.
+//! Profiles and their groups for the profiles screen (P01, ADR 0042): the list, the groups with their counts (read
+//! apart, so the group panel stands while the list loads) and the group commands. Deleting a group keeps its profiles. The window filters, searches, sorts and rounds.
 
 mod flow;
 #[cfg(test)]
@@ -9,7 +9,7 @@ use serde::Serialize;
 use specta::Type;
 use tauri::{AppHandle, State};
 
-pub use flow::{create_group_with, delete_group_with, list_with, rename_group_with};
+pub use flow::{create_group_with, delete_group_with, groups_with, list_with, rename_group_with};
 
 use crate::commands::vault::emit_events;
 use crate::commands::{AppVault, UsdAmount, VaultHandle};
@@ -57,11 +57,11 @@ pub struct GroupRow {
     pub count: u32,
 }
 
+/// The group panel: the groups with their counts. Read apart from the list, so the panel stands while the list
+/// loads or fails (the reference shows it so).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
-pub struct ProfilesOverview {
-    /// In the order they were made.
-    pub profiles: Vec<ProfileRow>,
+pub struct ProfileGroups {
     /// In the order they were made.
     pub groups: Vec<GroupRow>,
     /// Profiles without a group.
@@ -102,14 +102,25 @@ fn run<T>(
     outer.map_err(ProfileError::from).and_then(|inner| inner)
 }
 
-/// Every profile with its group, networks, proxy, value and task progress; the groups with their counts.
+/// Every profile with its group, networks, proxy, value and task progress, in the order they were made.
 #[tauri::command]
 #[specta::specta]
 pub async fn list_profiles(
     app: AppHandle,
     vault: State<'_, VaultHandle>,
-) -> Result<ProfilesOverview, ProfileError> {
-    let flow: Flow<ProfilesOverview> = list_with;
+) -> Result<Vec<ProfileRow>, ProfileError> {
+    let flow: Flow<Vec<ProfileRow>> = list_with;
+    run(&app, &vault, flow)
+}
+
+/// The groups with their counts, the profiles without a group and all profiles.
+#[tauri::command]
+#[specta::specta]
+pub async fn list_profile_groups(
+    app: AppHandle,
+    vault: State<'_, VaultHandle>,
+) -> Result<ProfileGroups, ProfileError> {
+    let flow: Flow<ProfileGroups> = groups_with;
     run(&app, &vault, flow)
 }
 

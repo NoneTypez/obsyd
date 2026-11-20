@@ -1,6 +1,6 @@
 import { formatNumber } from "../../core/format";
 import { useT } from "../../core/i18n/I18nProvider";
-import type { ProfilesOverview } from "../../core/profiles-service";
+import type { ProfileGroups } from "../../core/profiles-service";
 import { Button } from "../../ui/Button";
 import { cls } from "../../ui/cls";
 import styles from "./Profiles.module.css";
@@ -13,7 +13,7 @@ interface Entry {
 }
 
 /** The counts of the panel; before the list is read, the groups are not known yet and every count is zero. */
-function entries(overview: ProfilesOverview | undefined, all: string, none: string): Entry[] {
+function entries(overview: ProfileGroups | undefined, all: string, none: string): Entry[] {
   const groups = overview?.groups ?? [];
   return [
     { id: "all", name: all, count: overview?.total ?? 0 },
@@ -28,7 +28,7 @@ function entries(overview: ProfilesOverview | undefined, all: string, none: stri
  * dialogs come with P02 (Q55).
  */
 export function GroupsPanel(props: {
-  overview: ProfilesOverview | undefined;
+  overview: ProfileGroups | undefined;
   current: GroupFilter;
   onChoose: (group: GroupFilter) => void;
 }) {

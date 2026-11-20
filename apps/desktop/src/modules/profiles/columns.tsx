@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { type CSSProperties, useMemo } from "react";
 import { formatNumber, formatUsdRaw } from "../../core/format";
 import { useT } from "../../core/i18n/I18nProvider";
 import { usdSortKey } from "../../core/money";
@@ -23,10 +23,15 @@ function NameCell(props: { name: string }) {
   );
 }
 
-/** The logos of the networks of its wallets, overlapping as the reference draws them. */
-function Wallets(props: { chains: string[] }) {
+/**
+ * The logos of the networks of its wallets, overlapping as the reference draws them. The stack holds room for
+ * `slots` logos, the widest stack of the list: the reference draws every row and sizes the column by it, while the
+ * table draws only a window of rows, so its columns would otherwise change width while scrolling.
+ */
+function Wallets(props: { chains: string[]; slots: number }) {
+  const room = { "--slots": props.slots } as CSSProperties;
   return (
-    <span className={cls(styles.stack)}>
+    <span className={cls(styles.stack)} style={room}>
       {props.chains.map((key) => {
         const chain = chainOf(key);
         return chain.logo ? <Logo key={key} name={chain.logo} label={chain.label} /> : null;
@@ -53,13 +58,33 @@ function Tasks(props: { row: ProfileRow }) {
   return (
     <span className={cls(styles.tasks)}>
       <span className={cls(styles.muted)}>{text}</span>
-      <Meter value={(done / total) * 100} label={text} />
+      <Meter value={(done / total) * 100} label={text} stop={false} />
     </span>
   );
 }
 
 /** The columns of the profiles table (PR-01): name, group, wallets, proxy, tasks, value. */
-export function useProfileColumns(groups: ReadonlyMap<string, string>): TableColumn<ProfileRow>[] {
+/** What the widest row of the list needs, so the drawn window of rows sizes the columns as the whole list would. */
+export interface ColumnRoom {
+  /** The most networks of one profile. */
+  slots: number;
+  /** The largest value of the list as the screen writes it. */
+  value: string;
+}
+
+/** A value, with room kept for the widest one of the list (an invisible copy that is not text of the page). */
+function Value(props: { text: string; room: string }) {
+  return (
+    <span className={cls(styles.room)} data-room={props.room}>
+      {props.text}
+    </span>
+  );
+}
+
+export function useProfileColumns(
+  groups: ReadonlyMap<string, string>,
+  room: ColumnRoom,
+): TableColumn<ProfileRow>[] {
   const { t, lang } = useT();
   return useMemo(() => {
     const groupName = (row: ProfileRow) =>
@@ -81,7 +106,7 @@ export function useProfileColumns(groups: ReadonlyMap<string, string>): TableCol
       {
         id: "wallets",
         header: t("pr.col.wallets"),
-        cell: (row) => <Wallets chains={row.chains} />,
+        cell: (row) => <Wallets chains={row.chains} slots={room.slots} />,
       },
       { id: "proxy", header: t("pr.col.proxy"), cell: (row) => <ProxyStatus state={row.proxy} /> },
       {
@@ -93,10 +118,13 @@ export function useProfileColumns(groups: ReadonlyMap<string, string>): TableCol
       {
         id: "value",
         header: t("pr.col.value"),
-        cell: (row) => (row.usd ? formatUsdRaw(lang, row.usd.raw, row.usd.decimals) : t("lg.none")),
+        cell: (row) => {
+          const text = row.usd ? formatUsdRaw(lang, row.usd.raw, row.usd.decimals) : t("lg.none");
+          return <Value text={text} room={room.value} />;
+        },
         sort: { kind: "bigint", value: (row) => usdSortKey(row.usd) },
         align: "end",
       },
     ];
-  }, [t, lang, groups]);
+  }, [t, lang, groups, room]);
 }

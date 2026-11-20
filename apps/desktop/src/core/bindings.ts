@@ -60,8 +60,10 @@ export const commands = {
 	generateWallets: (request: GenerateWallets, options?: InvokeOptions) => __TAURI_INVOKE<CreatedWallet[]>("generate_wallets", { request }, options),
 	/**  Every wallet of the vault for the wallets screen, in the order they were made. */
 	listWallets: (options?: InvokeOptions) => __TAURI_INVOKE<WalletRow_Serialize[]>("list_wallets", undefined, options),
-	/**  Every profile with its group, networks, proxy, value and task progress; the groups with their counts. */
-	listProfiles: (options?: InvokeOptions) => __TAURI_INVOKE<ProfilesOverview_Serialize>("list_profiles", undefined, options),
+	/**  Every profile with its group, networks, proxy, value and task progress, in the order they were made. */
+	listProfiles: (options?: InvokeOptions) => __TAURI_INVOKE<ProfileRow_Serialize[]>("list_profiles", undefined, options),
+	/**  The groups with their counts, the profiles without a group and all profiles. */
+	listProfileGroups: (options?: InvokeOptions) => __TAURI_INVOKE<ProfileGroups>("list_profile_groups", undefined, options),
 	/**  A new group; returns its id. */
 	createProfileGroup: (name: string, options?: InvokeOptions) => __TAURI_INVOKE<string>("create_profile_group", { name }, options),
 	renameProfileGroup: (id: string, name: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("rename_profile_group", { id, name }, options),
@@ -287,6 +289,19 @@ export type ProfileError = "Locked" |
 /**  Another group has this name. */
 "NameTaken" | "NotFound" | "Storage";
 
+/**
+ *  The group panel: the groups with their counts. Read apart from the list, so the panel stands while the list
+ *  loads or fails (the reference shows it so).
+ */
+export type ProfileGroups = {
+	/**  In the order they were made. */
+	groups: GroupRow[],
+	/**  Profiles without a group. */
+	ungrouped: number,
+	/**  All profiles. */
+	total: number,
+};
+
 /**  One profile of the list. */
 export type ProfileRow = ProfileRow_Serialize | ProfileRow_Deserialize;
 
@@ -316,30 +331,6 @@ export type ProfileRow_Serialize = {
 	/**  The sum of the valued balances of its wallets; `null` before any is valued. */
 	usd: UsdAmount | null,
 	tasks: TaskProgress,
-};
-
-export type ProfilesOverview = ProfilesOverview_Serialize | ProfilesOverview_Deserialize;
-
-export type ProfilesOverview_Deserialize = {
-	/**  In the order they were made. */
-	profiles: ProfileRow_Deserialize[],
-	/**  In the order they were made. */
-	groups: GroupRow[],
-	/**  Profiles without a group. */
-	ungrouped: number,
-	/**  All profiles. */
-	total: number,
-};
-
-export type ProfilesOverview_Serialize = {
-	/**  In the order they were made. */
-	profiles: ProfileRow_Serialize[],
-	/**  In the order they were made. */
-	groups: GroupRow[],
-	/**  Profiles without a group. */
-	ungrouped: number,
-	/**  All profiles. */
-	total: number,
 };
 
 /**  The proxy of a profile as the list shows it. The core gives `none` or `unchecked` until the proxy check. */

@@ -23,15 +23,17 @@ describe("the stub profiles (P01)", () => {
     ["many", 520],
     ["empty", 0],
   ])("lists the demo profiles of the %s state", async (state, count) => {
-    const overview = await service(`?screen=profiles&state=${state}`).list();
-    expect(overview.profiles).toHaveLength(count);
+    expect(await service(`?screen=profiles&state=${state}`).list()).toHaveLength(count);
   });
 
-  it("counts the groups as the reference panel does, and none when there are no profiles", async () => {
-    const full = await service("?screen=profiles&state=normal").list();
+  it("counts the groups as the reference panel does, also while the list loads or fails", async () => {
+    for (const state of ["loading", "error"]) {
+      expect((await service(`?screen=profiles&state=${state}`).groups()).total).toBe(52);
+    }
+    const full = await service("?screen=profiles&state=normal").groups();
     expect(full.groups.map((g) => g.count)).toEqual([20, 14, 10, 0]);
     expect([full.ungrouped, full.total]).toEqual([8, 52]);
-    const empty = await service("?screen=profiles&state=empty").list();
+    const empty = await service("?screen=profiles&state=empty").groups();
     expect(empty.groups.map((g) => g.count)).toEqual([0, 0, 0, 0]);
     expect([empty.ungrouped, empty.total]).toEqual([0, 0]);
   });
@@ -44,20 +46,21 @@ describe("the stub profiles (P01)", () => {
   it("creates, renames and deletes a group; its profiles stay without a group", async () => {
     const profiles = service("?screen=profiles&state=normal");
     const id = await profiles.createGroup("  Spare  ");
-    expect((await profiles.list()).groups.at(-1)).toEqual({ id, name: "Spare", count: 0 });
+    expect((await profiles.groups()).groups.at(-1)).toEqual({ id, name: "Spare", count: 0 });
     await expect(profiles.createGroup("Spare")).rejects.toBe("NameTaken");
     await expect(profiles.createGroup(" ")).rejects.toBe("NameEmpty");
     await profiles.renameGroup("main", "Main");
     await profiles.deleteGroup("main");
-    const after = await profiles.list();
+    const after = await profiles.groups();
     expect(after.groups.map((g) => g.name)).toEqual([
       "Second batch",
       "Late airdrops",
       "Cold storage",
       "Spare",
     ]);
-    expect(after.profiles).toHaveLength(8);
-    expect(after.profiles.find((p) => p.id === "farm014")?.groupId).toBeNull();
+    const rows = await profiles.list();
+    expect(rows).toHaveLength(8);
+    expect(rows.find((p) => p.id === "farm014")?.groupId).toBeNull();
     await expect(profiles.deleteGroup("main")).rejects.toBe("NotFound");
   });
 });

@@ -47,9 +47,10 @@ pub use prices::{
     value_portfolio,
 };
 pub use profiles::{
-    GroupRow, ProfileError, ProfileRow, ProfilesOverview, ProxyState, TaskProgress,
+    GroupRow, ProfileError, ProfileGroups, ProfileRow, ProxyState, TaskProgress,
     create_group_with as create_profile_group_with, create_profile_group,
-    delete_group_with as delete_profile_group_with, delete_profile_group, list_profiles,
+    delete_group_with as delete_profile_group_with, delete_profile_group,
+    groups_with as profile_groups_with, list_profile_groups, list_profiles,
     list_with as list_profiles_with, rename_group_with as rename_profile_group_with,
     rename_profile_group,
 };

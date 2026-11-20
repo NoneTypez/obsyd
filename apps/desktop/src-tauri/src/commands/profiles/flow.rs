@@ -1,6 +1,6 @@
 //! The flows behind the profile commands (P01, ADR 0042): the list for the screen and the group changes.
 
-use super::{GroupRow, ProfileError, ProfileRow, ProfilesOverview, ProxyState, TaskProgress};
+use super::{GroupRow, ProfileError, ProfileGroups, ProfileRow, ProxyState, TaskProgress};
 use crate::commands::{AppVault, UsdAmount};
 use crate::db::{Database, DbError, ProfileOverview, ProfileSummary, Profiles, Violation};
 use crate::vault::VaultState;
@@ -57,21 +57,28 @@ impl From<ProfileSummary> for ProfileRow {
     }
 }
 
-pub fn list_with(vault: &mut AppVault) -> Result<ProfilesOverview, ProfileError> {
-    let overview = ProfileOverview::new(open_database(vault)?);
-    let counts = overview.groups().map_err(from_db)?;
-    let profiles = overview.list().map_err(from_db)?;
-    Ok(ProfilesOverview {
-        profiles: profiles.into_iter().map(ProfileRow::from).collect(),
-        groups: counts
-            .groups
-            .into_iter()
-            .map(|g| GroupRow {
-                id: g.id,
-                name: g.name,
-                count: g.count,
-            })
-            .collect(),
+pub fn list_with(vault: &mut AppVault) -> Result<Vec<ProfileRow>, ProfileError> {
+    let list = ProfileOverview::new(open_database(vault)?)
+        .list()
+        .map_err(from_db)?;
+    Ok(list.into_iter().map(ProfileRow::from).collect())
+}
+
+pub fn groups_with(vault: &mut AppVault) -> Result<ProfileGroups, ProfileError> {
+    let counts = ProfileOverview::new(open_database(vault)?)
+        .groups()
+        .map_err(from_db)?;
+    let groups = counts
+        .groups
+        .into_iter()
+        .map(|g| GroupRow {
+            id: g.id,
+            name: g.name,
+            count: g.count,
+        })
+        .collect();
+    Ok(ProfileGroups {
+        groups,
         ungrouped: counts.ungrouped,
         total: counts.total,
     })

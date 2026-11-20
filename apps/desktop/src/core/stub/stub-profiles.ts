@@ -1,4 +1,4 @@
-import type { GroupRow, ProfileRow, ProfilesOverview, ProfilesService } from "../profiles-service";
+import type { GroupRow, ProfileGroups, ProfileRow, ProfilesService } from "../profiles-service";
 import type { ScreenSelection } from "./dev-params";
 import { DEMO_GROUPS, demoProfiles } from "./profiles-demo";
 
@@ -59,17 +59,19 @@ function listOf(state: string | undefined): ProfileRow[] {
   return demoProfiles("normal");
 }
 
-function overview(rows: ProfileRow[], groups: GroupRow[], empty: boolean): ProfilesOverview {
+function counts(groups: GroupRow[], empty: boolean): ProfileGroups {
   const zero = (g: GroupRow) => ({ ...g, count: 0 });
   return {
-    profiles: rows,
     groups: empty ? groups.map(zero) : groups.map((g) => ({ ...g })),
     ungrouped: empty ? 0 : DEMO_GROUPS.ungrouped,
     total: empty ? 0 : DEMO_GROUPS.total,
   };
 }
 
-/** The stand-in profiles: the demo list of the state; loading never answers, error refuses; groups live in memory. */
+/**
+ * The stand-in profiles: the demo list of the state; its read never answers in the loading state and is refused in
+ * the error state, while the group panel always answers (the reference shows it so). Groups live in memory.
+ */
 export function createStubProfiles(dev: ScreenSelection): ProfilesService {
   let rows = listOf(dev.state);
   let groups = DEMO_GROUPS.groups.map((g) => ({ ...g }));
@@ -85,10 +87,11 @@ export function createStubProfiles(dev: ScreenSelection): ProfilesService {
     groups.some((g) => g.id === id) ? null : Promise.reject("NotFound");
   return {
     list: () => {
-      if (dev.state === "loading") return new Promise<ProfilesOverview>(() => undefined);
+      if (dev.state === "loading") return new Promise<ProfileRow[]>(() => undefined);
       if (dev.state === "error") return Promise.reject("Storage");
-      return Promise.resolve(overview(rows, groups, dev.state === "empty"));
+      return Promise.resolve(rows);
     },
+    groups: () => Promise.resolve(counts(groups, dev.state === "empty")),
     createGroup: (name) =>
       named(name).then((trimmed) => {
         const id = `group-${next++}`;

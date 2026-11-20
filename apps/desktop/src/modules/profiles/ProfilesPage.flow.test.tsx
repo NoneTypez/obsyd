@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { order } from "../../ui/table/Table.testing";
-import { demoOverview, devState, fakeProfiles, openProfiles } from "./testing";
+import { devState, fakeProfiles, NO_GROUPS, openProfiles } from "./testing";
 
 const button = (name: string) => screen.getByRole("button", { name });
 
@@ -14,8 +14,18 @@ describe("the profiles screen: loading, failure, empty, reference states, Russia
     expect(screen.queryByRole("table")).toBeNull();
   });
 
+  it("keeps the group panel with its counts while the list loads or fails", async () => {
+    const profiles = fakeProfiles();
+    profiles.list.mockImplementation(() => Promise.reject("Storage"));
+    openProfiles({ profiles });
+    expect(await screen.findByText("Could not load profiles")).toBeInTheDocument();
+    const panel = screen.getByRole("navigation", { name: "Groups" });
+    expect(within(panel).getByRole("button", { name: /All profiles/ })).toHaveTextContent("52");
+    expect(within(panel).getByRole("button", { name: /No group/ })).toHaveTextContent("8");
+  });
+
   it("says when the list could not be read, and reads again on Retry", async () => {
-    const profiles = fakeProfiles(demoOverview());
+    const profiles = fakeProfiles();
     profiles.list.mockImplementationOnce(() => Promise.reject("Storage"));
     openProfiles({ profiles });
     expect(await screen.findByText("Could not load profiles")).toBeInTheDocument();
@@ -26,7 +36,7 @@ describe("the profiles screen: loading, failure, empty, reference states, Russia
 
   it("offers a new profile when there is none", async () => {
     openProfiles({
-      profiles: fakeProfiles(demoOverview({ profiles: [], ungrouped: 0, total: 0 })),
+      profiles: fakeProfiles([], NO_GROUPS),
     });
     expect(await screen.findByText("No profiles yet")).toBeInTheDocument();
     expect(
@@ -37,7 +47,7 @@ describe("the profiles screen: loading, failure, empty, reference states, Russia
 
   it("opens as the reference state asks: three rows selected, the bar with its actions", async () => {
     const preset = { group: "all", selected: ["farm014", "farm007", "farm022"] };
-    openProfiles({ profiles: fakeProfiles(demoOverview()), dev: devState("selected", preset) });
+    openProfiles({ profiles: fakeProfiles(), dev: devState("selected", preset) });
     await screen.findByText("Farm 014");
     const bar = screen.getByRole("toolbar", { name: "Selection actions" });
     expect(bar).toHaveTextContent("3 selected");
@@ -50,7 +60,7 @@ describe("the profiles screen: loading, failure, empty, reference states, Russia
 
   it("opens the group and the sort the reference state names", async () => {
     const preset = { group: "cold", selected: [], sort: { id: "name", desc: false } };
-    openProfiles({ profiles: fakeProfiles(demoOverview()), dev: devState("group-empty", preset) });
+    openProfiles({ profiles: fakeProfiles(), dev: devState("group-empty", preset) });
     expect(await screen.findByText("No profiles in this group.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Cold storage/ })).toHaveAttribute(
       "aria-current",
@@ -60,7 +70,7 @@ describe("the profiles screen: loading, failure, empty, reference states, Russia
 
   it("sorts by the column the reference state names", async () => {
     const preset = { group: "all", selected: [], sort: { id: "name", desc: false } };
-    openProfiles({ profiles: fakeProfiles(demoOverview()), dev: devState("normal", preset) });
+    openProfiles({ profiles: fakeProfiles(), dev: devState("normal", preset) });
     await screen.findByText("Farm 014");
     expect(screen.getByRole("columnheader", { name: "Profile" })).toHaveAttribute(
       "aria-sort",
@@ -70,7 +80,7 @@ describe("the profiles screen: loading, failure, empty, reference states, Russia
   });
 
   it("draws the row menu, which opens nothing yet (P06)", async () => {
-    openProfiles({ profiles: fakeProfiles(demoOverview()) });
+    openProfiles({ profiles: fakeProfiles() });
     await screen.findByText("Farm 014");
     const more = screen.getAllByRole("button", { name: "More actions" });
     expect(more).toHaveLength(8);
@@ -79,7 +89,7 @@ describe("the profiles screen: loading, failure, empty, reference states, Russia
   });
 
   it("speaks Russian", async () => {
-    openProfiles({ profiles: fakeProfiles(demoOverview()) }, "ru");
+    openProfiles({ profiles: fakeProfiles() }, "ru");
     expect(await screen.findByText("Farm 014")).toBeInTheDocument();
     expect(screen.getByText("14 из 18 задач")).toBeInTheDocument();
     expect(screen.getByText("20 580 $")).toBeInTheDocument();

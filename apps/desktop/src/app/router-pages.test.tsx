@@ -25,7 +25,8 @@ describe("the Wallets section (W01)", () => {
 describe("the Profiles section (P01)", () => {
   it("shows the profiles of the core with the group panel and the action of the page", async () => {
     const profiles = {
-      list: () => Promise.resolve({ profiles: demoProfiles("normal"), ...DEMO_GROUPS }),
+      list: () => Promise.resolve(demoProfiles("normal")),
+      groups: () => Promise.resolve(DEMO_GROUPS),
       createGroup: vi.fn(),
       renameGroup: vi.fn(),
       deleteGroup: vi.fn(),

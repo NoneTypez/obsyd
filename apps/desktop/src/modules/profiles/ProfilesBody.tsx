@@ -58,7 +58,7 @@ export function ProfilesBody(props: {
       </div>
     );
   }
-  if (load.overview.profiles.length === 0) {
+  if (load.rows.length === 0) {
     const action = <NewProfile primary />;
     const text = t("pr.empty.text");
     return (

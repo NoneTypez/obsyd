@@ -1,14 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { ProfilesOverview, ProfilesService } from "../../core/profiles-service";
+import type { ProfileGroups, ProfileRow, ProfilesService } from "../../core/profiles-service";
 
 export type ProfilesLoad =
   | { kind: "loading" }
   | { kind: "error" }
-  | { kind: "ready"; overview: ProfilesOverview };
+  | { kind: "ready"; rows: ProfileRow[] };
 
-/** The profile list of the core; the first read and «Retry» show the loading state. */
+/**
+ * The profile list and the group panel of the core, read apart: the panel stands while the list loads or fails.
+ * The first read and «Retry» show the loading state of the list; a panel that cannot be read stays empty.
+ */
 export function useProfiles(service: ProfilesService | undefined) {
   const [load, setLoad] = useState<ProfilesLoad>({ kind: "loading" });
+  const [groups, setGroups] = useState<ProfileGroups | undefined>(undefined);
   const alive = useRef(true);
   useEffect(() => {
     alive.current = true;
@@ -19,9 +23,13 @@ export function useProfiles(service: ProfilesService | undefined) {
 
   const read = useCallback(async () => {
     if (!service) return;
+    void service.groups().then(
+      (counts) => alive.current && setGroups(counts),
+      () => undefined,
+    );
     try {
-      const overview = await service.list();
-      if (alive.current) setLoad({ kind: "ready", overview });
+      const rows = await service.list();
+      if (alive.current) setLoad({ kind: "ready", rows });
     } catch {
       if (alive.current) setLoad({ kind: "error" });
     }
@@ -36,5 +44,5 @@ export function useProfiles(service: ProfilesService | undefined) {
     void read();
   };
 
-  return { load, retry };
+  return { load, groups, retry };
 }

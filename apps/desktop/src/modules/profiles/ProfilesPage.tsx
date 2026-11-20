@@ -33,17 +33,16 @@ export function ProfilesPage() {
   const service = useService("profiles");
   const dev = useService("dev");
   const preset = dev?.profiles;
-  const { load, retry } = useProfiles(service);
+  const { load, groups, retry } = useProfiles(service);
   const [group, setGroup] = useState<GroupFilter>(preset?.group ?? "all");
   const [query, setQuery] = useState("");
-  const overview = load.kind === "ready" ? load.overview : undefined;
   const rows = useMemo(
-    () => (overview ? filterProfiles(overview.profiles, { group, query }) : []),
-    [overview, group, query],
+    () => (load.kind === "ready" ? filterProfiles(load.rows, { group, query }) : []),
+    [load, group, query],
   );
   const names = useMemo(
-    () => new Map((overview?.groups ?? []).map((g) => [g.id, g.name] as const)),
-    [overview],
+    () => new Map((groups?.groups ?? []).map((g) => [g.id, g.name] as const)),
+    [groups],
   );
   // The tools wait for the list; the reference loading state never gets one, so it is shown as it is.
   useReadyHold(load.kind === "loading" && service !== undefined && dev?.state !== "loading");
@@ -56,7 +55,7 @@ export function ProfilesPage() {
         </Button>
       </PageActions>
       <div className={cls(styles.layout)}>
-        <GroupsPanel overview={overview} current={group} onChoose={setGroup} />
+        <GroupsPanel overview={groups} current={group} onChoose={setGroup} />
         <section className={cls(styles.card)}>
           <Toolbar query={query} onQuery={setQuery} />
           <ProfilesBody

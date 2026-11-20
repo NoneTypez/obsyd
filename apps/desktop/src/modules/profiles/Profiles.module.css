@@ -146,9 +146,15 @@
   font-weight: var(--weight-bold);
 }
 
+/* room for --slots logos: each is --logo-size with a border on both sides, overlapping the previous by --space-1 */
 .stack {
   display: inline-flex;
-  vertical-align: middle;
+  min-width: calc(
+    (var(--logo-size) + var(--border-width) * 2) *
+    var(--slots) -
+    var(--space-1) *
+    (var(--slots) - 1)
+  );
 }
 
 .stack > * {
@@ -190,6 +196,19 @@
 
 .none {
   color: var(--text-secondary);
+}
+
+/* a value with room for the widest of the list: the copy in ::after takes the same cell and is never seen */
+.room {
+  display: inline-grid;
+  justify-items: end;
+}
+
+.room::after {
+  grid-area: 1 / 1;
+  height: 0;
+  content: attr(data-room);
+  visibility: hidden;
 }
 
 .tasks {

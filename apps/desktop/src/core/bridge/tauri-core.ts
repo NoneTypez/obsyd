@@ -34,6 +34,7 @@ export function createTauriCore(): {
     },
     profiles: {
       list: () => commands.listProfiles(),
+      groups: () => commands.listProfileGroups(),
       createGroup: (name) => commands.createProfileGroup(name),
       renameGroup: (id, name) => commands.renameProfileGroup(id, name),
       deleteGroup: (id) => commands.deleteProfileGroup(id),
