@@ -300,3 +300,22 @@ fn the_wallet_panel_takes_a_wallet_id_and_returns_public_data() {
     assert!(code.contains("export type WalletPanel"));
     assert!(code.contains("\"in\" | \"out\" | \"self\""));
 }
+
+#[test]
+fn the_generation_reports_counts_only() {
+    let code = generated_code("generation.ts");
+    let lines = command_lines(&code, "generateWallets");
+    assert!(
+        lines.iter().any(|line| line
+            .contains("generateWallets: (request: GenerateBatch, options?: InvokeOptions)")
+            && line.contains("<GenerationReport>")),
+        "generateWallets(request) returns a report: {lines:?}"
+    );
+    assert!(
+        code.contains("export type GenerationProgress = {\n\tdone: number,\n\ttotal: number,\n};")
+    );
+    assert!(
+        code.contains("export type GeneratedCount = {\n\tchain: ChainKey,\n\tcount: number,\n};")
+    );
+    assert!(code.contains("export type GenerationReport = {\n\tcreated: GeneratedCount[],\n};"));
+}

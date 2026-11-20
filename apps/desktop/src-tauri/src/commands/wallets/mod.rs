@@ -2,19 +2,21 @@
 //! public data come back; a key line is never repeated in a report, a log or an error.
 
 mod flow;
+mod generate;
 mod list;
 mod panel;
 
 pub use flow::{MAX_COUNT as MAX_GENERATE, generate_with, import_evm_lines_with};
+pub use generate::{
+    GenerateBatch, GenerationCancel, GenerationProgress, GenerationReport, cancel_generation,
+    generate_wallets, list_generation_networks,
+};
 pub use list::{UsdAmount, WalletRow, list_wallets, list_with};
 pub use panel::wallet_panel;
 
 use serde::{Deserialize, Serialize};
 use specta::Type;
-use tauri::{AppHandle, State};
 
-use super::VaultHandle;
-use super::vault::emit_events;
 use crate::vault::VaultError;
 
 /// The networks a wallet can belong to. N01 brings EVM; N03–N07 add the others.
@@ -38,6 +40,14 @@ pub struct CreatedWallet {
     pub id: String,
     pub chain_key: ChainKey,
     pub address: String,
+}
+
+/// How many wallets of one network a batch made.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct GeneratedCount {
+    pub chain: ChainKey,
+    pub count: u32,
 }
 
 /// Why one import line was not taken. The line itself is never kept.
@@ -68,8 +78,10 @@ pub enum WalletError {
     Locked,
     /// No wallet with this id.
     UnknownWallet,
-    /// Generation takes 1 to 1000 wallets at a time.
+    /// Generation takes 1 to 1000 wallets per network and at least one network.
     CountOutOfRange,
+    /// «Cancel» stopped the batch; nothing of it was stored.
+    Cancelled,
     Storage,
 }
 
@@ -82,19 +94,8 @@ impl From<VaultError> for WalletError {
     }
 }
 
-/// Makes `count` new wallets of one network in the pool (1 to 1000). Keys stay in the vault.
-#[tauri::command]
-#[specta::specta]
-pub async fn generate_wallets(
-    app: AppHandle,
-    vault: State<'_, VaultHandle>,
-    request: GenerateWallets,
-) -> Result<Vec<CreatedWallet>, WalletError> {
-    let (outer, events) = vault.call(|v| Ok(flow::generate_with(v, &request)));
-    emit_events(&app, events);
-    outer.map_err(WalletError::from).and_then(|inner| inner)
-}
-
+#[cfg(test)]
+mod generate_tests;
 #[cfg(test)]
 mod list_tests;
 #[cfg(test)]

@@ -60,7 +60,19 @@ fn store(
     })
 }
 
-fn audit(database: &Database, action: &str, details: &str) -> Result<(), WalletError> {
+/// One new key of the network, stored with its wallet in the pool (inside the caller's transaction).
+pub(super) fn generate_one(
+    vault: &mut AppVault,
+    database: &Database,
+    chain: ChainKey,
+) -> Result<CreatedWallet, WalletError> {
+    let ChainKey::Evm = chain;
+    let key = EvmKey::generate().map_err(from_vault)?;
+    let address = EvmAddress::from_public_key(&key.public_key());
+    store(vault, database, key, address, WalletOrigin::Generated)
+}
+
+pub(super) fn audit(database: &Database, action: &str, details: &str) -> Result<(), WalletError> {
     ActivityLog::new(database.clone())
         .append(AUDIT_CATEGORY, action, details)
         .map(|_| ())
@@ -74,20 +86,11 @@ pub fn generate_with(
     if !(1..=MAX_COUNT).contains(&request.count) {
         return Err(WalletError::CountOutOfRange);
     }
-    let ChainKey::Evm = request.chain;
     let database = open_database(vault)?;
     let batch = database.begin_batch().map_err(from_db)?;
     let mut created = Vec::new();
     for _ in 0..request.count {
-        let key = EvmKey::generate().map_err(from_vault)?;
-        let address = EvmAddress::from_public_key(&key.public_key());
-        created.push(store(
-            vault,
-            &database,
-            key,
-            address,
-            WalletOrigin::Generated,
-        )?);
+        created.push(generate_one(vault, &database, request.chain)?);
     }
     audit(
         &database,
