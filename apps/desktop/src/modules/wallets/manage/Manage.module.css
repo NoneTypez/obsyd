@@ -1,0 +1,5 @@
+/* The dialogs of W05: a refusal line under the content. */
+.failed {
+  color: var(--negative);
+  font-size: var(--text-sm);
+}

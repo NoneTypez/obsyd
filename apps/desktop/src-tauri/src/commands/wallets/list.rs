@@ -31,6 +31,8 @@ pub struct WalletRow {
     pub label: String,
     /// The name of the profile; `null` is the pool.
     pub profile: Option<String>,
+    /// The id of the profile; `null` is the pool.
+    pub profile_id: Option<String>,
     /// The sum of the valued balances over every network; `null` before any is valued.
     pub usd: Option<UsdAmount>,
     /// ISO 8601 UTC of the oldest data of the wallet; `null` before the first read.
@@ -45,6 +47,7 @@ impl From<WalletSummary> for WalletRow {
             address: summary.address,
             label: summary.label,
             profile: summary.profile,
+            profile_id: summary.profile_id,
             usd: summary.usd.map(|usd| UsdAmount {
                 raw: usd.raw,
                 decimals: usd.decimals,

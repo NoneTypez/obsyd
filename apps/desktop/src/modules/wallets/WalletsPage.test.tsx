@@ -15,6 +15,7 @@ const fresh: WalletRow = {
   address: "0xCD2a3d9F938E13CD947Ec05AbC7FE734Df8DD826",
   label: "",
   profile: null,
+  profileId: null,
   usd: null,
   updatedAt: null,
 };

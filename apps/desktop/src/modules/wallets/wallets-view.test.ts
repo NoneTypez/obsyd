@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { WalletRow } from "../../core/wallets-service";
-import { filterWallets, shortAddress } from "./wallets-view";
+import { filterWallets, networksOf, shortAddress } from "./wallets-view";
 
 const wallet = (over: Partial<WalletRow>): WalletRow => ({
   id: "w",
@@ -8,6 +8,7 @@ const wallet = (over: Partial<WalletRow>): WalletRow => ({
   address: "0xCD2a3d9F938E13CD947Ec05AbC7FE734Df8DD826",
   label: "",
   profile: null,
+  profileId: null,
   usd: null,
   updatedAt: null,
   ...over,
@@ -41,5 +42,30 @@ describe("the wallet list in the window (W01)", () => {
     expect(ids(filterWallets(rows, { owner: "all", query: "0XE7D5" }))).toEqual(["b"]);
     expect(ids(filterWallets(rows, { owner: "pool", query: "cold" }))).toEqual([]);
     expect(ids(filterWallets(rows, { owner: "all", query: "  " }))).toEqual(["a", "b", "c"]);
+  });
+});
+
+describe("the network filter of the list (W05)", () => {
+  const rows = [
+    wallet({ id: "a", chain: "solana" }),
+    wallet({ id: "b", chain: "evm" }),
+    wallet({ id: "c", chain: "bitcoin" }),
+    wallet({ id: "d", chain: "evm" }),
+  ];
+
+  it("keeps the wallets of the chosen network, or all", () => {
+    const of = (network: string) =>
+      filterWallets(rows, { owner: "all", query: "", network }).map((row) => row.id);
+    expect(of("evm")).toEqual(["b", "d"]);
+    expect(of("all")).toEqual(["a", "b", "c", "d"]);
+  });
+
+  it("offers the networks of the list once each, in the order of the reference", () => {
+    expect(networksOf(rows)).toEqual(["evm", "bitcoin", "solana"]);
+    expect(networksOf([wallet({ chain: "aptos" }), wallet({ chain: "evm" })])).toEqual([
+      "evm",
+      "aptos",
+    ]);
+    expect(networksOf([])).toEqual([]);
   });
 });

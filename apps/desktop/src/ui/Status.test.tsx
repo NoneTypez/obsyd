@@ -67,6 +67,13 @@ describe("status is never shown by colour alone", () => {
     ]);
     expect(paragraphs[0]?.querySelector("b")).not.toBeNull();
   });
+
+  it("a refusal banner is an alert in the negative colours", () => {
+    renderUi(<Banner tone="bad">A profile holds one wallet per network.</Banner>);
+    const banner = screen.getByRole("alert");
+    expect(banner).toHaveAttribute("data-tone", "bad");
+    expect(banner).toHaveTextContent("one wallet per network");
+  });
 });
 
 describe("Meter", () => {

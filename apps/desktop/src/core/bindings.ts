@@ -659,6 +659,8 @@ export type WalletRow_Deserialize = {
 	label: string,
 	/**  The name of the profile; `null` is the pool. */
 	profile?: string | null,
+	/**  The id of the profile; `null` is the pool. */
+	profileId?: string | null,
 	/**  The sum of the valued balances over every network; `null` before any is valued. */
 	usd?: UsdAmount | null,
 	/**  ISO 8601 UTC of the oldest data of the wallet; `null` before the first read. */
@@ -675,6 +677,8 @@ export type WalletRow_Serialize = {
 	label: string,
 	/**  The name of the profile; `null` is the pool. */
 	profile: string | null,
+	/**  The id of the profile; `null` is the pool. */
+	profileId: string | null,
 	/**  The sum of the valued balances over every network; `null` before any is valued. */
 	usd: UsdAmount | null,
 	/**  ISO 8601 UTC of the oldest data of the wallet; `null` before the first read. */

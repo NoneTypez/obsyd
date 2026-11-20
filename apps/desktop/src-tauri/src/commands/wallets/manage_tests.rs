@@ -180,3 +180,15 @@ fn secret_of(fixture: &Fixture, wallet: &str) -> crate::vault::SecretId {
     let (found, _) = fixture.call(|v| Ok(Wallets::new(v.store_mut().database()).get(wallet)));
     found.expect("runs").expect("reads").secret_id
 }
+
+#[test]
+fn the_list_names_the_profile_of_an_assigned_wallet_by_id_and_name() {
+    let fixture = opened();
+    let ids = wallets(&fixture, 1);
+    let farm = profile(&fixture, "Farm 101");
+    assign(&fixture, &[&ids[0]], Some(&farm)).expect("assigns");
+    let (rows, _) = fixture.call(|v| Ok(super::list_with(v)));
+    let row = rows.expect("runs").expect("lists").remove(0);
+    assert_eq!(row.profile_id.as_deref(), Some(farm.as_str()));
+    assert_eq!(row.profile.as_deref(), Some("Farm 101"));
+}
