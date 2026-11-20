@@ -2,6 +2,7 @@ import { commands, events } from "../bindings";
 import type { ExportService } from "../export-service";
 import { localDate } from "../format";
 import type { NetService } from "../net-service";
+import type { ProfilesService } from "../profiles-service";
 import type { VaultService } from "../services";
 import type { WalletsService } from "../wallets-service";
 
@@ -9,6 +10,7 @@ import type { WalletsService } from "../wallets-service";
 export function createTauriCore(): {
   export: ExportService;
   net: NetService;
+  profiles: ProfilesService;
   vault: VaultService;
   wallets: WalletsService;
 } {
@@ -29,6 +31,12 @@ export function createTauriCore(): {
         };
       },
       check: () => commands.checkSources().then(() => null),
+    },
+    profiles: {
+      list: () => commands.listProfiles(),
+      createGroup: (name) => commands.createProfileGroup(name),
+      renameGroup: (id, name) => commands.renameProfileGroup(id, name),
+      deleteGroup: (id) => commands.deleteProfileGroup(id),
     },
     vault: {
       status: () => commands.vaultStatus(),

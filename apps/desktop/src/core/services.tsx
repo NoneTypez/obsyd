@@ -10,6 +10,7 @@ import type {
 } from "./bindings";
 import type { ExportService } from "./export-service";
 import type { NetService } from "./net-service";
+import type { ProfilesService } from "./profiles-service";
 import type { ScreenSelection } from "./stub/dev-params";
 import type { WalletsService } from "./wallets-service";
 
@@ -21,6 +22,7 @@ export interface CoreServices {
   dev: ScreenSelection;
   export: ExportService;
   net: NetService;
+  profiles: ProfilesService;
   shell: ShellStatus;
   vault: VaultService;
   wallets: WalletsService;
