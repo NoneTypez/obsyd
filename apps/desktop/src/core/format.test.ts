@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
   formatDate,
+  formatDateTime,
   formatDuration,
   formatNumber,
   formatPercent,
+  formatPriceRaw,
   formatTime,
   formatTokenAmount,
+  formatTokenShort,
   formatUsd,
   formatUsdRaw,
   localDate,
@@ -160,5 +163,43 @@ describe("localDate", () => {
   it("gives the local calendar date as YYYY-MM-DD, zero-padded", () => {
     expect(localDate(new Date(2026, 0, 5, 23, 59))).toBe("2026-01-05");
     expect(localDate(new Date(2026, 10, 13, 0, 1))).toBe("2026-11-13");
+  });
+});
+
+describe("formatTokenShort", () => {
+  it("shows a whole amount without fractions and a fractional one with two to four digits", () => {
+    expect(formatTokenShort("en", "4120000000", 6)).toBe("4,120");
+    expect(formatTokenShort("en", "312450000000000000000", 18)).toBe("312.45");
+    expect(formatTokenShort("en", "1980200000", 6)).toBe("1,980.20");
+    expect(formatTokenShort("en", "400000000000000000", 18)).toBe("0.40");
+    expect(formatTokenShort("en", "1234567", 6)).toBe("1.2346");
+    expect(formatTokenShort("en", "0", 18)).toBe("0");
+    expect(plain(formatTokenShort("ru", "1980200000", 6))).toBe("1 980,20");
+  });
+
+  it("keeps two significant digits of a small amount instead of rounding it to zero", () => {
+    expect(formatTokenShort("en", "400000000000000", 18)).toBe("0.0004");
+    expect(formatTokenShort("en", "21000000000000", 18)).toBe("0.000021");
+  });
+});
+
+describe("formatPriceRaw", () => {
+  it("shows a price in cents without rounding it to cents first", () => {
+    expect(formatPriceRaw("en", "341280", 2)).toBe("$3,412.80");
+    expect(formatPriceRaw("en", "1", 0)).toBe("$1.00");
+    expect(formatPriceRaw("en", "8249", 4)).toBe("$0.82");
+    expect(plain(formatPriceRaw("ru", "341280", 2))).toBe("3 412,80 $");
+  });
+
+  it("keeps two significant digits of a price below a cent", () => {
+    expect(formatPriceRaw("en", "12", 6)).toBe("$0.000012");
+  });
+});
+
+describe("formatDateTime", () => {
+  it("shows the day, the short month and a 24-hour time", () => {
+    const moment = "2026-11-13T19:12:00Z";
+    expect(formatDateTime("en", moment, { timeZone: "UTC" })).toBe("Nov 13, 19:12");
+    expect(plain(formatDateTime("ru", moment, { timeZone: "UTC" }))).toBe("13 нояб., 19:12");
   });
 });

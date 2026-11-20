@@ -60,6 +60,8 @@ export const commands = {
 	generateWallets: (request: GenerateWallets, options?: InvokeOptions) => __TAURI_INVOKE<CreatedWallet[]>("generate_wallets", { request }, options),
 	/**  Every wallet of the vault for the wallets screen, in the order they were made. */
 	listWallets: (options?: InvokeOptions) => __TAURI_INVOKE<WalletRow_Serialize[]>("list_wallets", undefined, options),
+	/**  The tokens and the history of one wallet for its panel. */
+	walletPanel: (walletId: string, options?: InvokeOptions) => __TAURI_INVOKE<WalletPanel_Serialize>("wallet_panel", { walletId }, options),
 	/**  Every profile with its group, networks, proxy, value and task progress, in the order they were made. */
 	listProfiles: (options?: InvokeOptions) => __TAURI_INVOKE<ProfileRow_Serialize[]>("list_profiles", undefined, options),
 	/**  The groups with their counts, the profiles without a group and all profiles. */
@@ -275,6 +277,52 @@ export type NewEvmNetwork = {
 	symbol: string,
 };
 
+export type PanelToken = PanelToken_Serialize | PanelToken_Deserialize;
+
+export type PanelToken_Deserialize = {
+	network: string,
+	networkName: string,
+	asset: string,
+	amount: TokenAmount,
+	price?: UsdAmount | null,
+	usd?: UsdAmount | null,
+};
+
+export type PanelToken_Serialize = {
+	network: string,
+	networkName: string,
+	asset: string,
+	amount: TokenAmount,
+	price: UsdAmount | null,
+	usd: UsdAmount | null,
+};
+
+export type PanelTx = PanelTx_Serialize | PanelTx_Deserialize;
+
+export type PanelTx_Deserialize = {
+	network: string,
+	networkName: string,
+	hash: string,
+	at: string,
+	direction: TxDirection,
+	asset: string,
+	amount: TokenAmount,
+	fee?: TokenAmount | null,
+	status: TxStatus,
+};
+
+export type PanelTx_Serialize = {
+	network: string,
+	networkName: string,
+	hash: string,
+	at: string,
+	direction: TxDirection,
+	asset: string,
+	amount: TokenAmount,
+	fee: TokenAmount | null,
+	status: TxStatus,
+};
+
 /**  A few rows of a set for the dialog. A gated cell is `null`: the core does not even read it. */
 export type PreviewSet = {
 	set: ExportSet,
@@ -416,6 +464,16 @@ export type TaskProgress = {
 	total: number,
 };
 
+/**  An exact token amount: `raw` smallest units with `decimals` of them after the point. Only the screen rounds. */
+export type TokenAmount = {
+	raw: string,
+	decimals: number,
+};
+
+export type TxDirection = "in" | "out" | "self";
+
+export type TxStatus = "confirmed" | "failed" | "pending";
+
 /**  An exact USD amount: `raw` digits with `decimals` of them after the point. Only the screen rounds. */
 export type UsdAmount = {
 	raw: string,
@@ -474,8 +532,22 @@ export type VaultStatus = {
 };
 
 export type WalletError = "Locked" | 
+/**  No wallet with this id. */
+"UnknownWallet" | 
 /**  Generation takes 1 to 1000 wallets at a time. */
 "CountOutOfRange" | "Storage";
+
+export type WalletPanel = WalletPanel_Serialize | WalletPanel_Deserialize;
+
+export type WalletPanel_Deserialize = {
+	tokens: PanelToken_Deserialize[],
+	history: PanelTx_Deserialize[],
+};
+
+export type WalletPanel_Serialize = {
+	tokens: PanelToken_Serialize[],
+	history: PanelTx_Serialize[],
+};
 
 /**  One wallet of the list. */
 export type WalletRow = WalletRow_Serialize | WalletRow_Deserialize;

@@ -21,6 +21,7 @@ mod snapshot;
 mod store;
 mod transactions;
 mod valuation;
+mod wallet_detail;
 mod wallet_overview;
 mod wallets;
 
@@ -47,6 +48,7 @@ pub use settings::{ActivityEntry, ActivityLog, Settings};
 pub use store::{Paths, SqliteStore};
 pub use transactions::{NewTransaction, Transaction, Transactions, TxDirection, TxStatus};
 pub use valuation::{Portfolio, PortfolioTotals, Snapshot, Usd};
+pub use wallet_detail::{HeldAsset, WalletDetail};
 pub use wallet_overview::{WalletOverview, WalletSummary};
 pub use wallets::{NewWallet, Wallet, WalletOrigin, Wallets};
 
@@ -72,6 +74,8 @@ mod schema_tests;
 mod transactions_tests;
 #[cfg(test)]
 mod valuation_tests;
+#[cfg(test)]
+mod wallet_detail_tests;
 #[cfg(test)]
 mod wallet_overview_tests;
 #[cfg(test)]

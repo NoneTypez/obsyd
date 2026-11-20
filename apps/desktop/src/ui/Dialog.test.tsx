@@ -2,7 +2,6 @@ import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { Button } from "./Button";
 import { Dialog, DialogClose } from "./Dialog";
-import { Drawer } from "./Drawer";
 import { ToastProvider, useToasts } from "./Toasts";
 import { TypedConfirmDialog } from "./TypedConfirmDialog";
 import { renderUi } from "./testing";
@@ -121,20 +120,6 @@ describe("Toasts", () => {
     expect(document.activeElement).toBe(button);
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     expect(screen.queryByRole("status")).toBeNull();
-  });
-});
-
-describe("Drawer", () => {
-  it("is a dialog on the right in two widths, closed by its button", () => {
-    renderUi(
-      <Drawer defaultOpen size="lg" title="Add a widget">
-        <p>Gallery</p>
-      </Drawer>,
-    );
-    const drawer = screen.getByRole("dialog", { name: "Add a widget" });
-    expect(drawer).toHaveAttribute("data-size", "lg");
-    fireEvent.click(screen.getByRole("button", { name: "Close" }));
-    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });
 

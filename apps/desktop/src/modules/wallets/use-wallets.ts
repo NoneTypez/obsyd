@@ -49,5 +49,8 @@ export function useWallets(service: WalletsService | undefined) {
     await read();
   };
 
-  return { load, busy, retry, refresh };
+  // After the panel refreshed one wallet: its new value and time, the table stays on the screen.
+  const reload = useCallback(() => void read(), [read]);
+
+  return { load, busy, retry, refresh, reload };
 }

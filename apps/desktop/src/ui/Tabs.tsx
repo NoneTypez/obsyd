@@ -11,9 +11,15 @@ export interface TabData {
 }
 
 /** Tabs: the arrows move between them and select, the focus stays on the tab; a new tab enters softly. */
-export function Tabs(props: { label: string; tabs: TabData[]; defaultValue: string }) {
+export function Tabs(props: {
+  label: string;
+  tabs: TabData[];
+  defaultValue: string;
+  /** The layout of the list and the panels (for example the gap between them). */
+  className?: string | undefined;
+}) {
   return (
-    <Radix.Root defaultValue={props.defaultValue}>
+    <Radix.Root defaultValue={props.defaultValue} className={props.className}>
       <Radix.List aria-label={props.label} className={cls(styles.tabList)}>
         {props.tabs.map((tab) => (
           <Radix.Trigger key={tab.value} value={tab.value} className={cls(styles.tab)}>

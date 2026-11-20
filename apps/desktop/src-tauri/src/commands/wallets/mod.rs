@@ -3,9 +3,11 @@
 
 mod flow;
 mod list;
+mod panel;
 
 pub use flow::{MAX_COUNT as MAX_GENERATE, generate_with, import_evm_lines_with};
 pub use list::{UsdAmount, WalletRow, list_wallets, list_with};
+pub use panel::wallet_panel;
 
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -64,6 +66,8 @@ pub struct ImportReport {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
 pub enum WalletError {
     Locked,
+    /// No wallet with this id.
+    UnknownWallet,
     /// Generation takes 1 to 1000 wallets at a time.
     CountOutOfRange,
     Storage,
@@ -93,5 +97,7 @@ pub async fn generate_wallets(
 
 #[cfg(test)]
 mod list_tests;
+#[cfg(test)]
+mod panel_tests;
 #[cfg(test)]
 mod tests;

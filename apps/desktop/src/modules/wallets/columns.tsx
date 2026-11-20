@@ -43,8 +43,24 @@ function AddressCell(props: { row: WalletRow; copyLabel: string }) {
   );
 }
 
+/** Opens the panel of a wallet; `from` is the button that the focus returns to. */
+export type OpenWallet = (row: WalletRow, from: HTMLElement) => void;
+
+/** The label opens the panel of the wallet (W02); the focus comes back here when the panel closes. */
+function LabelCell(props: { row: WalletRow; none: string; onOpen: OpenWallet }) {
+  return (
+    <button
+      type="button"
+      className={cls(styles.rowlink)}
+      onClick={(event) => props.onOpen(props.row, event.currentTarget)}
+    >
+      <span className={cls(styles.label)}>{props.row.label || props.none}</span>
+    </button>
+  );
+}
+
 /** The columns of the wallets table (WL-01): network, label, address, profile or pool, value, updated. */
-export function useWalletColumns(): TableColumn<WalletRow>[] {
+export function useWalletColumns(onOpen: OpenWallet): TableColumn<WalletRow>[] {
   const { t, lang } = useT();
   return useMemo(() => {
     const none = t("lg.none");
@@ -57,7 +73,7 @@ export function useWalletColumns(): TableColumn<WalletRow>[] {
       {
         id: "label",
         header: t("wl.col.label"),
-        cell: (row) => <span className={cls(styles.label)}>{row.label || none}</span>,
+        cell: (row) => <LabelCell row={row} none={none} onOpen={onOpen} />,
         sort: { kind: "text", value: (row) => row.label },
         title: (row) => row.label,
         grow: true,
@@ -94,5 +110,5 @@ export function useWalletColumns(): TableColumn<WalletRow>[] {
         },
       },
     ];
-  }, [t, lang]);
+  }, [t, lang, onOpen]);
 }

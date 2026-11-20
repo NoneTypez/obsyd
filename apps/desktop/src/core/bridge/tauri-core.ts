@@ -69,6 +69,11 @@ export function createTauriCore(): {
     wallets: {
       list: () => commands.listWallets(),
       refresh: () => commands.refreshEvmBalances(null),
+      panel: (walletId) => commands.walletPanel(walletId),
+      refreshWallet: async (walletId) => {
+        await commands.refreshEvmBalances([walletId]);
+        await commands.refreshEvmHistory([walletId]);
+      },
     },
   };
 }

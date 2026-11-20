@@ -23,6 +23,17 @@ describe("status is never shown by colour alone", () => {
     expect(pill.querySelector("svg")).toBeNull();
   });
 
+  it("a status whose word says it all (the wallet history of the reference) may go without its icon", () => {
+    renderUi(
+      <Pill kind="done" icon={null}>
+        Confirmed
+      </Pill>,
+    );
+    const pill = screen.getByText("Confirmed");
+    expect(pill).toHaveAttribute("data-kind", "done");
+    expect(pill.querySelector("svg")).toBeNull();
+  });
+
   it.each([
     ["ok", "Connected"],
     ["partial", "Partial"],

@@ -219,3 +219,20 @@ describe("the profiles of the real core (P01)", () => {
     ]);
   });
 });
+
+describe("the wallet panel of the real core (W02)", () => {
+  it("reads one wallet's panel and refreshes its balances, then its history (W02)", async () => {
+    const panel = { tokens: [], history: [] };
+    const calls = recordCalls((command) =>
+      command === "wallet_panel" ? panel : { written: 1, failed: [] },
+    );
+    const wallets = createTauriCore().wallets;
+    expect(await wallets.panel("w1")).toEqual(panel);
+    await wallets.refreshWallet("w1");
+    expect(calls).toEqual([
+      { command: "wallet_panel", args: { walletId: "w1" } },
+      { command: "refresh_evm_balances", args: { walletIds: ["w1"] } },
+      { command: "refresh_evm_history", args: { walletIds: ["w1"] } },
+    ]);
+  });
+});

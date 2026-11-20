@@ -6,7 +6,7 @@ import { Button } from "../../ui/Button";
 import type { MenuEntry } from "../../ui/Menu";
 import { createSelectionStore } from "../../ui/table/selection";
 import { Table } from "../../ui/table/Table";
-import { copyAddress, useWalletColumns } from "./columns";
+import { copyAddress, type OpenWallet, useWalletColumns } from "./columns";
 
 const DEFAULT_SORT = { id: "value", desc: true };
 
@@ -36,11 +36,12 @@ function SelectionActions(props: { onClear: () => void }) {
 /** The wallets table: the most valuable first, selectable rows and a row menu. */
 export function WalletsTable(props: {
   rows: WalletRow[];
+  onOpen: OpenWallet;
   selected?: readonly string[] | undefined;
   sort?: { id: string; desc: boolean } | undefined;
 }) {
   const { t, lang } = useT();
-  const columns = useWalletColumns();
+  const columns = useWalletColumns(props.onOpen);
   const selection = useMemo(() => createSelectionStore(), []);
   const { selected } = props;
   useEffect(() => {

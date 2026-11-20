@@ -5,6 +5,7 @@ import { cls } from "../../ui/cls";
 import { EmptyState } from "../../ui/EmptyState";
 import { ErrorState } from "../../ui/ErrorState";
 import { Skeleton } from "../../ui/Skeleton";
+import type { OpenWallet } from "./columns";
 import type { WalletsLoad } from "./use-wallets";
 import styles from "./Wallets.module.css";
 import { WalletsTable } from "./WalletsTable";
@@ -55,6 +56,7 @@ export function WalletsBody(props: {
   load: WalletsLoad;
   rows: WalletRow[];
   onRetry: () => void;
+  onOpen: OpenWallet;
   selected?: readonly string[] | undefined;
   sort?: { id: string; desc: boolean } | undefined;
 }) {
@@ -86,5 +88,12 @@ export function WalletsBody(props: {
       </div>
     );
   }
-  return <WalletsTable rows={props.rows} selected={props.selected} sort={props.sort} />;
+  return (
+    <WalletsTable
+      rows={props.rows}
+      onOpen={props.onOpen}
+      selected={props.selected}
+      sort={props.sort}
+    />
+  );
 }

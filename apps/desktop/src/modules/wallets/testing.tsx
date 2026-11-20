@@ -3,14 +3,18 @@ import { vi } from "vitest";
 import { I18nProvider } from "../../core/i18n/I18nProvider";
 import type { Lang } from "../../core/i18n/lang";
 import { type CoreServices, ServicesProvider } from "../../core/services";
+import { demoWalletPanel } from "../../core/stub/wallet-panel-demo";
 import type { RefreshReport, WalletRow, WalletsService } from "../../core/wallets-service";
 import { PageActionsSlot } from "../../ui/PageHead";
 import { WalletsPage } from "./WalletsPage";
 
-/** A wallets service that answers with `rows` (later answers may change) and records its calls. */
+/** A wallets service that answers with `rows` (later answers may change) and records its calls; the panel of
+ * every wallet is the demo panel of the reference. */
 export function fakeWallets(...answers: WalletRow[][]): WalletsService & {
   list: ReturnType<typeof vi.fn>;
   refresh: ReturnType<typeof vi.fn>;
+  panel: ReturnType<typeof vi.fn>;
+  refreshWallet: ReturnType<typeof vi.fn>;
 } {
   let call = 0;
   const report: RefreshReport = { written: 1, failed: [] };
@@ -21,6 +25,8 @@ export function fakeWallets(...answers: WalletRow[][]): WalletsService & {
       return Promise.resolve(rows);
     }),
     refresh: vi.fn(() => Promise.resolve(report)),
+    panel: vi.fn(() => Promise.resolve(demoWalletPanel())),
+    refreshWallet: vi.fn(() => Promise.resolve()),
   };
 }
 
