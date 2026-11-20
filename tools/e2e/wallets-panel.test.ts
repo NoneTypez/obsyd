@@ -26,7 +26,11 @@ async function wallets(query: string, size = { width: 1440, height: 900 }): Prom
 }
 
 const LABEL = "Farm 014 · EVM";
-const focusedText = (page: Page) => page.evaluate(() => document.activeElement?.textContent ?? "");
+// Radix gives the focus back in a timeout after the panel is gone: wait for it rather than read it at once.
+const focusReturns = (page: Page) =>
+  page.waitForFunction((label) => document.activeElement?.textContent === label, LABEL, {
+    timeout: 5_000,
+  });
 
 describe("the wallet panel in Chrome (W02)", () => {
   it("opens from a click on the label and gives the focus back to it on Escape", async () => {
@@ -37,7 +41,7 @@ describe("the wallet panel in Chrome (W02)", () => {
     expect(await panel.getByRole("row").count()).toBe(5);
     await page.keyboard.press("Escape");
     await panel.waitFor({ state: "detached" });
-    expect(await focusedText(page)).toBe(LABEL);
+    await focusReturns(page);
     await page.close();
   }, 60_000);
 
@@ -51,7 +55,7 @@ describe("the wallet panel in Chrome (W02)", () => {
     expect(await panel.getByRole("row").count()).toBe(7);
     await page.keyboard.press("Escape");
     await panel.waitFor({ state: "detached" });
-    expect(await focusedText(page)).toBe(LABEL);
+    await focusReturns(page);
     await page.close();
   }, 60_000);
 
