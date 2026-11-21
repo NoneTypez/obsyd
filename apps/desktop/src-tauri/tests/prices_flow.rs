@@ -8,7 +8,9 @@ mod common;
 use common::Scratch;
 use common::evm::{node_of, opened_vault, tapped_sidecar};
 use common::evm_data::{RecordedServer, WALLET, import_vector_wallets, redirected};
-use obsyd_core::commands::{PRICE_API, RefreshReport, Source, VaultHandle, refresh_portfolio_with};
+use obsyd_core::commands::{
+    PRICE_API, RefreshReport, Source, SourceKind, VaultHandle, refresh_portfolio_with,
+};
 use obsyd_core::db::{Database, Portfolio, Prices, Usd, Wallets};
 
 const T1: &str = "2026-11-19T10:00:00Z";
@@ -37,6 +39,7 @@ fn ethereum_at(url: &str) -> Source {
         symbol: "ETH".to_owned(),
         history_url: None,
         last_data: None,
+        kind: SourceKind::Evm,
     }
 }
 

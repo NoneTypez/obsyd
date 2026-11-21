@@ -8,6 +8,8 @@ use std::time::Duration;
 use super::balances::refresh_balances_with;
 use super::fake_node::{FakeNode, NOW, ethereum, own_network};
 use super::{BalancesReply, Cursor, EvmDataNode, HistoryKind, HistoryPage};
+use crate::commands::btc_data::BitcoinNode;
+use crate::commands::btc_data::node::{BtcPage, BtcSums};
 use crate::commands::test_fixture::opened;
 use crate::commands::{ChainKey, EvmNode, GenerateWallets, NodeError, generate_with};
 
@@ -65,6 +67,25 @@ impl EvmDataNode for Meeting {
         cursor: Option<&Cursor>,
     ) -> Result<HistoryPage, NodeError> {
         self.inner.history(api_url, address, kind, cursor)
+    }
+}
+
+impl BitcoinNode for Meeting {
+    fn tip(&self, api_url: &str) -> Result<u64, NodeError> {
+        self.inner.tip(api_url)
+    }
+
+    fn btc_balances(&self, api_url: &str, addresses: &[String]) -> Result<Vec<BtcSums>, NodeError> {
+        self.inner.btc_balances(api_url, addresses)
+    }
+
+    fn btc_history(
+        &self,
+        api_url: &str,
+        address: &str,
+        after: Option<&str>,
+    ) -> Result<BtcPage, NodeError> {
+        self.inner.btc_history(api_url, address, after)
     }
 }
 

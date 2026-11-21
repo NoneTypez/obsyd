@@ -6,8 +6,11 @@ use std::sync::Mutex;
 use std::time::Duration;
 
 use super::{
-    Connection, DEFAULT_SOURCES, NetMonitor, Source, SourceStatus, iso_utc, resolve_sources,
+    Connection, DEFAULT_SOURCES, NetMonitor, Source, SourceKind, SourceStatus, iso_utc,
+    resolve_sources,
 };
+use crate::commands::btc_data::BitcoinNode;
+use crate::commands::btc_data::node::{BtcPage, BtcSums};
 use crate::commands::{EvmNode, NodeError, RefreshReport};
 use crate::db::test_support::add_secret;
 use crate::db::test_support::memory_database;
@@ -44,6 +47,21 @@ impl EvmNode for FakeNode {
     }
 }
 
+/// These tests ask EVM sources only.
+impl BitcoinNode for FakeNode {
+    fn tip(&self, _: &str) -> Result<u64, NodeError> {
+        Err(NodeError::Network)
+    }
+
+    fn btc_balances(&self, _: &str, _: &[String]) -> Result<Vec<BtcSums>, NodeError> {
+        Err(NodeError::Network)
+    }
+
+    fn btc_history(&self, _: &str, _: &str, _: Option<&str>) -> Result<BtcPage, NodeError> {
+        Err(NodeError::Network)
+    }
+}
+
 fn source(name: &str, chain_id: u64, url: &str) -> Source {
     Source {
         name: name.to_owned(),
@@ -52,6 +70,7 @@ fn source(name: &str, chain_id: u64, url: &str) -> Source {
         symbol: "FICT".to_owned(),
         history_url: None,
         last_data: None,
+        kind: SourceKind::Evm,
     }
 }
 
@@ -106,7 +125,8 @@ fn an_own_rpc_replaces_the_public_one_and_own_networks_follow() {
         sources.last(),
         Some(&source("Fictional Local", 31_337, "http://127.0.0.1:8546"))
     );
-    assert_eq!(sources.len(), DEFAULT_SOURCES.len() + 1);
+    // The five EVM defaults, Bitcoin (N03), then the own network.
+    assert_eq!(sources.len(), DEFAULT_SOURCES.len() + 2);
 }
 
 #[test]

@@ -113,6 +113,12 @@ fn an_asset_held_on_several_networks_has_the_price_of_its_first_listing() {
     let coins: HashSet<&str> = assets.iter().map(|a| a.coin.as_str()).collect();
     let names: HashSet<&str> = assets.iter().map(|a| a.asset.as_str()).collect();
     assert_eq!(coins.len(), names.len(), "one coin per asset");
-    assert_eq!(names.len(), 19);
-    assert_eq!(assets.len(), 42, "every (network, asset) pair is valued");
+    assert_eq!(names.len(), 20);
+    assert_eq!(assets.len(), 43, "every (network, asset) pair is valued");
+}
+
+#[test]
+fn bitcoin_is_priced_as_the_bitcoin_coin_and_has_no_tokens() {
+    assert_eq!(coin_of("bitcoin", "BTC"), "coingecko:bitcoin");
+    assert!(tokens_of("bitcoin").is_empty());
 }

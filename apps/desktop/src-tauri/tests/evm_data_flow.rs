@@ -10,7 +10,7 @@ use common::Scratch;
 use common::evm::{node_of, opened_vault, tapped_sidecar};
 use common::evm_data::{RecordedServer, WALLET, import_vector_wallets};
 use obsyd_core::commands::{
-    Connection, NetMonitor, RefreshReport, Source, VaultHandle, refresh_balances_with,
+    Connection, NetMonitor, RefreshReport, Source, SourceKind, VaultHandle, refresh_balances_with,
     refresh_history_with, resolve_sources,
 };
 use obsyd_core::db::{
@@ -37,6 +37,7 @@ fn ethereum_at(url: &str) -> Source {
         symbol: "ETH".to_owned(),
         history_url: Some(url.to_owned()),
         last_data: None,
+        kind: SourceKind::Evm,
     }
 }
 

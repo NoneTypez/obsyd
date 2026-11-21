@@ -3,7 +3,7 @@
 //! the report and the last prices keep valuing.
 
 use super::{
-    DataError, EvmDataNode, Outcome, RefreshReport, from_db, open_database, refresh_balances_with,
+    DataError, DataNode, Outcome, RefreshReport, from_db, open_database, refresh_balances_with,
 };
 use crate::commands::VaultHandle;
 use crate::commands::net::Source;
@@ -11,9 +11,9 @@ use crate::commands::prices::{PRICE_SOURCE, PriceNode, refresh_prices, value_por
 use crate::db::{Database, Prices};
 
 /// A node that reads balances and prices (the sidecar does both), from several threads at once.
-pub trait PortfolioNode: EvmDataNode + PriceNode + Sync {}
+pub trait PortfolioNode: DataNode + PriceNode {}
 
-impl<T: EvmDataNode + PriceNode + Sync> PortfolioNode for T {}
+impl<T: DataNode + PriceNode> PortfolioNode for T {}
 
 fn value(
     database: &Database,
@@ -29,7 +29,7 @@ fn value(
     Ok(report)
 }
 
-/// Refreshes the balances of the wallets (all EVM wallets when `wallet_ids` is `None`), then the prices and the
+/// Refreshes the balances of the wallets (every wallet when `wallet_ids` is `None`), then the prices and the
 /// value of the whole portfolio.
 pub fn refresh_portfolio_with(
     vault: &VaultHandle,

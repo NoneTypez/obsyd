@@ -1,5 +1,6 @@
-//! Balances and history of EVM wallets (N02, ADR 0038): read through the sidecar, stored with their time. A source
-//! that does not answer writes nothing, so the last data stays (D5).
+//! Balances and history of the wallets (N02, ADR 0038): read through the sidecar, stored with their time. A source
+//! that does not answer writes nothing, so the last data stays (D5). EVM sources are read here; a Bitcoin source
+//! (N03, ADR 0054) by `btc_data`, in the same refresh and into the same tables.
 
 mod app;
 mod auto;
@@ -27,9 +28,15 @@ use serde::Serialize;
 use specta::Type;
 
 use super::VaultHandle;
+use super::btc_data::BitcoinNode;
 use crate::db::{Database, DbError, Wallet, Wallets};
-use crate::signer::evm::CHAIN_KEY;
+use crate::signer::{bitcoin, evm};
 use crate::vault::{VaultEvent, VaultState};
+
+/// A node that reads EVM and Bitcoin data (the sidecar does both), from several threads at once.
+pub trait DataNode: EvmDataNode + BitcoinNode + Sync {}
+
+impl<T: EvmDataNode + BitcoinNode + Sync> DataNode for T {}
 
 /// What one refresh did: rows written and the sources that did not answer (their data stays as it was).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
@@ -42,7 +49,7 @@ pub struct RefreshReport {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
 pub enum DataError {
     Locked,
-    /// A named wallet is not a stored EVM wallet.
+    /// A named wallet is not a stored wallet of a network with data (EVM, Bitcoin).
     UnknownWallet,
     /// Another refresh is running.
     Busy,
@@ -71,27 +78,43 @@ fn open_database(vault: &VaultHandle) -> Outcome<Database> {
     (result, events)
 }
 
-/// The EVM wallets to read: all of them, or the named ones (each must be a stored EVM wallet).
+/// The wallets to read: all of them, or the named ones (each must be a stored wallet of a network with data).
 fn selected_wallets(database: &Database, ids: Option<&[String]>) -> Result<Vec<Wallet>, DataError> {
-    let evm: Vec<Wallet> = Wallets::new(database.clone())
+    let readable: Vec<Wallet> = Wallets::new(database.clone())
         .list()
         .map_err(from_db)?
         .into_iter()
-        .filter(|wallet| wallet.chain_key == CHAIN_KEY)
+        .filter(|w| w.chain_key == evm::CHAIN_KEY || w.chain_key == bitcoin::CHAIN_KEY)
         .collect();
     let Some(ids) = ids else {
-        return Ok(evm);
+        return Ok(readable);
     };
-    if !ids.iter().all(|id| evm.iter().any(|w| &w.id == id)) {
+    if !ids.iter().all(|id| readable.iter().any(|w| &w.id == id)) {
         return Err(DataError::UnknownWallet);
     }
-    Ok(evm.into_iter().filter(|w| ids.contains(&w.id)).collect())
+    Ok(readable
+        .into_iter()
+        .filter(|w| ids.contains(&w.id))
+        .collect())
+}
+
+/// The wallets of one stored network key (`evm` or `bitcoin`).
+fn of_chain(wallets: &[Wallet], chain_key: &str) -> Vec<Wallet> {
+    wallets
+        .iter()
+        .filter(|w| w.chain_key == chain_key)
+        .cloned()
+        .collect()
 }
 
 #[cfg(test)]
 mod auto_tests;
 #[cfg(test)]
 mod balances_tests;
+#[cfg(test)]
+mod bitcoin_tests;
+#[cfg(test)]
+mod fake_btc;
 #[cfg(test)]
 mod fake_node;
 #[cfg(test)]

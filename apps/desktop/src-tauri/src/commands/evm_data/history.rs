@@ -5,13 +5,15 @@
 use super::normalize::{self, transactions, transfers};
 use super::tokens::tokens_of;
 use super::{
-    Cursor, DataError, EvmDataNode, HistoryItems, HistoryKind, Outcome, RefreshReport, from_db,
-    open_database, selected_wallets,
+    Cursor, DataError, DataNode, EvmDataNode, HistoryItems, HistoryKind, Outcome, RefreshReport,
+    from_db, of_chain, open_database, selected_wallets,
 };
 use crate::commands::VaultHandle;
-use crate::commands::net::Source;
+use crate::commands::btc_data::history as btc;
+use crate::commands::net::{Source, SourceKind};
 use crate::db::{Database, NewTransaction, Transactions, Wallet};
 use crate::signer::evm::EvmAddress;
+use crate::signer::{bitcoin, evm};
 
 /// The most pages one refresh reads of one feed (50 entries a page at Blockscout).
 pub const MAX_PAGES: usize = 20;
@@ -95,9 +97,37 @@ fn read_source(
     Ok(())
 }
 
+/// Reads one source of either kind with the wallets of its kind.
+fn read_any(
+    store: &Transactions,
+    node: &dyn DataNode,
+    source: &Source,
+    wallets: &[Wallet],
+    now: &str,
+    written: &mut u32,
+) -> Result<(), Stop> {
+    let Some(api_url) = source.history_url.as_deref() else {
+        return Ok(());
+    };
+    match source.kind {
+        SourceKind::Evm => {
+            let evm = of_chain(wallets, evm::CHAIN_KEY);
+            read_source(store, node, source, api_url, &evm, now, written)
+        }
+        SourceKind::Bitcoin => {
+            let coins = of_chain(wallets, bitcoin::CHAIN_KEY);
+            match btc::read_source(store, node, source, &coins, now, written) {
+                Ok(true) => Ok(()),
+                Ok(false) => Err(Stop::Silent),
+                Err(error) => Err(Stop::Failed(from_db(error))),
+            }
+        }
+    }
+}
+
 fn refresh(
     database: &Database,
-    node: &dyn EvmDataNode,
+    node: &dyn DataNode,
     sources: &[Source],
     wallet_ids: Option<&[String]>,
     now: &str,
@@ -109,18 +139,7 @@ fn refresh(
         failed: Vec::new(),
     };
     for source in sources {
-        let Some(api_url) = source.history_url.as_deref() else {
-            continue;
-        };
-        match read_source(
-            &store,
-            node,
-            source,
-            api_url,
-            &wallets,
-            now,
-            &mut report.written,
-        ) {
+        match read_any(&store, node, source, &wallets, now, &mut report.written) {
             Ok(()) => {}
             Err(Stop::Silent) => report.failed.push(source.name.clone()),
             Err(Stop::Failed(error)) => return Err(error),
@@ -129,11 +148,11 @@ fn refresh(
     Ok(report)
 }
 
-/// Reads the history of the wallets (all EVM wallets when `wallet_ids` is `None`) from every source that has an
+/// Reads the history of the wallets (every wallet when `wallet_ids` is `None`) from every source that has an
 /// explorer, and stores it.
 pub fn refresh_history_with(
     vault: &VaultHandle,
-    node: &dyn EvmDataNode,
+    node: &dyn DataNode,
     sources: &[Source],
     wallet_ids: Option<&[String]>,
     now: &str,

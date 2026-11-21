@@ -6,7 +6,7 @@ use serde_json::json;
 
 use super::{BalancesReply, Cursor, EvmDataNode, HistoryItems, HistoryKind, HistoryPage};
 use super::{RawTransaction, RawTransfer};
-use crate::commands::net::Source;
+use crate::commands::net::{Source, SourceKind};
 use crate::commands::prices::tests::FakePrices;
 use crate::commands::prices::{PriceNode, Quote};
 use crate::commands::{EvmNode, NodeError};
@@ -51,7 +51,7 @@ impl FakeNode {
             .collect()
     }
 
-    fn fail(&self) -> Result<(), NodeError> {
+    pub(super) fn fail(&self) -> Result<(), NodeError> {
         if self.down.get() {
             Err(NodeError::Network)
         } else {
@@ -165,6 +165,7 @@ pub fn ethereum(rpc_url: &str) -> Source {
         symbol: "ETH".to_owned(),
         history_url: Some("https://explorer.example".to_owned()),
         last_data: None,
+        kind: SourceKind::Evm,
     }
 }
 
@@ -176,5 +177,6 @@ pub fn own_network(rpc_url: &str) -> Source {
         symbol: "FICT".to_owned(),
         history_url: None,
         last_data: None,
+        kind: SourceKind::Evm,
     }
 }

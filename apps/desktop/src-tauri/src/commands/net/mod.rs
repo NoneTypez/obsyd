@@ -10,10 +10,12 @@ pub use app::{
     NetStatusChanged, ROUND_PERIOD, check_sources, net_status, spawn_net_monitor, wake_net_monitor,
 };
 pub use monitor::NetMonitor;
-pub use sources::{DEFAULT_SOURCES, DefaultSource, Source, resolve_sources};
+pub use sources::{DEFAULT_SOURCES, DefaultSource, Source, SourceKind, resolve_sources};
 pub use status::{Connection, NetStatus, SourceStatus, iso_utc};
 
 #[cfg(test)]
 mod sources_tests;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_bitcoin;
