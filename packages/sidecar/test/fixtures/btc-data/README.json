@@ -5,10 +5,7 @@
   "tip": 976940,
   "files": {
     "address": "esplora-address.json",
-    "transactions": [
-      "esplora-txs-1.json",
-      "esplora-txs-chain-2.json"
-    ]
+    "transactions": ["esplora-txs-1.json", "esplora-txs-chain-2.json"]
   },
   "nextAfter": "1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a"
 }

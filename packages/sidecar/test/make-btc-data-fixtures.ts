@@ -1,6 +1,7 @@
 // The recorded Esplora answers for N03 (ADR 0054), in the shape mempool.space gave on 2026-11-21: an address page,
 // the first page of its transactions (one in the mempool and 25 confirmed) and the next confirmed page. The core's
-// integration tests serve the same files. Run: `node packages/sidecar/test/make-btc-data-fixtures.ts`. Addresses are
+// integration tests serve the same files (`README.json` beside them is kept by hand). Run:
+// `node packages/sidecar/test/make-btc-data-fixtures.ts`. Addresses are
 // public test vectors (BIP-173, BIP-84), every amount, txid and time is fictional.
 import { writeFileSync } from "node:fs";
 
@@ -100,16 +101,4 @@ if (import.meta.main) {
   write("esplora-address.json", address);
   write("esplora-txs-1.json", firstPage);
   write("esplora-txs-chain-2.json", chainPage);
-  write("README.json", {
-    about:
-      "Recorded in the format of the Esplora API (mempool.space, 2026-11-21); every amount, txid and time is fictional. Addresses are public test vectors (BIP-173 key 1, BIP-84), nobody's wallets. Written by test/make-btc-data-fixtures.ts.",
-    wallet: WALLET,
-    other: OTHER,
-    tip: 976940,
-    files: {
-      address: "esplora-address.json",
-      transactions: ["esplora-txs-1.json", "esplora-txs-chain-2.json"],
-    },
-    nextAfter: txid(26),
-  });
 }
