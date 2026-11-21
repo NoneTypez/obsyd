@@ -47,7 +47,6 @@ export function fakeWallets(...answers: WalletRow[][]): WalletsService & {
   const listeners = new Set<(done: number, total: number) => void>();
   const reading = new Set<(done: number, total: number) => void>();
   const expiring = new Set<(id: number) => void>();
-  const refreshes = new Set<(running: boolean) => void>();
   let call = 0;
   const report: RefreshReport = { written: 1, failed: [] };
   return {
@@ -99,12 +98,22 @@ export function fakeWallets(...answers: WalletRow[][]): WalletsService & {
     expire: (id) => {
       for (const listener of expiring) listener(id);
     },
+    ...refreshEvents(),
+  };
+}
+
+/** The core's `BalancesRefresh` for the fake: listeners, and a way to tell them (D02). */
+function refreshEvents(): Pick<WalletsService, "onRefresh"> & {
+  refreshing: (running: boolean) => void;
+} {
+  const listeners = new Set<(running: boolean) => void>();
+  return {
     onRefresh: (listener) => {
-      refreshes.add(listener);
-      return () => refreshes.delete(listener);
+      listeners.add(listener);
+      return () => listeners.delete(listener);
     },
     refreshing: (running) => {
-      for (const listener of refreshes) listener(running);
+      for (const listener of listeners) listener(running);
     },
   };
 }
