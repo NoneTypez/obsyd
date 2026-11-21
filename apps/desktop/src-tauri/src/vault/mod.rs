@@ -1,6 +1,8 @@
 //! The only module that decrypts secrets and the only one that sees them (K01). Other modules get them through its API.
 
 mod backup;
+pub mod base58;
+mod bitcoin;
 mod cipher;
 mod clock;
 mod dbkey;
@@ -24,6 +26,7 @@ use std::fmt;
 use zeroize::Zeroizing;
 
 pub use backup::{BackupFile, RestoreMode, RestoreReport, RestoreStep};
+pub use bitcoin::{BitcoinKey, BitcoinKeyHash, BitcoinKeyRefusal, BitcoinPublicKey};
 pub use cipher::Sealed;
 pub use clock::{Clock, ManualClock, SystemClock};
 pub use dbkey::DbKey;
@@ -354,6 +357,8 @@ impl<S: SecretStore, C: Clock> Vault<S, C> {
 mod tests;
 #[cfg(test)]
 mod tests_backup;
+#[cfg(test)]
+mod tests_bitcoin;
 #[cfg(test)]
 mod tests_evm;
 #[cfg(test)]

@@ -111,6 +111,22 @@ impl EvmKey {
         EvmPublicKey(bytes)
     }
 
+    /// A key from 32 bytes in a wiped buffer (a WIF of N03); `None` for zero and numbers from `n` up.
+    pub(super) fn from_key(key: Key) -> Option<Self> {
+        let key = Self(key);
+        key.secret().is_ok().then_some(key)
+    }
+
+    /// `02|03 ‖ x`: the compressed public key, the form Bitcoin hashes (N03).
+    pub(super) fn compressed_public_key(&self) -> [u8; 33] {
+        let mut bytes = [0u8; 33];
+        if let Ok(secret) = self.secret() {
+            let point = secret.public_key().as_affine().to_sec1_point(true);
+            bytes.copy_from_slice(point.as_bytes());
+        }
+        bytes
+    }
+
     /// The curve's own key type; it wipes itself on drop. Fails for zero and numbers from `n` up.
     fn secret(&self) -> Result<SecretKey, k256::elliptic_curve::Error> {
         SecretKey::from_slice(&self.0.0)

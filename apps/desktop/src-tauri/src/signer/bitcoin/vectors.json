@@ -1,0 +1,50 @@
+{
+  "about": "Public Bitcoin test vectors, copied unchanged from their sources; never produced by our code. They are well-known test values, nobody's wallets.",
+  "sources": {
+    "bip84": "https://github.com/bitcoin/bips/blob/master/bip-0084.mediawiki (BSD-2-Clause), Test vectors: WIF private key -> compressed public key -> P2WPKH address (m/84'/0'/0'/0/0, 0/1, 1/0 of the 'abandon ... about' mnemonic)",
+    "bip173Valid": "https://github.com/bitcoin/bips/blob/master/bip-0173.mediawiki (BSD-2-Clause), Test vectors, valid segwit addresses -> scriptPubKey hex",
+    "bip173Invalid": "same file, invalid segwit addresses",
+    "wif": "https://en.bitcoin.it/wiki/Wallet_import_format (CC BY 3.0): private key hex -> WIF; the compressed form is the same key with the 0x01 suffix"
+  },
+  "bip84": [
+    {
+      "wif": "KyZpNDKnfs94vbrwhJneDi77V6jF64PWPF8x5cdJb8ifgg2DUc9d",
+      "pubkey": "0330d54fd0dd420a6e5f8d3624f5f3482cae350f79d5f0753bf5beef9c2d91af3c",
+      "address": "bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu"
+    },
+    {
+      "wif": "Kxpf5b8p3qX56DKEe5NqWbNUP9MnqoRFzZwHRtsFqhzuvUJsYZCy",
+      "pubkey": "03e775fd51f0dfb8cd865d9ff1cca2a158cf651fe997fdc9fee9c1d3b5e995ea77",
+      "address": "bc1qnjg0jd8228aq7egyzacy8cys3knf9xvrerkf9g"
+    },
+    {
+      "wif": "KxuoxufJL5csa1Wieb2kp29VNdn92Us8CoaUG3aGtPtcF3AzeXvF",
+      "pubkey": "03025324888e429ab8e3dbaf1f7802648b9cd01e9b418485c5fa4c1b9b5700e1a6",
+      "address": "bc1q8c6fshw2dlwun7ekn9qwf37cu2rn755upcp6el"
+    }
+  ],
+  "bip173Valid": [
+    { "address": "BC1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KV8F3T4", "script": "0014751e76e8199196d454941c45d1b3a323f1433bd6" },
+    { "address": "tb1qrp33g0q5c5txsp9arysrx4k6zdkfs4nce4xj0gdcccefvpysxf3q0sl5k7", "script": "00201863143c14c5166804bd19203356da136c985678cd4d27a1b8c6329604903262" },
+    { "address": "BC1SW50QA3JX3S", "script": "6002751e" },
+    { "address": "bc1zw508d6qejxtdg4y5r3zarvaryvg6kdaj", "script": "5210751e76e8199196d454941c45d1b3a323" },
+    { "address": "tb1qqqqqp399et2xygdj5xreqhjjvcmzhxw4aywxecjdzew6hylgvsesrxh6hy", "script": "0020000000c4a5cad46221b2a187905e5266362b99d5e91c6ce24d165dab93e86433" }
+  ],
+  "bip173Invalid": [
+    "tc1qw508d6qejxtdg4y5r3zarvary0c5xw7kg3g4ty",
+    "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t5",
+    "BC13W508D6QEJXTDG4Y5R3ZARVARY0C5XW7KN40WF2",
+    "bc1rw5uspcuh",
+    "bc10w508d6qejxtdg4y5r3zarvary0c5xw7kw508d6qejxtdg4y5r3zarvary0c5xw7kw5rljs90",
+    "BC1QR508D6QEJXTDG4Y5R3ZARVARYV98GJ9P",
+    "tb1qrp33g0q5c5txsp9arysrx4k6zdkfs4nce4xj0gdcccefvpysxf3q0sL5k7",
+    "bc1zw508d6qejxtdg4y5r3zarvaryvqyzf3du",
+    "tb1qrp33g0q5c5txsp9arysrx4k6zdkfs4nce4xj0gdcccefvpysxf3pjxtptv",
+    "bc1gmk9yu"
+  ],
+  "wif": {
+    "key": "0C28FCA386C7A227600B2FE50B7CAE11EC86D3BF1FBE471BE89827E19D72AA1D",
+    "uncompressed": "5HueCGU8rMjxEXxiPuD5BDku4MkFqeZyd4dZ1jvhTVqvbTLvyTJ",
+    "compressed": "KwdMAjGmerYanjeui5SHS7JkmpZvVipYvB2LJGU1ZxJwYvP98617"
+  }
+}
