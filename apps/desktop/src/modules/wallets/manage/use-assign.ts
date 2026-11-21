@@ -25,25 +25,29 @@ function useProfiles(service: ProfilesService | undefined) {
 }
 
 /**
- * The assign dialog: the chosen profile (the first one, or the pool when there is none), the network the choice
- * would break «one wallet per network» on, and the request to the core.
+ * The assign dialog: the chosen profile (the first one, or the pool when there is none) and the request to the
+ * core. When the core refuses with `ProfileChainTaken` the dialog names the profile and the network and keeps
+ * «Assign» off until another choice (the reference `assign-error`).
  */
 export function useAssign(props: {
   wallets: WalletsService | undefined;
   profilesService: ProfilesService | undefined;
   rows: readonly WalletRow[];
   walletIds: string[];
+  /** A reference state opens on the core's refusal. */
+  refused?: boolean | undefined;
   onDone: () => void;
 }) {
   const profiles = useProfiles(props.profilesService);
   const [picked, setPicked] = useState<string | null>(null);
-  const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const [status, setStatus] = useState<Status>({ kind: props.refused ? "taken" : "idle" });
   const choice = picked ?? profiles?.[0]?.id ?? POOL;
   const profileId = choice === POOL ? null : choice;
   const profile = profiles?.find((row) => row.id === profileId);
-  const local = conflictOf(props.rows, props.walletIds, profileId);
+  // The core judges the rule; the list only tells which network to name (the first chosen one if it cannot).
   const firstChain = props.rows.find((row) => props.walletIds.includes(row.id))?.chain ?? null;
-  const conflict = local ?? (status.kind === "taken" ? firstChain : null);
+  const named = conflictOf(props.rows, props.walletIds, profileId) ?? firstChain;
+  const conflict = status.kind === "taken" ? named : null;
   const choose = (value: string) => {
     setPicked(value);
     setStatus({ kind: "idle" });

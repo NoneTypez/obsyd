@@ -8,14 +8,17 @@ import { KeyDialog } from "./KeyDialog";
 import type { KeyStart } from "./use-key-reveal";
 
 type Managing =
-  | { kind: "assign" | "delete"; ids: string[]; still?: boolean }
+  | { kind: "assign" | "delete"; ids: string[]; still?: boolean; refused?: boolean }
   | { kind: "key"; walletId: string; start?: KeyStart | undefined; still?: boolean };
 
 function fromPreset(
   preset: ManagePreset | undefined,
   selected: readonly string[],
 ): Managing | null {
-  if (preset?.assign) return { kind: "assign", ids: preset.assign.walletIds, still: true };
+  if (preset?.assign) {
+    const { walletIds, error } = preset.assign;
+    return { kind: "assign", ids: walletIds, still: true, refused: error };
+  }
   if (preset?.remove) return { kind: "delete", ids: [...selected], still: true };
   if (preset?.key) {
     return { kind: "key", walletId: preset.key.walletId, start: preset.key.shown, still: true };
@@ -46,7 +49,15 @@ export function ManageOverlays(props: {
   if (managing.kind === "key") {
     const row = props.rows.find((wallet) => wallet.id === managing.walletId);
     if (!row) return null;
-    return <KeyDialog service={props.service} row={row} start={managing.start} onClose={close} />;
+    return (
+      <KeyDialog
+        service={props.service}
+        row={row}
+        start={managing.start}
+        still={managing.still === true}
+        onClose={close}
+      />
+    );
   }
   const common = {
     wallets: props.service,
@@ -56,6 +67,8 @@ export function ManageOverlays(props: {
     onClose: close,
     onDone: props.onChanged,
   };
-  if (managing.kind === "assign") return <AssignDialog {...common} profiles={profiles} />;
+  if (managing.kind === "assign") {
+    return <AssignDialog {...common} profiles={profiles} refused={managing.refused === true} />;
+  }
   return <DeleteDialog {...common} />;
 }

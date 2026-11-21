@@ -15,15 +15,22 @@ describe("assigning wallets to a profile (W05)", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("names the profile and the network it already holds and keeps «Assign» off", async () => {
+  it("names the profile and the network when the core refuses, «Assign» off until another choice", async () => {
     const wallets = open();
+    wallets.assign.mockImplementation(() => Promise.reject("ProfileChainTaken"));
     await rowMenu("Pool 0412", "Assign to profile…");
     const dialog = await screen.findByRole("dialog", { name: "Assign to a profile" });
+    await within(dialog).findByText("Farm 014");
+    expect(within(dialog).queryByRole("alert")).toBeNull();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Assign" }));
     expect(await within(dialog).findByRole("alert")).toHaveTextContent(
       "Farm 014 already has an EVM wallet. A profile holds one wallet per network.",
     );
     expect(within(dialog).getByRole("button", { name: "Assign" })).toBeDisabled();
-    expect(wallets.assign).not.toHaveBeenCalled();
+    fireEvent.keyDown(within(dialog).getByRole("button", { name: /Profile/ }), { key: "Enter" });
+    fireEvent.click(await screen.findByRole("menuitemradio", { name: "Pool" }));
+    await waitFor(() => expect(within(dialog).queryByRole("alert")).toBeNull());
+    expect(within(dialog).getByRole("button", { name: "Assign" })).toBeEnabled();
   });
 
   it("shows the failure line when the core refuses", async () => {

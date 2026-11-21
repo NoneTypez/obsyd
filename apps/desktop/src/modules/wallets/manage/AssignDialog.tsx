@@ -3,17 +3,19 @@ import type { ProfilesService } from "../../../core/profiles-service";
 import type { WalletRow, WalletsService } from "../../../core/wallets-service";
 import { Banner } from "../../../ui/Banner";
 import { Button } from "../../../ui/Button";
+import { cls } from "../../../ui/cls";
 import { Dialog } from "../../../ui/Dialog";
 import { useReadyHold } from "../../../ui/ReadySignal";
 import { SelectMenu } from "../../../ui/SelectMenu";
 import { conflictText } from "./assign-text";
+import styles from "./Manage.module.css";
 import { Failed, namesOf } from "./ManageParts";
 import { POOL, useAssign } from "./use-assign";
 
 /**
  * «Assign to profile» (WL-06, W05): the wallets go to one profile or back to the pool. A profile holds one wallet
- * per network: a choice that breaks it names the profile and the network and keeps «Assign» off; the core checks
- * it again in one transaction. The list is read again after a change.
+ * per network: the core checks it in one transaction, and its refusal names the profile and the network and keeps
+ * «Assign» off until another choice. The list is read again after a change.
  */
 export function AssignDialog(props: {
   wallets: WalletsService | undefined;
@@ -22,6 +24,8 @@ export function AssignDialog(props: {
   walletIds: string[];
   /** A reference state keeps the focus off the controls for the still shot. */
   still?: boolean;
+  /** A reference state opens on the core's refusal. */
+  refused?: boolean;
   onClose: () => void;
   onDone: () => void;
 }) {
@@ -31,6 +35,7 @@ export function AssignDialog(props: {
     profilesService: props.profiles,
     rows: props.rows,
     walletIds: props.walletIds,
+    refused: props.refused,
     onDone: () => {
       props.onDone();
       props.onClose();
@@ -65,13 +70,15 @@ export function AssignDialog(props: {
         </Button>,
       ]}
     >
-      <SelectMenu
-        id="assign-profile"
-        label={t("wl.asg.profile")}
-        value={flow.choice}
-        options={options}
-        onChange={flow.choose}
-      />
+      <div className={cls(styles.target)}>
+        <SelectMenu
+          id="assign-profile"
+          label={t("wl.asg.profile")}
+          value={flow.choice}
+          options={options}
+          onChange={flow.choose}
+        />
+      </div>
       {flow.conflict ? <Banner tone="bad">{conflictText(t, name, flow.conflict)}</Banner> : null}
       {flow.status.kind === "failed" ? <Failed /> : null}
     </Dialog>

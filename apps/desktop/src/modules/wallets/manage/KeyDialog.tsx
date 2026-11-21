@@ -39,6 +39,8 @@ export function KeyDialog(props: {
   service: WalletsService | undefined;
   row: WalletRow;
   start?: KeyStart | undefined;
+  /** A reference state keeps the focus off the field for the still shot. */
+  still?: boolean;
   onClose: () => void;
 }) {
   const { t } = useT();
@@ -58,7 +60,7 @@ export function KeyDialog(props: {
   const common = {
     open: true,
     onOpenChange: (open: boolean) => (open ? undefined : props.onClose()),
-    autoFocus: props.start === undefined,
+    autoFocus: props.still !== true,
     title: t("wl.key.title"),
   };
   if (step.kind === "shown") {
