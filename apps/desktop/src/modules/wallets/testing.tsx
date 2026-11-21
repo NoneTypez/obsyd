@@ -41,6 +41,8 @@ export function fakeWallets(...answers: WalletRow[][]): WalletsService & {
   revealKey: ReturnType<typeof vi.fn>;
   /** Hides a revealed key, as the core's `RevealExpired` would. */
   expire: (id: number) => void;
+  /** Tells that a balance refresh began or ended, as the core's `BalancesRefresh` would (D02). */
+  refreshing: (running: boolean) => void;
 } {
   const listeners = new Set<(done: number, total: number) => void>();
   const reading = new Set<(done: number, total: number) => void>();
@@ -95,6 +97,23 @@ export function fakeWallets(...answers: WalletRow[][]): WalletsService & {
     },
     expire: (id) => {
       for (const listener of expiring) listener(id);
+    },
+    ...refreshEvents(),
+  };
+}
+
+/** The core's `BalancesRefresh` for the fake: listeners, and a way to tell them (D02). */
+function refreshEvents(): Pick<WalletsService, "onRefresh"> & {
+  refreshing: (running: boolean) => void;
+} {
+  const listeners = new Set<(running: boolean) => void>();
+  return {
+    onRefresh: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    refreshing: (running) => {
+      for (const listener of listeners) listener(running);
     },
   };
 }

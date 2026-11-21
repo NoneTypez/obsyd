@@ -76,6 +76,7 @@ describe("NetPopover (SH-04)", () => {
       { name: "Fictional Local", up: false, lastOk: null },
     ],
     exchanges: exchanges ? [{ name: "Binance", up: true, lastOk: "2026-11-13T21:42:00" }] : [],
+    rates: [],
     lastOk: "2026-11-13T21:42:00",
   });
 
@@ -105,5 +106,14 @@ describe("NetPopover (SH-04)", () => {
     const popover = await screen.findByRole("dialog");
     expect(popover).toHaveTextContent("Networks");
     expect(popover).not.toHaveTextContent("Exchanges");
+    expect(popover).not.toHaveTextContent("Rates");
+  });
+
+  it("shows the price source as a group of its own after a refresh asked it (D02)", async () => {
+    const rates = [{ name: "DefiLlama", up: false, lastOk: "2026-11-13T21:40:00" }];
+    renderUi(<NetPopover status={{ ...status("partial"), rates }} defaultOpen />);
+    const popover = await screen.findByRole("dialog");
+    expect(popover).toHaveTextContent("Rates0 of 1 responding");
+    expect(popover).toHaveTextContent("DefiLlamaNot responding · Last reply at 21:40");
   });
 });

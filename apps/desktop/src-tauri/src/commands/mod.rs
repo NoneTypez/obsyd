@@ -12,6 +12,8 @@ mod recovery;
 mod restore;
 mod sidecar;
 #[cfg(test)]
+pub(crate) mod test_cells;
+#[cfg(test)]
 mod test_fixture;
 #[cfg(test)]
 mod tests_access;
@@ -28,10 +30,11 @@ pub use evm_chains::{
     list_chains_with, list_evm_chains, native_balance_with,
 };
 pub use evm_data::{
-    BalancesReply, Cursor, DataError, EvmDataNode, HistoryItems, HistoryKind, HistoryPage,
-    PortfolioNode, RawTransaction, RawTransfer, RefreshGate, RefreshReport, Token,
-    refresh_balances_with, refresh_evm_balances, refresh_evm_history, refresh_history_with,
-    refresh_portfolio_with, tokens_of,
+    AUTO_REFRESH_PERIOD, AutoRefresh, BalancesRefresh, BalancesReply, Cursor, DataError,
+    EvmDataNode, HistoryItems, HistoryKind, HistoryPage, PortfolioNode, RawTransaction,
+    RawTransfer, RefreshGate, RefreshReport, Token, refresh_balances_with, refresh_evm_balances,
+    refresh_evm_history, refresh_history_with, refresh_portfolio_with, spawn_auto_refresh,
+    tokens_of,
 };
 pub use export::{
     ExportError, ExportPlace, ExportReport, ExportRequest, PickedExport, PreviewSet, SetChoice,

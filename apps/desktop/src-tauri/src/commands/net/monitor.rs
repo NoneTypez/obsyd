@@ -1,20 +1,72 @@
-//! The monitor: asks every source in one round, keeps the state and wakes on a check (X02, ADR 0037).
+//! The monitor: asks every source in one round, keeps the state and wakes on a check (X02, ADR 0037). A balance
+//! refresh tells it what it could read (D02, ADR 0048): a network it could not read stays down until a refresh
+//! reads it again, and the price source is a group of its own.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::{Condvar, Mutex, MutexGuard, PoisonError};
 use std::thread;
 use std::time::Duration;
 
 use super::{Connection, NetStatus, Source, SourceStatus};
-use crate::commands::EvmNode;
+use crate::commands::prices::PRICE_SOURCE;
+use crate::commands::{EvmNode, RefreshReport};
+
+/// A source by what it is asked: its chain id and its RPC.
+type Key = (u64, String);
+
+fn key(source: &Source) -> Key {
+    (source.chain_id, source.rpc_url.clone())
+}
 
 #[derive(Debug, Default)]
 struct Inner {
     status: NetStatus,
-    /// The last answer of each source, by what it is asked: a source that falls silent keeps its time.
-    last_ok: HashMap<(u64, String), String>,
+    /// The last answer of each source: a source that falls silent keeps its time.
+    last_ok: HashMap<Key, String>,
+    /// The sources the last balance refresh could not read.
+    stale: HashSet<Key>,
+    /// The price source after the last refresh that asked it.
+    rates: Option<SourceStatus>,
     woken: bool,
     stopped: bool,
+}
+
+impl Inner {
+    fn source_status(&mut self, source: &Source, up: bool, now: &str) -> SourceStatus {
+        let key = key(source);
+        if up {
+            self.last_ok.insert(key.clone(), now.to_owned());
+        }
+        // ISO UTC times of one format compare as text.
+        let last_ok = self
+            .last_ok
+            .get(&key)
+            .cloned()
+            .max(source.last_data.clone());
+        SourceStatus {
+            name: source.name.clone(),
+            up: up && !self.stale.contains(&key),
+            last_ok,
+        }
+    }
+
+    /// The new state from the networks of this moment; `None` when nothing changed.
+    fn publish(&mut self, networks: Vec<SourceStatus>) -> Option<NetStatus> {
+        let rates: Vec<SourceStatus> = self.rates.iter().cloned().collect();
+        let all: Vec<&SourceStatus> = networks.iter().chain(&rates).collect();
+        let status = NetStatus {
+            connection: connection_of(&all),
+            last_ok: all.iter().filter_map(|s| s.last_ok.clone()).max(),
+            networks,
+            exchanges: Vec::new(),
+            rates,
+        };
+        if status == self.status {
+            return None;
+        }
+        self.status = status.clone();
+        Some(status)
+    }
 }
 
 #[derive(Debug, Default)]
@@ -38,7 +90,7 @@ fn ask_all(sources: &[Source], node: &(dyn EvmNode + Sync)) -> Vec<bool> {
     })
 }
 
-fn connection_of(networks: &[SourceStatus]) -> Connection {
+fn connection_of(networks: &[&SourceStatus]) -> Connection {
     let answering = networks.iter().filter(|source| source.up).count();
     if answering == 0 {
         Connection::Off
@@ -67,35 +119,47 @@ impl NetMonitor {
     ) -> Option<NetStatus> {
         let answers = ask_all(sources, node);
         let mut inner = self.lock();
-        let mut networks = Vec::with_capacity(sources.len());
-        for (source, up) in sources.iter().zip(answers) {
-            let key = (source.chain_id, source.rpc_url.clone());
-            if up {
-                inner.last_ok.insert(key.clone(), now.to_owned());
-            }
-            // ISO UTC times of one format compare as text.
-            let last_ok = inner
-                .last_ok
-                .get(&key)
-                .cloned()
-                .max(source.last_data.clone());
-            networks.push(SourceStatus {
-                name: source.name.clone(),
-                up,
-                last_ok,
+        let networks = sources
+            .iter()
+            .zip(answers)
+            .map(|(source, up)| inner.source_status(source, up, now))
+            .collect();
+        inner.publish(networks)
+    }
+
+    /// What a balance refresh at `sources` could read (D02): the networks named in `failed` stay down until a
+    /// refresh reads them; the price source joins once a refresh asked it (any balance written).
+    pub fn record_refresh(
+        &self,
+        sources: &[Source],
+        report: &RefreshReport,
+        now: &str,
+    ) -> Option<NetStatus> {
+        let failed: HashSet<&str> = report.failed.iter().map(String::as_str).collect();
+        let mut inner = self.lock();
+        inner.stale = sources
+            .iter()
+            .filter(|source| failed.contains(source.name.as_str()))
+            .map(key)
+            .collect();
+        let networks = sources
+            .iter()
+            .map(|source| inner.source_status(source, !failed.contains(source.name.as_str()), now))
+            .collect();
+        let rates_down = failed.contains(PRICE_SOURCE);
+        if report.written > 0 || rates_down {
+            let before = inner.rates.take().and_then(|rates| rates.last_ok);
+            inner.rates = Some(SourceStatus {
+                name: PRICE_SOURCE.to_owned(),
+                up: !rates_down,
+                last_ok: if rates_down {
+                    before
+                } else {
+                    Some(now.to_owned())
+                },
             });
         }
-        let status = NetStatus {
-            connection: connection_of(&networks),
-            last_ok: networks.iter().filter_map(|s| s.last_ok.clone()).max(),
-            networks,
-            exchanges: Vec::new(),
-        };
-        if status == inner.status {
-            return None;
-        }
-        inner.status = status.clone();
-        Some(status)
+        inner.publish(networks)
     }
 
     /// Asks for a round now («Retry», an unlock, a sidecar that has just started).

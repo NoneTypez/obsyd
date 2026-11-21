@@ -84,6 +84,11 @@ export interface WalletsService {
   revealKey: (walletId: string, password: string) => Promise<RevealedKey>;
   /** The core hides a revealed key (its time ran out, or the vault locked); returns the function that stops. */
   onRevealExpired: (listener: (id: number) => void) => () => void;
+  /**
+   * A balance refresh began (`true`) or ended (`false`), from the button or the core's own timer every five minutes
+   * (D02, ADR 0048); returns the function that stops listening.
+   */
+  onRefresh: (listener: (running: boolean) => void) => () => void;
 }
 
 /** The core names its networks with `ChainKey`; the window keeps them as stored network keys. */

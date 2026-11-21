@@ -27,6 +27,8 @@ pub struct NetStatus {
     pub connection: Connection,
     pub networks: Vec<SourceStatus>,
     pub exchanges: Vec<SourceStatus>,
+    /// The price source after the last balance refresh that asked it (D02, Q51); empty before.
+    pub rates: Vec<SourceStatus>,
     /// The latest answer of any source: the time of the last data.
     pub last_ok: Option<String>,
 }
@@ -37,6 +39,7 @@ impl Default for NetStatus {
             connection: Connection::Off,
             networks: Vec::new(),
             exchanges: Vec::new(),
+            rates: Vec::new(),
             last_ok: None,
         }
     }

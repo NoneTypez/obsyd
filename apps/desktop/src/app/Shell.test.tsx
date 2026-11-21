@@ -31,6 +31,7 @@ describe("the offline banner of the shell (SH-05)", () => {
       connection: "off",
       networks: [{ name: "Ethereum", up: false, lastOk: "2026-11-13T20:58:00" }],
       exchanges: [],
+      rates: [],
       lastOk: "2026-11-13T20:58:00",
     });
     render(

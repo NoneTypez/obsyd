@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { createStubEvm } from "../../core/stub/stub-evm";
 import { walletsPreset } from "../../core/stub/stub-wallets";
@@ -41,6 +41,19 @@ describe("the wallets screen: refresh, reference states, Russian (W01)", () => {
     fireEvent.click(button("Refresh balances"));
     expect(button("Refresh balances")).toHaveAttribute("aria-busy", "true");
     expect(button("Refresh balances")).toBeDisabled();
+  });
+
+  it("is busy while the core refreshes on its own and reads the list when it ends (D02)", async () => {
+    const wallets = fakeWallets([fresh], [{ ...fresh, usd: { raw: "0", decimals: 0 } }]);
+    openWallets({ wallets });
+    await screen.findByText("0xCD2a…D826");
+    act(() => wallets.refreshing(true));
+    expect(button("Refresh balances")).toHaveAttribute("aria-busy", "true");
+    act(() => wallets.refreshing(false));
+    await waitFor(() => expect(wallets.list).toHaveBeenCalledTimes(2));
+    expect(button("Refresh balances")).not.toHaveAttribute("aria-busy");
+    expect(await screen.findByText("$0")).toBeInTheDocument();
+    expect(wallets.refresh).not.toHaveBeenCalled();
   });
 
   it("opens as the reference state asks: the pool, three rows selected", async () => {

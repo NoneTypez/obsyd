@@ -1,6 +1,6 @@
 //! A stand-in node for the flow tests: balances by position, history pages built for the asked wallet.
 
-use std::cell::{Cell, RefCell};
+use crate::commands::test_cells::{Cell, RefCell};
 
 use serde_json::json;
 
@@ -20,7 +20,7 @@ pub const LATER: &str = "2026-11-19T13:00:00Z";
 
 pub struct FakeNode {
     pub chain_id: u64,
-    pub down: Cell<bool>,
+    pub down: Cell,
     /// History: how many pages each feed has; `usize::MAX` never ends.
     pub pages: usize,
     /// History fails from this question on (counted from 0).

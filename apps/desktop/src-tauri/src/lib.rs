@@ -17,16 +17,17 @@ use tauri::Manager;
 use tauri_specta::{Builder, collect_commands, collect_events};
 
 use crate::commands::{
-    AppVault, GenerationCancel, GenerationProgress, ImportCancel, ImportProgress, NetMonitor,
-    NetStatusChanged, PickedBackup, PickedExport, PickedKeyFile, RefreshGate, RestoreProgress,
-    RevealExpired, SidecarSlot, VaultHandle, VaultStateChanged, add_evm_chain, cancel_generation,
-    cancel_import, check_sources, core_info, create_profile_group, create_vault, delete_key_file,
-    delete_profile_group, evm_native_balance, export_data, export_preview, export_sets,
-    forget_key_file, forget_recovery_key, generate_wallets, import_key_file, installed_sidecar,
-    list_evm_chains, list_generation_networks, list_profile_groups, list_profiles, list_wallets,
-    lock, net_status, pick_backup_file, pick_export_place, pick_key_file, recover_vault,
-    refresh_evm_balances, refresh_evm_history, rename_profile_group, restore_backup, reveal_secret,
-    save_recovery_key, set_auto_lock_minutes, spawn_net_monitor, spawn_sidecar, touch_activity,
+    AppVault, AutoRefresh, BalancesRefresh, GenerationCancel, GenerationProgress, ImportCancel,
+    ImportProgress, NetMonitor, NetStatusChanged, PickedBackup, PickedExport, PickedKeyFile,
+    RefreshGate, RestoreProgress, RevealExpired, SidecarSlot, VaultHandle, VaultStateChanged,
+    add_evm_chain, cancel_generation, cancel_import, check_sources, core_info,
+    create_profile_group, create_vault, delete_key_file, delete_profile_group, evm_native_balance,
+    export_data, export_preview, export_sets, forget_key_file, forget_recovery_key,
+    generate_wallets, import_key_file, installed_sidecar, list_evm_chains,
+    list_generation_networks, list_profile_groups, list_profiles, list_wallets, lock, net_status,
+    pick_backup_file, pick_export_place, pick_key_file, recover_vault, refresh_evm_balances,
+    refresh_evm_history, rename_profile_group, restore_backup, reveal_secret, save_recovery_key,
+    set_auto_lock_minutes, spawn_auto_refresh, spawn_net_monitor, spawn_sidecar, touch_activity,
     unlock, vault_status, wallet_panel, wipe_vault,
 };
 use crate::commands::{assign_wallets, delete_wallets, reveal_wallet_key};
@@ -95,7 +96,8 @@ fn with_events(builder: Builder<tauri::Wry>) -> Builder<tauri::Wry> {
         RestoreProgress,
         GenerationProgress,
         ImportProgress,
-        NetStatusChanged
+        NetStatusChanged,
+        BalancesRefresh
     ])
 }
 
@@ -147,6 +149,7 @@ pub fn run() {
             app.manage(SidecarSlot::default());
             app.manage(NetMonitor::default());
             app.manage(RefreshGate::default());
+            app.manage(AutoRefresh::default());
             app.manage(GenerationCancel::default());
             app.manage(PickedKeyFile::default());
             app.manage(ImportCancel::default());
@@ -154,6 +157,7 @@ pub fn run() {
             commands::spawn_ticker(app.handle().clone());
             spawn_sidecar(app.handle().clone());
             spawn_net_monitor(app.handle().clone());
+            spawn_auto_refresh(app.handle().clone());
             Ok(())
         })
         .build(context())
@@ -164,6 +168,9 @@ pub fn run() {
             }
             if let Some(monitor) = app.try_state::<NetMonitor>() {
                 monitor.stop();
+            }
+            if let Some(auto) = app.try_state::<AutoRefresh>() {
+                auto.stop();
             }
             if let Some(slot) = app.try_state::<SidecarSlot>() {
                 slot.stop();

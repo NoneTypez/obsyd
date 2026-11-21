@@ -105,6 +105,12 @@ export function NetPopover(props: {
             sources={props.status?.exchanges ?? []}
             state={state}
           />
+          {/* The price source after a balance refresh asked it (D02, Q51); the reference has none. */}
+          <Group
+            label={t("st.src.group.rates")}
+            sources={props.status?.rates ?? []}
+            state={state}
+          />
           {state === "off" ? (
             <p className={cls(styles.note)}>{t("shell.net.popover.offline")}</p>
           ) : null}

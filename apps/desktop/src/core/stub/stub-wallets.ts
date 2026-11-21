@@ -110,5 +110,7 @@ export function createStubWallets(dev: ScreenSelection): WalletsService {
     ...createStubGeneration(dev.overlay),
     ...createStubImport(dev.overlay),
     ...createStubManage(),
+    // The stub core has no timer: it never refreshes on its own.
+    onRefresh: () => () => undefined,
   };
 }

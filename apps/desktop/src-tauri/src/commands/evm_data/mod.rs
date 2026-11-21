@@ -2,6 +2,7 @@
 //! that does not answer writes nothing, so the last data stays (D5).
 
 mod app;
+mod auto;
 mod balances;
 mod gate;
 mod history;
@@ -10,7 +11,8 @@ mod normalize;
 mod portfolio;
 mod tokens;
 
-pub use app::{refresh_evm_balances, refresh_evm_history};
+pub use app::{BalancesRefresh, refresh_evm_balances, refresh_evm_history};
+pub use auto::{AUTO_REFRESH_PERIOD, AutoRefresh, spawn_auto_refresh};
 pub use balances::refresh_balances_with;
 pub use gate::RefreshGate;
 pub use history::refresh_history_with;
@@ -87,6 +89,8 @@ fn selected_wallets(database: &Database, ids: Option<&[String]>) -> Result<Vec<W
 }
 
 #[cfg(test)]
+mod auto_tests;
+#[cfg(test)]
 mod balances_tests;
 #[cfg(test)]
 mod fake_node;
@@ -96,5 +100,7 @@ mod history_tests;
 mod node_tests;
 #[cfg(test)]
 mod normalize_tests;
+#[cfg(test)]
+mod parallel_tests;
 #[cfg(test)]
 mod portfolio_tests;

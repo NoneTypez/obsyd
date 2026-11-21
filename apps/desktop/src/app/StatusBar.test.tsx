@@ -9,6 +9,7 @@ const status = (connection: Connection): NetStatus => ({
   connection,
   networks: [{ name: "Ethereum", up: connection === "ok", lastOk: null }],
   exchanges: [],
+  rates: [],
   lastOk: null,
 });
 

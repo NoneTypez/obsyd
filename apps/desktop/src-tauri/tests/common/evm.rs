@@ -56,16 +56,21 @@ fn read_request(stream: &TcpStream) -> Option<String> {
     String::from_utf8(body).ok()
 }
 
-fn answer(body: &str) -> Value {
+fn answer(body: &str, chain_id: u64) -> Value {
     match serde_json::from_str(body).unwrap_or(Value::Null) {
-        Value::Array(batch) => Value::Array(batch.iter().map(answer_one).collect()),
-        request => answer_one(&request),
+        Value::Array(batch) => Value::Array(
+            batch
+                .iter()
+                .map(|request| answer_one(request, chain_id))
+                .collect(),
+        ),
+        request => answer_one(&request, chain_id),
     }
 }
 
-fn answer_one(request: &Value) -> Value {
+fn answer_one(request: &Value, chain_id: u64) -> Value {
     let result = match request["method"].as_str() {
-        Some("eth_chainId") => json!(format!("0x{CHAIN_ID:x}")),
+        Some("eth_chainId") => json!(format!("0x{chain_id:x}")),
         Some("eth_getBalance") => {
             let wei: u128 = BALANCE_WEI.parse().expect("digits");
             json!(format!("0x{wei:x}"))
@@ -77,11 +82,11 @@ fn answer_one(request: &Value) -> Value {
     json!({ "jsonrpc": "2.0", "id": request["id"], "result": result })
 }
 
-fn serve(stream: &mut TcpStream, seen: &Mutex<Vec<String>>) {
+fn serve(stream: &mut TcpStream, seen: &Mutex<Vec<String>>, chain_id: u64) {
     let Some(body) = read_request(stream) else {
         return;
     };
-    let reply = answer(&body).to_string();
+    let reply = answer(&body, chain_id).to_string();
     seen.lock()
         .unwrap_or_else(PoisonError::into_inner)
         .push(body);
@@ -95,6 +100,11 @@ fn serve(stream: &mut TcpStream, seen: &Mutex<Vec<String>>) {
 
 impl LocalNode {
     pub fn start() -> Self {
+        Self::of_chain(CHAIN_ID)
+    }
+
+    /// A node of another chain (D02: two networks, one of them falls silent).
+    pub fn of_chain(chain_id: u64) -> Self {
         let listener = TcpListener::bind("127.0.0.1:0").expect("binds a free port");
         let url = format!("http://{}", listener.local_addr().expect("address"));
         let seen = Arc::new(Mutex::new(Vec::new()));
@@ -104,7 +114,7 @@ impl LocalNode {
         thread::spawn(move || {
             for mut stream in listener.incoming().flatten() {
                 if !quiet.load(Ordering::SeqCst) {
-                    serve(&mut stream, &log);
+                    serve(&mut stream, &log, chain_id);
                 }
             }
         });
