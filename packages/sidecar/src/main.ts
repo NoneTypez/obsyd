@@ -1,5 +1,6 @@
 // The sidecar process (ADR 0028). The core starts it and owns it; stdin and stdout carry protocol v1 and
 // nothing else, so every console output goes to stderr. When the core goes away (stdin ends) the sidecar exits.
+import { btcDataHandlers } from "./btc-data.ts";
 import { coreSign } from "./core.ts";
 import { evmHandlers } from "./evm.ts";
 import { evmDataHandlers } from "./evm-data.ts";
@@ -25,6 +26,7 @@ const peer: Peer = new Peer((line) => process.stdout.write(line), {
   ...spikeHandlers(sign),
   ...evmHandlers(),
   ...evmDataHandlers(),
+  ...btcDataHandlers(),
   ...evmSendHandlers(toCore),
   ...pricesHandlers(),
 });
