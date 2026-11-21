@@ -70,7 +70,10 @@ export function createTauriCore(): {
   };
 }
 
-/** The wallets contract: the list, the panel (W02), the generation (W03) and the key file import (W04). */
+/**
+ * The wallets contract: the list, the panel (W02), the generation (W03), the key file import (W04), assigning,
+ * deleting and «Show key» (W05).
+ */
 function walletsCore(): WalletsService {
   return {
     list: () => commands.listWallets(),
@@ -93,6 +96,19 @@ function walletsCore(): WalletsService {
       await commands.deleteKeyFile();
     },
     forgetKeyFile: () => commands.forgetKeyFile(),
+    assign: async (walletIds, profileId) => {
+      await commands.assignWallets({ walletIds, profileId });
+    },
+    remove: async (walletIds) => {
+      await commands.deleteWallets(walletIds);
+    },
+    revealKey: (walletId, password) => commands.revealWalletKey(walletId, password),
+    onRevealExpired: (listener) => {
+      const listening = events.revealExpired.listen((event) => listener(event.payload.id));
+      return () => {
+        void listening.then((stop) => stop());
+      };
+    },
   };
 }
 

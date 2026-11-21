@@ -11,6 +11,9 @@ const CHAINS: Record<string, { label: string; logo: LogoName }> = {
   sui: { label: "SUI", logo: "sui" },
 };
 
+/** The stored network keys of the reference in its order (the network menu lists them so). */
+export const CHAIN_ORDER: readonly string[] = Object.keys(CHAINS);
+
 /** The short name and the logo of a stored network key; an unknown key is named by itself, without a logo. */
 export function chainOf(chain: string): { label: string; logo: LogoName | undefined } {
   return CHAINS[chain] ?? { label: chain.toUpperCase(), logo: undefined };

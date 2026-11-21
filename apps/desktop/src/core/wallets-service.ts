@@ -7,6 +7,7 @@ import type {
   PanelToken_Serialize,
   PanelTx_Serialize,
   RefreshReport,
+  RevealedKey,
   UsdAmount,
   WalletPanel_Serialize,
   WalletRow_Serialize,
@@ -18,7 +19,15 @@ export type WalletRow = WalletRow_Serialize;
 export type WalletPanel = WalletPanel_Serialize;
 export type PanelToken = PanelToken_Serialize;
 export type PanelTx = PanelTx_Serialize;
-export type { GenerationReport, ImportSummary, KeyFileInfo, LineRefusal, RefreshReport, UsdAmount };
+export type {
+  GenerationReport,
+  ImportSummary,
+  KeyFileInfo,
+  LineRefusal,
+  RefreshReport,
+  RevealedKey,
+  UsdAmount,
+};
 
 /**
  * A batch to generate (W03, ADR 0044): stored network keys (the core takes those it can make keys for, see
@@ -64,6 +73,17 @@ export interface WalletsService {
   deleteKeyFile: () => Promise<void>;
   /** «Keep file» or a closed dialog: the core forgets the file. */
   forgetKeyFile: () => Promise<void>;
+  /**
+   * «Assign to profile» (W05, ADR 0046): every wallet to the profile, or to the pool with `null`; all or none. A
+   * profile holds one wallet per network: a second one refuses with `ProfileChainTaken`.
+   */
+  assign: (walletIds: string[], profileId: string | null) => Promise<void>;
+  /** «Delete»: the wallets and their keys, all or none. */
+  remove: (walletIds: string[]) => Promise<void>;
+  /** «Show key» after the master password again; `WrongPassword` refuses. The key lives in the dialog only. */
+  revealKey: (walletId: string, password: string) => Promise<RevealedKey>;
+  /** The core hides a revealed key (its time ran out, or the vault locked); returns the function that stops. */
+  onRevealExpired: (listener: (id: number) => void) => () => void;
 }
 
 /** The core names its networks with `ChainKey`; the window keeps them as stored network keys. */

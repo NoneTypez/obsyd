@@ -29,6 +29,7 @@ use crate::commands::{
     save_recovery_key, set_auto_lock_minutes, spawn_net_monitor, spawn_sidecar, touch_activity,
     unlock, vault_status, wallet_panel, wipe_vault,
 };
+use crate::commands::{assign_wallets, delete_wallets, reveal_wallet_key};
 use crate::db::{Paths, SqliteStore};
 use crate::vault::{KdfPolicy, SystemClock, Vault};
 
@@ -67,6 +68,9 @@ fn builder() -> Builder<tauri::Wry> {
         forget_key_file,
         list_wallets,
         wallet_panel,
+        assign_wallets,
+        delete_wallets,
+        reveal_wallet_key,
         list_profiles,
         list_profile_groups,
         create_profile_group,

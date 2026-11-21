@@ -1,0 +1,12 @@
+/* The dialogs of W05: a refusal line under the content. */
+.failed {
+  color: var(--negative);
+  font-size: var(--text-sm);
+}
+
+/* The reference draws «Profile» as a native select (prototype profiles.css .select-wrap .icon): its chevron sits
+   at --space-4 from the outer edge, over the border, in the secondary colour (as the generation dialog, W03). */
+.target svg {
+  margin-right: calc(var(--border-width) * -1);
+  color: var(--text-secondary);
+}

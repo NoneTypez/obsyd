@@ -18,3 +18,14 @@
 .text {
   flex: 1;
 }
+
+/* A refusal (prototype `.banner--bad`). */
+.banner[data-tone="bad"] {
+  border-color: var(--negative-line);
+  background: var(--negative-wash);
+}
+
+.banner[data-tone="bad"] .icon,
+.banner[data-tone="bad"] svg {
+  color: var(--negative);
+}

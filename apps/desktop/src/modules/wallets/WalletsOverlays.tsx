@@ -46,6 +46,8 @@ export function WalletsOverlays(props: {
   load: WalletsLoad;
   service: WalletsService | undefined;
   reload: () => void;
+  /** «Show key» of the panel (W05). */
+  onKey?: ((walletId: string) => void) | undefined;
 }) {
   const { panel, setPanel, opener, generating, setGenerating, importing, setImporting } =
     props.overlays;
@@ -64,6 +66,7 @@ export function WalletsOverlays(props: {
           onClose={() => setPanel(null)}
           onRefreshed={props.reload}
           returnFocus={() => opener.current}
+          onKey={props.onKey}
         />
       ) : null}
       {generating ? (

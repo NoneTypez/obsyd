@@ -5,7 +5,9 @@ mod flow;
 mod generate;
 mod import;
 mod list;
+mod manage;
 mod panel;
+mod reveal;
 
 pub use flow::{MAX_COUNT as MAX_GENERATE, generate_with, import_evm_lines_with};
 pub use generate::{
@@ -17,7 +19,9 @@ pub use import::{
     delete_key_file, forget_key_file, import_key_file, pick_key_file,
 };
 pub use list::{UsdAmount, WalletRow, list_wallets, list_with};
+pub use manage::{AssignWallets, assign_wallets, delete_wallets};
 pub use panel::wallet_panel;
+pub use reveal::reveal_wallet_key;
 
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -87,6 +91,12 @@ pub enum WalletError {
     Locked,
     /// No wallet with this id.
     UnknownWallet,
+    /// No profile with this id.
+    UnknownProfile,
+    /// The profile already has a wallet of this network: a profile holds one wallet per network (W05).
+    ProfileChainTaken,
+    /// «Show key» with a wrong master password.
+    WrongPassword,
     /// Generation takes 1 to 1000 wallets per network and at least one network.
     CountOutOfRange,
     /// «Cancel» stopped the batch; nothing of it was stored.
@@ -96,10 +106,30 @@ pub enum WalletError {
     Storage,
 }
 
+/// A wallet key on the screen (W05, ADR 0046): `id` matches the `RevealExpired` event that hides it.
+#[derive(Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct RevealedKey {
+    pub id: u32,
+    pub value: String,
+    pub hide_after_ms: u32,
+}
+
+impl std::fmt::Debug for RevealedKey {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RevealedKey")
+            .field("id", &self.id)
+            .field("value", &"<redacted>")
+            .field("hide_after_ms", &self.hide_after_ms)
+            .finish()
+    }
+}
+
 impl From<VaultError> for WalletError {
     fn from(error: VaultError) -> Self {
         match error {
             VaultError::Locked => Self::Locked,
+            VaultError::WrongPassword => Self::WrongPassword,
             _ => Self::Storage,
         }
     }
@@ -110,6 +140,10 @@ mod generate_tests;
 #[cfg(test)]
 mod list_tests;
 #[cfg(test)]
+mod manage_tests;
+#[cfg(test)]
 mod panel_tests;
+#[cfg(test)]
+mod reveal_tests;
 #[cfg(test)]
 mod tests;

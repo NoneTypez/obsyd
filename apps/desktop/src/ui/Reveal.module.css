@@ -1,0 +1,71 @@
+/* A revealed secret (kit .sumbox, .drain, .keybox): what it belongs to, the time left, the value. */
+.sumbox {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface-sunken);
+  border-radius: var(--radius-md);
+}
+
+.sumbox > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  font-size: var(--text-sm);
+}
+
+.sumbox dt {
+  flex: none;
+  color: var(--text-secondary);
+}
+
+.sumbox dd {
+  margin: 0;
+  min-width: 0;
+  font-weight: var(--weight-bold);
+  text-align: right;
+}
+
+.drain {
+  height: var(--meter-height);
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
+  overflow: hidden;
+}
+
+.drain::after {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--caution);
+  transform-origin: left center;
+  animation: drain var(--drain) linear forwards;
+}
+
+/* With less motion the bar stands full; the countdown in the text tells the time. */
+@media (prefers-reduced-motion: reduce) {
+  .drain::after {
+    animation: none;
+  }
+}
+
+@keyframes drain {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.keybox {
+  padding: var(--space-4);
+  background: var(--surface-sunken);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  text-align: center;
+  word-break: break-all;
+  user-select: all;
+}

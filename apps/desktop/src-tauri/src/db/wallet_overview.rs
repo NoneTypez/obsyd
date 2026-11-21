@@ -18,6 +18,8 @@ pub struct WalletSummary {
     pub label: String,
     /// The name of the profile; `None` is the pool.
     pub profile: Option<String>,
+    /// The id of the profile (names may repeat; W05 checks «one wallet per network» by id).
+    pub profile_id: Option<String>,
     /// `None` when no balance of the wallet is valued yet.
     pub usd: Option<Usd>,
     /// The oldest `fetched_at` of its balances; `None` when it was never read.
@@ -36,6 +38,7 @@ fn read(row: &rusqlite::Row<'_>) -> rusqlite::Result<Row> {
         address: row.get(2)?,
         label: row.get(3)?,
         profile: row.get(4)?,
+        profile_id: row.get(8)?,
         usd: None,
         updated_at: row.get(5)?,
     };
@@ -55,7 +58,8 @@ impl WalletOverview {
         let rows = self.0.with(|conn| {
             let mut query = conn.prepare(
                 "SELECT w.id, w.chain_key, w.address, w.label, p.label, \
-                 (SELECT MIN(fetched_at) FROM balances WHERE wallet_id = w.id), b.usd_raw, b.usd_decimals \
+                 (SELECT MIN(fetched_at) FROM balances WHERE wallet_id = w.id), b.usd_raw, b.usd_decimals, \
+                 w.profile_id \
                  FROM wallets w LEFT JOIN profiles p ON p.id = w.profile_id \
                  LEFT JOIN balances b ON b.wallet_id = w.id AND b.usd_raw IS NOT NULL \
                  ORDER BY w.created_at, w.rowid",

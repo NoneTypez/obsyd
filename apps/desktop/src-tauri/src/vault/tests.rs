@@ -134,9 +134,11 @@ fn reveal_of_an_unknown_secret_or_on_a_locked_vault_is_refused() {
 }
 
 #[test]
-fn a_revealed_secret_expires_after_twenty_seconds_with_an_event() {
+fn a_revealed_api_secret_expires_after_twenty_seconds_with_an_event() {
     let (mut vault, clock) = open_vault();
-    let id = vault.put(SecretKind::PrivateKey, marker()).expect("stores");
+    let id = vault
+        .put(SecretKind::ExchangeApiSecret, marker())
+        .expect("stores");
     vault.take_events();
     vault.reveal(id, &password(PASSWORD)).expect("reveals");
     clock.advance_ms(19_999);

@@ -76,6 +76,12 @@ export const commands = {
 	listWallets: (options?: InvokeOptions) => __TAURI_INVOKE<WalletRow_Serialize[]>("list_wallets", undefined, options),
 	/**  The tokens and the history of one wallet for its panel. */
 	walletPanel: (walletId: string, options?: InvokeOptions) => __TAURI_INVOKE<WalletPanel_Serialize>("wallet_panel", { walletId }, options),
+	/**  «Assign to profile»: the wallets go to one profile or back to the pool, all or none. */
+	assignWallets: (request: AssignWallets_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<null>("assign_wallets", { request }, options),
+	/**  «Delete»: the wallets and their keys, all or none. This cannot be undone. */
+	deleteWallets: (walletIds: string[], options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_wallets", { walletIds }, options),
+	/**  Shows the key of a wallet after the password is entered again; `RevealExpired` with the same `id` hides it. */
+	revealWalletKey: (walletId: string, password: string, options?: InvokeOptions) => __TAURI_INVOKE<RevealedKey>("reveal_wallet_key", { walletId, password }, options),
 	/**  Every profile with its group, networks, proxy, value and task progress, in the order they were made. */
 	listProfiles: (options?: InvokeOptions) => __TAURI_INVOKE<ProfileRow_Serialize[]>("list_profiles", undefined, options),
 	/**  The groups with their counts, the profiles without a group and all profiles. */
@@ -114,6 +120,21 @@ export const events = {
 };
 
 /* Types */
+/**  Wallets for one profile, or for the pool when `profile_id` is `null`. */
+export type AssignWallets = AssignWallets_Serialize | AssignWallets_Deserialize;
+
+/**  Wallets for one profile, or for the pool when `profile_id` is `null`. */
+export type AssignWallets_Deserialize = {
+	walletIds: string[],
+	profileId?: string | null,
+};
+
+/**  Wallets for one profile, or for the pool when `profile_id` is `null`. */
+export type AssignWallets_Serialize = {
+	walletIds: string[],
+	profileId: string | null,
+};
+
 /**  What the restore screen shows about the chosen file: its name without the extension and its size. */
 export type BackupFileInfo = {
 	name: string,
@@ -466,6 +487,13 @@ export type RevealExpired = {
 	id: number,
 };
 
+/**  A wallet key on the screen (W05, ADR 0046): `id` matches the `RevealExpired` event that hides it. */
+export type RevealedKey = {
+	id: number,
+	value: string,
+	hideAfterMs: number,
+};
+
 /**  The one place where a secret leaves the core: shown for `hide_after_ms`, then the interface drops it. */
 export type RevealedSecret = {
 	value: string,
@@ -593,6 +621,12 @@ export type VaultStatus = {
 export type WalletError = "Locked" | 
 /**  No wallet with this id. */
 "UnknownWallet" | 
+/**  No profile with this id. */
+"UnknownProfile" | 
+/**  The profile already has a wallet of this network: a profile holds one wallet per network (W05). */
+"ProfileChainTaken" | 
+/**  «Show key» with a wrong master password. */
+"WrongPassword" | 
 /**  Generation takes 1 to 1000 wallets per network and at least one network. */
 "CountOutOfRange" | 
 /**  «Cancel» stopped the batch; nothing of it was stored. */
@@ -625,6 +659,8 @@ export type WalletRow_Deserialize = {
 	label: string,
 	/**  The name of the profile; `null` is the pool. */
 	profile?: string | null,
+	/**  The id of the profile; `null` is the pool. */
+	profileId?: string | null,
 	/**  The sum of the valued balances over every network; `null` before any is valued. */
 	usd?: UsdAmount | null,
 	/**  ISO 8601 UTC of the oldest data of the wallet; `null` before the first read. */
@@ -641,6 +677,8 @@ export type WalletRow_Serialize = {
 	label: string,
 	/**  The name of the profile; `null` is the pool. */
 	profile: string | null,
+	/**  The id of the profile; `null` is the pool. */
+	profileId: string | null,
 	/**  The sum of the valued balances over every network; `null` before any is valued. */
 	usd: UsdAmount | null,
 	/**  ISO 8601 UTC of the oldest data of the wallet; `null` before the first read. */

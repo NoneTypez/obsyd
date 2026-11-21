@@ -43,7 +43,7 @@ describe("the export dialog in the reference states of the stub core (C08)", () 
   });
 
   it("does nothing for an overlay that is not an export", async () => {
-    openState("?screen=wallets&state=normal&overlay=assign");
+    openState("?screen=wallets&state=normal&overlay=send");
     await waitFor(() => expect(window.__ready).toBe(true));
     expect(screen.queryByRole("dialog")).toBeNull();
   });

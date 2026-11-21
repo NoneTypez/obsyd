@@ -129,6 +129,19 @@ impl Wallets {
         }
     }
 
+    /// Deletes a wallet; its balances, history and exchange addresses go with it (`ON DELETE CASCADE`). Its key
+    /// record stays: the vault deletes it (W05, ADR 0046).
+    pub fn delete(&self, id: &str) -> Result<(), DbError> {
+        let changed = self
+            .0
+            .with(|conn| Ok(conn.execute("DELETE FROM wallets WHERE id = ?1", [id])?))?;
+        if changed == 0 {
+            Err(DbError::NotFound)
+        } else {
+            Ok(())
+        }
+    }
+
     fn query(&self, filter: &str, params: &[&dyn rusqlite::ToSql]) -> Result<Vec<Wallet>, DbError> {
         let rows = self.0.with(|conn| {
             let mut query = conn.prepare(&format!(

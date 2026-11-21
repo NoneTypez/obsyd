@@ -43,7 +43,9 @@ function row(
   updatedAt: string,
 ): WalletRow {
   const usd = { raw: String(cents), decimals: 2 };
-  return { id, chain, address: addressText, label, profile, usd, updatedAt };
+  // The demo profiles are named by their name without spaces («Farm 014» is `farm014`, profiles-demo.ts).
+  const profileId = profile === null ? null : profile.toLowerCase().replace(/[^a-z0-9]/g, "");
+  return { id, chain, address: addressText, label, profile, profileId, usd, updatedAt };
 }
 
 const FIXED: [Chain, string, string | null, number][] = [

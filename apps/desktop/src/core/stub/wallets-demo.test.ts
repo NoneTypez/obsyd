@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
+import { demoProfiles } from "./profiles-demo";
 import { demoWallets } from "./wallets-demo";
 
 interface PrototypeWallet {
@@ -45,7 +46,18 @@ describe("the demo wallets of the reference (W01)", () => {
     ["long", "walletsLong"],
     ["many", "walletsMany"],
   ] as const)("gives the %s list of the prototype", (kind, key) => {
-    expect(demoWallets(kind)).toEqual((data[key] ?? []).map(asRow));
+    const rows = demoWallets(kind).map(({ profileId: _id, ...row }) => row);
+    expect(rows).toEqual((data[key] ?? []).map(asRow));
+  });
+
+  it("names the profile by the id of the demo profiles (W05), the pool by none", () => {
+    const ids = new Set(demoProfiles("normal").map((profile) => profile.id));
+    const rows = demoWallets("normal");
+    expect(rows[0]?.profileId).toBe("farm014");
+    expect(ids.has("farm014")).toBe(true);
+    expect(rows.filter((row) => row.profile === null).every((row) => row.profileId === null)).toBe(
+      true,
+    );
   });
 
   it("has 14, 3 and 1200 wallets", () => {

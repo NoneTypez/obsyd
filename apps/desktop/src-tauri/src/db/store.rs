@@ -138,6 +138,14 @@ impl SecretStore for SqliteStore {
             .map_err(vault_error)
     }
 
+    fn delete(&mut self, id: SecretId) -> Result<bool, VaultError> {
+        let changed = self
+            .database
+            .with(|conn| Ok(conn.execute("DELETE FROM secrets WHERE id = ?1", [id.0])?))
+            .map_err(vault_error)?;
+        Ok(changed > 0)
+    }
+
     fn get(&self, id: SecretId) -> Result<Option<EncryptedRecord>, VaultError> {
         let row = self
             .database
