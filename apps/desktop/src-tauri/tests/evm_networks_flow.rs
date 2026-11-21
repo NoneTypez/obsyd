@@ -10,7 +10,7 @@ use common::Scratch;
 use common::evm::{opened_vault, tapped_sidecar};
 use common::evm_data::{RecordedServer, WALLET, import_vector_wallets, redirected};
 use obsyd_core::commands::{
-    DEFAULT_SOURCES, Source, VaultHandle, refresh_history_with, refresh_portfolio_with,
+    DEFAULT_SOURCES, Source, SourceKind, VaultHandle, refresh_history_with, refresh_portfolio_with,
 };
 use obsyd_core::db::decimal::format_decimal;
 use obsyd_core::db::{Balances, Database, Portfolio, Prices, Transactions, Usd, Wallets};
@@ -52,6 +52,7 @@ fn defaults_at(servers: &[RecordedServer]) -> Vec<Source> {
             symbol: d.symbol.to_owned(),
             history_url: d.history_url.map(|_| server.url.clone()),
             last_data: None,
+            kind: SourceKind::Evm,
         })
         .collect()
 }

@@ -40,9 +40,9 @@ pub struct GenerationReport {
 #[derive(Debug, Default)]
 pub struct GenerationCancel(pub AtomicBool);
 
-/// The networks the core can make keys for; N03–N07 add theirs.
+/// The networks the core can make keys for; N04–N07 add theirs.
 pub fn generation_networks() -> Vec<ChainKey> {
-    vec![ChainKey::Evm]
+    ChainKey::ALL.to_vec()
 }
 
 /// The chosen networks once each, in the order given; refused without a network or outside 1 to 1000 per network.
@@ -59,17 +59,10 @@ fn networks_of(request: &GenerateBatch) -> Result<Vec<ChainKey>, WalletError> {
     Ok(chains)
 }
 
-/// The stored network key of each network (the audit names networks and counts only).
-fn stored_key(chain: ChainKey) -> &'static str {
-    match chain {
-        ChainKey::Evm => crate::signer::evm::CHAIN_KEY,
-    }
-}
-
 fn audit_details(created: &[GeneratedCount]) -> String {
     let counts: Vec<String> = created
         .iter()
-        .map(|c| format!("{}={}", stored_key(c.chain), c.count))
+        .map(|c| format!("{}={}", c.chain.stored(), c.count))
         .collect();
     format!("chains={}", counts.join(","))
 }

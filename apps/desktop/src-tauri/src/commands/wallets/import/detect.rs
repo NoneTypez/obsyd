@@ -7,6 +7,7 @@ use base64::engine::general_purpose::STANDARD;
 use zeroize::Zeroizing;
 
 use super::super::LineRefusal;
+use crate::vault::base58;
 
 /// The networks whose key lines have a form of their own. Cosmos has none: its raw key is 64 hex, read as EVM (Q01).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -18,7 +19,6 @@ pub enum KeyShape {
     Ton,
 }
 
-const BASE58: &[u8] = b"123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 const BECH32: &str = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
 const SUI_PREFIX: &str = "suiprivkey1";
 /// `suiprivkey1` and the bech32 of a flag byte and 32 key bytes with its checksum.
@@ -30,27 +30,6 @@ const KEY_LIKE: usize = 32;
 
 fn is_hex(text: &str) -> bool {
     text.bytes().all(|b| b.is_ascii_hexdigit())
-}
-
-/// Base58 to bytes, or `None` for a character outside the alphabet.
-fn base58(text: &str) -> Option<Zeroizing<Vec<u8>>> {
-    let mut bytes = Zeroizing::new(Vec::<u8>::new());
-    for c in text.bytes() {
-        let mut carry = BASE58.iter().position(|a| *a == c)? as u32;
-        for byte in bytes.iter_mut() {
-            carry += u32::from(*byte) * 58;
-            *byte = (carry & 0xff) as u8;
-            carry >>= 8;
-        }
-        while carry > 0 {
-            bytes.push((carry & 0xff) as u8);
-            carry >>= 8;
-        }
-    }
-    let zeros = text.bytes().take_while(|c| *c == b'1').count();
-    bytes.extend(std::iter::repeat_n(0, zeros));
-    bytes.reverse();
-    Some(bytes)
 }
 
 /// Wallet import format: version 0x80 (mainnet) or 0xEF (testnet), 32 key bytes, an optional 0x01, 4 checksum
@@ -99,7 +78,7 @@ fn base58_shape(line: &str) -> Option<KeyShape> {
     if line.len() > BASE58_LONGEST {
         return None;
     }
-    let bytes = base58(line)?;
+    let bytes = base58::decode(line)?;
     if is_wif(&bytes) {
         Some(KeyShape::Bitcoin)
     } else if bytes.len() == 64 {

@@ -1,17 +1,35 @@
 //! Refreshing balances (N02, ADR 0038): each source is checked by its chain id, then read in chunks of wallets; the
 //! native coin is always written (every wallet gets a time), a token only when held or held before. The sources
-//! are asked at the same time (D02, ADR 0048) and a source that does not answer whole writes nothing.
+//! are asked at the same time (D02, ADR 0048) and a source that does not answer whole writes nothing. A Bitcoin
+//! source (N03, ADR 0054) reads the Bitcoin wallets in the same round.
 
 use std::thread;
 
 use super::tokens::tokens_of;
 use super::{
-    BalancesReply, DataError, EvmDataNode, Outcome, RefreshReport, from_db, open_database,
-    selected_wallets,
+    BalancesReply, DataError, DataNode, EvmDataNode, Outcome, RefreshReport, from_db, of_chain,
+    open_database, selected_wallets,
 };
 use crate::commands::VaultHandle;
-use crate::commands::net::Source;
+use crate::commands::btc_data::balances as btc;
+use crate::commands::net::{Source, SourceKind};
 use crate::db::{BalanceUpdate, Balances, Database, Wallet};
+use crate::signer::{bitcoin, evm};
+
+/// The wallets of each kind of source.
+struct Selected {
+    evm: Vec<Wallet>,
+    bitcoin: Vec<Wallet>,
+}
+
+impl Selected {
+    fn of(&self, kind: SourceKind) -> &[Wallet] {
+        match kind {
+            SourceKind::Evm => &self.evm,
+            SourceKind::Bitcoin => &self.bitcoin,
+        }
+    }
+}
 
 /// Wallets per `evm.balances` call (the sidecar takes at most 200).
 const CHUNK: usize = 200;
@@ -44,7 +62,7 @@ fn updates(source: &Source, wallets: &[Wallet], reply: BalancesReply) -> Vec<Bal
 
 /// Asks one source for every chunk of wallets; `None` when it did not answer (what it wrote before stays).
 fn ask_source(
-    node: &(dyn EvmDataNode + Sync),
+    node: &dyn EvmDataNode,
     source: &Source,
     wallets: &[Wallet],
 ) -> Option<Vec<BalancesReply>> {
@@ -64,16 +82,48 @@ fn ask_source(
         .collect()
 }
 
-/// Every source at the same time (D02, ADR 0048): a silent network does not hold the others.
-fn ask_all(
-    node: &(dyn EvmDataNode + Sync),
-    sources: &[Source],
+/// The rows one source answered with; `None` when it did not answer whole.
+fn ask_rows(
+    node: &dyn DataNode,
+    source: &Source,
     wallets: &[Wallet],
-) -> Vec<Option<Vec<BalancesReply>>> {
+) -> Option<Vec<BalanceUpdate>> {
+    match source.kind {
+        SourceKind::Evm => {
+            let replies = ask_source(node, source, wallets)?;
+            let chunks = wallets.chunks(CHUNK).zip(replies);
+            Some(
+                chunks
+                    .flat_map(|(chunk, reply)| updates(source, chunk, reply))
+                    .collect(),
+            )
+        }
+        SourceKind::Bitcoin => {
+            let totals = btc::ask(node, source, wallets)?;
+            Some(btc::updates(source, wallets, &totals))
+        }
+    }
+}
+
+/// Every source with wallets of its kind at the same time (D02, ADR 0048): a silent network does not hold the
+/// others. A source without such wallets is not asked (`Some` of no rows).
+fn ask_all(
+    node: &dyn DataNode,
+    sources: &[Source],
+    selected: &Selected,
+) -> Vec<Option<Vec<BalanceUpdate>>> {
     thread::scope(|scope| {
         let asks: Vec<_> = sources
             .iter()
-            .map(|source| scope.spawn(move || ask_source(node, source, wallets)))
+            .map(|source| {
+                let wallets = selected.of(source.kind);
+                scope.spawn(move || {
+                    if wallets.is_empty() {
+                        return Some(Vec::new());
+                    }
+                    ask_rows(node, source, wallets)
+                })
+            })
             .collect();
         asks.into_iter()
             .map(|ask| ask.join().unwrap_or(None))
@@ -83,7 +133,7 @@ fn ask_all(
 
 fn refresh(
     database: &Database,
-    node: &(dyn EvmDataNode + Sync),
+    node: &dyn DataNode,
     sources: &[Source],
     wallet_ids: Option<&[String]>,
     now: &str,
@@ -96,26 +146,28 @@ fn refresh(
     if wallets.is_empty() {
         return Ok(report);
     }
+    let selected = Selected {
+        evm: of_chain(&wallets, evm::CHAIN_KEY),
+        bitcoin: of_chain(&wallets, bitcoin::CHAIN_KEY),
+    };
     // The answers are written one source after another, in the order of the sources.
-    for (source, answer) in sources.iter().zip(ask_all(node, sources, &wallets)) {
-        let Some(replies) = answer else {
+    for (source, answer) in sources.iter().zip(ask_all(node, sources, &selected)) {
+        let Some(rows) = answer else {
             report.failed.push(source.name.clone());
             continue;
         };
-        for (chunk, reply) in wallets.chunks(CHUNK).zip(replies) {
-            let count = Balances::new(database.clone())
-                .write(&updates(source, chunk, reply), now)
-                .map_err(from_db)?;
-            report.written += u32::try_from(count).unwrap_or(u32::MAX);
-        }
+        let count = Balances::new(database.clone())
+            .write(&rows, now)
+            .map_err(from_db)?;
+        report.written += u32::try_from(count).unwrap_or(u32::MAX);
     }
     Ok(report)
 }
 
-/// Reads every source for the wallets (all EVM wallets when `wallet_ids` is `None`) and stores what answered.
+/// Reads every source for the wallets (every wallet when `wallet_ids` is `None`) and stores what answered.
 pub fn refresh_balances_with(
     vault: &VaultHandle,
-    node: &(dyn EvmDataNode + Sync),
+    node: &dyn DataNode,
     sources: &[Source],
     wallet_ids: Option<&[String]>,
     now: &str,

@@ -81,11 +81,10 @@ fn every_line_is_judged_by_its_form_and_reported_by_number_and_reason() {
     let fixture = opened();
     let (summary, _) = import(&fixture, &sample_lines().join("\n"));
     let summary = summary.expect("imports");
-    assert_eq!(summary.accepted, 2);
+    assert_eq!(summary.accepted, 3);
     assert_eq!(
         summary.refused,
         [
-            refused(3, LineRefusal::Unsupported),
             refused(5, LineRefusal::Unsupported),
             refused(6, LineRefusal::Unsupported),
             refused(7, LineRefusal::Unsupported),
@@ -95,7 +94,47 @@ fn every_line_is_judged_by_its_form_and_reported_by_number_and_reason() {
             refused(11, LineRefusal::OutOfRange),
         ]
     );
-    assert_eq!(stored(&fixture), 2);
+    assert_eq!(stored(&fixture), 3);
+}
+
+/// Key 1 as a compressed and an uncompressed mainnet WIF, and as a testnet WIF (Bitcoin wiki form, key 1 is the
+/// curve's smallest key; it belongs to nobody).
+const KEY_ONE_WIF: &str = "KwDiBf89QgGbjEhKnhXJuH7LrciVrZi3qYjgd9M7rFU73sVHnoWn";
+const KEY_ONE_WIF_UNCOMPRESSED: &str = "5HpHagT65TZzG1PH3CSu63k8DbpvD8s5ip4nEB3kEsreAnchuDf";
+const KEY_ONE_WIF_TESTNET: &str = "cMahea7zqjxrtgAbB7LSGbcQUr1uX1ojuat9jZodMN87JcbXMTcA";
+
+#[test]
+fn a_bitcoin_wif_becomes_a_wallet_with_its_p2wpkh_address() {
+    let fixture = opened();
+    let broken = format!("{}j", &KEY_ONE_WIF[..KEY_ONE_WIF.len() - 1]);
+    let text = [
+        KEY_ONE_WIF,
+        KEY_ONE_WIF_UNCOMPRESSED,
+        KEY_ONE_WIF_TESTNET,
+        &broken,
+    ]
+    .join("\n");
+    let (summary, _) = import(&fixture, &text);
+    let summary = summary.expect("imports");
+    assert_eq!(summary.accepted, 1);
+    assert_eq!(
+        summary.refused,
+        [
+            refused(2, LineRefusal::Duplicate),
+            refused(3, LineRefusal::Unsupported),
+            refused(4, LineRefusal::Format),
+        ]
+    );
+    let (rows, _) = fixture.call(|v| Ok(Wallets::new(v.store_mut().database()).list()));
+    let rows = rows.expect("runs").expect("lists");
+    let wallets: Vec<(&str, &str)> = rows
+        .iter()
+        .map(|w| (w.chain_key.as_str(), w.address.as_str()))
+        .collect();
+    assert_eq!(
+        wallets,
+        [("bitcoin", "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4")]
+    );
 }
 
 #[test]

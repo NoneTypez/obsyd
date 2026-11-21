@@ -147,7 +147,7 @@ function pageUrl(apiUrl: string, address: Address, kind: Kind, after: Cursor | n
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Requests to one explorer go out at most one per pause; one rate limit is waited out once. */
-function pacedFetch() {
+export function pacedFetch() {
   const nextAt = new Map<string, number>();
   const paced = async (target: string) => {
     const host = new URL(target).host;

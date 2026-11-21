@@ -92,11 +92,11 @@ export function createTauriCore(): {
 function walletsCore(): WalletsService {
   return {
     list: () => commands.listWallets(),
-    refresh: () => commands.refreshEvmBalances(null),
+    refresh: () => commands.refreshBalances(null),
     panel: (walletId) => commands.walletPanel(walletId),
     refreshWallet: async (walletId) => {
-      await commands.refreshEvmBalances([walletId]);
-      await commands.refreshEvmHistory([walletId]);
+      await commands.refreshBalances([walletId]);
+      await commands.refreshHistory([walletId]);
     },
     networks: () => commands.listGenerationNetworks(),
     generate: (request) =>

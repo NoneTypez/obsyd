@@ -26,6 +26,9 @@ use crate::vault::{Clock, SystemClock};
 
 /// One page of history may wait out a rate limit (up to 10 s) between two requests of up to 30 s each.
 const HISTORY_CALL_TIMEOUT: Duration = Duration::from_secs(80);
+/// The questions that go to an explorer paced at one request per 350 ms: a history page, and ten Bitcoin addresses
+/// of a balance question (N03).
+const SLOW_METHODS: [&str; 3] = ["evm.history", "btc.history", "btc.balances"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Kind {
@@ -71,7 +74,7 @@ fn read(
 ) -> Result<RefreshReport, DataError> {
     let supervisor = app.state::<SidecarSlot>().current();
     let node = SidecarNode(|method: &str, params| {
-        let timeout = if method == "evm.history" {
+        let timeout = if SLOW_METHODS.contains(&method) {
             HISTORY_CALL_TIMEOUT
         } else {
             NODE_CALL_TIMEOUT
@@ -100,7 +103,7 @@ fn read(
     report
 }
 
-/// The automatic refresh (`auto.rs`): every EVM wallet, through the same gate as the button.
+/// The automatic refresh (`auto.rs`): every wallet, through the same gate as the button.
 pub fn refresh_balances_now(app: &AppHandle) -> Result<RefreshReport, DataError> {
     run(app, Kind::Balances, None)
 }
@@ -114,21 +117,23 @@ async fn spawn(
     task.await.unwrap_or(Err(DataError::Storage))
 }
 
-/// Reads the balances of the EVM wallets (all of them without `walletIds`) at every source and stores them, then
-/// the USD prices; values the portfolio and writes its snapshot. A silent price source is named in `failed`.
+/// Reads the balances of the wallets (all of them without `walletIds`; EVM and Bitcoin, N03) at every source and
+/// stores them, then the USD prices; values the portfolio and writes its snapshot. A silent price source is named in
+/// `failed`.
 #[tauri::command]
 #[specta::specta]
-pub async fn refresh_evm_balances(
+pub async fn refresh_balances(
     app: AppHandle,
     wallet_ids: Option<Vec<String>>,
 ) -> Result<RefreshReport, DataError> {
     spawn(app, Kind::Balances, wallet_ids).await
 }
 
-/// Reads the history of the EVM wallets (all of them without `walletIds`) from every explorer and stores it.
+/// Reads the history of the wallets (all of them without `walletIds`; EVM and Bitcoin, N03) from every explorer and
+/// stores it.
 #[tauri::command]
 #[specta::specta]
-pub async fn refresh_evm_history(
+pub async fn refresh_history(
     app: AppHandle,
     wallet_ids: Option<Vec<String>>,
 ) -> Result<RefreshReport, DataError> {

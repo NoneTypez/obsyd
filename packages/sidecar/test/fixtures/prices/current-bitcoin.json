@@ -1,0 +1,10 @@
+{
+  "coins": {
+    "coingecko:bitcoin": {
+      "price": 91234.56,
+      "symbol": "BTC",
+      "timestamp": 1795262000,
+      "confidence": 0.99
+    }
+  }
+}

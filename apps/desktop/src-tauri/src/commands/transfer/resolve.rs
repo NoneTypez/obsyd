@@ -5,7 +5,7 @@
 use super::node::TransferCall;
 use super::{TransferError, TransferRequest};
 use crate::commands::evm_data::tokens_of;
-use crate::commands::net::resolve_sources;
+use crate::commands::net::{SourceKind, resolve_sources};
 use crate::db::{Database, DbError, Wallets};
 use crate::signer::evm::{CHAIN_KEY, EvmAddress};
 
@@ -36,7 +36,7 @@ pub fn resolve(database: &Database, request: &TransferRequest) -> Result<Resolve
     }
     let source = resolve_sources(Some(database))
         .into_iter()
-        .find(|source| source.network_key() == request.network)
+        .find(|source| source.kind == SourceKind::Evm && source.network_key() == request.network)
         .ok_or(TransferError::Unsupported)?;
     let recipient = EvmAddress::parse(request.to.trim()).map_err(|_| TransferError::BadAddress)?;
     let (contract, asset, decimals) = if request.asset == source.symbol {

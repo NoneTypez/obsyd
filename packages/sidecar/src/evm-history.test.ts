@@ -1,7 +1,8 @@
 // `evm.history` of the sidecar (N02, ADR 0038) against a local explorer that answers with the recorded
 // Blockscout v2 pages.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { call, failureCode, fixture, serve, WALLET } from "./evm-data.testing.ts";
+import { EXPLORER_PAUSE_MS } from "./evm-data.ts";
 import { ErrorCode } from "./rpc.ts";
 
 /** The recorded explorer: pages by path and cursor; every request it got is kept. */
@@ -108,15 +109,25 @@ describe("evm.history", () => {
   });
 
   it("keeps a pause between two requests to one explorer", async () => {
+    // The times the requests are sent: what the pacing promises. The server's arrival times also carry the
+    // connection set-up of the first request, which a loaded machine stretches (CI saw 322 ms). 10 ms is the timer
+    // granularity: the first request leaves after a zero sleep, the second on its timer.
     const times: number[] = [];
-    const apiUrl = await serve(() => {
+    const send = globalThis.fetch;
+    const spy = vi.spyOn(globalThis, "fetch").mockImplementation((...args) => {
       times.push(Date.now());
-      return [200, fixture("blockscout-transactions-2.json")];
+      return send(...args);
     });
-    const params = { apiUrl, address: WALLET, kind: "transactions", cursor: null };
-    await call("evm.history", params);
-    await call("evm.history", params);
-    expect((times[1] ?? 0) - (times[0] ?? 0)).toBeGreaterThanOrEqual(340);
+    try {
+      const apiUrl = await serve(() => [200, fixture("blockscout-transactions-2.json")]);
+      const params = { apiUrl, address: WALLET, kind: "transactions", cursor: null };
+      await call("evm.history", params);
+      await call("evm.history", params);
+    } finally {
+      spy.mockRestore();
+    }
+    expect(times).toHaveLength(2);
+    expect((times[1] ?? 0) - (times[0] ?? 0)).toBeGreaterThanOrEqual(EXPLORER_PAUSE_MS - 10);
   });
 
   it("answers -32018 on an error status or a malformed page", async () => {

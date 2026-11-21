@@ -98,7 +98,11 @@ fn stored(prices: &Prices) -> Vec<(String, String, u32, Option<i64>, String)> {
 #[test]
 fn ethereum_prices_its_coin_and_listed_tokens_first() {
     let assets = priced_assets();
-    assert_eq!(assets.len(), 42, "every (network, asset) pair");
+    assert_eq!(
+        assets.len(),
+        43,
+        "every (network, asset) pair, Bitcoin last"
+    );
     assert_eq!(
         (
             assets[0].chain_key.as_str(),
@@ -144,7 +148,7 @@ fn a_fetch_stores_each_price_exactly_with_its_change_in_basis_points() {
     assert_eq!(asked[0].0, PRICE_API);
     assert_eq!(
         asked[0].1.len(),
-        19,
+        20,
         "each coin once, whatever networks hold it"
     );
 }

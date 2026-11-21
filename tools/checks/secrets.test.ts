@@ -13,6 +13,21 @@ describe("scanSecrets", () => {
     expect(scan(`const k = "0x${HEX64}";`)).toMatchObject([{ rule: "key-literal" }]);
   });
 
+  it("flags a Bitcoin WIF line, compressed or not, of either network (N03)", () => {
+    for (const wif of [
+      `K${"w".repeat(51)}`,
+      `L${"w".repeat(51)}`,
+      `5${"H".repeat(50)}`,
+      `c${"M".repeat(51)}`,
+    ])
+      expect(scan(`const k = "${wif}";`)).toMatchObject([{ rule: "key-literal" }]);
+  });
+
+  it("does not flag a bech32 address or a shorter base58 word", () => {
+    expect(scan(`const a = "bc1q${"w".repeat(38)}";`)).toEqual([]);
+    expect(scan(`const s = "K${"w".repeat(43)}";`)).toEqual([]);
+  });
+
   it("does not flag a 40-digit address", () => {
     expect(scan(`const a = "0x${"b".repeat(40)}";`)).toEqual([]);
   });

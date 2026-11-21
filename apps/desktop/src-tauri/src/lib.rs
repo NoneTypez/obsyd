@@ -25,8 +25,8 @@ use crate::commands::{
     export_data, export_preview, export_sets, forget_key_file, forget_recovery_key,
     generate_wallets, import_key_file, installed_sidecar, list_evm_chains,
     list_generation_networks, list_profile_groups, list_profiles, list_wallets, lock, net_status,
-    pick_backup_file, pick_export_place, pick_key_file, recover_vault, refresh_evm_balances,
-    refresh_evm_history, rename_profile_group, restore_backup, reveal_secret, save_recovery_key,
+    pick_backup_file, pick_export_place, pick_key_file, recover_vault, refresh_balances,
+    refresh_history, rename_profile_group, restore_backup, reveal_secret, save_recovery_key,
     set_auto_lock_minutes, spawn_auto_refresh, spawn_net_monitor, spawn_sidecar, touch_activity,
     unlock, vault_status, wallet_panel, wipe_vault,
 };
@@ -89,8 +89,8 @@ fn builder() -> Builder<tauri::Wry> {
         portfolio_chart,
         portfolio_quotes,
         check_sources,
-        refresh_evm_balances,
-        refresh_evm_history,
+        refresh_balances,
+        refresh_history,
     ]);
     with_events(builder)
 }

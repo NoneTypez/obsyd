@@ -8,7 +8,7 @@ use common::Scratch;
 use common::evm::{node_of, opened_vault, tapped_sidecar};
 use common::evm_data::{RecordedServer, WALLET, import_vector_wallets, redirected};
 use obsyd_core::commands::{
-    Source, VaultHandle, WalletRow, list_wallets_with, refresh_portfolio_with,
+    Source, SourceKind, VaultHandle, WalletRow, list_wallets_with, refresh_portfolio_with,
 };
 
 const T1: &str = "2026-11-19T10:00:00Z";
@@ -22,6 +22,7 @@ fn ethereum_at(url: &str) -> Source {
         symbol: "ETH".to_owned(),
         history_url: None,
         last_data: None,
+        kind: SourceKind::Evm,
     }
 }
 

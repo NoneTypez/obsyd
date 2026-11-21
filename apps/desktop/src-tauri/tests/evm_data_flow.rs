@@ -10,7 +10,7 @@ use common::Scratch;
 use common::evm::{node_of, opened_vault, tapped_sidecar};
 use common::evm_data::{RecordedServer, WALLET, import_vector_wallets};
 use obsyd_core::commands::{
-    Connection, NetMonitor, RefreshReport, Source, VaultHandle, refresh_balances_with,
+    Connection, NetMonitor, RefreshReport, Source, SourceKind, VaultHandle, refresh_balances_with,
     refresh_history_with, resolve_sources,
 };
 use obsyd_core::db::{
@@ -37,6 +37,7 @@ fn ethereum_at(url: &str) -> Source {
         symbol: "ETH".to_owned(),
         history_url: Some(url.to_owned()),
         last_data: None,
+        kind: SourceKind::Evm,
     }
 }
 
@@ -164,12 +165,16 @@ fn recorded_answers_are_stored_with_their_time_and_survive_a_dropped_network() {
         history
     );
 
-    // The application after a restart without network: the own RPC of every default network is the silent server.
+    // The application after a restart without network: the own RPC of every default network, and the own Esplora
+    // of Bitcoin (N03), is the silent server.
     for default in obsyd_core::commands::DEFAULT_SOURCES {
         ChainSources::new(db.clone())
             .insert(&format!("evm:{}", default.chain_id), &server.url)
             .expect("adds");
     }
+    ChainSources::new(db.clone())
+        .insert("bitcoin", &server.url)
+        .expect("adds");
     let restarted = resolve_sources(Some(&db));
     let status = NetMonitor::default()
         .run_round(&restarted, &node, T2)

@@ -1,0 +1,11 @@
+{
+  "about": "Recorded in the format of the Esplora API (mempool.space, 2026-11-21); every amount, txid and time is fictional. Addresses are public test vectors (BIP-173 key 1, BIP-84), nobody's wallets. Written by test/make-btc-data-fixtures.ts.",
+  "wallet": "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4",
+  "other": "bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu",
+  "tip": 976940,
+  "files": {
+    "address": "esplora-address.json",
+    "transactions": ["esplora-txs-1.json", "esplora-txs-chain-2.json"]
+  },
+  "nextAfter": "1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a"
+}

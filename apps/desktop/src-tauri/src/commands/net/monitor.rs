@@ -7,9 +7,23 @@ use std::sync::{Condvar, Mutex, MutexGuard, PoisonError};
 use std::thread;
 use std::time::Duration;
 
-use super::{Connection, NetStatus, Source, SourceStatus};
+use super::{Connection, NetStatus, Source, SourceKind, SourceStatus};
+use crate::commands::btc_data::BitcoinNode;
 use crate::commands::prices::PRICE_SOURCE;
 use crate::commands::{EvmNode, RefreshReport};
+
+/// A node that can ask a source of either kind (the sidecar does both), from several threads at once.
+pub trait SourceNode: EvmNode + BitcoinNode + Sync {}
+
+impl<T: EvmNode + BitcoinNode + Sync> SourceNode for T {}
+
+/// An EVM source answers when it reports the chain id it must; an Esplora when it gives the newest block (N03).
+fn answers(node: &dyn SourceNode, source: &Source) -> bool {
+    match source.kind {
+        SourceKind::Evm => node.chain_id(&source.rpc_url) == Ok(source.chain_id),
+        SourceKind::Bitcoin => node.tip(&source.rpc_url).is_ok(),
+    }
+}
 
 /// A source by what it is asked: its chain id and its RPC.
 type Key = (u64, String);
@@ -75,14 +89,12 @@ pub struct NetMonitor {
     wake: Condvar,
 }
 
-/// Asks every source at once; a source answers when it reports the chain id it must.
-fn ask_all(sources: &[Source], node: &(dyn EvmNode + Sync)) -> Vec<bool> {
+/// Asks every source at once.
+fn ask_all(sources: &[Source], node: &dyn SourceNode) -> Vec<bool> {
     thread::scope(|scope| {
         let asks: Vec<_> = sources
             .iter()
-            .map(|source| {
-                scope.spawn(move || node.chain_id(&source.rpc_url) == Ok(source.chain_id))
-            })
+            .map(|source| scope.spawn(move || answers(node, source)))
             .collect();
         asks.into_iter()
             .map(|ask| ask.join().unwrap_or(false))
@@ -114,7 +126,7 @@ impl NetMonitor {
     pub fn run_round(
         &self,
         sources: &[Source],
-        node: &(dyn EvmNode + Sync),
+        node: &dyn SourceNode,
         now: &str,
     ) -> Option<NetStatus> {
         let answers = ask_all(sources, node);

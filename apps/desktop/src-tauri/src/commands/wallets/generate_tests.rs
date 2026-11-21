@@ -24,7 +24,10 @@ fn stored(fixture: &Fixture) -> Vec<String> {
 
 #[test]
 fn the_core_offers_the_networks_it_can_make_keys_for() {
-    assert_eq!(generation_networks(), vec![ChainKey::Evm]);
+    assert_eq!(
+        generation_networks(),
+        vec![ChainKey::Evm, ChainKey::Bitcoin]
+    );
 }
 
 #[test]
@@ -116,4 +119,45 @@ fn a_locked_vault_makes_nothing() {
     let (report, _) =
         fixture.call(|v| Ok(generate_batch_with(v, &batch(3), &cancel, &mut |_, _| ())));
     assert_eq!(report.expect("runs"), Err(WalletError::Locked));
+}
+
+#[test]
+fn bitcoin_wallets_get_p2wpkh_addresses_of_their_own_keys() {
+    let fixture = opened();
+    let cancel = AtomicBool::new(false);
+    let request = GenerateBatch {
+        chains: vec![ChainKey::Evm, ChainKey::Bitcoin],
+        count: 3,
+    };
+    let (report, _) =
+        fixture.call(|v| Ok(generate_batch_with(v, &request, &cancel, &mut |_, _| ())));
+    let report = report.expect("runs").expect("generates");
+    assert_eq!(
+        report.created,
+        vec![
+            GeneratedCount {
+                chain: ChainKey::Evm,
+                count: 3
+            },
+            GeneratedCount {
+                chain: ChainKey::Bitcoin,
+                count: 3
+            }
+        ]
+    );
+    let (list, _) = fixture.call(|v| Ok(Wallets::new(v.store_mut().database()).list()));
+    let bitcoin: Vec<String> = list
+        .expect("runs")
+        .expect("lists")
+        .into_iter()
+        .filter(|w| w.chain_key == "bitcoin")
+        .map(|w| w.address)
+        .collect();
+    assert_eq!(bitcoin.len(), 3);
+    assert_eq!(bitcoin.iter().collect::<HashSet<_>>().len(), 3);
+    assert!(
+        bitcoin
+            .iter()
+            .all(|a| a.starts_with("bc1q") && a.len() == 42)
+    );
 }

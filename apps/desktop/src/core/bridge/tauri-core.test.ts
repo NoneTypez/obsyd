@@ -43,7 +43,7 @@ describe("the real core in the window", () => {
     expect(seen).toEqual([off]);
   });
 
-  it("reads the wallet list and refreshes every EVM balance through their commands (W01)", async () => {
+  it("reads the wallet list and refreshes every balance through their commands (W01, N03)", async () => {
     const row = {
       id: "w1",
       chain: "evm",
@@ -60,7 +60,7 @@ describe("the real core in the window", () => {
     expect(await wallets.refresh()).toEqual(report);
     expect(calls).toEqual([
       { command: "list_wallets", args: {} },
-      { command: "refresh_evm_balances", args: { walletIds: null } },
+      { command: "refresh_balances", args: { walletIds: null } },
     ]);
   });
 
@@ -231,8 +231,8 @@ describe("the wallet panel of the real core (W02)", () => {
     await wallets.refreshWallet("w1");
     expect(calls).toEqual([
       { command: "wallet_panel", args: { walletId: "w1" } },
-      { command: "refresh_evm_balances", args: { walletIds: ["w1"] } },
-      { command: "refresh_evm_history", args: { walletIds: ["w1"] } },
+      { command: "refresh_balances", args: { walletIds: ["w1"] } },
+      { command: "refresh_history", args: { walletIds: ["w1"] } },
     ]);
   });
 });

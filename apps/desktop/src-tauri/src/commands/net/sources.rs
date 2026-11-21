@@ -1,7 +1,21 @@
 //! The data sources of the networks (X02, ADR 0037): the public default of each network the core can ask, an
-//! own RPC from `chain_sources` instead of it, and the own EVM networks.
+//! own RPC from `chain_sources` instead of it, and the own EVM networks. Bitcoin (N03, ADR 0054) is one more
+//! source of another kind: an Esplora API.
 
 use crate::db::{Balances, ChainSources, Database, EvmChains};
+use crate::signer::bitcoin;
+
+/// The keyless Esplora the core reads Bitcoin from (N03, ADR 0054); `chain_sources` under `bitcoin` replaces it.
+pub const BITCOIN_API: &str = "https://mempool.space/api";
+const BITCOIN_NAME: &str = "Bitcoin";
+const BITCOIN_SYMBOL: &str = "BTC";
+
+/// How a source is asked: an EVM RPC (its chain id answers) or an Esplora API (its newest block answers).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SourceKind {
+    Evm,
+    Bitcoin,
+}
 
 /// A public source that works without any setup.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -63,7 +77,9 @@ pub const DEFAULT_SOURCES: &[DefaultSource] = &[
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Source {
     pub name: String,
+    /// The chain id an EVM RPC must report; 0 for a source of another kind.
     pub chain_id: u64,
+    /// The EVM RPC, or the base of the Esplora API.
     pub rpc_url: String,
     /// The native coin.
     pub symbol: String,
@@ -71,12 +87,36 @@ pub struct Source {
     pub history_url: Option<String>,
     /// The time of the latest stored balance of this network (N02): the last data after a restart.
     pub last_data: Option<String>,
+    pub kind: SourceKind,
 }
 
 impl Source {
-    /// The network key of balances and history: `evm:<chain id>`.
+    /// The network key of balances and history: `evm:<chain id>`, or `bitcoin`.
     pub fn network_key(&self) -> String {
-        network_key(self.chain_id)
+        match self.kind {
+            SourceKind::Evm => network_key(self.chain_id),
+            SourceKind::Bitcoin => bitcoin::CHAIN_KEY.to_owned(),
+        }
+    }
+}
+
+/// The Bitcoin source: the own Esplora stored under `bitcoin`, else the public one.
+fn bitcoin_source(database: Option<&Database>) -> Source {
+    let own = database.and_then(|db| {
+        ChainSources::new(db.clone())
+            .for_chain(bitcoin::CHAIN_KEY)
+            .ok()
+            .flatten()
+    });
+    let api = own.unwrap_or_else(|| BITCOIN_API.to_owned());
+    Source {
+        name: BITCOIN_NAME.to_owned(),
+        chain_id: 0,
+        rpc_url: api.clone(),
+        symbol: BITCOIN_SYMBOL.to_owned(),
+        history_url: Some(api),
+        last_data: None,
+        kind: SourceKind::Bitcoin,
     }
 }
 
@@ -123,8 +163,10 @@ pub fn resolve_sources(database: Option<&Database>) -> Vec<Source> {
             symbol: default.symbol.to_owned(),
             history_url: default.history_url.map(str::to_owned),
             last_data: None,
+            kind: SourceKind::Evm,
         })
         .collect();
+    sources.push(bitcoin_source(database));
     sources.extend(others.into_iter().map(|chain| Source {
         name: chain.label,
         chain_id: chain.chain_id,
@@ -132,6 +174,7 @@ pub fn resolve_sources(database: Option<&Database>) -> Vec<Source> {
         symbol: chain.symbol,
         history_url: None,
         last_data: None,
+        kind: SourceKind::Evm,
     }));
     if let Some(db) = database {
         stamp_last_data(&mut sources, db);

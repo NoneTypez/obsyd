@@ -5,7 +5,9 @@
 mod common;
 
 use common::evm::{CHAIN_ID, LocalNode, node_of, tapped_sidecar};
-use obsyd_core::commands::{Connection, DEFAULT_SOURCES, NetMonitor, Source, resolve_sources};
+use obsyd_core::commands::{
+    Connection, DEFAULT_SOURCES, NetMonitor, Source, SourceKind, resolve_sources,
+};
 
 const T1: &str = "2026-11-19T10:05:00Z";
 const T2: &str = "2026-11-19T10:06:00Z";
@@ -22,6 +24,7 @@ fn a_silent_network_turns_the_state_off_and_keeps_the_time_of_the_last_answer() 
         symbol: "FICT".to_owned(),
         history_url: None,
         last_data: None,
+        kind: SourceKind::Evm,
     }];
     let monitor = NetMonitor::default();
 

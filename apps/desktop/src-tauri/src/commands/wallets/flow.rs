@@ -7,8 +7,9 @@ use std::sync::atomic::AtomicBool;
 use super::{ChainKey, CreatedWallet, GenerateWallets, ImportReport, WalletError};
 use crate::commands::AppVault;
 use crate::db::{ActivityLog, Database, DbError, NewWallet, WalletOrigin, Wallets};
-use crate::signer::evm::{CHAIN_KEY, EvmAddress};
-use crate::vault::{EvmKey, VaultError, VaultState};
+use crate::signer::bitcoin::BitcoinAddress;
+use crate::signer::evm::EvmAddress;
+use crate::vault::{BitcoinKey, EvmKey, SecretId, VaultError, VaultState};
 
 /// The most wallets one generation makes (ADR 0036 item 5).
 pub const MAX_COUNT: u32 = 1000;
@@ -33,20 +34,18 @@ pub(super) fn open_database(vault: &mut AppVault) -> Result<Database, WalletErro
     }
 }
 
-/// Stores the key and its wallet in the pool.
-pub(super) fn store(
-    vault: &mut AppVault,
+/// Stores the wallet of a key record in the pool.
+fn store(
     database: &Database,
-    key: EvmKey,
-    address: EvmAddress,
+    secret_id: SecretId,
+    chain: ChainKey,
+    address: String,
     origin: WalletOrigin,
 ) -> Result<CreatedWallet, WalletError> {
-    let address = address.to_string();
-    let secret_id = vault.put_evm_key(key).map_err(from_vault)?;
     let id = Wallets::new(database.clone())
         .insert(NewWallet {
             profile_id: None,
-            chain_key: CHAIN_KEY.to_owned(),
+            chain_key: chain.stored().to_owned(),
             address: address.clone(),
             secret_id,
             origin,
@@ -55,9 +54,33 @@ pub(super) fn store(
         .map_err(from_db)?;
     Ok(CreatedWallet {
         id,
-        chain_key: ChainKey::Evm,
+        chain_key: chain,
         address,
     })
+}
+
+/// Stores an EVM key and its wallet (EIP-55 address) in the pool.
+pub(super) fn store_evm(
+    vault: &mut AppVault,
+    database: &Database,
+    key: EvmKey,
+    origin: WalletOrigin,
+) -> Result<CreatedWallet, WalletError> {
+    let address = EvmAddress::from_public_key(&key.public_key()).to_string();
+    let secret_id = vault.put_evm_key(key).map_err(from_vault)?;
+    store(database, secret_id, ChainKey::Evm, address, origin)
+}
+
+/// Stores a Bitcoin key and its wallet (P2WPKH address) in the pool.
+pub(super) fn store_bitcoin(
+    vault: &mut AppVault,
+    database: &Database,
+    key: BitcoinKey,
+    origin: WalletOrigin,
+) -> Result<CreatedWallet, WalletError> {
+    let address = BitcoinAddress::from_key_hash(&key.key_hash()).to_string();
+    let secret_id = vault.put_bitcoin_key(key).map_err(from_vault)?;
+    store(database, secret_id, ChainKey::Bitcoin, address, origin)
 }
 
 /// One new key of the network, stored with its wallet in the pool (inside the caller's transaction).
@@ -66,10 +89,19 @@ pub(super) fn generate_one(
     database: &Database,
     chain: ChainKey,
 ) -> Result<CreatedWallet, WalletError> {
-    let ChainKey::Evm = chain;
-    let key = EvmKey::generate().map_err(from_vault)?;
-    let address = EvmAddress::from_public_key(&key.public_key());
-    store(vault, database, key, address, WalletOrigin::Generated)
+    let origin = WalletOrigin::Generated;
+    match chain {
+        ChainKey::Evm => store_evm(
+            vault,
+            database,
+            EvmKey::generate().map_err(from_vault)?,
+            origin,
+        ),
+        ChainKey::Bitcoin => {
+            let key = BitcoinKey::generate().map_err(from_vault)?;
+            store_bitcoin(vault, database, key, origin)
+        }
+    }
 }
 
 pub(super) fn audit(database: &Database, action: &str, details: &str) -> Result<(), WalletError> {
@@ -95,13 +127,14 @@ pub fn generate_with(
     audit(
         &database,
         "generate",
-        &format!("chain={CHAIN_KEY}; count={}", created.len()),
+        &format!("chain={}; count={}", request.chain.stored(), created.len()),
     )?;
     batch.commit().map_err(from_db)?;
     Ok(created)
 }
 
-/// Imports EVM key lines without progress or cancel (N01, ADR 0036); the file import of W04 runs the same code.
+/// Imports key lines (EVM, and Bitcoin WIF since N03) without progress or cancel (N01, ADR 0036); the file import
+/// of W04 runs the same code.
 pub fn import_evm_lines_with(
     vault: &mut AppVault,
     lines: &[&str],

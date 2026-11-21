@@ -7,7 +7,8 @@ mod common;
 use common::Scratch;
 use common::evm::{BALANCE_WEI, LocalNode, node_of, opened_vault, tapped_sidecar};
 use obsyd_core::commands::{
-    ChainKey, Connection, GenerateWallets, NetMonitor, Source, generate_with, refresh_balances_with,
+    ChainKey, Connection, GenerateWallets, NetMonitor, Source, SourceKind, generate_with,
+    refresh_balances_with,
 };
 use obsyd_core::db::Balances;
 
@@ -22,6 +23,7 @@ fn source(name: &str, chain_id: u64, node: &LocalNode) -> Source {
         symbol: "FICT".to_owned(),
         history_url: None,
         last_data: None,
+        kind: SourceKind::Evm,
     }
 }
 

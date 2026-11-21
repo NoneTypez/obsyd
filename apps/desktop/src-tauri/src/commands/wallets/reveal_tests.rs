@@ -88,3 +88,23 @@ fn an_unknown_wallet_or_a_locked_vault_shows_nothing() {
         Some(WalletError::Locked)
     );
 }
+
+#[test]
+fn a_bitcoin_key_is_shown_as_a_compressed_wif() {
+    let fixture = opened();
+    let line = "5HpHagT65TZzG1PH3CSu63k8DbpvD8s5ip4nEB3kEsreAnchuDf";
+    let (report, _) = fixture.call(|v| Ok(super::import_evm_lines_with(v, &[line])));
+    let wallet = report.expect("runs").expect("imports").accepted.remove(0);
+    let shown = reveal(&fixture, &wallet.id, PASSWORD).expect("shows");
+    assert_eq!(
+        shown.value,
+        "KwDiBf89QgGbjEhKnhXJuH7LrciVrZi3qYjgd9M7rFU73sVHnoWn"
+    );
+    assert_eq!(shown.hide_after_ms, 30_000);
+    assert!(
+        log(&fixture)
+            .iter()
+            .any(|e| e.contains("reveal_key") && e.contains("chain=bitcoin"))
+    );
+    assert!(!log(&fixture).iter().any(|e| e.contains(&wallet.address)));
+}
