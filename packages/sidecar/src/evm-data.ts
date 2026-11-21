@@ -144,7 +144,7 @@ function pageUrl(apiUrl: string, address: Address, kind: Kind, after: Cursor | n
   return `${base}${base.includes("?") ? "&" : "?"}${query}`;
 }
 
-export const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Requests to one explorer go out at most one per pause; one rate limit is waited out once. */
 export function pacedFetch() {
