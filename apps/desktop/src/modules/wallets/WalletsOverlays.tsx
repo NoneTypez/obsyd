@@ -9,6 +9,7 @@ import { ImportDialog } from "./import/ImportDialog";
 import type { ImportStart } from "./import/import-state";
 import { type PanelTab, WalletPanel } from "./panel/WalletPanel";
 import type { WalletsLoad } from "./use-wallets";
+import { WalletsExport, type WalletsExporting } from "./WalletsExport";
 
 type Panel = { walletId: string; tab: PanelTab; still?: boolean };
 type Generating = { start?: GenerateStart | undefined };
@@ -17,10 +18,10 @@ type AddingEvm = { start?: EvmStart | undefined };
 
 /**
  * What opens over the wallets screen: the panel of a wallet (W02), the generation dialog (W03), the import
- * dialog (W04) and «Add EVM network» (W06). A reference state may open any of them at a given place.
+ * dialog (W04), «Add EVM network» (W06) and the CSV export (W08). A reference state may open any of them at a given place.
  */
 export function useWalletsOverlays(
-  preset: Pick<WalletsPreset, "panel" | "generate" | "import" | "evm"> | undefined,
+  preset: Pick<WalletsPreset, "panel" | "generate" | "import" | "evm" | "export"> | undefined,
 ) {
   const [panel, setPanel] = useState<Panel | null>(
     preset?.panel ? { ...preset.panel, still: true } : null,
@@ -34,6 +35,9 @@ export function useWalletsOverlays(
   const [addingEvm, setAddingEvm] = useState<AddingEvm | null>(
     preset?.evm ? { start: preset.evm } : null,
   );
+  const [exporting, setExporting] = useState<WalletsExporting | null>(
+    preset?.export ? { preset: preset.export, ids: preset.export.scope?.ids ?? [] } : null,
+  );
   const opener = useRef<HTMLElement | null>(null);
   const openPanel = useCallback((row: WalletRow, from: HTMLElement) => {
     opener.current = from;
@@ -42,9 +46,11 @@ export function useWalletsOverlays(
   const openGenerate = useCallback(() => setGenerating({}), []);
   const openImport = useCallback(() => setImporting({}), []);
   const openEvm = useCallback(() => setAddingEvm({}), []);
+  const openExport = useCallback((ids: readonly string[]) => setExporting({ ids }), []);
   return {
     ...{ panel, setPanel, opener, openPanel, generating, setGenerating, openGenerate },
     ...{ importing, setImporting, openImport, addingEvm, setAddingEvm, openEvm },
+    ...{ exporting, setExporting, openExport },
   };
 }
 
@@ -58,7 +64,7 @@ export function WalletsOverlays(props: {
 }) {
   const { panel, setPanel, opener, generating, setGenerating, importing, setImporting } =
     props.overlays;
-  const { addingEvm, setAddingEvm } = props.overlays;
+  const { addingEvm, setAddingEvm, exporting, setExporting } = props.overlays;
   const row =
     panel && props.load.kind === "ready"
       ? props.load.rows.find((wallet) => wallet.id === panel.walletId)
@@ -95,6 +101,9 @@ export function WalletsOverlays(props: {
       ) : null}
       {addingEvm ? (
         <AddEvmDialog start={addingEvm.start} onClose={() => setAddingEvm(null)} />
+      ) : null}
+      {exporting ? (
+        <WalletsExport exporting={exporting} onClose={() => setExporting(null)} />
       ) : null}
     </>
   );

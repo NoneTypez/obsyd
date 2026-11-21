@@ -158,3 +158,19 @@ describe("the stub wallet generation (W03)", () => {
     expect(preset(`?screen=wallets&state=normal&overlay=${overlay}`)?.generate).toBe(step);
   });
 });
+
+describe("the export states of the wallets screen (W08)", () => {
+  it("opens the export at its step with the wallets ticked and the typed word", () => {
+    expect(preset("?screen=wallets&state=normal")?.export).toBeUndefined();
+    const ready = preset("?screen=wallets&state=normal&overlay=export-keys-ready")?.export;
+    expect(ready?.start).toMatchObject({ sets: ["wallets"], focus: "wallets", secrets: true });
+    expect(ready?.start.word).toBe("EXPORT");
+    expect(ready?.submit).toBe(false);
+    expect(preset("?screen=wallets&state=normal&overlay=export-done")?.export?.submit).toBe(true);
+  });
+
+  it("narrows to the rows the reference selects", () => {
+    const scoped = preset("?screen=wallets&state=selected&overlay=export&sel=w0,w1,w2")?.export;
+    expect(scoped?.scope).toEqual({ set: "wallets", ids: ["w0", "w1", "w2"] });
+  });
+});

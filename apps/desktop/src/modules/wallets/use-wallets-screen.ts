@@ -37,6 +37,7 @@ export function useWalletsScreen() {
     onAssign: manage.assign,
     onDelete: manage.remove,
     onKey: manage.showKey,
+    onExport: overlays.openExport,
   };
   const changed = () => {
     selection.getState().clear();

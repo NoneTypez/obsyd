@@ -23,6 +23,8 @@ export function WalletsToolbar(props: {
   onRefresh: () => void;
   /** «Add EVM network» (W06). */
   onEvm: () => void;
+  /** «Export CSV» (W08): the selected rows, or every wallet. */
+  onExport: () => void;
   rows: readonly WalletRow[];
   network: string;
   onNetwork: (network: string) => void;
@@ -58,7 +60,14 @@ export function WalletsToolbar(props: {
         loading={props.busy}
         onClick={props.onRefresh}
       />
-      <Button kind="ghost" size="sm" iconOnly icon="download" aria-label={t("wl.action.export")} />
+      <Button
+        kind="ghost"
+        size="sm"
+        iconOnly
+        icon="download"
+        aria-label={t("wl.action.export")}
+        onClick={props.onExport}
+      />
     </div>
   );
 }

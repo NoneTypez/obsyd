@@ -15,9 +15,11 @@ export interface WalletActions {
   onAssign: (walletIds: string[]) => void;
   onDelete: (walletIds: string[]) => void;
   onKey: (walletId: string) => void;
+  /** «Export CSV» of these rows (W08). */
+  onExport: (walletIds: string[]) => void;
 }
 
-/** The selection bar of the reference: assign and delete (W05); batch (W10) and export (W08) come later. */
+/** The selection bar of the reference: assign and delete (W05), export (W08); batch (W10) comes later. */
 function SelectionActions(props: { selection: SelectionStore; actions: WalletActions }) {
   const { t } = useT();
   const ids = [...useSelection(props.selection)];
@@ -28,7 +30,9 @@ function SelectionActions(props: { selection: SelectionStore; actions: WalletAct
         {t("wl.bar.assign")}
       </Button>
       <Button icon="exchanges">{t("wl.bar.batch")}</Button>
-      <Button icon="download">{t("wl.bar.export")}</Button>
+      <Button icon="download" onClick={() => props.actions.onExport(ids)}>
+        {t("wl.bar.export")}
+      </Button>
       <Button kind="danger" icon="trash" onClick={() => props.actions.onDelete(ids)}>
         {t("wl.bar.delete")}
       </Button>
@@ -56,6 +60,7 @@ function useRowMenu(actions: WalletActions) {
     { label: t("wl.menu.key"), icon: "key", onSelect: () => actions.onKey(row.id) },
     "separator",
     { label: t("wl.menu.assign"), icon: "profiles", onSelect: () => actions.onAssign([row.id]) },
+    { label: t("tx.menu.export"), icon: "download", onSelect: () => actions.onExport([row.id]) },
     "separator",
     {
       label: t("wl.menu.delete"),
