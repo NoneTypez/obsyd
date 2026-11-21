@@ -169,6 +169,13 @@ fn a_request_the_core_cannot_send_is_refused_before_the_node_is_asked() {
             TransferError::Unsupported,
         ),
         (
+            TransferRequest {
+                network: "bitcoin".to_owned(),
+                ..request(&wallet, "BTC", "1")
+            },
+            TransferError::Unsupported,
+        ),
+        (
             request("00000000-0000-4000-8000-000000000099", "ETH", "1"),
             TransferError::UnknownWallet,
         ),

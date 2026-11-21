@@ -12,7 +12,7 @@ mod normalize;
 mod portfolio;
 mod tokens;
 
-pub use app::{BalancesRefresh, refresh_evm_balances, refresh_evm_history};
+pub use app::{BalancesRefresh, refresh_balances, refresh_history};
 pub use auto::{AUTO_REFRESH_PERIOD, AutoRefresh, spawn_auto_refresh};
 pub use balances::refresh_balances_with;
 pub use gate::RefreshGate;

@@ -112,12 +112,16 @@ export const commands = {
 	/**  «Retry»: asks every source again; the answer comes as `NetStatusChanged`. */
 	checkSources: (options?: InvokeOptions) => __TAURI_INVOKE<void>("check_sources", undefined, options),
 	/**
-	 *  Reads the balances of the EVM wallets (all of them without `walletIds`) at every source and stores them, then
-	 *  the USD prices; values the portfolio and writes its snapshot. A silent price source is named in `failed`.
+	 *  Reads the balances of the wallets (all of them without `walletIds`; EVM and Bitcoin, N03) at every source and
+	 *  stores them, then the USD prices; values the portfolio and writes its snapshot. A silent price source is named in
+	 *  `failed`.
 	 */
-	refreshEvmBalances: (walletIds: string[] | null, options?: InvokeOptions) => __TAURI_INVOKE<RefreshReport>("refresh_evm_balances", { walletIds }, options),
-	/**  Reads the history of the EVM wallets (all of them without `walletIds`) from every explorer and stores it. */
-	refreshEvmHistory: (walletIds: string[] | null, options?: InvokeOptions) => __TAURI_INVOKE<RefreshReport>("refresh_evm_history", { walletIds }, options),
+	refreshBalances: (walletIds: string[] | null, options?: InvokeOptions) => __TAURI_INVOKE<RefreshReport>("refresh_balances", { walletIds }, options),
+	/**
+	 *  Reads the history of the wallets (all of them without `walletIds`; EVM and Bitcoin, N03) from every explorer and
+	 *  stores it.
+	 */
+	refreshHistory: (walletIds: string[] | null, options?: InvokeOptions) => __TAURI_INVOKE<RefreshReport>("refresh_history", { walletIds }, options),
 };
 
 /** Events */
@@ -200,8 +204,8 @@ export type ChainError = "Locked" | "InvalidLabel" | "InvalidChainId" | "Invalid
 /**  The sidecar is not running (starting, restarting or given up). */
 "SidecarUnavailable" | "UnknownChain" | "UnknownWallet" | "Storage";
 
-/**  The networks a wallet can belong to. N01 brings EVM; N03–N07 add the others. */
-export type ChainKey = "evm";
+/**  The networks a wallet can belong to. N01 brings EVM, N03 Bitcoin; N04–N07 add the others. */
+export type ChainKey = "evm" | "bitcoin";
 
 /**  The periods of the chart, named as the reference names them. */
 export type ChartPeriod = "24h" | "7d" | "30d" | "90d";
@@ -251,7 +255,7 @@ export type CoreInfo = {
 };
 
 export type DataError = "Locked" | 
-/**  A named wallet is not a stored EVM wallet. */
+/**  A named wallet is not a stored wallet of a network with data (EVM, Bitcoin). */
 "UnknownWallet" | 
 /**  Another refresh is running. */
 "Busy" | "Storage";
@@ -373,7 +377,10 @@ export type KeyFileInfo = {
 export type LineRefusal = "Format" | "OutOfRange" | "Duplicate" | 
 /**  A line in the form of a key that fits no network's form. */
 "Network" | 
-/**  A key of a network the core holds no keys for yet (Bitcoin, Solana, Sui, TON until N03–N07). */
+/**
+ *  A key of a network the core holds no keys for yet (Solana, Sui, TON until N04–N07), or of the Bitcoin test
+ *  network.
+ */
 "Unsupported";
 
 /**  The native balance in the smallest unit (wei) as digits, with its scale and symbol. */

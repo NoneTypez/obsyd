@@ -36,9 +36,8 @@ pub use evm_chains::{
 pub use evm_data::{
     AUTO_REFRESH_PERIOD, AutoRefresh, BalancesRefresh, BalancesReply, Cursor, DataError,
     EvmDataNode, HistoryItems, HistoryKind, HistoryPage, PortfolioNode, RawTransaction,
-    RawTransfer, RefreshGate, RefreshReport, Token, refresh_balances_with, refresh_evm_balances,
-    refresh_evm_history, refresh_history_with, refresh_portfolio_with, spawn_auto_refresh,
-    tokens_of,
+    RawTransfer, RefreshGate, RefreshReport, Token, refresh_balances, refresh_balances_with,
+    refresh_history, refresh_history_with, refresh_portfolio_with, spawn_auto_refresh, tokens_of,
 };
 pub use export::{
     ExportError, ExportPlace, ExportReport, ExportRequest, PickedExport, PreviewSet, SetChoice,
