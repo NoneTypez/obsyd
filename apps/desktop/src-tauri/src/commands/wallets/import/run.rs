@@ -1,5 +1,5 @@
 //! The import of key lines (W04, ADR 0045; the core function of N01, ADR 0036): each non-blank line is judged by
-//! its form, EVM keys are stored in one transaction, every other line is refused by number and reason. Progress
+//! its form, EVM keys and Bitcoin WIF (N03, ADR 0054) are stored in one transaction, every other line is refused by number and reason. Progress
 //! goes out as counts at most every 1 % and always at the end; a cancel between two lines stores nothing.
 
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -8,13 +8,14 @@ use serde::Serialize;
 use specta::Type;
 use tauri_specta::Event;
 
-use super::super::flow::{audit, from_db, open_database, store};
-use super::super::{ImportReport, LineRefusal, RefusedLine, WalletError};
+use super::super::flow::{audit, from_db, open_database, store_bitcoin, store_evm};
+use super::super::{ChainKey, ImportReport, LineRefusal, RefusedLine, WalletError};
 use super::detect::{KeyShape, classify};
 use crate::commands::AppVault;
 use crate::db::{Database, WalletOrigin, Wallets};
-use crate::signer::evm::{CHAIN_KEY, EvmAddress};
-use crate::vault::{EvmKey, EvmKeyRefusal};
+use crate::signer::bitcoin::BitcoinAddress;
+use crate::signer::evm::EvmAddress;
+use crate::vault::{BitcoinKey, BitcoinKeyRefusal, EvmKey, EvmKeyRefusal};
 
 /// How far the import has got, in non-blank lines. The only thing the event carries.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type, Event)]
@@ -32,15 +33,27 @@ pub struct ImportSummary {
     pub refused: Vec<RefusedLine>,
 }
 
-fn refusal(reason: EvmKeyRefusal) -> LineRefusal {
+fn evm_refusal(reason: EvmKeyRefusal) -> LineRefusal {
     match reason {
         EvmKeyRefusal::Format => LineRefusal::Format,
         EvmKeyRefusal::OutOfRange => LineRefusal::OutOfRange,
     }
 }
 
-/// Stores one EVM line, or tells why not. A key whose address is already stored is refused before its secret is
-/// written.
+fn bitcoin_refusal(reason: BitcoinKeyRefusal) -> LineRefusal {
+    match reason {
+        BitcoinKeyRefusal::Format => LineRefusal::Format,
+        BitcoinKeyRefusal::OutOfRange => LineRefusal::OutOfRange,
+        BitcoinKeyRefusal::Testnet => LineRefusal::Unsupported,
+    }
+}
+
+/// Whether a wallet of the network already has the address: such a key is refused before its secret is written.
+fn taken(database: &Database, chain: ChainKey, address: &str) -> Result<bool, WalletError> {
+    let found = Wallets::new(database.clone()).find(chain.stored(), address);
+    Ok(found.map_err(from_db)?.is_some())
+}
+
 fn import_evm(
     vault: &mut AppVault,
     database: &Database,
@@ -49,23 +62,40 @@ fn import_evm(
 ) -> Result<Option<LineRefusal>, WalletError> {
     let key = match EvmKey::parse(text) {
         Ok(key) => key,
-        Err(reason) => return Ok(Some(refusal(reason))),
+        Err(reason) => return Ok(Some(evm_refusal(reason))),
     };
-    let address = EvmAddress::from_public_key(&key.public_key());
-    let wallets = Wallets::new(database.clone());
-    if wallets
-        .find(CHAIN_KEY, &address.to_string())
-        .map_err(from_db)?
-        .is_some()
-    {
+    let address = EvmAddress::from_public_key(&key.public_key()).to_string();
+    if taken(database, ChainKey::Evm, &address)? {
         return Ok(Some(LineRefusal::Duplicate));
     }
-    let created = store(vault, database, key, address, WalletOrigin::Imported)?;
-    report.accepted.push(created);
+    report
+        .accepted
+        .push(store_evm(vault, database, key, WalletOrigin::Imported)?);
     Ok(None)
 }
 
-/// Judges one line; a network without keys in the core yet is `Unsupported` (N03–N07).
+/// A WIF line (N03): the address is the P2WPKH of the compressed key, whichever form the line has.
+fn import_bitcoin(
+    vault: &mut AppVault,
+    database: &Database,
+    text: &str,
+    report: &mut ImportReport,
+) -> Result<Option<LineRefusal>, WalletError> {
+    let key = match BitcoinKey::parse_wif(text) {
+        Ok(key) => key,
+        Err(reason) => return Ok(Some(bitcoin_refusal(reason))),
+    };
+    let address = BitcoinAddress::from_key_hash(&key.key_hash()).to_string();
+    if taken(database, ChainKey::Bitcoin, &address)? {
+        return Ok(Some(LineRefusal::Duplicate));
+    }
+    report
+        .accepted
+        .push(store_bitcoin(vault, database, key, WalletOrigin::Imported)?);
+    Ok(None)
+}
+
+/// Judges one line; a network without keys in the core yet is `Unsupported` (N04–N07).
 fn import_line(
     vault: &mut AppVault,
     database: &Database,
@@ -74,9 +104,31 @@ fn import_line(
 ) -> Result<Option<LineRefusal>, WalletError> {
     match classify(text) {
         Ok(KeyShape::Evm) => import_evm(vault, database, text, report),
+        Ok(KeyShape::Bitcoin) => import_bitcoin(vault, database, text, report),
         Ok(_) => Ok(Some(LineRefusal::Unsupported)),
         Err(reason) => Ok(Some(reason)),
     }
+}
+
+/// Counts and networks only: `count=3; evm=2; bitcoin=1; refused=4`.
+fn audit_details(report: &ImportReport) -> String {
+    let per_network: Vec<String> = ChainKey::ALL
+        .iter()
+        .map(|chain| {
+            let count = report
+                .accepted
+                .iter()
+                .filter(|w| w.chain_key == *chain)
+                .count();
+            format!("{}={count}", chain.stored())
+        })
+        .collect();
+    format!(
+        "count={}; {}; refused={}",
+        report.accepted.len(),
+        per_network.join("; "),
+        report.refused.len()
+    )
 }
 
 fn line_number(index: usize) -> u32 {
@@ -117,12 +169,7 @@ pub fn import_lines_with(
             progress(done, total);
         }
     }
-    let details = format!(
-        "chain={CHAIN_KEY}; count={}; refused={}",
-        report.accepted.len(),
-        report.refused.len()
-    );
-    audit(&database, "import", &details)?;
+    audit(&database, "import", &audit_details(&report))?;
     batch.commit().map_err(from_db)?;
     Ok(report)
 }
