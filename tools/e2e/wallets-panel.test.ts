@@ -70,6 +70,12 @@ describe("the wallet panel in Chrome (W02)", () => {
     async (query) => {
       const page = await wallets(query, { width: 1200, height: 800 });
       const panel = page.getByRole("dialog");
+      // The panel slides in; under a loaded full run it can still be a fraction of a pixel short.
+      await page.waitForFunction(() =>
+        (document.querySelector('[role="dialog"]')?.getAnimations() ?? []).every(
+          (animation) => animation.playState === "finished",
+        ),
+      );
       const box = await panel.boundingBox();
       expect([box?.x, box?.width, box?.height]).toEqual([680, 520, 800]);
       const scrolls = await page.evaluate(() => {
