@@ -33,6 +33,8 @@ export function stubNetStatus(dev: ScreenSelection): NetStatus {
     connection,
     networks: NETWORKS.map((name) => source(name, connection)),
     exchanges: EXCHANGES.map((name) => source(name, connection)),
+    // The reference has no rates group: it shows after a real refresh only (D02).
+    rates: [],
     lastOk: connection === "off" ? OFFLINE_SINCE : LAST_REPLY,
   };
 }

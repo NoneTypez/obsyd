@@ -8,11 +8,14 @@ export type WalletsLoad =
 
 /**
  * The wallet list of the core and «Refresh balances». The first read (and «Retry») shows the loading state; the
- * read after a refresh replaces the rows in place, so the table stays on the screen with its last data.
+ * read after a refresh replaces the rows in place, so the table stays on the screen with its last data. A refresh
+ * the core runs on its own (every five minutes, D02) keeps the button busy too and is read when it ends.
  */
 export function useWallets(service: WalletsService | undefined) {
   const [load, setLoad] = useState<WalletsLoad>({ kind: "loading" });
-  const [busy, setBusy] = useState(false);
+  const [manual, setManual] = useState(false);
+  const [running, setRunning] = useState(false);
+  const pressed = useRef(false);
   const alive = useRef(true);
   useEffect(() => {
     alive.current = true;
@@ -35,17 +38,30 @@ export function useWallets(service: WalletsService | undefined) {
     void read();
   }, [read]);
 
+  // The button reads the list itself after its own refresh; the core's own refresh is read here.
+  useEffect(
+    () =>
+      service?.onRefresh((now) => {
+        setRunning(now);
+        if (!now && !pressed.current) void read();
+      }),
+    [service, read],
+  );
+
   const retry = () => {
     setLoad({ kind: "loading" });
     void read();
   };
 
   // A refusal of the refresh (locked, busy, a storage error) leaves the stored data; the list is read either way.
+  const busy = manual || running;
   const refresh = async () => {
     if (!service || busy) return;
-    setBusy(true);
+    pressed.current = true;
+    setManual(true);
     await service.refresh().catch(() => undefined);
-    if (alive.current) setBusy(false);
+    pressed.current = false;
+    if (alive.current) setManual(false);
     await read();
   };
 

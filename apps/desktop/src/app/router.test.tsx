@@ -93,7 +93,13 @@ describe("app routes", () => {
 
 describe("shell layout", () => {
   it("has the rail, the page and the status bar", async () => {
-    const net = fakeNet({ connection: "partial", networks: [], exchanges: [], lastOk: null });
+    const net = fakeNet({
+      connection: "partial",
+      networks: [],
+      exchanges: [],
+      rates: [],
+      lastOk: null,
+    });
     open("/runs", "en", { shell: { runsActive: 2, logErrors: 3 }, net });
     expect(screen.getByRole("navigation", { name: "Main sections" })).toBeInTheDocument();
     expect(screen.getByRole("main")).toBeInTheDocument();

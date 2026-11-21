@@ -112,6 +112,12 @@ function walletsCore(): WalletsService {
         void listening.then((stop) => stop());
       };
     },
+    onRefresh: (listener) => {
+      const listening = events.balancesRefresh.listen((event) => listener(event.payload.running));
+      return () => {
+        void listening.then((stop) => stop());
+      };
+    },
   };
 }
 

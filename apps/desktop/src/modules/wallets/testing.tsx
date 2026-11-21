@@ -41,10 +41,13 @@ export function fakeWallets(...answers: WalletRow[][]): WalletsService & {
   revealKey: ReturnType<typeof vi.fn>;
   /** Hides a revealed key, as the core's `RevealExpired` would. */
   expire: (id: number) => void;
+  /** Tells that a balance refresh began or ended, as the core's `BalancesRefresh` would (D02). */
+  refreshing: (running: boolean) => void;
 } {
   const listeners = new Set<(done: number, total: number) => void>();
   const reading = new Set<(done: number, total: number) => void>();
   const expiring = new Set<(id: number) => void>();
+  const refreshes = new Set<(running: boolean) => void>();
   let call = 0;
   const report: RefreshReport = { written: 1, failed: [] };
   return {
@@ -95,6 +98,13 @@ export function fakeWallets(...answers: WalletRow[][]): WalletsService & {
     },
     expire: (id) => {
       for (const listener of expiring) listener(id);
+    },
+    onRefresh: (listener) => {
+      refreshes.add(listener);
+      return () => refreshes.delete(listener);
+    },
+    refreshing: (running) => {
+      for (const listener of refreshes) listener(running);
     },
   };
 }

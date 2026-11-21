@@ -1,5 +1,6 @@
+import { emit } from "@tauri-apps/api/event";
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createTauriCore } from "./tauri-core";
 
 afterEach(() => {
@@ -32,5 +33,22 @@ describe("own EVM networks in the real core (W06)", () => {
     await expect(createTauriCore().evm.add(NETWORK)).rejects.toEqual({
       ChainIdMismatch: { reported: 1 },
     });
+  });
+});
+
+describe("the balance refresh of the real core (D02)", () => {
+  it("passes on when a refresh begins and ends, until the listener is dropped", async () => {
+    mockIPC(() => null, { shouldMockEvents: true });
+    const seen: boolean[] = [];
+    const stop = createTauriCore().wallets.onRefresh((running) => seen.push(running));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await emit("balances-refresh", { running: true });
+    await emit("balances-refresh", { running: false });
+    await vi.waitFor(() => expect(seen).toEqual([true, false]));
+    stop();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await emit("balances-refresh", { running: true });
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(seen).toEqual([true, false]);
   });
 });
