@@ -11,6 +11,7 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 use tauri::{AppHandle, Manager};
 
+use super::net::wake_net_monitor;
 use super::vault::emit_events;
 use super::{SidecarSlot, VaultHandle};
 use crate::sidecar::SidecarError;
@@ -97,18 +98,23 @@ async fn with_node<T: Send + 'static>(app: AppHandle, flow: Box<Flow<T>>) -> Res
     task.await.unwrap_or(Err(ChainError::Storage))
 }
 
-/// Adds an own EVM network once its RPC reports the same chain id.
+/// Adds an own EVM network once its RPC reports the same chain id, then asks the connection indicator for a round
+/// so the network shows there at once (W06, ADR 0047).
 #[tauri::command]
 #[specta::specta]
 pub async fn add_evm_chain(
     app: AppHandle,
     network: NewEvmNetwork,
 ) -> Result<EvmNetwork, ChainError> {
-    with_node(
-        app,
+    let added = with_node(
+        app.clone(),
         Box::new(move |vault, node| add_chain_with(vault, node, network)),
     )
-    .await
+    .await;
+    if added.is_ok() {
+        wake_net_monitor(&app);
+    }
+    added
 }
 
 /// The own EVM networks in the order they were added.

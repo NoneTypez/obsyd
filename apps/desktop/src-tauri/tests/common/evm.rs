@@ -26,7 +26,8 @@ const CHEAP: KdfParams = KdfParams {
     lanes: 1,
 };
 
-/// The node: answers `eth_chainId` and `eth_getBalance`, keeps every request body it was sent. Once silenced
+/// The node: answers `eth_chainId` and `eth_getBalance`, alone or in a JSON-RPC batch (the sidecar batches the
+/// native balances where Multicall3 is missing, as here), keeps every request body it was sent. Once silenced
 /// it closes every connection without a word, as a node behind a dropped network.
 pub struct LocalNode {
     pub url: String,
@@ -56,7 +57,13 @@ fn read_request(stream: &TcpStream) -> Option<String> {
 }
 
 fn answer(body: &str) -> Value {
-    let request: Value = serde_json::from_str(body).unwrap_or(Value::Null);
+    match serde_json::from_str(body).unwrap_or(Value::Null) {
+        Value::Array(batch) => Value::Array(batch.iter().map(answer_one).collect()),
+        request => answer_one(&request),
+    }
+}
+
+fn answer_one(request: &Value) -> Value {
     let result = match request["method"].as_str() {
         Some("eth_chainId") => json!(format!("0x{CHAIN_ID:x}")),
         Some("eth_getBalance") => {
