@@ -6,6 +6,7 @@ import type { NetService } from "../net-service";
 import type { PortfolioService } from "../portfolio-service";
 import type { ProfilesService } from "../profiles-service";
 import type { VaultService } from "../services";
+import type { TransferService } from "../transfer-service";
 import { asChainKeys, type WalletsService } from "../wallets-service";
 
 /** The services of the Rust core, over the generated commands. The other contracts come with their tasks. */
@@ -15,6 +16,7 @@ export function createTauriCore(): {
   net: NetService;
   portfolio: PortfolioService;
   profiles: ProfilesService;
+  transfer: TransferService;
   vault: VaultService;
   wallets: WalletsService;
 } {
@@ -47,6 +49,10 @@ export function createTauriCore(): {
       createGroup: (name) => commands.createProfileGroup(name),
       renameGroup: (id, name) => commands.renameProfileGroup(id, name),
       deleteGroup: (id) => commands.deleteProfileGroup(id),
+    },
+    transfer: {
+      quote: (request) => commands.quoteTransfer(request),
+      send: (request) => commands.sendTransfer(request),
     },
     vault: {
       status: () => commands.vaultStatus(),

@@ -8,6 +8,8 @@ import type { GenerateStart } from "./generate/generate-state";
 import { ImportDialog } from "./import/ImportDialog";
 import type { ImportStart } from "./import/import-state";
 import { type PanelTab, WalletPanel } from "./panel/WalletPanel";
+import { SendDialog } from "./send/SendDialog";
+import type { SendStart } from "./send/send-state";
 import type { WalletsLoad } from "./use-wallets";
 import { WalletsExport, type WalletsExporting } from "./WalletsExport";
 
@@ -15,13 +17,16 @@ type Panel = { walletId: string; tab: PanelTab; still?: boolean };
 type Generating = { start?: GenerateStart | undefined };
 type Importing = { start?: ImportStart | undefined };
 type AddingEvm = { start?: EvmStart | undefined };
+type Sending = { walletId: string; start?: SendStart | undefined };
 
 /**
  * What opens over the wallets screen: the panel of a wallet (W02), the generation dialog (W03), the import
- * dialog (W04), «Add EVM network» (W06) and the CSV export (W08). A reference state may open any of them at a given place.
+ * dialog (W04), «Add EVM network» (W06), the CSV export (W08) and «Send» (W07). A reference state may open any of them at a given place.
  */
 export function useWalletsOverlays(
-  preset: Pick<WalletsPreset, "panel" | "generate" | "import" | "evm" | "export"> | undefined,
+  preset:
+    | Pick<WalletsPreset, "panel" | "generate" | "import" | "evm" | "export" | "send">
+    | undefined,
 ) {
   const [panel, setPanel] = useState<Panel | null>(
     preset?.panel ? { ...preset.panel, still: true } : null,
@@ -38,6 +43,7 @@ export function useWalletsOverlays(
   const [exporting, setExporting] = useState<WalletsExporting | null>(
     preset?.export ? { preset: preset.export, ids: preset.export.scope?.ids ?? [] } : null,
   );
+  const [sending, setSending] = useState<Sending | null>(preset?.send ?? null);
   const opener = useRef<HTMLElement | null>(null);
   const openPanel = useCallback((row: WalletRow, from: HTMLElement) => {
     opener.current = from;
@@ -47,10 +53,11 @@ export function useWalletsOverlays(
   const openImport = useCallback(() => setImporting({}), []);
   const openEvm = useCallback(() => setAddingEvm({}), []);
   const openExport = useCallback((ids: readonly string[]) => setExporting({ ids }), []);
+  const openSend = useCallback((walletId: string) => setSending({ walletId }), []);
   return {
     ...{ panel, setPanel, opener, openPanel, generating, setGenerating, openGenerate },
     ...{ importing, setImporting, openImport, addingEvm, setAddingEvm, openEvm },
-    ...{ exporting, setExporting, openExport },
+    ...{ exporting, setExporting, openExport, sending, setSending, openSend },
   };
 }
 
@@ -64,7 +71,9 @@ export function WalletsOverlays(props: {
 }) {
   const { panel, setPanel, opener, generating, setGenerating, importing, setImporting } =
     props.overlays;
-  const { addingEvm, setAddingEvm, exporting, setExporting } = props.overlays;
+  const { addingEvm, setAddingEvm, exporting, setExporting, sending, setSending } = props.overlays;
+  const rows = props.load.kind === "ready" ? props.load.rows : [];
+  const from = sending ? rows.find((wallet) => wallet.id === sending.walletId) : undefined;
   const row =
     panel && props.load.kind === "ready"
       ? props.load.rows.find((wallet) => wallet.id === panel.walletId)
@@ -81,6 +90,7 @@ export function WalletsOverlays(props: {
           onRefreshed={props.reload}
           returnFocus={() => opener.current}
           onKey={props.onKey}
+          onSend={props.overlays.openSend}
         />
       ) : null}
       {generating ? (
@@ -101,6 +111,14 @@ export function WalletsOverlays(props: {
       ) : null}
       {addingEvm ? (
         <AddEvmDialog start={addingEvm.start} onClose={() => setAddingEvm(null)} />
+      ) : null}
+      {sending && from ? (
+        <SendDialog
+          row={from}
+          start={sending.start}
+          onClose={() => setSending(null)}
+          onSent={props.reload}
+        />
       ) : null}
       {exporting ? (
         <WalletsExport exporting={exporting} onClose={() => setExporting(null)} />

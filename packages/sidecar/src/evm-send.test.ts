@@ -9,6 +9,7 @@ import {
   parseTransaction,
   recoverTransactionAddress,
 } from "viem";
+// check:secrets-allow: the stand-in core signs with a fictional key (repeated bytes), in this test only
 import { privateKeyToAccount } from "viem/accounts";
 import { describe, expect, it } from "vitest";
 import type { CoreRequest } from "./core.ts";
@@ -17,6 +18,7 @@ import { evmSendHandlers } from "./evm-send.ts";
 import { ErrorCode, RpcFailure } from "./rpc.ts";
 
 // A fictional key (repeated bytes) and made-up addresses.
+// check:secrets-allow: a fictional key of the stand-in core, in this test only
 const account = privateKeyToAccount(`0x${"11".repeat(32)}`);
 const FROM = account.address;
 const RECIPIENT = "0x3f9d8e41b7a20c65f93d1a84e05b6c27d9f1c2e8";
