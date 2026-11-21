@@ -60,7 +60,7 @@ export function WalletPanel(props: {
   /** «Show key» opens the key dialog over the panel (W05). */
   onKey?: ((walletId: string) => void) | undefined;
   /** «Send» opens the transfer dialog over the panel (W07). */
-  onSend?: ((walletId: string) => void) | undefined;
+  onSend?: ((walletId: string, opener: HTMLElement) => void) | undefined;
   service: WalletsService | undefined;
   tab: PanelTab;
   /** Opened by a reference state: the focus stays put for the still shot. */
@@ -90,7 +90,7 @@ export function WalletPanel(props: {
           busy={busy}
           onRefresh={() => void refresh()}
           onKey={props.onKey ? () => props.onKey?.(row.id) : undefined}
-          onSend={props.onSend ? () => props.onSend?.(row.id) : undefined}
+          onSend={props.onSend ? (opener) => props.onSend?.(row.id, opener) : undefined}
         />
       }
     >

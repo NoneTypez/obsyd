@@ -17,7 +17,7 @@ type Panel = { walletId: string; tab: PanelTab; still?: boolean };
 type Generating = { start?: GenerateStart | undefined };
 type Importing = { start?: ImportStart | undefined };
 type AddingEvm = { start?: EvmStart | undefined };
-type Sending = { walletId: string; start?: SendStart | undefined };
+type Sending = { walletId: string; start?: SendStart | undefined; opener?: HTMLElement };
 
 /**
  * What opens over the wallets screen: the panel of a wallet (W02), the generation dialog (W03), the import
@@ -53,7 +53,10 @@ export function useWalletsOverlays(
   const openImport = useCallback(() => setImporting({}), []);
   const openEvm = useCallback(() => setAddingEvm({}), []);
   const openExport = useCallback((ids: readonly string[]) => setExporting({ ids }), []);
-  const openSend = useCallback((walletId: string) => setSending({ walletId }), []);
+  const openSend = useCallback(
+    (walletId: string, opener: HTMLElement) => setSending({ walletId, opener }),
+    [],
+  );
   return {
     ...{ panel, setPanel, opener, openPanel, generating, setGenerating, openGenerate },
     ...{ importing, setImporting, openImport, addingEvm, setAddingEvm, openEvm },
@@ -118,6 +121,7 @@ export function WalletsOverlays(props: {
           start={sending.start}
           onClose={() => setSending(null)}
           onSent={props.reload}
+          returnFocus={() => sending.opener}
         />
       ) : null}
       {exporting ? (

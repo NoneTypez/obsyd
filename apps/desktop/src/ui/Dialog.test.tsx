@@ -1,4 +1,5 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { Button } from "./Button";
 import { Dialog, DialogClose } from "./Dialog";
@@ -22,6 +23,27 @@ function ConfirmWithOpener() {
         </>
       }
     />
+  );
+}
+
+/** A dialog the page opens without a trigger, returning the focus to «Send». */
+function OpenedByThePage() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Send</Button>
+      {open ? (
+        <Dialog
+          open
+          onOpenChange={setOpen}
+          returnFocus={() => screen.getByRole("button", { name: "Send" })}
+          icon="send"
+          title="Send"
+          body=""
+          footer={<Button kind="primary">Close</Button>}
+        />
+      ) : null}
+    </>
   );
 }
 
@@ -52,6 +74,15 @@ describe("Dialog (05-Interactions §7)", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
     // Radix gives the focus back on the next tick.
     await waitFor(() => expect(document.activeElement).toBe(opener));
+  });
+
+  it("returns the focus to a named element when nothing triggered it (opened by the page)", async () => {
+    renderUi(<OpenedByThePage />);
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole("button", { name: "Send" })),
+    );
   });
 
   it("marks a destructive dialog", () => {

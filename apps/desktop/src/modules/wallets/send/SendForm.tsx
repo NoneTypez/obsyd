@@ -63,13 +63,15 @@ export function SendForm(props: SendFormProps) {
         props.onSubmit();
       }}
     >
-      <SelectMenu
-        id={`${id}-from`}
-        label={t("wl.send.from")}
-        value={props.from.id}
-        options={[{ value: props.from.id, label: props.from.label }]}
-        onChange={() => undefined}
-      />
+      <div className={styles.select}>
+        <SelectMenu
+          id={`${id}-from`}
+          label={t("wl.send.from")}
+          value={props.from.id}
+          options={[{ value: props.from.id, label: props.from.label }]}
+          onChange={() => undefined}
+        />
+      </div>
       <TextField
         id={`${id}-to`}
         label={t("wl.send.to")}
@@ -80,13 +82,15 @@ export function SendForm(props: SendFormProps) {
         onChange={(event) => props.onEdit("to", event.target.value)}
       />
       <div className={styles.pair}>
-        <SelectMenu
-          id={`${id}-asset`}
-          label={t("wl.send.asset")}
-          value={fields.asset}
-          options={props.assets.map(({ value, label }) => ({ value, label }))}
-          onChange={(value) => props.onEdit("asset", value)}
-        />
+        <div className={styles.select}>
+          <SelectMenu
+            id={`${id}-asset`}
+            label={t("wl.send.asset")}
+            value={fields.asset}
+            options={props.assets.map(({ value, label }) => ({ value, label }))}
+            onChange={(value) => props.onEdit("asset", value)}
+          />
+        </div>
         <TextField
           id={`${id}-amount`}
           label={t("wl.send.amount")}

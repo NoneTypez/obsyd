@@ -37,6 +37,11 @@ export interface DialogProps extends OpenProps {
   size?: "sm" | "md" | "xl";
   /** Taller than the window: the dialog scrolls inside and keeps its buttons in view (kit `.dialog--tall`). */
   tall?: boolean;
+  /**
+   * Where the focus goes on close when no `trigger` opened the dialog (a page opened it): Radix returns the focus
+   * only to its own trigger, as `Drawer` does.
+   */
+  returnFocus?: () => HTMLElement | null | undefined;
 }
 
 /** A button that closes the dialog it is in. */
@@ -64,6 +69,12 @@ export function Dialog(props: DialogProps) {
             data-size={props.size ?? "sm"}
             data-tall={props.tall ? "" : undefined}
             onOpenAutoFocus={keepFocus}
+            onCloseAutoFocus={(event) => {
+              const target = props.returnFocus?.();
+              if (!target?.isConnected) return;
+              event.preventDefault();
+              target.focus();
+            }}
           >
             <div className={cls(styles.icon)}>
               <Icon name={props.icon} />

@@ -34,7 +34,8 @@ export function PanelSummary(props: {
   busy: boolean;
   onRefresh: () => void;
   onKey?: (() => void) | undefined;
-  onSend?: (() => void) | undefined;
+  /** Gets the button, so the focus can come back to it when the dialog closes. */
+  onSend?: ((opener: HTMLElement) => void) | undefined;
 }) {
   const { t, lang } = useT();
   const { usd, profile } = props.row;
@@ -56,7 +57,7 @@ export function PanelSummary(props: {
         <Button icon="key" onClick={props.onKey}>
           {t("wl.menu.key")}
         </Button>
-        <Button icon="send" onClick={props.onSend}>
+        <Button icon="send" onClick={(event) => props.onSend?.(event.currentTarget)}>
           {t("wl.menu.send")}
         </Button>
         <Button
