@@ -1,7 +1,8 @@
 //! Refreshing balances (N02, ADR 0038): each source is checked by its chain id, then read in chunks of wallets; the
 //! native coin is always written (every wallet gets a time), a token only when held or held before. The sources
 //! are asked at the same time (D02, ADR 0048) and a source that does not answer whole writes nothing. A Bitcoin
-//! source (N03, ADR 0054) reads the Bitcoin wallets in the same round.
+//! source (N03, ADR 0054) reads the Bitcoin wallets and a Solana node (N04, ADR 0055) the Solana wallets in the
+//! same round.
 
 use std::thread;
 
@@ -13,13 +14,15 @@ use super::{
 use crate::commands::VaultHandle;
 use crate::commands::btc_data::balances as btc;
 use crate::commands::net::{Source, SourceKind};
+use crate::commands::sol_data::balances as sol;
 use crate::db::{BalanceUpdate, Balances, Database, Wallet};
-use crate::signer::{bitcoin, evm};
+use crate::signer::{bitcoin, evm, solana};
 
 /// The wallets of each kind of source.
 struct Selected {
     evm: Vec<Wallet>,
     bitcoin: Vec<Wallet>,
+    solana: Vec<Wallet>,
 }
 
 impl Selected {
@@ -27,6 +30,7 @@ impl Selected {
         match kind {
             SourceKind::Evm => &self.evm,
             SourceKind::Bitcoin => &self.bitcoin,
+            SourceKind::Solana => &self.solana,
         }
     }
 }
@@ -102,6 +106,10 @@ fn ask_rows(
             let totals = btc::ask(node, source, wallets)?;
             Some(btc::updates(source, wallets, &totals))
         }
+        SourceKind::Solana => {
+            let answers = sol::ask(node, source, wallets)?;
+            Some(sol::updates(source, wallets, &answers))
+        }
     }
 }
 
@@ -149,6 +157,7 @@ fn refresh(
     let selected = Selected {
         evm: of_chain(&wallets, evm::CHAIN_KEY),
         bitcoin: of_chain(&wallets, bitcoin::CHAIN_KEY),
+        solana: of_chain(&wallets, solana::CHAIN_KEY),
     };
     // The answers are written one source after another, in the order of the sources.
     for (source, answer) in sources.iter().zip(ask_all(node, sources, &selected)) {

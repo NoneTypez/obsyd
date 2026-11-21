@@ -1,20 +1,26 @@
 //! The data sources of the networks (X02, ADR 0037): the public default of each network the core can ask, an
 //! own RPC from `chain_sources` instead of it, and the own EVM networks. Bitcoin (N03, ADR 0054) is one more
-//! source of another kind: an Esplora API.
+//! source of another kind: an Esplora API; Solana (N04, ADR 0055) a third: a Solana JSON-RPC node.
 
 use crate::db::{Balances, ChainSources, Database, EvmChains};
-use crate::signer::bitcoin;
+use crate::signer::{bitcoin, solana};
 
 /// The keyless Esplora the core reads Bitcoin from (N03, ADR 0054); `chain_sources` under `bitcoin` replaces it.
 pub const BITCOIN_API: &str = "https://mempool.space/api";
 const BITCOIN_NAME: &str = "Bitcoin";
 const BITCOIN_SYMBOL: &str = "BTC";
+/// The keyless public node the core reads Solana from (N04, ADR 0055); `chain_sources` under `solana` replaces it.
+pub const SOLANA_RPC: &str = "https://solana-rpc.publicnode.com";
+const SOLANA_NAME: &str = "Solana";
+const SOLANA_SYMBOL: &str = "SOL";
 
-/// How a source is asked: an EVM RPC (its chain id answers) or an Esplora API (its newest block answers).
+/// How a source is asked: an EVM RPC (its chain id answers), an Esplora API (its newest block answers) or a Solana
+/// node (the genesis hash of mainnet answers).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SourceKind {
     Evm,
     Bitcoin,
+    Solana,
 }
 
 /// A public source that works without any setup.
@@ -91,33 +97,48 @@ pub struct Source {
 }
 
 impl Source {
-    /// The network key of balances and history: `evm:<chain id>`, or `bitcoin`.
+    /// The network key of balances and history: `evm:<chain id>`, `bitcoin` or `solana`.
     pub fn network_key(&self) -> String {
         match self.kind {
             SourceKind::Evm => network_key(self.chain_id),
             SourceKind::Bitcoin => bitcoin::CHAIN_KEY.to_owned(),
+            SourceKind::Solana => solana::CHAIN_KEY.to_owned(),
         }
     }
 }
 
-/// The Bitcoin source: the own Esplora stored under `bitcoin`, else the public one.
-fn bitcoin_source(database: Option<&Database>) -> Source {
-    let own = database.and_then(|db| {
-        ChainSources::new(db.clone())
-            .for_chain(bitcoin::CHAIN_KEY)
-            .ok()
-            .flatten()
-    });
-    let api = own.unwrap_or_else(|| BITCOIN_API.to_owned());
+/// A source of a network without chain ids: the own one stored under its network key, else the public one; its
+/// balances and its history come from the same place.
+fn keyed_source(
+    database: Option<&Database>,
+    kind: SourceKind,
+    (name, public, symbol): (&str, &str, &str),
+) -> Source {
+    let key = match kind {
+        SourceKind::Solana => solana::CHAIN_KEY,
+        _ => bitcoin::CHAIN_KEY,
+    };
+    let own = database.and_then(|db| ChainSources::new(db.clone()).for_chain(key).ok().flatten());
+    let url = own.unwrap_or_else(|| public.to_owned());
     Source {
-        name: BITCOIN_NAME.to_owned(),
+        name: name.to_owned(),
         chain_id: 0,
-        rpc_url: api.clone(),
-        symbol: BITCOIN_SYMBOL.to_owned(),
-        history_url: Some(api),
+        rpc_url: url.clone(),
+        symbol: symbol.to_owned(),
+        history_url: Some(url),
         last_data: None,
-        kind: SourceKind::Bitcoin,
+        kind,
     }
+}
+
+/// Bitcoin, then Solana: the networks without chain ids, after the EVM defaults.
+fn keyed_sources(database: Option<&Database>) -> [Source; 2] {
+    let bitcoin = (BITCOIN_NAME, BITCOIN_API, BITCOIN_SYMBOL);
+    let solana = (SOLANA_NAME, SOLANA_RPC, SOLANA_SYMBOL);
+    [
+        keyed_source(database, SourceKind::Bitcoin, bitcoin),
+        keyed_source(database, SourceKind::Solana, solana),
+    ]
 }
 
 /// The network key of an EVM chain in `balances` and `transactions` (N02, ADR 0038).
@@ -166,7 +187,7 @@ pub fn resolve_sources(database: Option<&Database>) -> Vec<Source> {
             kind: SourceKind::Evm,
         })
         .collect();
-    sources.push(bitcoin_source(database));
+    sources.extend(keyed_sources(database));
     sources.extend(others.into_iter().map(|chain| Source {
         name: chain.label,
         chain_id: chain.chain_id,

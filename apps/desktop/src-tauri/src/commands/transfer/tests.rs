@@ -188,6 +188,21 @@ fn a_request_the_core_cannot_send_is_refused_before_the_node_is_asked() {
 }
 
 #[test]
+fn a_solana_transfer_is_not_a_task_of_the_core_yet() {
+    let (fixture, wallet) = setup();
+    let node = QuotingNode::new();
+    for asset in ["SOL", "USDC"] {
+        let asked = TransferRequest {
+            network: "solana".to_owned(),
+            ..request(&wallet, asset, "1")
+        };
+        let got = quote_with(&fixture, &node, &asked, SystemClock.now_ms()).0;
+        assert_eq!(got, Err(TransferError::Unsupported), "{asset}");
+    }
+    assert!(node.asked.borrow().is_empty());
+}
+
+#[test]
 fn no_price_a_silent_node_and_a_locked_vault_refuse_the_quote() {
     let (fixture, wallet) = setup();
     let bnb = TransferRequest {

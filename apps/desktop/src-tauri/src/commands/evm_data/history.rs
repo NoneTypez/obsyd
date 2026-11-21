@@ -11,9 +11,10 @@ use super::{
 use crate::commands::VaultHandle;
 use crate::commands::btc_data::history as btc;
 use crate::commands::net::{Source, SourceKind};
+use crate::commands::sol_data::history as sol;
 use crate::db::{Database, NewTransaction, Transactions, Wallet};
 use crate::signer::evm::EvmAddress;
-use crate::signer::{bitcoin, evm};
+use crate::signer::{bitcoin, evm, solana};
 
 /// The most pages one refresh reads of one feed (50 entries a page at Blockscout).
 pub const MAX_PAGES: usize = 20;
@@ -117,6 +118,14 @@ fn read_any(
         SourceKind::Bitcoin => {
             let coins = of_chain(wallets, bitcoin::CHAIN_KEY);
             match btc::read_source(store, node, source, &coins, now, written) {
+                Ok(true) => Ok(()),
+                Ok(false) => Err(Stop::Silent),
+                Err(error) => Err(Stop::Failed(from_db(error))),
+            }
+        }
+        SourceKind::Solana => {
+            let coins = of_chain(wallets, solana::CHAIN_KEY);
+            match sol::read_source(store, node, source, &coins, written) {
                 Ok(true) => Ok(()),
                 Ok(false) => Err(Stop::Silent),
                 Err(error) => Err(Stop::Failed(from_db(error))),

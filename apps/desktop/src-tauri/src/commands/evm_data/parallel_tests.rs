@@ -10,6 +10,8 @@ use super::fake_node::{FakeNode, NOW, ethereum, own_network};
 use super::{BalancesReply, Cursor, EvmDataNode, HistoryKind, HistoryPage};
 use crate::commands::btc_data::BitcoinNode;
 use crate::commands::btc_data::node::{BtcPage, BtcSums};
+use crate::commands::sol_data::node::SolPage;
+use crate::commands::sol_data::{SolBalances, SolanaNode};
 use crate::commands::test_fixture::opened;
 use crate::commands::{ChainKey, EvmNode, GenerateWallets, NodeError, generate_with};
 
@@ -86,6 +88,40 @@ impl BitcoinNode for Meeting {
         after: Option<&str>,
     ) -> Result<BtcPage, NodeError> {
         self.inner.btc_history(api_url, address, after)
+    }
+}
+
+impl SolanaNode for Meeting {
+    fn genesis(&self, rpc_url: &str) -> Result<String, NodeError> {
+        self.inner.genesis(rpc_url)
+    }
+
+    fn sol_balances(
+        &self,
+        rpc_url: &str,
+        addresses: &[String],
+        mints: &[String],
+    ) -> Result<SolBalances, NodeError> {
+        self.inner.sol_balances(rpc_url, addresses, mints)
+    }
+
+    fn sol_token_accounts(
+        &self,
+        rpc_url: &str,
+        owner: &str,
+        mints: &[String],
+    ) -> Result<Vec<String>, NodeError> {
+        self.inner.sol_token_accounts(rpc_url, owner, mints)
+    }
+
+    fn sol_history(
+        &self,
+        rpc_url: &str,
+        address: &str,
+        owner: &str,
+        before: Option<&str>,
+    ) -> Result<SolPage, NodeError> {
+        self.inner.sol_history(rpc_url, address, owner, before)
     }
 }
 

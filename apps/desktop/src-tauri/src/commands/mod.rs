@@ -14,6 +14,7 @@ mod recovery;
 mod restore;
 mod runs;
 mod sidecar;
+mod sol_data;
 #[cfg(test)]
 pub(crate) mod test_cells;
 #[cfg(test)]
