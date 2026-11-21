@@ -46,6 +46,7 @@ export function WalletsPage() {
           onOwner={filters.setOwner}
           busy={list.busy}
           onRefresh={() => void list.refresh()}
+          onEvm={overlays.openEvm}
           rows={screen.all}
           network={filters.network}
           onNetwork={filters.setNetwork}

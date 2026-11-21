@@ -1,0 +1,6 @@
+/* «Add EVM network» (prototype profiles.css `.form.form--2`): two columns of fields. Tokens only. */
+.form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}

@@ -21,6 +21,8 @@ export function WalletsToolbar(props: {
   onOwner: (owner: Owner) => void;
   busy: boolean;
   onRefresh: () => void;
+  /** «Add EVM network» (W06). */
+  onEvm: () => void;
   rows: readonly WalletRow[];
   network: string;
   onNetwork: (network: string) => void;
@@ -44,7 +46,7 @@ export function WalletsToolbar(props: {
         onChange={props.onOwner}
       />
       <span className={cls(styles.spacer)} />
-      <Button kind="ghost" size="sm" icon="plus">
+      <Button kind="ghost" size="sm" icon="plus" onClick={props.onEvm}>
         {t("wl.action.evm")}
       </Button>
       <Button

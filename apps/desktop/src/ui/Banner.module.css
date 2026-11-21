@@ -29,3 +29,13 @@
 .banner[data-tone="bad"] svg {
   color: var(--negative);
 }
+
+/* A success (prototype `.banner--ok`). */
+.banner[data-tone="ok"] {
+  border-color: var(--positive-line);
+  background: var(--positive-wash);
+}
+
+.banner[data-tone="ok"] .icon {
+  color: var(--positive);
+}
