@@ -7,6 +7,7 @@ import { evmDataHandlers } from "./evm-data.ts";
 import { evmSendHandlers } from "./evm-send.ts";
 import { pricesHandlers } from "./prices.ts";
 import { LineSplitter, Peer, PROTOCOL_VERSION } from "./rpc.ts";
+import { solDataHandlers } from "./sol-data.ts";
 import { spikeHandlers } from "./spike.ts";
 
 const toStderr = (...parts: unknown[]) => {
@@ -27,6 +28,7 @@ const peer: Peer = new Peer((line) => process.stdout.write(line), {
   ...evmHandlers(),
   ...evmDataHandlers(),
   ...btcDataHandlers(),
+  ...solDataHandlers(),
   ...evmSendHandlers(toCore),
   ...pricesHandlers(),
 });

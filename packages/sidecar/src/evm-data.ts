@@ -146,22 +146,23 @@ function pageUrl(apiUrl: string, address: Address, kind: Kind, after: Cursor | n
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** Requests to one explorer go out at most one per pause; one rate limit is waited out once. */
+/** Requests to one explorer go out at most one per pause; one rate limit is waited out once. A Solana node
+ * (N04) is asked the same way with a POST (`init`). */
 export function pacedFetch() {
   const nextAt = new Map<string, number>();
-  const paced = async (target: string) => {
+  const paced = async (target: string, init?: RequestInit) => {
     const host = new URL(target).host;
     const at = Math.max(Date.now(), nextAt.get(host) ?? 0);
     nextAt.set(host, at + EXPLORER_PAUSE_MS);
     await sleep(at - Date.now());
-    return fetch(target, { signal: AbortSignal.timeout(EXPLORER_TIMEOUT_MS) });
+    return fetch(target, { ...init, signal: AbortSignal.timeout(EXPLORER_TIMEOUT_MS) });
   };
-  return async (target: string) => {
-    const first = await paced(target);
+  return async (target: string, init?: RequestInit) => {
+    const first = await paced(target, init);
     if (first.status !== 429) return first;
     const reset = Number(first.headers.get("x-ratelimit-reset"));
     await sleep(Number.isFinite(reset) && reset > 0 ? Math.min(reset, MAX_LIMIT_WAIT_MS) : 1000);
-    return paced(target);
+    return paced(target, init);
   };
 }
 
