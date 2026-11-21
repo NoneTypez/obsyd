@@ -30,9 +30,7 @@ describe("own EVM networks in Chrome (W06)", () => {
     const page = await wallets("state=normal");
     await page.getByRole("button", { name: "Add EVM network" }).click();
     const dialog = page.getByRole("dialog", { name: "Add EVM network" });
-    await expect
-      .poll(() => page.evaluate(() => document.activeElement?.tagName))
-      .toBe("INPUT");
+    await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).toBe("INPUT");
     for (const text of ["Fictional Local", "31337", "http://127.0.0.1:8545", "FICT"]) {
       await page.keyboard.type(text);
       await page.keyboard.press("Tab");
