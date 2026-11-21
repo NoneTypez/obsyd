@@ -23,3 +23,8 @@ export function fakeNet(start: NetStatus): NetService & {
     checks: () => checks,
   };
 }
+
+/** A state with no source in any group, as before the first round. */
+export function emptyStatus(connection: NetStatus["connection"]): NetStatus {
+  return { connection, networks: [], exchanges: [], rates: [], lastOk: null };
+}
