@@ -15,7 +15,10 @@ export interface SecretFinding {
   text: string;
 }
 
-const KEY_LITERAL = /\b(?:0x)?[0-9a-fA-F]{64}\b|-----BEGIN [A-Z ]*PRIVATE KEY-----/g;
+// 64 hex digits (EVM), a PEM header, or a Bitcoin WIF: base58 of 37 or 38 bytes, 51 or 52 characters that start
+// with 5, K or L (mainnet) or 9, c (testnet).
+const KEY_LITERAL =
+  /\b(?:0x)?[0-9a-fA-F]{64}\b|-----BEGIN [A-Z ]*PRIVATE KEY-----|\b[5KL9c][1-9A-HJ-NP-Za-km-z]{50,51}\b/g;
 const SECRET_IDENTIFIER = /private_?key|seed_?phrase|mnemonic|secret_?key|api_?secret/gi;
 const ALLOW = /check:secrets-allow:\s*\S/;
 
