@@ -8,7 +8,7 @@ use std::time::Duration;
 use super::{
     Connection, DEFAULT_SOURCES, NetMonitor, Source, SourceStatus, iso_utc, resolve_sources,
 };
-use crate::commands::{EvmNode, NodeError};
+use crate::commands::{EvmNode, NodeError, RefreshReport};
 use crate::db::test_support::add_secret;
 use crate::db::test_support::memory_database;
 use crate::db::{
@@ -272,4 +272,77 @@ fn a_fresh_answer_is_later_than_the_stored_data() {
         .run_round(&sources, &node, T2)
         .expect("changes");
     assert_eq!(status.networks[0].last_ok.as_deref(), Some(T2));
+}
+
+fn report(written: u32, failed: &[&str]) -> RefreshReport {
+    RefreshReport {
+        written,
+        failed: failed.iter().map(|name| (*name).to_owned()).collect(),
+    }
+}
+
+fn down(name: &str, at: Option<&str>) -> SourceStatus {
+    SourceStatus {
+        name: name.to_owned(),
+        up: false,
+        last_ok: at.map(str::to_owned),
+    }
+}
+
+/// D02 (ADR 0048): a network the last refresh could not read stays «not responding» with the time of its last
+/// data, even when it answers the chain id, until a refresh reads it again.
+#[test]
+fn a_network_the_refresh_could_not_read_stays_down_until_a_refresh_reads_it() {
+    let node = FakeNode::default();
+    node.set("http://127.0.0.1:1", Ok(31_337));
+    node.set("http://127.0.0.1:2", Ok(31_338));
+    let monitor = NetMonitor::default();
+    let sources = two_sources();
+    monitor.record_refresh(&sources, &report(1, &[]), T1);
+    let partial = monitor
+        .record_refresh(&sources, &report(1, &["Fictional Two"]), T2)
+        .expect("tells");
+    assert_eq!(partial.connection, Connection::Partial);
+    assert_eq!(
+        partial.networks,
+        [up("Fictional One", T2), down("Fictional Two", Some(T1))]
+    );
+    let round = monitor.run_round(&sources, &node, "2026-11-19T10:07:00Z");
+    let still = round.unwrap_or_else(|| monitor.status());
+    assert!(
+        !still.networks[1].up,
+        "the chain id alone does not bring it back"
+    );
+    let read = monitor
+        .record_refresh(&sources, &report(2, &[]), "2026-11-19T10:08:00Z")
+        .expect("tells");
+    assert_eq!(read.connection, Connection::Ok);
+}
+
+#[test]
+fn the_rates_are_a_group_of_their_own_after_the_first_refresh() {
+    let monitor = NetMonitor::default();
+    let sources = two_sources();
+    assert!(monitor.status().rates.is_empty(), "nothing asked yet");
+    let none_read = monitor
+        .record_refresh(
+            &sources,
+            &report(0, &["Fictional One", "Fictional Two"]),
+            T1,
+        )
+        .expect("tells");
+    assert!(
+        none_read.rates.is_empty(),
+        "no balance, so no price was asked"
+    );
+    let ok = monitor
+        .record_refresh(&sources, &report(2, &[]), T1)
+        .expect("tells");
+    assert_eq!(ok.rates, [up("DefiLlama", T1)]);
+    assert_eq!(ok.connection, Connection::Ok);
+    let silent = monitor
+        .record_refresh(&sources, &report(2, &["DefiLlama"]), T2)
+        .expect("tells");
+    assert_eq!(silent.rates, [down("DefiLlama", Some(T1))]);
+    assert_eq!(silent.connection, Connection::Partial);
 }

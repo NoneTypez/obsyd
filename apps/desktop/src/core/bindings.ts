@@ -114,6 +114,7 @@ export const commands = {
 
 /** Events */
 export const events = {
+	balancesRefresh: makeEvent<BalancesRefresh, BalancesRefresh>("balances-refresh"),
 	generationProgress: makeEvent<GenerationProgress, GenerationProgress>("generation-progress"),
 	importProgress: makeEvent<ImportProgress, ImportProgress>("import-progress"),
 	netStatusChanged: makeEvent<NetStatusChanged_Serialize, NetStatusChanged_Deserialize>("net-status-changed"),
@@ -148,6 +149,14 @@ export type BackupFileInfo = {
 export type BalanceRequest = {
 	chainId: number,
 	walletId: string,
+};
+
+/**
+ *  A balance refresh began or ended, manual or automatic (D02, ADR 0048): the window keeps «Refresh balances»
+ *  busy meanwhile and reads the list again at the end.
+ */
+export type BalancesRefresh = {
+	running: boolean,
 };
 
 export type ChainError = "Locked" | "InvalidLabel" | "InvalidChainId" | "InvalidRpcUrl" | "InvalidSymbol" | 
@@ -331,6 +340,8 @@ export type NetStatus_Deserialize = {
 	connection: Connection,
 	networks: SourceStatus_Deserialize[],
 	exchanges: SourceStatus_Deserialize[],
+	/**  The price source after the last balance refresh that asked it (D02, Q51); empty before. */
+	rates: SourceStatus_Deserialize[],
 	/**  The latest answer of any source: the time of the last data. */
 	lastOk?: string | null,
 };
@@ -339,6 +350,8 @@ export type NetStatus_Serialize = {
 	connection: Connection,
 	networks: SourceStatus_Serialize[],
 	exchanges: SourceStatus_Serialize[],
+	/**  The price source after the last balance refresh that asked it (D02, Q51); empty before. */
+	rates: SourceStatus_Serialize[],
 	/**  The latest answer of any source: the time of the last data. */
 	lastOk: string | null,
 };

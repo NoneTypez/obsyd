@@ -69,10 +69,10 @@ fn every_wallet_gets_its_coin_and_held_tokens_with_the_fetch_time() {
     assert_eq!(first[1].decimals, 6);
     assert_eq!(stored(&fixture, &ids[1])[0].amount_raw, "2");
     assert_eq!(report.written, 6, "two wallets: ETH, USDC, FICT");
-    assert_eq!(
-        node.asked("chainId"),
-        ["chainId http://eth", "chainId http://own"]
-    );
+    // The sources are asked at the same time (D02): in any order.
+    let mut asked = node.asked("chainId");
+    asked.sort();
+    assert_eq!(asked, ["chainId http://eth", "chainId http://own"]);
     assert_eq!(
         node.asked("balances http://own"),
         ["balances http://own 2"],
