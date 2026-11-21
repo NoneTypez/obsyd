@@ -1,29 +1,6 @@
-import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { demoProfiles } from "../../../core/stub/profiles-demo";
-import { demoWallets } from "../../../core/stub/wallets-demo";
-import { FAKE_KEY, fakeWallets, openWallets } from "../testing";
-
-const DEMO = demoWallets("normal");
-const PASSWORD = "fictional-pass-1234";
-const profiles = { list: () => Promise.resolve(demoProfiles("normal")) };
-
-afterEach(() => {
-  vi.useRealTimers();
-});
-
-/** Opens the «⋯» menu of the row with this label and picks an item. */
-async function rowMenu(label: string, item: string) {
-  const row = (await screen.findByText(label)).closest("tr") as HTMLElement;
-  fireEvent.keyDown(within(row).getByRole("button", { name: "More actions" }), { key: "Enter" });
-  fireEvent.click(await screen.findByRole("menuitem", { name: item }));
-}
-
-function open() {
-  const wallets = fakeWallets(DEMO);
-  openWallets({ wallets, profiles });
-  return wallets;
-}
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { DEMO, openManaged as open, rowMenu } from "./manage.testing";
 
 describe("assigning wallets to a profile (W05)", () => {
   it("gives the wallet to the first profile and reads the list again", async () => {
@@ -71,57 +48,6 @@ describe("deleting wallets (W05)", () => {
     await waitFor(() => expect(wallets.remove).toHaveBeenCalledWith([DEMO[10]?.id]));
     await waitFor(() => expect(wallets.list).toHaveBeenCalledTimes(2));
     expect(screen.queryByRole("dialog")).toBeNull();
-  });
-});
-
-async function revealFarm014(password = PASSWORD) {
-  await rowMenu("Farm 014 · EVM", "Show key");
-  const dialog = await screen.findByRole("dialog", { name: "Show private key" });
-  fireEvent.change(within(dialog).getByLabelText("Master password"), {
-    target: { value: password },
-  });
-  fireEvent.click(within(dialog).getByRole("button", { name: "Show key" }));
-  return dialog;
-}
-
-describe("«Show key» (W05)", () => {
-  it("refuses a wrong password under the field", async () => {
-    open();
-    const dialog = await revealFarm014("fictional-pass-9999");
-    expect(await within(dialog).findByText("Wrong password.")).toBeInTheDocument();
-    expect(document.body).not.toHaveTextContent(FAKE_KEY);
-  });
-
-  it("shows the key for 30 seconds and drops it when the core hides it", async () => {
-    const wallets = open();
-    const dialog = await revealFarm014();
-    expect(await within(dialog).findByText(FAKE_KEY)).toBeInTheDocument();
-    expect(dialog).toHaveTextContent("Hidden again in 30 s");
-    expect(wallets.revealKey).toHaveBeenCalledWith(DEMO[0]?.id, PASSWORD);
-    act(() => wallets.expire(7));
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect(document.body).not.toHaveTextContent(FAKE_KEY);
-  });
-
-  it("counts down and drops the key when its time runs out", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-    open();
-    const dialog = await revealFarm014();
-    await within(dialog).findByText(FAKE_KEY);
-    act(() => vi.advanceTimersByTime(6000));
-    expect(dialog).toHaveTextContent("Hidden again in 24 s");
-    act(() => vi.advanceTimersByTime(24000));
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect(document.body).not.toHaveTextContent(FAKE_KEY);
-  });
-
-  it("drops the key on «Close»", async () => {
-    open();
-    const dialog = await revealFarm014();
-    await within(dialog).findByText(FAKE_KEY);
-    fireEvent.click(within(dialog).getByRole("button", { name: "Close" }));
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect(document.body).not.toHaveTextContent(FAKE_KEY);
   });
 });
 

@@ -5,10 +5,10 @@ import { cls } from "../../ui/cls";
 import { EmptyState } from "../../ui/EmptyState";
 import { ErrorState } from "../../ui/ErrorState";
 import { Skeleton } from "../../ui/Skeleton";
-import type { OpenWallet } from "./columns";
+import type { SelectionStore } from "../../ui/table/selection";
 import type { WalletsLoad } from "./use-wallets";
 import styles from "./Wallets.module.css";
-import { WalletsTable } from "./WalletsTable";
+import { type WalletActions, WalletsTable } from "./WalletsTable";
 
 // The placeholder rows of the reference: ten rows, five lines in the columns of the table.
 const SKELETON_ROWS = 10;
@@ -56,10 +56,10 @@ export function WalletsBody(props: {
   load: WalletsLoad;
   rows: WalletRow[];
   onRetry: () => void;
-  onOpen: OpenWallet;
+  selection: SelectionStore;
+  actions: WalletActions;
   onGenerate: () => void;
   onImport: () => void;
-  selected?: readonly string[] | undefined;
   sort?: { id: string; desc: boolean } | undefined;
 }) {
   const { t } = useT();
@@ -93,8 +93,8 @@ export function WalletsBody(props: {
   return (
     <WalletsTable
       rows={props.rows}
-      onOpen={props.onOpen}
-      selected={props.selected}
+      selection={props.selection}
+      actions={props.actions}
       sort={props.sort}
     />
   );

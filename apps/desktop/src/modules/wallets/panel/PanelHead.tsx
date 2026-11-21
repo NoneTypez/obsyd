@@ -26,10 +26,15 @@ export function PanelAddress(props: { row: WalletRow }) {
 }
 
 /**
- * The value and the profile of the wallet, then its actions: «Show key» (W05) and «Send» (W07) drawn as the
- * reference shows them until their tasks (Q54), and the refresh of this wallet.
+ * The value and the profile of the wallet, then its actions: «Show key» (W05), «Send» (W07) drawn as the
+ * reference shows it until its task (Q54), and the refresh of this wallet.
  */
-export function PanelSummary(props: { row: WalletRow; busy: boolean; onRefresh: () => void }) {
+export function PanelSummary(props: {
+  row: WalletRow;
+  busy: boolean;
+  onRefresh: () => void;
+  onKey?: (() => void) | undefined;
+}) {
   const { t, lang } = useT();
   const { usd, profile } = props.row;
   return (
@@ -47,7 +52,9 @@ export function PanelSummary(props: { row: WalletRow; busy: boolean; onRefresh: 
         </div>
       </div>
       <div className={cls(styles.actions)}>
-        <Button icon="key">{t("wl.menu.key")}</Button>
+        <Button icon="key" onClick={props.onKey}>
+          {t("wl.menu.key")}
+        </Button>
         <Button icon="send">{t("wl.menu.send")}</Button>
         <Button
           kind="ghost"

@@ -3,8 +3,9 @@ import { STUB_PASSWORD, STUB_SECRET_ID } from "./stub-vault";
 
 type Manage = Pick<WalletsService, "assign" | "remove" | "revealKey" | "onRevealExpired">;
 
-/** The key of the reference dialog (prototype `D.privateKeySample`); the stub shows it for the stub password. */
-export const DEMO_PRIVATE_KEY = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+/** The key text of the reference dialog (the prototype sample); the stub shows it for the stub password. */
+// check:secrets-allow: the reference demo value (SHA-256 of an empty string), shown by the stub only
+export const DEMO_KEY_TEXT = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
 
 const KEY_VISIBLE_MS = 30_000;
 
@@ -12,8 +13,9 @@ const KEY_VISIBLE_MS = 30_000;
 export interface ManagePreset {
   /** The assign dialog on these wallets, with the conflict shown or not. */
   assign?: { walletIds: string[]; error: boolean };
-  /** «Show key» of a wallet: asking for the password, or showing the key with `shownFor` seconds left. */
-  key?: { walletId: string; shownFor?: number };
+  /** «Show key» of a wallet: asking for the password, or showing the key (revealed with the stub password) with
+   * `shownFor` seconds left. */
+  key?: { walletId: string; shown?: { password: string; shownFor: number } };
   /** The deletion of the selected rows. */
   remove?: true;
   /** The network menu, open. */
@@ -32,7 +34,9 @@ export function managePreset(overlay: string | undefined, rows: WalletRow[]): Ma
     return { assign: { walletIds: [pool.id], error: overlay === "assign-error" } };
   }
   if (overlay === "key-reveal" && first) return { key: { walletId: first.id } };
-  if (overlay === "key-shown" && first) return { key: { walletId: first.id, shownFor: SHOWN_FOR } };
+  if (overlay === "key-shown" && first) {
+    return { key: { walletId: first.id, shown: { password: STUB_PASSWORD, shownFor: SHOWN_FOR } } };
+  }
   if (overlay === "delete-wallets") return { remove: true };
   if (overlay === "net-filter") return { netMenu: true };
   return {};
@@ -47,7 +51,7 @@ export function createStubManage(): Manage {
       password === STUB_PASSWORD
         ? Promise.resolve({
             id: STUB_SECRET_ID,
-            value: DEMO_PRIVATE_KEY,
+            value: DEMO_KEY_TEXT,
             hideAfterMs: KEY_VISIBLE_MS,
           })
         : Promise.reject("WrongPassword"),

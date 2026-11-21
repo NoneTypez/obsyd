@@ -27,7 +27,7 @@ describe("the parts of a revealed secret (kit .sumbox, .drain, .keybox)", () => 
   });
 
   it("KeyBox shows the value as one selectable block", () => {
-    renderUi(<KeyBox value="fictional-hex" label="Private key" />);
-    expect(screen.getByLabelText("Private key")).toHaveTextContent("fictional-hex");
+    renderUi(<KeyBox value="fictional-hex" />);
+    expect(screen.getByText("fictional-hex")).toBeInTheDocument();
   });
 });

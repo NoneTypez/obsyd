@@ -23,10 +23,6 @@ export function Drain(props: { seconds: number }) {
 }
 
 /** The revealed value in one block that selects whole (kit `.keybox`). */
-export function KeyBox(props: { value: string; label: string }) {
-  return (
-    <div className={cls(styles.keybox)} role="group" aria-label={props.label}>
-      {props.value}
-    </div>
-  );
+export function KeyBox(props: { value: string }) {
+  return <div className={cls(styles.keybox)}>{props.value}</div>;
 }

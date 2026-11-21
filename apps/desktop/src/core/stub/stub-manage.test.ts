@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseDevParams } from "./dev-params";
-import { DEMO_PRIVATE_KEY } from "./stub-manage";
+import { DEMO_KEY_TEXT } from "./stub-manage";
 import { STUB_PASSWORD, STUB_SECRET_ID } from "./stub-vault";
 import { createStubWallets, walletsPreset } from "./stub-wallets";
 import { demoWallets } from "./wallets-demo";
@@ -20,7 +20,7 @@ describe("the stub wallets: assign, delete, show key (W05)", () => {
     const wallets = service("?screen=wallets&state=normal");
     expect(await wallets.revealKey("w0", STUB_PASSWORD)).toEqual({
       id: STUB_SECRET_ID,
-      value: DEMO_PRIVATE_KEY,
+      value: DEMO_KEY_TEXT,
       hideAfterMs: 30000,
     });
     await expect(wallets.revealKey("w0", "fictional-pass-9999")).rejects.toBe("WrongPassword");
@@ -39,9 +39,9 @@ describe("the stub wallets: assign, delete, show key (W05)", () => {
   it("opens the key dialog on the first wallet, asking or showing with 24 s left", () => {
     const asking = preset("?screen=wallets&state=normal&overlay=key-reveal")?.key;
     expect(labelOf(asking?.walletId)).toBe("Farm 014 · EVM");
-    expect(asking?.shownFor).toBeUndefined();
+    expect(asking?.shown).toBeUndefined();
     const shown = preset("?screen=wallets&state=normal&overlay=key-shown")?.key;
-    expect(shown?.shownFor).toBe(24);
+    expect(shown?.shown).toEqual({ password: STUB_PASSWORD, shownFor: 24 });
   });
 
   it("opens the deletion of the selection and the network menu", () => {

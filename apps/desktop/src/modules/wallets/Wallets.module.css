@@ -94,3 +94,9 @@
 .muted {
   color: var(--text-secondary);
 }
+
+/* A network logo inside a menu item (prototype `.menu__item .logo`). */
+.menuLogo {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+}

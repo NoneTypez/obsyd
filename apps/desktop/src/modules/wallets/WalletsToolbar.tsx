@@ -1,9 +1,10 @@
 import { useT } from "../../core/i18n/I18nProvider";
+import type { WalletRow } from "../../core/wallets-service";
 import { Button } from "../../ui/Button";
 import { cls } from "../../ui/cls";
-import { Icon } from "../../ui/Icon";
 import { SearchField } from "../../ui/SearchField";
 import { Segmented } from "../../ui/Segmented";
+import { NetFilter } from "./NetFilter";
 import styles from "./Wallets.module.css";
 import type { Owner } from "./wallets-view";
 
@@ -20,18 +21,22 @@ export function WalletsToolbar(props: {
   onOwner: (owner: Owner) => void;
   busy: boolean;
   onRefresh: () => void;
+  rows: readonly WalletRow[];
+  network: string;
+  onNetwork: (network: string) => void;
+  netMenu?: boolean | undefined;
 }) {
   const { t } = useT();
   const owners = OWNERS.map((value) => ({ value, label: t(`wl.owner.${value}`) }));
   return (
     <div className={cls(styles.toolbar)}>
       <SearchField label={t("wl.search")} value={props.query} onChange={props.onQuery} />
-      <Button size="sm">
-        <span className={cls(styles.trail)}>
-          {t("dash.balance.network.all")}
-          <Icon name="chevron-down" size="sm" />
-        </span>
-      </Button>
+      <NetFilter
+        rows={props.rows}
+        value={props.network}
+        onChange={props.onNetwork}
+        defaultOpen={props.netMenu}
+      />
       <Segmented
         label={t("wl.owner.label")}
         value={props.owner}
