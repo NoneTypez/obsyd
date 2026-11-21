@@ -31,7 +31,8 @@ use crate::commands::{
     unlock, vault_status, wallet_panel, wipe_vault,
 };
 use crate::commands::{
-    assign_wallets, delete_wallets, portfolio_chart, portfolio_quotes, reveal_wallet_key,
+    assign_wallets, delete_wallets, portfolio_chart, portfolio_quotes, quote_transfer,
+    reveal_wallet_key, send_transfer,
 };
 use crate::db::{Paths, SqliteStore};
 use crate::vault::{KdfPolicy, SystemClock, Vault};
@@ -74,6 +75,8 @@ fn builder() -> Builder<tauri::Wry> {
         assign_wallets,
         delete_wallets,
         reveal_wallet_key,
+        quote_transfer,
+        send_transfer,
         list_profiles,
         list_profile_groups,
         create_profile_group,
