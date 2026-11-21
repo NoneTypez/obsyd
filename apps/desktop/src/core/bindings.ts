@@ -101,6 +101,10 @@ export const commands = {
 	/**  The native balance of a stored EVM wallet on an own network. */
 	evmNativeBalance: (request: BalanceRequest, options?: InvokeOptions) => __TAURI_INVOKE<NativeBalance>("evm_native_balance", { request }, options),
 	netStatus: (options?: InvokeOptions) => __TAURI_INVOKE<NetStatus_Serialize>("net_status", undefined, options),
+	/**  The value of the portfolio over a period for the chart, and its latest value for the total. */
+	portfolioChart: (request: ChartRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<PortfolioChart_Serialize>("portfolio_chart", { request }, options),
+	/**  Up to eight assets held in wallets by their value, with their cached price and 24-hour change. */
+	portfolioQuotes: (options?: InvokeOptions) => __TAURI_INVOKE<AssetQuote_Serialize[]>("portfolio_quotes", undefined, options),
 	/**  «Retry»: asks every source again; the answer comes as `NetStatusChanged`. */
 	checkSources: (options?: InvokeOptions) => __TAURI_INVOKE<void>("check_sources", undefined, options),
 	/**
@@ -124,6 +128,27 @@ export const events = {
 };
 
 /* Types */
+/**  An asset held in wallets with its cached price, the 24-hour change in basis points and when it was fetched. */
+export type AssetQuote = AssetQuote_Serialize | AssetQuote_Deserialize;
+
+/**  An asset held in wallets with its cached price, the 24-hour change in basis points and when it was fetched. */
+export type AssetQuote_Deserialize = {
+	asset: string,
+	price: UsdAmount,
+	/**  `null` when the source gave none (or one beyond ±2^31 basis points). */
+	change24hBp?: number | null,
+	fetchedAt: string,
+};
+
+/**  An asset held in wallets with its cached price, the 24-hour change in basis points and when it was fetched. */
+export type AssetQuote_Serialize = {
+	asset: string,
+	price: UsdAmount,
+	/**  `null` when the source gave none (or one beyond ±2^31 basis points). */
+	change24hBp: number | null,
+	fetchedAt: string,
+};
+
 /**  Wallets for one profile, or for the pool when `profile_id` is `null`. */
 export type AssignWallets = AssignWallets_Serialize | AssignWallets_Deserialize;
 
@@ -173,6 +198,39 @@ export type ChainError = "Locked" | "InvalidLabel" | "InvalidChainId" | "Invalid
 
 /**  The networks a wallet can belong to. N01 brings EVM; N03–N07 add the others. */
 export type ChainKey = "evm";
+
+/**  The periods of the chart, named as the reference names them. */
+export type ChartPeriod = "24h" | "7d" | "30d" | "90d";
+
+/**  The value of the series at a snapshot; `ts` is ISO 8601 UTC. */
+export type ChartPoint = {
+	ts: string,
+	usd: UsdAmount,
+};
+
+/**
+ *  Which series over which period: `network` `null` is every network together, `evm` every EVM network,
+ *  `evm:42161` one network.
+ */
+export type ChartRequest = ChartRequest_Serialize | ChartRequest_Deserialize;
+
+/**
+ *  Which series over which period: `network` `null` is every network together, `evm` every EVM network,
+ *  `evm:42161` one network.
+ */
+export type ChartRequest_Deserialize = {
+	network?: string | null,
+	period: ChartPeriod,
+};
+
+/**
+ *  Which series over which period: `network` `null` is every network together, `evm` every EVM network,
+ *  `evm:42161` one network.
+ */
+export type ChartRequest_Serialize = {
+	network: string | null,
+	period: ChartPeriod,
+};
 
 /**  A column as the dialog lists it; `gated` means it needs the master password and the word. */
 export type ColumnInfo = {
@@ -412,6 +470,32 @@ export type PanelTx_Serialize = {
 	fee: TokenAmount | null,
 	status: TxStatus,
 };
+
+/**
+ *  `points`: one per bucket of the period that has a snapshot, oldest first (empty: nothing to draw).
+ *  `latest`: the newest snapshot of the series whatever its age, `null` before the first one.
+ */
+export type PortfolioChart = PortfolioChart_Serialize | PortfolioChart_Deserialize;
+
+/**
+ *  `points`: one per bucket of the period that has a snapshot, oldest first (empty: nothing to draw).
+ *  `latest`: the newest snapshot of the series whatever its age, `null` before the first one.
+ */
+export type PortfolioChart_Deserialize = {
+	points: ChartPoint[],
+	latest?: ChartPoint | null,
+};
+
+/**
+ *  `points`: one per bucket of the period that has a snapshot, oldest first (empty: nothing to draw).
+ *  `latest`: the newest snapshot of the series whatever its age, `null` before the first one.
+ */
+export type PortfolioChart_Serialize = {
+	points: ChartPoint[],
+	latest: ChartPoint | null,
+};
+
+export type PortfolioError = "Locked" | "Storage";
 
 /**  A few rows of a set for the dialog. A gated cell is `null`: the core does not even read it. */
 export type PreviewSet = {

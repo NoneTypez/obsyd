@@ -3,6 +3,7 @@ import type { EvmService } from "../evm-service";
 import type { ExportService } from "../export-service";
 import { localDate } from "../format";
 import type { NetService } from "../net-service";
+import type { PortfolioService } from "../portfolio-service";
 import type { ProfilesService } from "../profiles-service";
 import type { VaultService } from "../services";
 import { asChainKeys, type WalletsService } from "../wallets-service";
@@ -12,6 +13,7 @@ export function createTauriCore(): {
   evm: EvmService;
   export: ExportService;
   net: NetService;
+  portfolio: PortfolioService;
   profiles: ProfilesService;
   vault: VaultService;
   wallets: WalletsService;
@@ -34,6 +36,10 @@ export function createTauriCore(): {
         };
       },
       check: () => commands.checkSources().then(() => null),
+    },
+    portfolio: {
+      chart: (network, period) => commands.portfolioChart({ network, period }),
+      quotes: () => commands.portfolioQuotes(),
     },
     profiles: {
       list: () => commands.listProfiles(),

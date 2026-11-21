@@ -30,7 +30,9 @@ use crate::commands::{
     set_auto_lock_minutes, spawn_auto_refresh, spawn_net_monitor, spawn_sidecar, touch_activity,
     unlock, vault_status, wallet_panel, wipe_vault,
 };
-use crate::commands::{assign_wallets, delete_wallets, reveal_wallet_key};
+use crate::commands::{
+    assign_wallets, delete_wallets, portfolio_chart, portfolio_quotes, reveal_wallet_key,
+};
 use crate::db::{Paths, SqliteStore};
 use crate::vault::{KdfPolicy, SystemClock, Vault};
 
@@ -81,6 +83,8 @@ fn builder() -> Builder<tauri::Wry> {
         list_evm_chains,
         evm_native_balance,
         net_status,
+        portfolio_chart,
+        portfolio_quotes,
         check_sources,
         refresh_evm_balances,
         refresh_evm_history,

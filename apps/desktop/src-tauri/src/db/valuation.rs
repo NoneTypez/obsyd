@@ -35,6 +35,14 @@ pub struct Snapshot {
 #[derive(Debug, Clone)]
 pub struct Portfolio(Database);
 
+/// Past a day before `?1`, each series keeps only the last snapshot of each hour (D03, ADR 0049, Q62): the chart's
+/// finest bucket there is six hours, so nothing it draws is lost; the history itself is never cut off.
+const COMPACT: &str = "DELETE FROM portfolio_snapshots \
+    WHERE ts < strftime('%Y-%m-%dT%H:%M:%SZ', ?1, '-1 day') AND rowid NOT IN ( \
+    SELECT rowid FROM (SELECT rowid, row_number() OVER ( \
+    PARTITION BY chain_key, substr(ts, 1, 13) ORDER BY ts DESC, rowid DESC) AS n \
+    FROM portfolio_snapshots) WHERE n = 1)";
+
 type Sums = BTreeMap<String, DecimalSum>;
 
 fn usd_of(sum: &DecimalSum) -> Option<Usd> {
@@ -153,7 +161,8 @@ impl Portfolio {
     }
 
     /// Writes the totals as of `ts`: one row per valued network and the overall one. Nothing valued, nothing
-    /// written (the chart shows its empty state instead of an invented zero). Returns the rows written.
+    /// written (the chart shows its empty state instead of an invented zero). Older snapshots are thinned to hourly
+    /// in the same transaction (`COMPACT`). Returns the rows written.
     pub fn write_snapshot(&self, ts: &str) -> Result<usize, DbError> {
         let totals = self.totals()?;
         let Some(total) = totals.total else {
@@ -174,6 +183,7 @@ impl Portfolio {
                     (new_id(), chain, &usd.raw, usd.decimals, ts),
                 )?;
             }
+            batch.execute(COMPACT, [ts])?;
             batch.commit()?;
             Ok(rows.len())
         })

@@ -13,6 +13,7 @@ mod handle;
 mod ids;
 mod keyfile;
 mod migrate;
+mod portfolio_history;
 mod prices;
 mod profile_overview;
 mod profiles;
@@ -41,6 +42,7 @@ pub use ids::new_id;
 pub use migrate::{
     MIGRATIONS, Migration, apply as apply_migrations, current_version, latest_version,
 };
+pub use portfolio_history::{AssetQuote, ChartGrid, HistoryPoint, PortfolioHistory, SnapshotScope};
 pub use prices::{Price, PriceUpdate, Prices};
 pub use profile_overview::{GroupCounts, GroupSummary, ProfileOverview, ProfileSummary};
 pub use profiles::{NewProfile, Profile, ProfileGroup, Profiles};
@@ -53,6 +55,8 @@ pub use wallet_overview::{WalletOverview, WalletSummary};
 pub use wallets::{NewWallet, Wallet, WalletOrigin, Wallets};
 
 #[cfg(test)]
+mod asset_quotes_tests;
+#[cfg(test)]
 mod balances_tests;
 #[cfg(test)]
 mod chain_sources_tests;
@@ -60,6 +64,8 @@ mod chain_sources_tests;
 mod decimal_tests;
 #[cfg(test)]
 mod evm_chains_tests;
+#[cfg(test)]
+mod portfolio_history_tests;
 #[cfg(test)]
 mod profile_overview_tests;
 #[cfg(test)]
@@ -70,6 +76,8 @@ mod repo_tests;
 mod schema_rules_tests;
 #[cfg(test)]
 mod schema_tests;
+#[cfg(test)]
+mod snapshot_compaction_tests;
 #[cfg(test)]
 mod transactions_tests;
 #[cfg(test)]

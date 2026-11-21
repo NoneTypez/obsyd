@@ -1,0 +1,22 @@
+import type { PortfolioService } from "../portfolio-service";
+import type { ScreenSelection } from "./dev-params";
+import { demoChart, demoQuotes, type PortfolioState } from "./portfolio-demo";
+
+const STATES = new Set<string>(["nohistory", "offline", "many"]);
+
+/** The reference state of the dashboard that changes its data; anything else is the normal demo. */
+function stateOf(selection: ScreenSelection): PortfolioState {
+  const state = selection.state ?? "";
+  return selection.screen === "dashboard" && STATES.has(state)
+    ? (state as PortfolioState)
+    : "normal";
+}
+
+/** The dashboard reads over the reference demo (D03): series and quotes of `prototype/data.js`. */
+export function createStubPortfolio(selection: ScreenSelection): PortfolioService {
+  const state = stateOf(selection);
+  return {
+    chart: async (network, period) => demoChart(network, period, state),
+    quotes: async () => demoQuotes(state),
+  };
+}

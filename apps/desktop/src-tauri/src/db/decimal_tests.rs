@@ -1,6 +1,10 @@
 //! Exact multiplication, sums and parsing of decimal text (D01, ADR 0039): digit strings, never floats.
 
-use super::decimal::{DecimalSum, basis_points_of_percent, multiply, parse_decimal_text};
+use std::cmp::Ordering;
+
+use super::decimal::{
+    DecimalSum, basis_points_of_percent, compare_decimals, multiply, parse_decimal_text,
+};
 
 fn pair(raw: &str, scale: u32) -> Option<(String, u32)> {
     Some((raw.to_owned(), scale))
@@ -78,4 +82,19 @@ fn a_percent_becomes_whole_basis_points_rounding_half_away_from_zero() {
     assert_eq!(basis_points_of_percent("0"), Some(0));
     assert_eq!(basis_points_of_percent("1e30"), None, "out of range");
     assert_eq!(basis_points_of_percent("abc"), None);
+}
+
+#[test]
+fn decimals_of_different_scales_compare_exactly() {
+    assert_eq!(
+        compare_decimals(("102384", 1), ("5000", 0)),
+        Ordering::Greater
+    );
+    assert_eq!(compare_decimals(("500", 2), ("5", 0)), Ordering::Equal);
+    assert_eq!(compare_decimals(("0050", 1), ("5", 0)), Ordering::Equal);
+    assert_eq!(compare_decimals(("99", 2), ("1", 0)), Ordering::Less);
+    assert_eq!(
+        compare_decimals(("123456789012345678901234567890", 18), ("123456789012", 0)),
+        Ordering::Greater
+    );
 }
