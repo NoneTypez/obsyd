@@ -732,7 +732,9 @@ export type WalletError = "Locked" |
 /**  «Cancel» stopped the batch; nothing of it was stored. */
 "Cancelled" | 
 /**  No key file is chosen (or no import ran before a delete), or it cannot be read or is over 1 MiB. */
-"FileUnreadable" | "Storage";
+"FileUnreadable" | 
+/**  A running run uses the wallet; it can go once the run has ended (Q59, RN01a). */
+"InActiveRun" | "Storage";
 
 export type WalletPanel = WalletPanel_Serialize | WalletPanel_Deserialize;
 

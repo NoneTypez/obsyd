@@ -1,5 +1,6 @@
 //! The sidecar of the running application (ADR 0028, 0029). A supervisor starts it in the background after the
-//! window, restarts it after a crash, signs exchange requests with the vault of the application, and ends it when
+//! window, restarts it after a crash, signs exchange requests with the vault of the application and transactions
+//! inside a run (RN01a), and ends it when
 //! the application exits. Locking the vault does not stop it (ADR 0006, Q26): signing then answers `Locked`.
 //! Without an installed sidecar the application works on without it.
 
@@ -63,7 +64,10 @@ pub fn spawn_sidecar(app: AppHandle) {
             let Ok(command) = installed_sidecar(&resource_dir) else {
                 return;
             };
-            let handler = Arc::new(signing_handler(app.clone()));
+            let handler = Arc::new(super::runs::CoreRequests::new(
+                signing_handler(app.clone()),
+                super::runs::run_signing_handler(app.clone()),
+            ));
             let timing = Arc::new(SystemTiming);
             let started = Supervisor::start(command, handler, RestartPolicy::default(), timing);
             if let Ok(supervisor) = started {

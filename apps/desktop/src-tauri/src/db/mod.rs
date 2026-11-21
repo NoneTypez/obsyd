@@ -17,9 +17,11 @@ mod portfolio_history;
 mod prices;
 mod profile_overview;
 mod profiles;
+mod runs;
 mod settings;
 mod snapshot;
 mod store;
+mod time;
 mod transactions;
 mod valuation;
 mod wallet_detail;
@@ -46,8 +48,10 @@ pub use portfolio_history::{AssetQuote, ChartGrid, HistoryPoint, PortfolioHistor
 pub use prices::{Price, PriceUpdate, Prices};
 pub use profile_overview::{GroupCounts, GroupSummary, ProfileOverview, ProfileSummary};
 pub use profiles::{NewProfile, Profile, ProfileGroup, Profiles};
+pub use runs::{AllowKind, Allowed, NewRun, RunEvent, RunRecord, RunStatus, RunStop, Runs};
 pub use settings::{ActivityEntry, ActivityLog, Settings};
 pub use store::{Paths, SqliteStore};
+pub use time::iso_utc;
 pub use transactions::{NewTransaction, Transaction, Transactions, TxDirection, TxStatus};
 pub use valuation::{Portfolio, PortfolioTotals, Snapshot, Usd};
 pub use wallet_detail::{HeldAsset, WalletDetail};
@@ -72,6 +76,8 @@ mod profile_overview_tests;
 mod profiles_tests;
 #[cfg(test)]
 mod repo_tests;
+#[cfg(test)]
+mod runs_tests;
 #[cfg(test)]
 mod schema_rules_tests;
 #[cfg(test)]

@@ -192,3 +192,33 @@ fn the_list_names_the_profile_of_an_assigned_wallet_by_id_and_name() {
     assert_eq!(row.profile_id.as_deref(), Some(farm.as_str()));
     assert_eq!(row.profile.as_deref(), Some("Farm 101"));
 }
+
+/// Q59 (3), RN01a: a wallet of a running run keeps its key until the run ends; its finished runs do not hold it.
+#[test]
+fn a_wallet_of_a_running_run_is_not_deleted() {
+    use crate::db::{NewRun, Runs, new_id, test_support::add_project};
+    let fixture = opened();
+    let ids = wallets(&fixture, 2);
+    let (database, _) = fixture.call(|v| Ok(v.store_mut().database()));
+    let database = database.expect("runs");
+    let run = NewRun {
+        id: new_id(),
+        project_id: add_project(&database),
+        max_usd: ("800".to_owned(), 0),
+        max_actions: 150,
+        deadline: "2026-11-22T00:00:00Z".to_owned(),
+        approved_at: "2026-11-21T18:00:00Z".to_owned(),
+        wallet_ids: vec![ids[0].clone()],
+        allow: Vec::new(),
+    };
+    let runs = Runs::new(database);
+    runs.create(&run).expect("writes the run");
+    assert_eq!(
+        remove(&fixture, &[&ids[1], &ids[0]]),
+        Err(WalletError::InActiveRun)
+    );
+    assert_eq!(owner(&fixture, &ids[1]), None, "nothing was deleted");
+    runs.interrupt_running("2026-11-21T19:00:00Z", &[])
+        .expect("ends the run");
+    assert_eq!(remove(&fixture, &[&ids[0]]), Ok(()));
+}

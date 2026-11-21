@@ -9,6 +9,7 @@ mod error;
 mod evm;
 mod exchange;
 mod export;
+mod held_evm;
 mod kdf;
 mod mac;
 mod recovery;
@@ -28,8 +29,9 @@ pub use clock::{Clock, ManualClock, SystemClock};
 pub use dbkey::DbKey;
 pub use envelope::{KeyEnvelope, KeySet};
 pub use error::VaultError;
-pub use evm::{EvmKey, EvmKeyRefusal, EvmPublicKey};
+pub use evm::{EvmKey, EvmKeyRefusal, EvmPublicKey, EvmSignature};
 pub use export::{ExportPart, ExportPass};
+pub use held_evm::HeldEvmKeys;
 pub use kdf::{KdfParams, KdfPolicy};
 pub use recovery_key::{RecoveryKey, RecoveryKeyInput};
 pub use secret::{PasswordInput, SecretBytes, SecretId, SecretKind, ct_eq};
@@ -354,6 +356,8 @@ mod tests;
 mod tests_backup;
 #[cfg(test)]
 mod tests_evm;
+#[cfg(test)]
+mod tests_evm_sign;
 #[cfg(test)]
 mod tests_exchange;
 #[cfg(test)]

@@ -65,6 +65,16 @@ pub enum ErrorCode {
     Busy,
     /// The network node did not answer, or answered with an error (N01).
     NetworkUnavailable,
+    /// No running run allows this wallet (RN01a).
+    RunNotAllowed,
+    /// The run stopped at a limit (RN01a).
+    RunStopped,
+    /// The transaction is not what its claim says, or not on the claimed network (RN01a).
+    ClaimMismatch,
+    /// An address of the transaction is not on the run's allow list (RN01a).
+    NotAllowlisted,
+    /// The fee cannot be valued in USD, so the spend limit cannot be checked (RN01a).
+    NoPrice,
 }
 
 impl ErrorCode {
@@ -84,6 +94,11 @@ impl ErrorCode {
             Self::ExchangeRefused => -32016,
             Self::Busy => -32017,
             Self::NetworkUnavailable => -32018,
+            Self::RunNotAllowed => -32019,
+            Self::RunStopped => -32020,
+            Self::ClaimMismatch => -32021,
+            Self::NotAllowlisted => -32022,
+            Self::NoPrice => -32023,
         }
     }
 
@@ -103,6 +118,11 @@ impl ErrorCode {
             Self::ExchangeRefused => "the exchange refused the request",
             Self::Busy => "the core is busy, try again",
             Self::NetworkUnavailable => "the network request failed",
+            Self::RunNotAllowed => "no running run allows this request",
+            Self::RunStopped => "the run has stopped",
+            Self::ClaimMismatch => "the transaction does not match its claim",
+            Self::NotAllowlisted => "the address is not allowed in this run",
+            Self::NoPrice => "the fee has no USD price",
         }
     }
 }

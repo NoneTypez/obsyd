@@ -11,6 +11,7 @@ mod prices;
 mod profiles;
 mod recovery;
 mod restore;
+mod runs;
 mod sidecar;
 #[cfg(test)]
 pub(crate) mod test_cells;
@@ -70,6 +71,7 @@ pub use recovery::{
 pub use restore::{
     BackupFileInfo, PickedBackup, RestoreProgress, pick_backup_file, restore_backup,
 };
+pub use runs::spawn_run_watch;
 pub use sidecar::{SidecarSlot, installed_sidecar, spawn_sidecar};
 pub use wallets::{AssignWallets, RevealedKey, assign_wallets, delete_wallets, reveal_wallet_key};
 pub use wallets::{

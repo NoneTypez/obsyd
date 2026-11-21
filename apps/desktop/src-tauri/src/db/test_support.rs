@@ -59,3 +59,31 @@ pub fn add_secret(database: &super::Database) -> crate::vault::SecretId {
         })
         .expect("adds a secret")
 }
+
+/// A fictional project, so runs have one to belong to (RN01a).
+pub fn add_project(database: &super::Database) -> String {
+    let id = super::new_id();
+    database
+        .with(|conn| {
+            conn.execute(
+                "INSERT INTO projects (id, name, status) VALUES (?1, 'Fictional project', 'active')",
+                [&id],
+            )?;
+            Ok(())
+        })
+        .expect("adds a project");
+    id
+}
+
+/// The number of rows of `table`, for tests outside `db` that must not hold SQL.
+pub fn count_rows(database: &super::Database, table: &str) -> i64 {
+    database
+        .with(|conn| {
+            Ok(
+                conn.query_row(&format!("SELECT count(*) FROM {table}"), [], |row| {
+                    row.get(0)
+                })?,
+            )
+        })
+        .expect("counts")
+}

@@ -109,6 +109,8 @@ pub(crate) fn emit_events(app: &AppHandle, events: Vec<VaultEvent>) {
         if event == VaultEvent::StateChanged(VaultState::Unlocked) {
             // Own RPC and own networks are readable now (X02).
             super::net::wake_net_monitor(app);
+            // What runs could not write while locked, and runs of an earlier process (RN01a).
+            super::runs::recover_runs(app);
         }
         let _ = match event {
             VaultEvent::StateChanged(state) => VaultStateChanged { state }.emit(app),

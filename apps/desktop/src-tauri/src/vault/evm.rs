@@ -31,6 +31,14 @@ impl EvmPublicKey {
     }
 }
 
+/// A recoverable secp256k1 signature of a 32-byte hash, low `s` (EIP-2). Public data.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EvmSignature {
+    pub r: [u8; 32],
+    pub s: [u8; 32],
+    pub y_parity: u8,
+}
+
 /// Why a line is not an EVM private key. Never carries the line.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EvmKeyRefusal {
@@ -108,7 +116,11 @@ impl EvmKey {
         SecretKey::from_slice(&self.0.0)
     }
 
-    fn from_record(plain: &SecretBytes) -> Result<Self, VaultError> {
+    pub(super) fn bytes(&self) -> &[u8] {
+        &self.0.0
+    }
+
+    pub(super) fn from_record(plain: &SecretBytes) -> Result<Self, VaultError> {
         let mut key = Zeroizing::new(KeyBytes([0; 32]));
         if plain.len() != key.0.len() {
             return Err(VaultError::Corrupt);

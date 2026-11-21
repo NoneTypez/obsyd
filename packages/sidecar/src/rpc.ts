@@ -20,6 +20,11 @@ export const ErrorCode = {
   ExchangeRefused: -32016,
   Busy: -32017,
   NetworkUnavailable: -32018,
+  RunNotAllowed: -32019,
+  RunStopped: -32020,
+  ClaimMismatch: -32021,
+  NotAllowlisted: -32022,
+  NoPrice: -32023,
 } as const;
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
 
@@ -39,6 +44,11 @@ const MESSAGES: Record<number, string> = {
   [ErrorCode.ExchangeRefused]: "the exchange refused the request",
   [ErrorCode.Busy]: "the core is busy, try again",
   [ErrorCode.NetworkUnavailable]: "the network request failed",
+  [ErrorCode.RunNotAllowed]: "no running run allows this request",
+  [ErrorCode.RunStopped]: "the run has stopped",
+  [ErrorCode.ClaimMismatch]: "the transaction does not match its claim",
+  [ErrorCode.NotAllowlisted]: "the address is not allowed in this run",
+  [ErrorCode.NoPrice]: "the fee has no USD price",
 };
 
 /** A failure with a protocol code. Thrown by handlers, and by `request` when the core answers with an error. */

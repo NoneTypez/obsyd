@@ -52,8 +52,13 @@ pub const EXCLUDED: &[(&str, &[&str], &str)] = &[
     ("projects", &["description"], NO_COLUMN),
     (
         "runs",
-        &["deadline", "approved_at", "actions_done"],
+        &["deadline", "approved_at", "actions_done", "stop_reason"],
         NO_COLUMN,
+    ),
+    (
+        "run_allowlist",
+        &["id", "run_id", "kind", "chain_key", "address"],
+        "the permit of a run (RN01a): no data set of the reference holds it; RN02 shows it with the run",
     ),
     ("run_items", &["error"], NO_COLUMN),
     ("task_completions", &["wallet_id", "run_id"], NO_COLUMN),

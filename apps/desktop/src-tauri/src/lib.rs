@@ -157,11 +157,13 @@ pub fn run() {
             app.manage(GenerationCancel::default());
             app.manage(PickedKeyFile::default());
             app.manage(ImportCancel::default());
+            app.manage(crate::runs::RunBook::default());
             builder.mount_events(app);
             commands::spawn_ticker(app.handle().clone());
             spawn_sidecar(app.handle().clone());
             spawn_net_monitor(app.handle().clone());
             spawn_auto_refresh(app.handle().clone());
+            commands::spawn_run_watch(app.handle().clone());
             Ok(())
         })
         .build(context())
