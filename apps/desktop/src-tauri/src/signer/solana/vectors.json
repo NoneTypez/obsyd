@@ -1,0 +1,29 @@
+{
+  "about": "Ed25519 keys and Solana addresses (N04, ADR 0055). rfc8032: the secret and public keys of RFC 8032 section 7.1 (TEST 1, 2, 3, 1024); address is the base58 of the public key, keypair the base58 of secret ‖ public (the form of Phantom and Solflare). Test keys of the RFC, nobody's wallets; checked against node:crypto by tools/checks/solana-vectors.test.ts.",
+  "rfc8032": [
+    {
+      "secret": "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60",
+      "public": "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a",
+      "address": "FVen3X669xLzsi6N2V91DoiyzHzg1uAgqiT8jZ9nS96Z",
+      "keypair": "49W385L4rePHy6PAaQUovbD2aacgN4HsKXSMeUzRg4fmwXszN91JuMFrQRj3vMDpZuRF3ZknQBuRBoWQJEfXstMw"
+    },
+    {
+      "secret": "4ccd089b28ff96da9db6c346ec114e0f5b8a319f35aba624da8cf6ed4fb8a6fb",
+      "public": "3d4017c3e843895a92b70aa74d1b7ebc9c982ccf2ec4968cc0cd55f12af4660c",
+      "address": "586Z7H2vpX9qNhN2T4e9Utugie3ogjbxzGaMtM3E6HR5",
+      "keypair": "2Y4QjyJVZf9tTmTPP1SY9ACpFYTo7brW9iCQ8SunQht5yQ2r1U9KsVv5aMsCGnzj3NR8KG9P3NY7FKBiYbbTJ2no"
+    },
+    {
+      "secret": "c5aa8df43f9f837bedb7442f31dcb7b166d38535076f094b85ce3a2e0b4458f7",
+      "public": "fc51cd8e6218a1a38da47ed00230f0580816ed13ba3303ac5deb911548908025",
+      "address": "Hyx62wPQGyvXCoihZq1BrbUjBRh2LuNxWiiqMkfAuSZr",
+      "keypair": "4xDTvTsPP83tEE4h6hMxHRsikH4upVGVsK2ChECxED2nMVGMtVtSMvHpo2z3vCpJeUQDPZQJ6wRZAHzSgkhSCrHS"
+    },
+    {
+      "secret": "f5e5767cf153319517630f226876b86c8160cc583bc013744c6bf255f5cc0ee5",
+      "public": "278117fc144c72340f67d0f2316e8386ceffbf2b2428c9c51fef7c597f1d426e",
+      "address": "3fD58whN2KJaN9T4r5uE3ELFmzRW1dQNuszrmC6gnhx1",
+      "keypair": "5v9HRm1hVUhp8W4PprVGMawGbcnbBvDT2pDpYu4CnQaM8NL345qTy5KBWkXUDprYWeVYBzVayn3ePhNQ32xyJ9aD"
+    }
+  ]
+}

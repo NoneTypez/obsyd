@@ -113,8 +113,20 @@ fn an_asset_held_on_several_networks_has_the_price_of_its_first_listing() {
     let coins: HashSet<&str> = assets.iter().map(|a| a.coin.as_str()).collect();
     let names: HashSet<&str> = assets.iter().map(|a| a.asset.as_str()).collect();
     assert_eq!(coins.len(), names.len(), "one coin per asset");
-    assert_eq!(names.len(), 20);
-    assert_eq!(assets.len(), 43, "every (network, asset) pair is valued");
+    assert_eq!(names.len(), 21);
+    assert_eq!(assets.len(), 46, "every (network, asset) pair is valued");
+}
+
+#[test]
+fn solana_prices_its_coin_and_its_spl_list_by_their_first_listing() {
+    assert_eq!(coin_of("solana", "SOL"), "coingecko:solana");
+    assert_eq!(symbols("solana"), ["USDC", "USDT"]);
+    assert_eq!(coin_of("solana", "USDC"), USDC_ETHEREUM);
+    for token in tokens_of("solana") {
+        let address = crate::signer::solana::SolanaAddress::parse(&token.address).expect("a mint");
+        assert_eq!(address.to_string(), token.address);
+        assert_eq!(token.decimals, 6);
+    }
 }
 
 #[test]

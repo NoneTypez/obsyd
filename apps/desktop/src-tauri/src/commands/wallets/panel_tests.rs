@@ -6,7 +6,7 @@ use super::panel::{PanelToken, PanelTx, TokenAmount, TxDirection, TxStatus};
 use super::{ChainKey, GenerateWallets, UsdAmount, WalletError};
 use crate::commands::test_fixture::{Fixture, opened};
 use crate::db::{
-    BalanceUpdate, Balances, NewTransaction, Portfolio, PriceUpdate, Prices, Transactions,
+    BalanceUpdate, Balances, Fee, NewTransaction, Portfolio, PriceUpdate, Prices, Transactions,
 };
 use crate::db::{TxDirection as DbDirection, TxStatus as DbStatus};
 
@@ -40,7 +40,10 @@ fn sent(wallet_id: &str, hash: &str, ts: &str, status: DbStatus) -> NewTransacti
         asset: "ETH".to_owned(),
         amount_raw: "400000000000000000".to_owned(),
         decimals: 18,
-        fee: Some("21000000000000".to_owned()),
+        fee: Some(Fee {
+            raw: "21000000000000".to_owned(),
+            decimals: 18,
+        }),
         status,
         ts: ts.to_owned(),
     }
@@ -146,6 +149,32 @@ fn reads_the_history_newest_first() {
         (history[1].hash.as_str(), history[1].status),
         ("0xaa", TxStatus::Failed)
     );
+}
+
+#[test]
+fn a_fee_keeps_the_decimals_of_its_own_coin() {
+    let fixture = opened();
+    let id = one_wallet(&fixture);
+    let mut row = sent(
+        &id,
+        &"ab".repeat(32),
+        "2026-11-21T10:00:00Z",
+        DbStatus::Confirmed,
+    );
+    row.chain_key = "bitcoin".to_owned();
+    row.asset = "BTC".to_owned();
+    row.decimals = 8;
+    row.fee = Some(Fee {
+        raw: "141".to_owned(),
+        decimals: 8,
+    });
+    let (written, _) =
+        fixture.call(|v| Ok(Transactions::new(v.store_mut().database()).write(&[row])));
+    written.expect("runs").expect("writes");
+    let (panel, _) = fixture.call(|v| Ok(panel_with(v, &id)));
+    let history = panel.expect("runs").expect("reads").history;
+    assert_eq!(history[0].fee, Some(amount("141", 8)));
+    assert_eq!(history[0].network_name, "Bitcoin");
 }
 
 #[test]

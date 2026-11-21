@@ -40,7 +40,7 @@ pub struct GenerationReport {
 #[derive(Debug, Default)]
 pub struct GenerationCancel(pub AtomicBool);
 
-/// The networks the core can make keys for; N04–N07 add theirs.
+/// The networks the core can make keys for; N05–N07 add theirs.
 pub fn generation_networks() -> Vec<ChainKey> {
     ChainKey::ALL.to_vec()
 }

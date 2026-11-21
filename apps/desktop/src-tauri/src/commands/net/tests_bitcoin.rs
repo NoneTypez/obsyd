@@ -7,6 +7,8 @@ use super::sources::BITCOIN_API;
 use super::{NetMonitor, Source, SourceKind, SourceStatus, resolve_sources};
 use crate::commands::btc_data::BitcoinNode;
 use crate::commands::btc_data::node::{BtcPage, BtcSums};
+use crate::commands::sol_data::node::SolPage;
+use crate::commands::sol_data::{SolBalances, SolanaNode};
 use crate::commands::{EvmNode, NodeError};
 
 const T1: &str = "2026-11-21T10:05:00Z";
@@ -57,6 +59,30 @@ impl BitcoinNode for Esplora {
     }
 
     fn btc_history(&self, _: &str, _: &str, _: Option<&str>) -> Result<BtcPage, NodeError> {
+        Err(NodeError::Network)
+    }
+}
+
+impl SolanaNode for Esplora {
+    fn genesis(&self, _: &str) -> Result<String, NodeError> {
+        Err(NodeError::Network)
+    }
+
+    fn sol_balances(&self, _: &str, _: &[String], _: &[String]) -> Result<SolBalances, NodeError> {
+        Err(NodeError::Network)
+    }
+
+    fn sol_token_accounts(&self, _: &str, _: &str, _: &[String]) -> Result<Vec<String>, NodeError> {
+        Err(NodeError::Network)
+    }
+
+    fn sol_history(
+        &self,
+        _: &str,
+        _: &str,
+        _: &str,
+        _: Option<&str>,
+    ) -> Result<SolPage, NodeError> {
         Err(NodeError::Network)
     }
 }

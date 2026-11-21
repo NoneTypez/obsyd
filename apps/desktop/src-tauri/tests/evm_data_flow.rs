@@ -165,16 +165,18 @@ fn recorded_answers_are_stored_with_their_time_and_survive_a_dropped_network() {
         history
     );
 
-    // The application after a restart without network: the own RPC of every default network, and the own Esplora
-    // of Bitcoin (N03), is the silent server.
+    // The application after a restart without network: the own RPC of every default network, the own Esplora of
+    // Bitcoin (N03) and the own Solana node (N04) are the silent server.
     for default in obsyd_core::commands::DEFAULT_SOURCES {
         ChainSources::new(db.clone())
             .insert(&format!("evm:{}", default.chain_id), &server.url)
             .expect("adds");
     }
-    ChainSources::new(db.clone())
-        .insert("bitcoin", &server.url)
-        .expect("adds");
+    for key in ["bitcoin", "solana"] {
+        ChainSources::new(db.clone())
+            .insert(key, &server.url)
+            .expect("adds");
+    }
     let restarted = resolve_sources(Some(&db));
     let status = NetMonitor::default()
         .run_round(&restarted, &node, T2)

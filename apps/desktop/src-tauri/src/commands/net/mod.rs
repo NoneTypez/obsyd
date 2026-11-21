@@ -19,3 +19,5 @@ mod sources_tests;
 mod tests;
 #[cfg(test)]
 mod tests_bitcoin;
+#[cfg(test)]
+mod tests_solana;

@@ -52,7 +52,7 @@ pub use runs::{AllowKind, Allowed, NewRun, RunEnd, RunEvent, RunRecord, RunStatu
 pub use settings::{ActivityEntry, ActivityLog, Settings};
 pub use store::{Paths, SqliteStore};
 pub use time::iso_utc;
-pub use transactions::{NewTransaction, Transaction, Transactions, TxDirection, TxStatus};
+pub use transactions::{Fee, NewTransaction, Transaction, Transactions, TxDirection, TxStatus};
 pub use valuation::{Portfolio, PortfolioTotals, Snapshot, Usd};
 pub use wallet_detail::{HeldAsset, WalletDetail};
 pub use wallet_overview::{WalletOverview, WalletSummary};
@@ -68,6 +68,8 @@ mod chain_sources_tests;
 mod decimal_tests;
 #[cfg(test)]
 mod evm_chains_tests;
+#[cfg(test)]
+mod migrate_fee_tests;
 #[cfg(test)]
 mod migrate_rebuild_tests;
 #[cfg(test)]

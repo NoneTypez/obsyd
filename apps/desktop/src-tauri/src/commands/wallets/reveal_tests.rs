@@ -108,3 +108,22 @@ fn a_bitcoin_key_is_shown_as_a_compressed_wif() {
     );
     assert!(!log(&fixture).iter().any(|e| e.contains(&wallet.address)));
 }
+
+#[test]
+fn a_solana_key_is_shown_as_its_base58_keypair() {
+    let fixture = opened();
+    let vectors: serde_json::Value =
+        serde_json::from_str(include_str!("../../signer/solana/vectors.json")).expect("parse");
+    let line = vectors["rfc8032"][3]["keypair"].as_str().expect("keypair");
+    let (report, _) = fixture.call(|v| Ok(super::import_evm_lines_with(v, &[line])));
+    let wallet = report.expect("runs").expect("imports").accepted.remove(0);
+    let shown = reveal(&fixture, &wallet.id, PASSWORD).expect("shows");
+    assert_eq!(shown.value, line);
+    assert_eq!(shown.hide_after_ms, 30_000);
+    assert!(
+        log(&fixture)
+            .iter()
+            .any(|e| e.contains("reveal_key") && e.contains("chain=solana"))
+    );
+    assert!(!log(&fixture).iter().any(|e| e.contains(&wallet.address)));
+}

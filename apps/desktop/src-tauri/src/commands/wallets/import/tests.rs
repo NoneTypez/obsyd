@@ -20,7 +20,8 @@ fn evm_key(index: usize) -> String {
         .to_owned()
 }
 
-/// One line of each form, blank lines between them, then text, an address and a key that is already in.
+/// One line of each form, blank lines between them, then text, an address and a key that is already in. The
+/// Solana array counts 1 to 64, so its public half is not the key of its secret half.
 fn sample_lines() -> Vec<String> {
     let solana: Vec<String> = (1..=64).map(|n: u8| n.to_string()).collect();
     vec![
@@ -85,7 +86,7 @@ fn every_line_is_judged_by_its_form_and_reported_by_number_and_reason() {
     assert_eq!(
         summary.refused,
         [
-            refused(5, LineRefusal::Unsupported),
+            refused(5, LineRefusal::Format),
             refused(6, LineRefusal::Unsupported),
             refused(7, LineRefusal::Unsupported),
             refused(8, LineRefusal::Format),
@@ -135,6 +136,74 @@ fn a_bitcoin_wif_becomes_a_wallet_with_its_p2wpkh_address() {
         wallets,
         [("bitcoin", "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4")]
     );
+}
+
+fn solana_vector(index: usize, name: &str) -> String {
+    let vectors: Value =
+        serde_json::from_str(include_str!("../../../signer/solana/vectors.json")).expect("parse");
+    vectors["rfc8032"][index][name]
+        .as_str()
+        .expect(name)
+        .to_owned()
+}
+
+/// The 64 keypair bytes of an RFC 8032 vector, as the numbers of a `solana-keygen` array.
+fn solana_numbers(index: usize) -> Vec<String> {
+    let hex = format!(
+        "{}{}",
+        solana_vector(index, "secret"),
+        solana_vector(index, "public")
+    );
+    (0..hex.len())
+        .step_by(2)
+        .map(|at| {
+            u8::from_str_radix(&hex[at..at + 2], 16)
+                .expect("hex")
+                .to_string()
+        })
+        .collect()
+}
+
+fn solana_array(numbers: &[String]) -> String {
+    format!("[{}]", numbers.join(", "))
+}
+
+#[test]
+fn a_solana_keypair_line_becomes_a_wallet_with_its_base58_address() {
+    let fixture = opened();
+    let (first, second) = (solana_numbers(0), solana_numbers(1));
+    let mixed: Vec<String> = first[..32].iter().chain(&second[32..]).cloned().collect();
+    let text = [
+        solana_vector(0, "keypair"),
+        solana_array(&first),
+        solana_array(&mixed),
+        solana_array(&second),
+    ]
+    .join("\n");
+    let (summary, _) = import(&fixture, &text);
+    let summary = summary.expect("imports");
+    assert_eq!(summary.accepted, 2);
+    assert_eq!(
+        summary.refused,
+        [
+            refused(2, LineRefusal::Duplicate),
+            refused(3, LineRefusal::Format)
+        ]
+    );
+    let (rows, _) = fixture.call(|v| Ok(Wallets::new(v.store_mut().database()).list()));
+    let mut wallets: Vec<(String, String)> = rows
+        .expect("runs")
+        .expect("lists")
+        .into_iter()
+        .map(|w| (w.chain_key, w.address))
+        .collect();
+    wallets.sort();
+    let mut expected = vec![
+        ("solana".to_owned(), solana_vector(0, "address")),
+        ("solana".to_owned(), solana_vector(1, "address")),
+    ];
+    expected.sort();
+    assert_eq!(wallets, expected);
 }
 
 #[test]

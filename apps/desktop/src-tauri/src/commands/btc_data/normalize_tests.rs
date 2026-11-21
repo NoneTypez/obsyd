@@ -2,7 +2,7 @@
 
 use super::BtcTx;
 use super::normalize::row;
-use crate::db::{NewTransaction, TxDirection, TxStatus};
+use crate::db::{Fee, NewTransaction, TxDirection, TxStatus};
 
 const NOW: &str = "2026-11-21T12:00:00Z";
 
@@ -26,7 +26,10 @@ fn expected(direction: TxDirection, amount: &str, fee: Option<&str>) -> NewTrans
         asset: "BTC".to_owned(),
         amount_raw: amount.to_owned(),
         decimals: 8,
-        fee: fee.map(str::to_owned),
+        fee: fee.map(|raw| Fee {
+            raw: raw.to_owned(),
+            decimals: 8,
+        }),
         status: TxStatus::Confirmed,
         ts: "2026-11-18T11:06:40Z".to_owned(),
     }

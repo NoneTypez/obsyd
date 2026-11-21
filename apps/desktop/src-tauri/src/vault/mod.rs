@@ -18,6 +18,7 @@ mod recovery;
 mod recovery_key;
 mod secret;
 mod session;
+mod solana;
 mod store;
 mod wipe;
 
@@ -41,6 +42,7 @@ pub use secret::{PasswordInput, SecretBytes, SecretId, SecretKind, ct_eq};
 pub use session::{
     AutoLockMinutes, KEY_REVEAL_VISIBLE_MS, REVEAL_VISIBLE_MS, VaultEvent, VaultState,
 };
+pub use solana::{SolanaKey, SolanaKeyRefusal, SolanaPublicKey};
 pub use store::{EncryptedRecord, MemoryStore, OpenMode, SecretStore};
 
 use envelope::Slot;
@@ -373,6 +375,8 @@ mod tests_held;
 mod tests_recovery;
 #[cfg(test)]
 mod tests_restore_steps;
+#[cfg(test)]
+mod tests_solana;
 #[cfg(test)]
 mod tests_store;
 #[cfg(test)]
