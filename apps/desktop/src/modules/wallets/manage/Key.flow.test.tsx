@@ -41,6 +41,8 @@ describe("«Show key» (W05)", () => {
     open();
     const dialog = await revealFarm014();
     await within(dialog).findByText(FAKE_KEY);
+    // The countdown starts in an effect after the key is drawn; under load it may not be running yet (W06 check).
+    await act(async () => undefined);
     act(() => vi.advanceTimersByTime(6000));
     expect(dialog).toHaveTextContent("Hidden again in 24 s");
     act(() => vi.advanceTimersByTime(24000));

@@ -1,4 +1,5 @@
 import { commands, events } from "../bindings";
+import type { EvmService } from "../evm-service";
 import type { ExportService } from "../export-service";
 import { localDate } from "../format";
 import type { NetService } from "../net-service";
@@ -8,6 +9,7 @@ import { asChainKeys, type WalletsService } from "../wallets-service";
 
 /** The services of the Rust core, over the generated commands. The other contracts come with their tasks. */
 export function createTauriCore(): {
+  evm: EvmService;
   export: ExportService;
   net: NetService;
   profiles: ProfilesService;
@@ -15,6 +17,7 @@ export function createTauriCore(): {
   wallets: WalletsService;
 } {
   return {
+    evm: { add: (network) => commands.addEvmChain(network) },
     export: {
       sets: () => commands.exportSets(),
       preview: (request) => commands.exportPreview(request),

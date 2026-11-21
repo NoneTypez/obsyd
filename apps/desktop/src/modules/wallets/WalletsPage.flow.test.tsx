@@ -1,5 +1,7 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { createStubEvm } from "../../core/stub/stub-evm";
+import { walletsPreset } from "../../core/stub/stub-wallets";
 import { demoWallets } from "../../core/stub/wallets-demo";
 import type { WalletRow } from "../../core/wallets-service";
 import { order } from "../../ui/table/Table.testing";
@@ -78,5 +80,29 @@ describe("the wallets screen: refresh, reference states, Russian (W01)", () => {
     expect(await screen.findByText("Farm 014 · EVM")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Обновить балансы" })).toBeInTheDocument();
     expect(screen.getByText("14 280 $")).toBeInTheDocument();
+  });
+
+  it("opens «Add EVM network» from the toolbar and closes it with Cancel (W06)", async () => {
+    openWallets({ wallets: fakeWallets(DEMO), evm: createStubEvm() });
+    await screen.findByText("Farm 014 · EVM");
+    fireEvent.click(button("Add EVM network"));
+    const dialog = await screen.findByRole("dialog", { name: "Add EVM network" });
+    expect(dialog).toBeInTheDocument();
+    fireEvent.click(button("Cancel"));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("opens the reference state of the network dialog with its result (W06)", async () => {
+    const selection = {
+      screen: "wallets",
+      state: "normal",
+      overlay: "evm-add-ok",
+      lang: "en" as const,
+      extra: {},
+    };
+    const dev = { ...selection, wallets: walletsPreset(selection) };
+    openWallets({ wallets: fakeWallets(DEMO), evm: createStubEvm(), dev });
+    expect(await screen.findByText("Connected. The chain ID matches.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Network name")).toHaveValue("Arbitrum One");
   });
 });

@@ -1,6 +1,7 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { Banner } from "./Banner";
+import { Icon } from "./Icon";
 import { Meter } from "./Meter";
 import { NetIndicator } from "./NetIndicator";
 import { Pill, type PillKind } from "./Pill";
@@ -73,6 +74,15 @@ describe("status is never shown by colour alone", () => {
     const banner = screen.getByRole("alert");
     expect(banner).toHaveAttribute("data-tone", "bad");
     expect(banner).toHaveTextContent("one wallet per network");
+  });
+
+  it("a success banner is a status in the positive colours with a check", () => {
+    const { container } = renderUi(<Banner tone="ok">Connected. The chain ID matches.</Banner>);
+    const check = renderUi(<Icon name="check" />).container.querySelector("svg");
+    const banner = screen.getByRole("status");
+    expect(banner).toHaveAttribute("data-tone", "ok");
+    expect(banner).toHaveTextContent("Connected.");
+    expect(container.querySelector("svg")?.innerHTML).toBe(check?.innerHTML);
   });
 });
 

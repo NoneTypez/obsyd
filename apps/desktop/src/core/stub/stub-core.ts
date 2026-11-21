@@ -1,6 +1,7 @@
 import type { ActiveRun, CoreServices } from "../services";
 import { accessPreset, stubVaultStart } from "./access-presets";
 import { parseDevParams } from "./dev-params";
+import { createStubEvm } from "./stub-evm";
 import { createStubExport } from "./stub-export";
 import { createStubNet } from "./stub-net";
 import { createStubProfiles, profilesPreset } from "./stub-profiles";
@@ -18,6 +19,7 @@ export function createStubCore(search: string): CoreServices {
   };
   return {
     dev,
+    evm: createStubEvm(),
     export: createStubExport(selection.state),
     net: createStubNet(dev),
     profiles: createStubProfiles(selection),
