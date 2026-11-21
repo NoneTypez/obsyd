@@ -1,4 +1,4 @@
-// `sol.*` of the sidecar (N04, ADR 0055) against the public node the core reads Solana from by default, and the
+// `sol.*` of the sidecar (N04, ADR 0055) against the public node the core reads Solana from by default (the cluster's own), and the
 // Solana token list of the core against the chain (every mint answers with the decimals the list says). It asks the
 // public network, so it runs only by hand: `OBSYD_LIVE=1 pnpm vitest run packages/sidecar/src/sol-data.live.test.ts`.
 // The address is that of the RFC 8032 test key 1, nobody's wallet.
@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { solDataHandlers } from "./sol-data.ts";
 
-const RPC = "https://solana-rpc.publicnode.com";
+const RPC = "https://api.mainnet-beta.solana.com";
 const MAINNET = "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d";
 const WALLET = "FVen3X669xLzsi6N2V91DoiyzHzg1uAgqiT8jZ9nS96Z";
 const LISTS = JSON.parse(
@@ -23,7 +23,7 @@ const call = (method: string, params: unknown) => {
   return handler(params);
 };
 
-describe.skipIf(!process.env.OBSYD_LIVE)("solana-rpc.publicnode.com", () => {
+describe.skipIf(!process.env.OBSYD_LIVE)("api.mainnet-beta.solana.com", () => {
   it("is mainnet and answers balances, token accounts and a page of history", async () => {
     expect(await call("sol.genesis", { rpcUrl: RPC })).toEqual({ hash: MAINNET });
     const mints = TOKENS.map((t) => t.address);

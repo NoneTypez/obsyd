@@ -109,13 +109,13 @@ fn solana_is_read_from_a_keyless_public_node_after_bitcoin() {
         (
             "Solana",
             SourceKind::Solana,
-            "https://solana-rpc.publicnode.com",
-            Some("https://solana-rpc.publicnode.com"),
+            "https://api.mainnet-beta.solana.com",
+            Some("https://api.mainnet-beta.solana.com"),
             "SOL",
             "solana".to_owned()
         )
     );
-    assert_eq!(SOLANA_RPC, "https://solana-rpc.publicnode.com");
+    assert_eq!(SOLANA_RPC, "https://api.mainnet-beta.solana.com");
 }
 
 #[test]

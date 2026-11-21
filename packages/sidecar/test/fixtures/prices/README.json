@@ -1,9 +1,10 @@
 {
-  "about": "Recorded in the format of the DefiLlama coins API (coins.llama.fi, 2026-11-19): /prices/current/<coins> and /percentage/<coins>?period=24h. Every price and change is fictional; the contracts are public token contracts from the token list, nobody's wallets. current-networks.json (N08) adds BNB, USDT, ARB and OP (OP with confidence 0.4: a price the core does not take). current-bitcoin.json (N03) prices BTC alone, for the Bitcoin flow.",
+  "about": "Recorded in the format of the DefiLlama coins API (coins.llama.fi, 2026-11-19): /prices/current/<coins> and /percentage/<coins>?period=24h. Every price and change is fictional; the contracts are public token contracts from the token list, nobody's wallets. current-networks.json (N08) adds BNB, USDT, ARB and OP (OP with confidence 0.4: a price the core does not take). current-bitcoin.json (N03) prices BTC alone, for the Bitcoin flow; current-solana.json (N04) prices SOL, USDC and USDT, for the Solana flow.",
   "files": {
     "current": "current.json",
     "percentage": "percentage.json",
     "currentNetworks": "current-networks.json",
-    "currentBitcoin": "current-bitcoin.json"
+    "currentBitcoin": "current-bitcoin.json",
+    "currentSolana": "current-solana.json"
   }
 }

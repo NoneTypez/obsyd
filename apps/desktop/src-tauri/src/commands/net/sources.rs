@@ -9,8 +9,9 @@ use crate::signer::{bitcoin, solana};
 pub const BITCOIN_API: &str = "https://mempool.space/api";
 const BITCOIN_NAME: &str = "Bitcoin";
 const BITCOIN_SYMBOL: &str = "BTC";
-/// The keyless public node the core reads Solana from (N04, ADR 0055); `chain_sources` under `solana` replaces it.
-pub const SOLANA_RPC: &str = "https://solana-rpc.publicnode.com";
+/// The keyless public node the core reads Solana from (N04, ADR 0055): the cluster's own, since publicnode wants a
+/// personal token for token accounts and keeps no older history; `chain_sources` under `solana` replaces it.
+pub const SOLANA_RPC: &str = "https://api.mainnet-beta.solana.com";
 const SOLANA_NAME: &str = "Solana";
 const SOLANA_SYMBOL: &str = "SOL";
 

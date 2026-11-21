@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { failureCode, serve } from "./evm-data.testing.ts";
 import { ErrorCode } from "./rpc.ts";
-import { solDataHandlers } from "./sol-data.ts";
+import { pauseFor, SOLANA_PAUSE_MS, solDataHandlers } from "./sol-data.ts";
 
 const ANSWERS_TEXT = readFileSync(
   new URL("../test/fixtures/sol-data/answers.json", import.meta.url),
@@ -25,7 +25,7 @@ type Pages = Record<string, Record<string, unknown>>;
 function result(method: string, args: unknown[]): unknown {
   const first = args[0] as string;
   if (method === "getGenesisHash") return ANSWERS.genesis;
-  if (method === "getMultipleAccounts") return "@getMultipleAccounts";
+  if (method === "getMultipleAccounts") return { multiple: args[0] as string[] };
   if (method === "getTokenAccountsByOwner") return `@getTokenAccountsByOwner.${first}`;
   if (method === "getSignaturesForAddress") {
     const before = (args[1] as { before?: string }).before ?? "first";
@@ -46,6 +46,12 @@ function raw(path: string): string {
   return JSON.stringify(value).replaceAll(/"(\d{16,})"/g, "$1");
 }
 
+/** `getMultipleAccounts`: the recorded account of each asked address, in the order asked. */
+function accounts(addresses: string[]): string {
+  const value = addresses.map((address) => raw(`getMultipleAccounts.value.${address}`));
+  return `{"context":${raw("getMultipleAccounts.context")},"value":[${value.join(",")}]}`;
+}
+
 type Request = { id: number; method: string; params: unknown[] };
 
 /** A node that answers every batch from the file and keeps each question it got. */
@@ -58,14 +64,16 @@ async function node(seen: Request[], status = () => 200) {
       const text =
         typeof answer === "string" && answer.startsWith("@")
           ? raw(answer.slice(1))
-          : JSON.stringify(answer);
+          : typeof answer === "object" && answer !== null && "multiple" in answer
+            ? accounts(answer.multiple as string[])
+            : JSON.stringify(answer);
       return `{"jsonrpc":"2.0","id":${call.id},"result":${text}}`;
     });
     return [status(), `[${replies.join(",")}]`];
   });
 }
 
-const handlers = solDataHandlers();
+const handlers = solDataHandlers({ rateWaitMs: 5 });
 const call = (method: string, params: unknown) => {
   const handler = handlers[method];
   if (!handler) throw new Error(`no handler ${method}`);
@@ -124,6 +132,46 @@ describe("sol.balances", () => {
   });
 });
 
+describe("the pace of a public node", () => {
+  it("asks for token accounts one wallet a request: a public node refuses them in a batch", async () => {
+    const sizes: number[] = [];
+    const inner = await node([]);
+    const rpcUrl = await serve((_request, body) => {
+      sizes.push((JSON.parse(body) as unknown[]).length);
+      return [307, "", { location: inner }];
+    });
+    await call("sol.balances", { rpcUrl, addresses: [WALLET, OTHER, WALLET], mints: [USDC] });
+    expect(sizes).toEqual([1, 1, 1, 1]);
+  });
+
+  it("asks a public node at most one question in 1.1 seconds, a node on this machine without a pause", () => {
+    expect(SOLANA_PAUSE_MS).toBe(1100);
+    expect(pauseFor("https://api.mainnet-beta.solana.com")).toBe(SOLANA_PAUSE_MS);
+    expect(pauseFor("https://rpc.example.org:8899/key")).toBe(SOLANA_PAUSE_MS);
+    for (const local of ["http://127.0.0.1:8899", "http://localhost:8899", "http://[::1]:8899"])
+      expect(pauseFor(local), local).toBe(0);
+  });
+
+  it("waits out a rate limit once, then gives up", async () => {
+    let refusals = 1;
+    const limited = (body: string) => {
+      const batch = JSON.parse(body) as Request[];
+      const replies = batch.map((r) => ({ jsonrpc: "2.0", id: r.id, error: { code: 429 } }));
+      return [200, JSON.stringify(replies)] as [number, string];
+    };
+    const inner = await node([]);
+    const rpcUrl = await serve((_request, body) => {
+      if (refusals-- > 0) return limited(body);
+      return [307, "", { location: inner }];
+    });
+    const quick = solDataHandlers({ rateWaitMs: 5 });
+    const genesis = quick["sol.genesis"];
+    expect(await genesis?.({ rpcUrl })).toEqual({ hash: ANSWERS.genesis });
+    refusals = 2;
+    expect(await failureCode(async () => genesis?.({ rpcUrl }))).toBe(ErrorCode.NetworkUnavailable);
+  });
+});
+
 describe("sol.tokenAccounts", () => {
   it("names the wallet's token accounts of the listed mints", async () => {
     const rpcUrl = await node([]);
@@ -148,7 +196,7 @@ describe("sol.history", () => {
       owner: WALLET,
       before: null,
     })) as Page;
-    expect(page.items).toHaveLength(24);
+    expect(page.items).toHaveLength(9);
     const [first, second, failed, usdcOut, , spam] = page.items;
     expect(first).toMatchObject({
       time: 1794999940,
@@ -187,6 +235,23 @@ describe("sol.history", () => {
       [{ mint: USDC, decimals: 6, change: "-10000000" }],
     ]);
     expect(page.items[0]).toMatchObject({ fee: null, sol: "0" });
+  });
+
+  it("skips a transaction of a version the sidecar does not read", async () => {
+    const inner = await node([]);
+    const rpcUrl = await serve((_request, body) => {
+      const batch = JSON.parse(body) as Request[];
+      if (batch[0]?.method !== "getTransaction") return [307, "", { location: inner }];
+      const replies = batch.map((r) => ({ jsonrpc: "2.0", id: r.id, error: { code: -32015 } }));
+      return [200, JSON.stringify(replies)];
+    });
+    const page = (await call("sol.history", {
+      rpcUrl,
+      address: WALLET_USDC,
+      owner: WALLET,
+      before: null,
+    })) as Page;
+    expect(page).toEqual({ items: [], next: null });
   });
 
   it("refuses a cursor that is not a signature", async () => {

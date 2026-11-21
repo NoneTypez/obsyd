@@ -111,7 +111,7 @@ const usdc = (index: number, owner: string, amount: bigint): Balance => ({
 
 /** 1: 1.5 SOL from the other party; 2: 0.2 SOL to it; 3: a failed send (fee only); 4: 10 USDC out; 5: 25 USDC in
  * (the wallet is not in the keys, only its token account); 6: 1000 units of an unlisted mint; 7: no transaction
- * at the node; 8–25: dust of n lamports in; 26–27: the next page. */
+ * at the node; 8–27: dust of n lamports in. */
 const TXS: Tx[] = [
   {
     n: 1,
@@ -189,8 +189,9 @@ const signatureInfo = (n: number) => ({
   slot: SLOT - n,
 });
 
-const page1 = Array.from({ length: 25 }, (_, i) => signatureInfo(i + 1));
-const page2 = [26, 27].map(signatureInfo);
+/** Pages of 10 signatures (the sidecar's `PAGE`): 1–10, 11–20 and the last 21–27. */
+const range = (from: number, to: number) =>
+  Array.from({ length: to - from + 1 }, (_, i) => signatureInfo(from + i));
 const transactions: Record<string, unknown> = {};
 for (const tx of TXS) transactions[signature(tx.n)] = transaction(tx);
 transactions[signature(7)] = null;
@@ -228,7 +229,7 @@ const tokenAccount = (pubkey: string, mint: string, amount: bigint, decimals: nu
 const context = { apiVersion: "3.1.4", slot: SLOT };
 const answers = {
   about:
-    "Recorded in the shape of solana-rpc.publicnode.com (2026-11-21, jsonParsed, transactions of version 1); the wallet and the other party are RFC 8032 test-key addresses, every token account, signature, amount and time is fictional. Written by test/make-sol-data-fixtures.ts.",
+    "Recorded in the shape of solana-rpc.publicnode.com (2026-11-21, jsonParsed, transactions of version 1); getMultipleAccounts lists its accounts by address (a node answers them in the order asked, null for none); the wallet and the other party are RFC 8032 test-key addresses, every token account, signature, amount and time is fictional. Written by test/make-sol-data-fixtures.ts.",
   wallet: WALLET,
   other: OTHER,
   walletUsdc: WALLET_USDC,
@@ -237,8 +238,8 @@ const answers = {
   genesis: GENESIS,
   getMultipleAccounts: {
     context,
-    value: [
-      {
+    value: {
+      [WALLET]: {
         data: ["", "base64"],
         executable: false,
         lamports: 1_234_567_890,
@@ -246,8 +247,8 @@ const answers = {
         rentEpoch: RENT_EPOCH,
         space: 0,
       },
-      null,
-    ],
+      [OTHER]: null,
+    },
   },
   getTokenAccountsByOwner: {
     [WALLET]: {
@@ -260,7 +261,11 @@ const answers = {
     [OTHER]: { context, value: [] },
   },
   getSignaturesForAddress: {
-    [WALLET]: { first: page1, [signature(25)]: page2 },
+    [WALLET]: {
+      first: range(1, 10),
+      [signature(10)]: range(11, 20),
+      [signature(20)]: range(21, 27),
+    },
     [WALLET_USDC]: { first: [signatureInfo(5), signatureInfo(4)] },
   },
   getTransaction: transactions,

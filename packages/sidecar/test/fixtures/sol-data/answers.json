@@ -1,5 +1,5 @@
 {
-  "about": "Recorded in the shape of solana-rpc.publicnode.com (2026-11-21, jsonParsed, transactions of version 1); the wallet and the other party are RFC 8032 test-key addresses, every token account, signature, amount and time is fictional. Written by test/make-sol-data-fixtures.ts.",
+  "about": "Recorded in the shape of solana-rpc.publicnode.com (2026-11-21, jsonParsed, transactions of version 1); getMultipleAccounts lists its accounts by address (a node answers them in the order asked, null for none); the wallet and the other party are RFC 8032 test-key addresses, every token account, signature, amount and time is fictional. Written by test/make-sol-data-fixtures.ts.",
   "wallet": "FVen3X669xLzsi6N2V91DoiyzHzg1uAgqiT8jZ9nS96Z",
   "other": "586Z7H2vpX9qNhN2T4e9Utugie3ogjbxzGaMtM3E6HR5",
   "walletUsdc": "USxhdMQhkMoYC52vEK6giwuQeu2F5SWuXeqS3EeyidB",
@@ -11,8 +11,8 @@
       "apiVersion": "3.1.4",
       "slot": 472000000
     },
-    "value": [
-      {
+    "value": {
+      "FVen3X669xLzsi6N2V91DoiyzHzg1uAgqiT8jZ9nS96Z": {
         "data": ["", "base64"],
         "executable": false,
         "lamports": 1234567890,
@@ -20,8 +20,8 @@
         "rentEpoch": 18446744073709551615,
         "space": 0
       },
-      null
-    ]
+      "586Z7H2vpX9qNhN2T4e9Utugie3ogjbxzGaMtM3E6HR5": null
+    }
   },
   "getTokenAccountsByOwner": {
     "FVen3X669xLzsi6N2V91DoiyzHzg1uAgqiT8jZ9nS96Z": {
@@ -187,7 +187,9 @@
           "memo": null,
           "signature": "CeUURhPrUvrWDZpDQLFGD7qdjRVcdPKD31mLrk1hqLvC5r15S2WFoziVo9tNc4Ti9hmtsZdwEzRyDr7gsxQhFUc",
           "slot": 471999990
-        },
+        }
+      ],
+      "CeUURhPrUvrWDZpDQLFGD7qdjRVcdPKD31mLrk1hqLvC5r15S2WFoziVo9tNc4Ti9hmtsZdwEzRyDr7gsxQhFUc": [
         {
           "blockTime": 1794999340,
           "confirmationStatus": "finalized",
@@ -267,7 +269,9 @@
           "memo": null,
           "signature": "QHgb77k77VBJ4kmQuxEy8LcHuQZNGTgTMwbWZtk9nL7bWVUn5dzvzJJVoBQHWUcMeUm96VzoeCwCnrdCaYejqGn",
           "slot": 471999980
-        },
+        }
+      ],
+      "QHgb77k77VBJ4kmQuxEy8LcHuQZNGTgTMwbWZtk9nL7bWVUn5dzvzJJVoBQHWUcMeUm96VzoeCwCnrdCaYejqGn": [
         {
           "blockTime": 1794998740,
           "confirmationStatus": "finalized",
@@ -307,9 +311,7 @@
           "memo": null,
           "signature": "W7HeSpvERmLgzMF1fmEpawzczQ6F5zs5XQWbRU7NkpiJDpDdQSkGaT6VoCAExgggPsFmCyBEqpBpaMsxRqmm8As",
           "slot": 471999975
-        }
-      ],
-      "W7HeSpvERmLgzMF1fmEpawzczQ6F5zs5XQWbRU7NkpiJDpDdQSkGaT6VoCAExgggPsFmCyBEqpBpaMsxRqmm8As": [
+        },
         {
           "blockTime": 1794998440,
           "confirmationStatus": "finalized",
