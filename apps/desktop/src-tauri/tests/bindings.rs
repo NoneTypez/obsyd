@@ -144,11 +144,20 @@ fn exactly_four_commands_return_a_secret() {
             "{command} lacks it: {issuing:?}"
         );
     }
-    assert_eq!(code.matches("RevealedKey").count(), 2, "type and one result");
+    assert_eq!(
+        code.matches("RevealedKey").count(),
+        2,
+        "type and one result"
+    );
     let wallet_key = command_lines(&code, "RevealedKey");
     assert_eq!(wallet_key.len(), 1, "{wallet_key:?}");
     assert!(wallet_key[0].contains("revealWalletKey:"), "{wallet_key:?}");
-    for name in ["revealSecret", "revealWalletKey", "createVault", "recoverVault"] {
+    for name in [
+        "revealSecret",
+        "revealWalletKey",
+        "createVault",
+        "recoverVault",
+    ] {
         assert_eq!(code.matches(name).count(), 1, "{name}");
     }
 }
