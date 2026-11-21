@@ -138,6 +138,11 @@ fn error_codes_are_the_standard_ones_and_ours_from_minus_32010() {
         ErrorCode::ExchangeRefused,
         ErrorCode::Busy,
         ErrorCode::NetworkUnavailable,
+        ErrorCode::RunNotAllowed,
+        ErrorCode::RunStopped,
+        ErrorCode::ClaimMismatch,
+        ErrorCode::NotAllowlisted,
+        ErrorCode::NoPrice,
     ]
     .into_iter()
     .map(ErrorCode::code)
@@ -146,7 +151,7 @@ fn error_codes_are_the_standard_ones_and_ours_from_minus_32010() {
         codes,
         [
             -32700, -32600, -32601, -32602, -32603, -32010, -32011, -32012, -32013, -32014, -32015,
-            -32016, -32017, -32018
+            -32016, -32017, -32018, -32019, -32020, -32021, -32022, -32023
         ]
     );
     assert_eq!(PROTOCOL_VERSION, 1);
@@ -171,6 +176,11 @@ fn the_sidecar_uses_the_same_codes_and_texts() {
         ErrorCode::ExchangeRefused,
         ErrorCode::Busy,
         ErrorCode::NetworkUnavailable,
+        ErrorCode::RunNotAllowed,
+        ErrorCode::RunStopped,
+        ErrorCode::ClaimMismatch,
+        ErrorCode::NotAllowlisted,
+        ErrorCode::NoPrice,
     ];
     for code in codes {
         let name = format!("{code:?}");

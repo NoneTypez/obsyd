@@ -11,7 +11,7 @@ use super::WalletError;
 use super::flow::{audit, from_db, open_database};
 use crate::commands::vault::emit_events;
 use crate::commands::{AppVault, VaultHandle};
-use crate::db::{Database, DbError, Profiles, Violation, Wallets};
+use crate::db::{Database, DbError, Profiles, Runs, Violation, Wallets};
 
 /// Wallets for one profile, or for the pool when `profile_id` is `null`.
 #[derive(Debug, Clone, Deserialize, Type)]
@@ -60,9 +60,16 @@ pub fn assign_with(vault: &mut AppVault, request: &AssignWallets) -> Result<(), 
     batch.commit().map_err(from_db)
 }
 
-/// Deletes the wallets and their key records; balances, history and exchange addresses go with each wallet.
+/// Deletes the wallets and their key records; balances, history and exchange addresses go with each wallet. A
+/// wallet of a running run stays, and with it the whole request (Q59).
 pub fn delete_with(vault: &mut AppVault, wallet_ids: &[String]) -> Result<(), WalletError> {
     let database = open_database(vault)?;
+    let busy = Runs::new(database.clone())
+        .busy_wallets(wallet_ids)
+        .map_err(from_db)?;
+    if !busy.is_empty() {
+        return Err(WalletError::InActiveRun);
+    }
     let batch = database.begin_batch().map_err(from_db)?;
     let wallets = Wallets::new(database.clone());
     let mut chains = BTreeSet::new();

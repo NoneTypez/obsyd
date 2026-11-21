@@ -4,7 +4,7 @@ use rusqlite::Connection;
 
 use super::{DbError, MIGRATIONS, Violation, apply_migrations};
 
-const TABLES: [&str; 24] = [
+const TABLES: [&str; 25] = [
     "activity_log",
     "app_settings",
     "balances",
@@ -21,6 +21,7 @@ const TABLES: [&str; 24] = [
     "project_tasks",
     "projects",
     "proxies",
+    "run_allowlist",
     "run_events",
     "run_items",
     "runs",

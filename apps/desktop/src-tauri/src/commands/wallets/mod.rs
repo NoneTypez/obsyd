@@ -103,6 +103,8 @@ pub enum WalletError {
     Cancelled,
     /// No key file is chosen (or no import ran before a delete), or it cannot be read or is over 1 MiB.
     FileUnreadable,
+    /// A running run uses the wallet; it can go once the run has ended (Q59, RN01a).
+    InActiveRun,
     Storage,
 }
 
