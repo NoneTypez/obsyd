@@ -204,8 +204,8 @@ export type ChainError = "Locked" | "InvalidLabel" | "InvalidChainId" | "Invalid
 /**  The sidecar is not running (starting, restarting or given up). */
 "SidecarUnavailable" | "UnknownChain" | "UnknownWallet" | "Storage";
 
-/**  The networks a wallet can belong to. N01 brings EVM, N03 Bitcoin; N04–N07 add the others. */
-export type ChainKey = "evm" | "bitcoin";
+/**  The networks a wallet can belong to. N01 brings EVM, N03 Bitcoin, N04 Solana; N05–N07 add the others. */
+export type ChainKey = "evm" | "bitcoin" | "solana";
 
 /**  The periods of the chart, named as the reference names them. */
 export type ChartPeriod = "24h" | "7d" | "30d" | "90d";

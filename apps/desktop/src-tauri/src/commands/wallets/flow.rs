@@ -9,7 +9,8 @@ use crate::commands::AppVault;
 use crate::db::{ActivityLog, Database, DbError, NewWallet, WalletOrigin, Wallets};
 use crate::signer::bitcoin::BitcoinAddress;
 use crate::signer::evm::EvmAddress;
-use crate::vault::{BitcoinKey, EvmKey, SecretId, VaultError, VaultState};
+use crate::signer::solana::SolanaAddress;
+use crate::vault::{BitcoinKey, EvmKey, SecretId, SolanaKey, VaultError, VaultState};
 
 /// The most wallets one generation makes (ADR 0036 item 5).
 pub const MAX_COUNT: u32 = 1000;
@@ -83,6 +84,18 @@ pub(super) fn store_bitcoin(
     store(database, secret_id, ChainKey::Bitcoin, address, origin)
 }
 
+/// Stores a Solana key and its wallet (the base58 of its public key) in the pool.
+pub(super) fn store_solana(
+    vault: &mut AppVault,
+    database: &Database,
+    key: SolanaKey,
+    origin: WalletOrigin,
+) -> Result<CreatedWallet, WalletError> {
+    let address = SolanaAddress::from_public_key(&key.public_key()).to_string();
+    let secret_id = vault.put_solana_key(key).map_err(from_vault)?;
+    store(database, secret_id, ChainKey::Solana, address, origin)
+}
+
 /// One new key of the network, stored with its wallet in the pool (inside the caller's transaction).
 pub(super) fn generate_one(
     vault: &mut AppVault,
@@ -100,6 +113,10 @@ pub(super) fn generate_one(
         ChainKey::Bitcoin => {
             let key = BitcoinKey::generate().map_err(from_vault)?;
             store_bitcoin(vault, database, key, origin)
+        }
+        ChainKey::Solana => {
+            let key = SolanaKey::generate().map_err(from_vault)?;
+            store_solana(vault, database, key, origin)
         }
     }
 }
@@ -133,7 +150,7 @@ pub fn generate_with(
     Ok(created)
 }
 
-/// Imports key lines (EVM, and Bitcoin WIF since N03) without progress or cancel (N01, ADR 0036); the file import
+/// Imports key lines (EVM, Bitcoin WIF since N03, Solana keypairs since N04) without progress or cancel (N01, ADR 0036); the file import
 /// of W04 runs the same code.
 pub fn import_evm_lines_with(
     vault: &mut AppVault,

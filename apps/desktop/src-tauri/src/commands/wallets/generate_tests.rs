@@ -26,7 +26,7 @@ fn stored(fixture: &Fixture) -> Vec<String> {
 fn the_core_offers_the_networks_it_can_make_keys_for() {
     assert_eq!(
         generation_networks(),
-        vec![ChainKey::Evm, ChainKey::Bitcoin]
+        vec![ChainKey::Evm, ChainKey::Bitcoin, ChainKey::Solana]
     );
 }
 
@@ -160,4 +160,37 @@ fn bitcoin_wallets_get_p2wpkh_addresses_of_their_own_keys() {
             .iter()
             .all(|a| a.starts_with("bc1q") && a.len() == 42)
     );
+}
+
+#[test]
+fn solana_wallets_get_base58_addresses_of_their_own_keys() {
+    let fixture = opened();
+    let cancel = AtomicBool::new(false);
+    let request = GenerateBatch {
+        chains: vec![ChainKey::Solana],
+        count: 3,
+    };
+    let (report, _) =
+        fixture.call(|v| Ok(generate_batch_with(v, &request, &cancel, &mut |_, _| ())));
+    let report = report.expect("runs").expect("generates");
+    assert_eq!(
+        report.created,
+        vec![GeneratedCount {
+            chain: ChainKey::Solana,
+            count: 3
+        }]
+    );
+    let (list, _) = fixture.call(|v| Ok(Wallets::new(v.store_mut().database()).list()));
+    let solana: Vec<String> = list
+        .expect("runs")
+        .expect("lists")
+        .into_iter()
+        .filter(|w| w.chain_key == "solana")
+        .map(|w| w.address)
+        .collect();
+    assert_eq!(solana.iter().collect::<HashSet<_>>().len(), 3);
+    for address in &solana {
+        let parsed = crate::signer::solana::SolanaAddress::parse(address).expect("an address");
+        assert_eq!(&parsed.to_string(), address);
+    }
 }
