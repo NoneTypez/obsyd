@@ -27,7 +27,7 @@ pub fn code(error: RunError) -> ErrorCode {
     match error {
         RunError::Locked => ErrorCode::Locked,
         RunError::UnknownRun | RunError::WalletNotInRun => ErrorCode::RunNotAllowed,
-        RunError::Stopped(_) => ErrorCode::RunStopped,
+        RunError::Stopped(_) | RunError::Finished => ErrorCode::RunStopped,
         RunError::WrongNetwork | RunError::Malformed | RunError::ClaimMismatch => {
             ErrorCode::ClaimMismatch
         }

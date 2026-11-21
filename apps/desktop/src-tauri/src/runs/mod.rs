@@ -3,12 +3,14 @@
 //! every action come with RN01b.
 
 mod book;
+mod finish;
 mod handler;
 mod sign;
 
 use serde::Deserialize;
 
 pub use book::RunBook;
+pub use finish::RunOutcome;
 pub use handler::{METHOD as SIGN_REQUEST_METHOD, RunSigningHandler};
 
 use crate::db::{Allowed, DbError};
@@ -20,7 +22,8 @@ use crate::vault::VaultError;
 /// to (recipients) or call (contracts), per network (`evm:<chain id>`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Permit {
-    pub project_id: String,
+    /// The project that started the run; none for a single transfer from the wallets screen (W07, Q65 A).
+    pub project_id: Option<String>,
     pub limits: LimitInput,
     pub wallet_ids: Vec<String>,
     pub allow: Vec<Allowed>,
@@ -83,6 +86,8 @@ pub enum RunError {
     UnknownRun,
     /// The run has stopped at this limit (or stopped before this request).
     Stopped(LimitHit),
+    /// The run has ended (its one action is done or it failed, W07).
+    Finished,
     WalletNotInRun,
     WrongNetwork,
     Malformed,
@@ -121,6 +126,8 @@ impl From<DbError> for RunError {
 
 #[cfg(test)]
 mod testing;
+#[cfg(test)]
+mod tests_finish;
 #[cfg(test)]
 mod tests_handler;
 #[cfg(test)]

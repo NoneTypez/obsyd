@@ -14,6 +14,10 @@ pub enum RunStatus {
     Limit,
     /// The application ended while the run went (its keys were in memory only).
     Interrupted,
+    /// A run of one action that did it (`rn.status.done`, W07).
+    Done,
+    /// A run of one action that could not do it (`rn.status.failed`, W07).
+    Failed,
 }
 
 impl RunStatus {
@@ -22,14 +26,22 @@ impl RunStatus {
             Self::Running => "running",
             Self::Limit => "limit",
             Self::Interrupted => "interrupted",
+            Self::Done => "done",
+            Self::Failed => "failed",
         }
     }
 
     fn parse(text: &str) -> Result<Self, DbError> {
-        [Self::Running, Self::Limit, Self::Interrupted]
-            .into_iter()
-            .find(|status| status.as_str() == text)
-            .ok_or(DbError::Corrupt)
+        [
+            Self::Running,
+            Self::Limit,
+            Self::Interrupted,
+            Self::Done,
+            Self::Failed,
+        ]
+        .into_iter()
+        .find(|status| status.as_str() == text)
+        .ok_or(DbError::Corrupt)
     }
 }
 
@@ -59,7 +71,7 @@ pub struct Allowed {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NewRun {
     pub id: String,
-    pub project_id: String,
+    pub project_id: Option<String>,
     pub max_usd: (String, u32),
     pub max_actions: u32,
     pub deadline: String,
@@ -84,6 +96,15 @@ pub struct RunStop {
     pub status: RunStatus,
     pub reason: String,
     pub at: String,
+    pub message: String,
+}
+
+/// The end of a run of one action: its status, time, event level and message (W07).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RunEnd {
+    pub status: RunStatus,
+    pub at: String,
+    pub level: &'static str,
     pub message: String,
 }
 
@@ -219,6 +240,20 @@ impl Runs {
                 params![id, stop.status.as_str(), stop.reason, stop.at],
             )?;
             insert_event(&tx, id, &stop.at, "error", "limit", &stop.message)?;
+            tx.commit()?;
+            Ok(())
+        })
+    }
+
+    /// Ends a run of one action with its final status and an event, in one transaction (W07).
+    pub fn finish(&self, id: &str, end: &RunEnd) -> Result<(), DbError> {
+        self.0.with(|conn| {
+            let tx = conn.transaction()?;
+            tx.execute(
+                "UPDATE runs SET status = ?2, finished_at = ?3 WHERE id = ?1",
+                params![id, end.status.as_str(), end.at],
+            )?;
+            insert_event(&tx, id, &end.at, end.level, "transfer", &end.message)?;
             tx.commit()?;
             Ok(())
         })

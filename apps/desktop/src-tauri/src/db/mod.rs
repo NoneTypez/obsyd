@@ -48,7 +48,7 @@ pub use portfolio_history::{AssetQuote, ChartGrid, HistoryPoint, PortfolioHistor
 pub use prices::{Price, PriceUpdate, Prices};
 pub use profile_overview::{GroupCounts, GroupSummary, ProfileOverview, ProfileSummary};
 pub use profiles::{NewProfile, Profile, ProfileGroup, Profiles};
-pub use runs::{AllowKind, Allowed, NewRun, RunEvent, RunRecord, RunStatus, RunStop, Runs};
+pub use runs::{AllowKind, Allowed, NewRun, RunEnd, RunEvent, RunRecord, RunStatus, RunStop, Runs};
 pub use settings::{ActivityEntry, ActivityLog, Settings};
 pub use store::{Paths, SqliteStore};
 pub use time::iso_utc;
@@ -68,6 +68,8 @@ mod chain_sources_tests;
 mod decimal_tests;
 #[cfg(test)]
 mod evm_chains_tests;
+#[cfg(test)]
+mod migrate_rebuild_tests;
 #[cfg(test)]
 mod portfolio_history_tests;
 #[cfg(test)]

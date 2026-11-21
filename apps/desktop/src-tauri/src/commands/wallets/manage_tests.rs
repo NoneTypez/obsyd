@@ -203,7 +203,7 @@ fn a_wallet_of_a_running_run_is_not_deleted() {
     let database = database.expect("runs");
     let run = NewRun {
         id: new_id(),
-        project_id: add_project(&database),
+        project_id: Some(add_project(&database)),
         max_usd: ("800".to_owned(), 0),
         max_actions: 150,
         deadline: "2026-11-22T00:00:00Z".to_owned(),

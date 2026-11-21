@@ -8,8 +8,8 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use super::{Permit, RunError};
 use crate::db::{
-    ActivityLog, AllowKind, Allowed, Database, DbError, NewRun, RunStatus, RunStop, Runs, Wallets,
-    iso_utc, new_id,
+    ActivityLog, AllowKind, Allowed, Database, DbError, NewRun, RunEnd, RunStatus, RunStop, Runs,
+    Wallets, iso_utc, new_id,
 };
 use crate::limits::{LimitHit, RunLimits, Tally};
 use crate::signer::evm::{CHAIN_KEY, EvmAddress};
@@ -28,7 +28,7 @@ pub(super) struct ActiveRun {
 }
 
 /// A database change of a run.
-enum Change {
+pub(super) enum Change {
     Tally {
         run: String,
         spent: (String, u32),
@@ -43,12 +43,17 @@ enum Change {
         ts: String,
         message: String,
     },
+    Finish {
+        run: String,
+        end: RunEnd,
+    },
 }
 
 #[derive(Default)]
 pub struct RunBook {
     runs: Mutex<HashMap<String, Arc<Mutex<ActiveRun>>>>,
-    stopped: Mutex<HashMap<String, LimitHit>>,
+    /// Runs that ended in this process: at a limit, or finished (`None`, W07).
+    stopped: Mutex<HashMap<String, Option<LimitHit>>>,
     waiting: Mutex<Vec<Change>>,
 }
 
@@ -134,7 +139,8 @@ impl RunBook {
             return Ok(Arc::clone(run));
         }
         match guard(&self.stopped).get(id) {
-            Some(hit) => Err(RunError::Stopped(*hit)),
+            Some(Some(hit)) => Err(RunError::Stopped(*hit)),
+            Some(None) => Err(RunError::Finished),
             None => Err(RunError::UnknownRun),
         }
     }
@@ -164,7 +170,7 @@ impl RunBook {
         now_ms: u64,
     ) {
         guard(&self.runs).remove(id);
-        guard(&self.stopped).insert(id.to_owned(), hit);
+        guard(&self.stopped).insert(id.to_owned(), Some(hit));
         let stop = RunStop {
             status: RunStatus::Limit,
             reason: reason(hit).to_owned(),
@@ -218,7 +224,7 @@ impl RunBook {
         self.record(database, change);
     }
 
-    fn record(&self, database: &Database, change: Change) {
+    pub(super) fn record(&self, database: &Database, change: Change) {
         let mut waiting = guard(&self.waiting);
         if waiting.is_empty() && write(database, &change).is_ok() {
             return;
@@ -234,6 +240,18 @@ impl RunBook {
             waiting.push(change);
         }
         flush_waiting(database, &mut waiting);
+    }
+
+    /// Ends a run this process allowed: its keys go (if it still went) and it signs nothing more. Returns whether
+    /// the run was known here.
+    pub(super) fn retire(&self, id: &str) -> bool {
+        let held = guard(&self.runs).remove(id).is_some();
+        let mut stopped = guard(&self.stopped);
+        let known = held || stopped.contains_key(id);
+        if known {
+            stopped.insert(id.to_owned(), None);
+        }
+        known
     }
 
     /// Writes the changes that waited for the database, in order; stops at the first that still fails.
@@ -275,6 +293,7 @@ fn write(database: &Database, change: &Change) -> Result<(), DbError> {
         } => runs.record_tally(run, (&spent.0, spent.1), *actions),
         Change::Stop { run, stop } => runs.stop(run, stop),
         Change::Event { run, ts, message } => runs.event(run, ts, "warn", "sign", message),
+        Change::Finish { run, end } => runs.finish(run, end),
     }
 }
 
