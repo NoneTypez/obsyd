@@ -11,6 +11,7 @@ import type {
 import type { EvmService } from "./evm-service";
 import type { ExportService } from "./export-service";
 import type { NetService } from "./net-service";
+import type { PortfolioService } from "./portfolio-service";
 import type { ProfilesService } from "./profiles-service";
 import type { ScreenSelection } from "./stub/dev-params";
 import type { WalletsService } from "./wallets-service";
@@ -24,6 +25,7 @@ export interface CoreServices {
   evm: EvmService;
   export: ExportService;
   net: NetService;
+  portfolio: PortfolioService;
   profiles: ProfilesService;
   shell: ShellStatus;
   vault: VaultService;

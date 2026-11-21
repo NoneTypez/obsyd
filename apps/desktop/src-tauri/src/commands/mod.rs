@@ -6,6 +6,7 @@ mod evm_chains;
 mod evm_data;
 mod export;
 pub(crate) mod net;
+mod portfolio;
 mod prices;
 mod profiles;
 mod recovery;
@@ -44,6 +45,11 @@ pub use net::{
     Connection, DEFAULT_SOURCES, DefaultSource, NetMonitor, NetStatus, NetStatusChanged,
     ROUND_PERIOD, Source, SourceStatus, check_sources, iso_utc, net_status, resolve_sources,
     spawn_net_monitor,
+};
+pub use portfolio::{
+    AssetQuote, ChartPeriod, ChartPoint, ChartRequest, MAX_QUOTES, PortfolioChart, PortfolioError,
+    chart_with as portfolio_chart_with, portfolio_chart, portfolio_quotes,
+    quotes_with as portfolio_quotes_with,
 };
 pub use prices::{
     PRICE_API, PRICE_SOURCE, PriceNode, PricedAsset, Quote, priced_assets, refresh_prices,

@@ -4,6 +4,7 @@ import { parseDevParams } from "./dev-params";
 import { createStubEvm } from "./stub-evm";
 import { createStubExport } from "./stub-export";
 import { createStubNet } from "./stub-net";
+import { createStubPortfolio } from "./stub-portfolio";
 import { createStubProfiles, profilesPreset } from "./stub-profiles";
 import { createStubVault } from "./stub-vault";
 import { createStubWallets, walletsPreset } from "./stub-wallets";
@@ -22,6 +23,7 @@ export function createStubCore(search: string): CoreServices {
     evm: createStubEvm(),
     export: createStubExport(selection.state),
     net: createStubNet(dev),
+    portfolio: createStubPortfolio(selection),
     profiles: createStubProfiles(selection),
     shell: {
       runsActive: DEMO_RUNS.length,

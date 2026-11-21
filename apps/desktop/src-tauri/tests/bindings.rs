@@ -363,3 +363,24 @@ fn the_import_commands_take_nothing_and_report_numbers_and_reasons_only() {
     }
     assert!(code.contains("importProgress"));
 }
+
+#[test]
+fn the_dashboard_reads_take_a_period_and_return_exact_amounts() {
+    let code = generated_code("portfolio.ts");
+    let chart = command_lines(&code, "portfolioChart");
+    assert!(
+        chart
+            .iter()
+            .any(|line| line.contains("portfolioChart: (request: ChartRequest")),
+        "portfolioChart(request) is in the bindings: {chart:?}"
+    );
+    assert!(code.contains("\"24h\" | \"7d\" | \"30d\" | \"90d\""));
+    assert!(code.contains("export type PortfolioChart"));
+    let quotes = command_lines(&code, "portfolioQuotes");
+    assert!(
+        quotes
+            .iter()
+            .any(|line| line.contains("portfolioQuotes: (options?: InvokeOptions)")),
+        "portfolioQuotes() takes nothing: {quotes:?}"
+    );
+}

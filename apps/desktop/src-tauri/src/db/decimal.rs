@@ -103,6 +103,18 @@ const MAX_TEXT_DIGITS: usize = 78;
 const MAX_EXPONENT: i64 = 60;
 
 /// Digits without leading zeros and a scale without trailing zeros of the fraction: `("01500", 3)` is `("15", 1)`.
+/// Compares two exact amounts (digits and a scale) without a float.
+pub fn compare_decimals(a: (&str, u32), b: (&str, u32)) -> std::cmp::Ordering {
+    let scale = a.1.max(b.1);
+    let widen = |(raw, from): (&str, u32)| {
+        let digits = raw.trim_start_matches('0');
+        format!("{digits}{}", "0".repeat((scale - from) as usize))
+    };
+    let (a, b) = (widen(a), widen(b));
+    let (a, b) = (a.trim_start_matches('0'), b.trim_start_matches('0'));
+    a.len().cmp(&b.len()).then_with(|| a.cmp(b))
+}
+
 fn normalize(digits: &str, scale: u32) -> (String, u32) {
     let mut digits = digits.trim_start_matches('0').to_owned();
     let mut scale = scale;
