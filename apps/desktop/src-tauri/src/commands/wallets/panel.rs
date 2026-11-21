@@ -14,8 +14,6 @@ use crate::db::{self, DbError, HeldAsset, Transaction, Transactions, Usd, Wallet
 
 /// The newest entries the panel reads; older ones stay in the database (and in the export).
 const HISTORY_LIMIT: u32 = 500;
-/// A fee is paid in the native coin: 18 decimals on every EVM network.
-const FEE_DECIMALS: u32 = 18;
 
 /// An exact token amount: `raw` smallest units with `decimals` of them after the point. Only the screen rounds.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
@@ -130,9 +128,9 @@ fn entry(sources: &[Source], tx: Transaction) -> PanelTx {
             raw: tx.amount_raw,
             decimals: tx.decimals,
         },
-        fee: tx.fee.map(|raw| TokenAmount {
-            raw,
-            decimals: FEE_DECIMALS,
+        fee: tx.fee.map(|fee| TokenAmount {
+            raw: fee.raw,
+            decimals: fee.decimals,
         }),
         status: match tx.status {
             db::TxStatus::Confirmed => TxStatus::Confirmed,

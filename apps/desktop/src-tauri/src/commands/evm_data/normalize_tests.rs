@@ -73,7 +73,10 @@ fn ethereum_reads_ten_known_tokens_and_other_networks_none() {
 fn an_outgoing_transaction_pays_the_fee_and_an_incoming_one_does_not() {
     let rows = transactions(&wallet(), &[tx(WALLET, Some(OTHER), Some("ok"))]).expect("reads");
     assert_eq!(rows[0].direction, TxDirection::Out);
-    assert_eq!(rows[0].fee.as_deref(), Some("21000000000000"));
+    assert_eq!(
+        rows[0].fee.as_ref().map(|f| (f.raw.as_str(), f.decimals)),
+        Some(("21000000000000", 18))
+    );
     assert_eq!(rows[0].asset, "ETH");
     assert_eq!(rows[0].decimals, 18);
     assert_eq!(rows[0].hash, hash('a'), "hashes are stored in lower case");

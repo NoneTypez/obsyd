@@ -20,7 +20,14 @@ pub enum TxStatus {
     Pending,
 }
 
-/// One side of a transaction. The fee is in the native coin's smallest unit (18 decimals on EVM).
+/// A fee in the smallest unit of the network's own coin: 18 decimals on EVM, 8 on Bitcoin, 9 on Solana.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Fee {
+    pub raw: String,
+    pub decimals: u32,
+}
+
+/// One side of a transaction; the fee is the network's, in its coin.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NewTransaction {
     pub wallet_id: String,
@@ -30,7 +37,7 @@ pub struct NewTransaction {
     pub asset: String,
     pub amount_raw: String,
     pub decimals: u32,
-    pub fee: Option<String>,
+    pub fee: Option<Fee>,
     pub status: TxStatus,
     pub ts: String,
 }
@@ -43,7 +50,7 @@ pub struct Transaction {
     pub asset: String,
     pub amount_raw: String,
     pub decimals: u32,
-    pub fee: Option<String>,
+    pub fee: Option<Fee>,
     pub status: TxStatus,
     pub ts: String,
 }
@@ -80,15 +87,12 @@ impl TxStatus {
     }
 }
 
-/// Every EVM fee is in wei.
-const FEE_DECIMALS: u32 = 18;
-
 const UPSERT: &str = "INSERT INTO transactions (id, wallet_id, chain_key, hash, direction, asset, amount_raw, \
     amount_decimals, fee_raw, fee_decimals, status, ts) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12) \
     ON CONFLICT (wallet_id, chain_key, hash, asset, direction) DO UPDATE SET amount_raw = excluded.amount_raw, \
     fee_raw = excluded.fee_raw, fee_decimals = excluded.fee_decimals, status = excluded.status, ts = excluded.ts";
 
-const READ: &str = "SELECT chain_key, hash, direction, asset, amount_raw, amount_decimals, fee_raw, status, ts \
+const READ: &str = "SELECT chain_key, hash, direction, asset, amount_raw, amount_decimals, fee_raw, fee_decimals, status, ts \
     FROM transactions WHERE wallet_id = ?1 ORDER BY ts DESC, hash, asset, direction LIMIT ?2 OFFSET ?3";
 
 type Row = (
@@ -99,6 +103,7 @@ type Row = (
     String,
     u32,
     Option<String>,
+    Option<u32>,
     String,
     String,
 );
@@ -114,11 +119,28 @@ fn read(row: &rusqlite::Row<'_>) -> rusqlite::Result<Row> {
         row.get(6)?,
         row.get(7)?,
         row.get(8)?,
+        row.get(9)?,
     ))
 }
 
 fn finish(row: Row) -> Result<Transaction, DbError> {
-    let (chain_key, hash, direction, asset, amount_raw, decimals, fee, status, ts) = row;
+    let (
+        chain_key,
+        hash,
+        direction,
+        asset,
+        amount_raw,
+        decimals,
+        fee_raw,
+        fee_decimals,
+        status,
+        ts,
+    ) = row;
+    let fee = match (fee_raw, fee_decimals) {
+        (Some(raw), Some(decimals)) => Some(Fee { raw, decimals }),
+        (None, None) => None,
+        _ => return Err(DbError::Corrupt),
+    };
     Ok(Transaction {
         chain_key,
         hash,
@@ -133,7 +155,8 @@ fn finish(row: Row) -> Result<Transaction, DbError> {
 }
 
 fn write_one(conn: &rusqlite::Connection, entry: &NewTransaction) -> Result<usize, DbError> {
-    let fee_decimals = entry.fee.as_ref().map(|_| FEE_DECIMALS);
+    let fee_raw = entry.fee.as_ref().map(|fee| fee.raw.as_str());
+    let fee_decimals = entry.fee.as_ref().map(|fee| fee.decimals);
     Ok(conn.execute(
         UPSERT,
         rusqlite::params![
@@ -145,7 +168,7 @@ fn write_one(conn: &rusqlite::Connection, entry: &NewTransaction) -> Result<usiz
             entry.asset,
             entry.amount_raw,
             entry.decimals,
-            entry.fee,
+            fee_raw,
             fee_decimals,
             entry.status.as_str(),
             entry.ts,

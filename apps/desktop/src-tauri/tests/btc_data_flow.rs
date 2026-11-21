@@ -50,10 +50,10 @@ fn import_key_one(vault: &VaultHandle) -> String {
 }
 
 /// (hash, direction, amount, fee, status) of every stored transaction of the wallet, newest first.
-fn history(
-    db: &Database,
-    wallet: &str,
-) -> Vec<(String, TxDirection, String, Option<String>, TxStatus)> {
+/// A history row as the test compares it: hash, direction, amount, fee with its decimals, status.
+type Row = (String, TxDirection, String, Option<(String, u32)>, TxStatus);
+
+fn history(db: &Database, wallet: &str) -> Vec<Row> {
     let rows = Transactions::new(db.clone())
         .for_wallet(wallet, 100, 0)
         .expect("reads");
@@ -64,7 +64,10 @@ fn history(
                 ("bitcoin", "BTC", 8)
             )
         })
-        .map(|t| (t.hash, t.direction, t.amount_raw, t.fee, t.status))
+        .map(|t| {
+            let fee = t.fee.map(|fee| (fee.raw, fee.decimals));
+            (t.hash, t.direction, t.amount_raw, fee, t.status)
+        })
         .collect()
 }
 
@@ -134,7 +137,7 @@ fn a_wif_wallet_is_read_from_recorded_esplora_answers_and_keeps_its_data_offline
             "28".repeat(32),
             TxDirection::Out,
             "69000".to_owned(),
-            Some("1000".to_owned()),
+            Some(("1000".to_owned(), 8)),
             TxStatus::Confirmed
         )
     );

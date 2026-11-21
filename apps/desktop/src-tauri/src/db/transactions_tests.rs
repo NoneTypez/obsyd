@@ -3,7 +3,8 @@
 
 use super::test_support::{add_secret, memory_database};
 use super::{
-    Database, NewTransaction, NewWallet, Transactions, TxDirection, TxStatus, WalletOrigin, Wallets,
+    Database, Fee, NewTransaction, NewWallet, Transactions, TxDirection, TxStatus, WalletOrigin,
+    Wallets,
 };
 
 fn wallet(database: &Database) -> String {
@@ -28,7 +29,10 @@ fn entry(wallet_id: &str, hash: &str, ts: &str, status: TxStatus) -> NewTransact
         asset: "ETH".to_owned(),
         amount_raw: "250000000000000000".to_owned(),
         decimals: 18,
-        fee: Some("21000000000000".to_owned()),
+        fee: Some(Fee {
+            raw: "21000000000000".to_owned(),
+            decimals: 18,
+        }),
         status,
         ts: ts.to_owned(),
     }
@@ -54,7 +58,10 @@ fn history_is_stored_and_read_newest_first_by_pages() {
     );
     assert_eq!(first[0].status, TxStatus::Failed);
     assert_eq!(first[0].direction, TxDirection::Out);
-    assert_eq!(first[0].fee.as_deref(), Some("21000000000000"));
+    assert_eq!(
+        first[0].fee.as_ref().map(|f| f.raw.as_str()),
+        Some("21000000000000")
+    );
     assert_eq!(first[0].decimals, 18);
     let second = history.for_wallet(&id, 2, 2).expect("reads");
     assert_eq!(second.len(), 1);
@@ -86,7 +93,10 @@ fn the_same_entry_twice_is_stored_once_and_a_pending_one_settles() {
     assert_eq!(read.len(), 1);
     assert_eq!(read[0].status, TxStatus::Confirmed);
     assert_eq!(read[0].ts, "2026-11-01T00:00:05Z");
-    assert_eq!(read[0].fee.as_deref(), Some("21000000000000"));
+    assert_eq!(
+        read[0].fee.as_ref().map(|f| f.raw.as_str()),
+        Some("21000000000000")
+    );
     assert!(
         history
             .is_settled(&id, "evm:1", "0xb1", "ETH")

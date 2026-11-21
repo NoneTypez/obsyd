@@ -4,7 +4,7 @@
 use super::tokens::Token;
 use super::{RawTransaction, RawTransfer};
 use crate::commands::NodeError;
-use crate::db::{NewTransaction, TxDirection, TxStatus};
+use crate::db::{Fee, NewTransaction, TxDirection, TxStatus};
 use crate::signer::evm::EvmAddress;
 
 /// The wallet whose history is read, and where.
@@ -100,7 +100,10 @@ fn transaction(
     };
     let fee = match (direction, &item.fee) {
         (TxDirection::In, _) | (_, None) => None,
-        (_, Some(fee)) => Some(digits(fee)?),
+        (_, Some(fee)) => Some(Fee {
+            raw: digits(fee)?,
+            decimals: NATIVE_DECIMALS,
+        }),
     };
     Ok(Some(NewTransaction {
         wallet_id: wallet.id.to_owned(),

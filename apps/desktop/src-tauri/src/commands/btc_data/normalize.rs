@@ -3,7 +3,7 @@
 //! what the wallet lost); more back than spent (someone else paid in too) is incoming by the difference.
 
 use super::BtcTx;
-use crate::db::{NewTransaction, TxDirection, TxStatus, iso_utc};
+use crate::db::{Fee, NewTransaction, TxDirection, TxStatus, iso_utc};
 use crate::signer::bitcoin::CHAIN_KEY;
 
 pub const SYMBOL: &str = "BTC";
@@ -44,7 +44,10 @@ pub fn row(wallet_id: &str, tx: &BtcTx, now: &str) -> NewTransaction {
         asset: SYMBOL.to_owned(),
         amount_raw: amount.to_string(),
         decimals: DECIMALS,
-        fee: fee.map(|fee| fee.to_string()),
+        fee: fee.map(|fee| Fee {
+            raw: fee.to_string(),
+            decimals: DECIMALS,
+        }),
         status,
         ts,
     }
