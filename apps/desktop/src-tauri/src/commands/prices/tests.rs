@@ -1,7 +1,7 @@
 //! Prices (D01, ADR 0039): which assets have a price and under which DefiLlama coin, the exact text of a price
 //! and its change stored as digits and basis points, and a failed or malformed answer that keeps the last prices.
 
-use std::cell::{Cell, RefCell};
+use crate::commands::test_cells::{Cell, RefCell};
 
 use super::{PRICE_API, PriceNode, Quote, priced_assets, refresh_prices};
 use crate::commands::NodeError;
@@ -15,7 +15,7 @@ const USDC: &str = "ethereum:0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48";
 
 /// Answers ETH and USDC with the given texts; every other coin is unknown to it.
 pub struct FakePrices {
-    pub down: Cell<bool>,
+    pub down: Cell,
     pub eth: RefCell<(String, Option<String>)>,
     /// The confidence and the time of the ETH price.
     pub eth_quality: RefCell<(Option<String>, Option<u64>)>,

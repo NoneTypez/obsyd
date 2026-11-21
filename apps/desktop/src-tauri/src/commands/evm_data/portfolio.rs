@@ -10,10 +10,10 @@ use crate::commands::net::Source;
 use crate::commands::prices::{PRICE_SOURCE, PriceNode, refresh_prices, value_portfolio};
 use crate::db::{Database, Prices};
 
-/// A node that reads balances and prices (the sidecar does both).
-pub trait PortfolioNode: EvmDataNode + PriceNode {}
+/// A node that reads balances and prices (the sidecar does both), from several threads at once.
+pub trait PortfolioNode: EvmDataNode + PriceNode + Sync {}
 
-impl<T: EvmDataNode + PriceNode> PortfolioNode for T {}
+impl<T: EvmDataNode + PriceNode + Sync> PortfolioNode for T {}
 
 fn value(
     database: &Database,

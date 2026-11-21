@@ -89,6 +89,8 @@ fn selected_wallets(database: &Database, ids: Option<&[String]>) -> Result<Vec<W
 #[cfg(test)]
 mod balances_tests;
 #[cfg(test)]
+mod parallel_tests;
+#[cfg(test)]
 mod fake_node;
 #[cfg(test)]
 mod history_tests;

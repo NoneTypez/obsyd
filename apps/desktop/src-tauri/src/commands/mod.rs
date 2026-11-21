@@ -14,6 +14,8 @@ mod sidecar;
 #[cfg(test)]
 mod test_fixture;
 #[cfg(test)]
+pub(crate) mod test_cells;
+#[cfg(test)]
 mod tests_access;
 #[cfg(test)]
 mod tests_recovery;
