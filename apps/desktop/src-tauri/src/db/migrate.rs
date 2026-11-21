@@ -10,6 +10,9 @@ pub struct Migration {
     pub version: u32,
     pub name: &'static str,
     pub sql: &'static str,
+    /// The migration rebuilds a table: it runs with foreign keys off (a `DROP TABLE` would cascade otherwise) and is
+    /// checked with `foreign_key_check` before it commits (W07, ADR 0052).
+    pub foreign_keys_off: bool,
 }
 
 /// Every migration of the product, in order. A new one is a new file and a new line here, never an edit of an old one.
@@ -18,21 +21,31 @@ pub const MIGRATIONS: &[Migration] = &[
         version: 1,
         name: "core",
         sql: include_str!("migrations/0001_core.sql"),
+        foreign_keys_off: false,
     },
     Migration {
         version: 2,
         name: "cache",
         sql: include_str!("migrations/0002_cache.sql"),
+        foreign_keys_off: false,
     },
     Migration {
         version: 3,
         name: "projects_runs",
         sql: include_str!("migrations/0003_projects_runs.sql"),
+        foreign_keys_off: false,
     },
     Migration {
         version: 4,
         name: "run_permits",
         sql: include_str!("migrations/0004_run_permits.sql"),
+        foreign_keys_off: false,
+    },
+    Migration {
+        version: 5,
+        name: "runs_without_project",
+        sql: include_str!("migrations/0005_runs_without_project.sql"),
+        foreign_keys_off: true,
     },
 ];
 
@@ -65,11 +78,41 @@ pub fn apply(conn: &mut Connection, migrations: &[Migration]) -> Result<u32, DbE
 }
 
 fn run_one(conn: &mut Connection, migration: &Migration) -> Result<(), DbError> {
+    if !migration.foreign_keys_off {
+        return run_in_transaction(conn, migration);
+    }
+    let failed = |_| DbError::Migration {
+        version: migration.version,
+    };
+    // The pragma is a no-op inside a transaction, so it goes around it; it comes back on also after a failure.
+    conn.pragma_update(None, "foreign_keys", false)
+        .map_err(failed)?;
+    let result = run_in_transaction(conn, migration);
+    conn.pragma_update(None, "foreign_keys", true)
+        .map_err(failed)?;
+    result
+}
+
+fn run_in_transaction(conn: &mut Connection, migration: &Migration) -> Result<(), DbError> {
     let failed = |_| DbError::Migration {
         version: migration.version,
     };
     let tx = conn.transaction().map_err(failed)?;
     tx.execute_batch(migration.sql).map_err(failed)?;
+    if migration.foreign_keys_off {
+        let dangling: bool = tx
+            .query_row(
+                "SELECT EXISTS (SELECT 1 FROM pragma_foreign_key_check)",
+                [],
+                |row| row.get(0),
+            )
+            .map_err(failed)?;
+        if dangling {
+            return Err(DbError::Migration {
+                version: migration.version,
+            });
+        }
+    }
     // `user_version` takes a literal, not a parameter; the number is ours.
     tx.execute_batch(&format!("PRAGMA user_version = {}", migration.version))
         .map_err(failed)?;
@@ -84,16 +127,19 @@ mod tests {
         version: 1,
         name: "one",
         sql: "CREATE TABLE a (id INTEGER PRIMARY KEY, note TEXT NOT NULL);",
+        foreign_keys_off: false,
     };
     const TWO: Migration = Migration {
         version: 2,
         name: "two",
         sql: "CREATE TABLE b (id INTEGER PRIMARY KEY); ALTER TABLE a ADD COLUMN extra TEXT;",
+        foreign_keys_off: false,
     };
     const BROKEN: Migration = Migration {
         version: 3,
         name: "broken",
         sql: "CREATE TABLE c (id INTEGER PRIMARY KEY); INSERT INTO missing_table VALUES (1);",
+        foreign_keys_off: false,
     };
 
     fn memory() -> Connection {

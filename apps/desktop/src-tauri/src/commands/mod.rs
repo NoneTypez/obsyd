@@ -23,6 +23,7 @@ mod tests_access;
 mod tests_recovery;
 #[cfg(test)]
 mod tests_restore;
+mod transfer;
 mod vault;
 mod wallets;
 
@@ -71,8 +72,13 @@ pub use recovery::{
 pub use restore::{
     BackupFileInfo, PickedBackup, RestoreProgress, pick_backup_file, restore_backup,
 };
-pub use runs::spawn_run_watch;
+pub use runs::{CachedPricing, spawn_run_watch};
 pub use sidecar::{SidecarSlot, installed_sidecar, spawn_sidecar};
+pub use transfer::{
+    FeeEstimate, RunRef, SEND_CALL_TIMEOUT, SendError, TransferCall, TransferError, TransferNode,
+    TransferQuote, TransferRequest, TransferSent, quote_transfer, quote_with, send_transfer,
+    send_with,
+};
 pub use wallets::{AssignWallets, RevealedKey, assign_wallets, delete_wallets, reveal_wallet_key};
 pub use wallets::{
     ChainKey, CreatedWallet, GenerateBatch, GenerateWallets, GenerationCancel, GenerationProgress,

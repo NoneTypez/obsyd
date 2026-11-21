@@ -26,14 +26,16 @@ export function PanelAddress(props: { row: WalletRow }) {
 }
 
 /**
- * The value and the profile of the wallet, then its actions: «Show key» (W05), «Send» (W07) drawn as the
- * reference shows it until its task (Q54), and the refresh of this wallet.
+ * The value and the profile of the wallet, then its actions: «Show key» (W05), «Send» (W07) and the refresh of
+ * this wallet.
  */
 export function PanelSummary(props: {
   row: WalletRow;
   busy: boolean;
   onRefresh: () => void;
   onKey?: (() => void) | undefined;
+  /** Gets the button, so the focus can come back to it when the dialog closes. */
+  onSend?: ((opener: HTMLElement) => void) | undefined;
 }) {
   const { t, lang } = useT();
   const { usd, profile } = props.row;
@@ -55,7 +57,9 @@ export function PanelSummary(props: {
         <Button icon="key" onClick={props.onKey}>
           {t("wl.menu.key")}
         </Button>
-        <Button icon="send">{t("wl.menu.send")}</Button>
+        <Button icon="send" onClick={(event) => props.onSend?.(event.currentTarget)}>
+          {t("wl.menu.send")}
+        </Button>
         <Button
           kind="ghost"
           iconOnly

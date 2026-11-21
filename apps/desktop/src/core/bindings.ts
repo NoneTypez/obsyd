@@ -82,6 +82,10 @@ export const commands = {
 	deleteWallets: (walletIds: string[], options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_wallets", { walletIds }, options),
 	/**  Shows the key of a wallet after the password is entered again; `RevealExpired` with the same `id` hides it. */
 	revealWalletKey: (walletId: string, password: string, options?: InvokeOptions) => __TAURI_INVOKE<RevealedKey>("reveal_wallet_key", { walletId, password }, options),
+	/**  The fee and the total of a transfer before it is signed. */
+	quoteTransfer: (request: TransferRequest, options?: InvokeOptions) => __TAURI_INVOKE<TransferQuote_Serialize>("quote_transfer", { request }, options),
+	/**  «Sign and send»: a run of one action signs the transfer in the core; the hash of the sent transaction comes back. */
+	sendTransfer: (request: TransferRequest, options?: InvokeOptions) => __TAURI_INVOKE<TransferSent>("send_transfer", { request }, options),
 	/**  Every profile with its group, networks, proxy, value and task progress, in the order they were made. */
 	listProfiles: (options?: InvokeOptions) => __TAURI_INVOKE<ProfileRow_Serialize[]>("list_profiles", undefined, options),
 	/**  The groups with their counts, the profiles without a group and all profiles. */
@@ -655,6 +659,53 @@ export type TaskProgress = {
 export type TokenAmount = {
 	raw: string,
 	decimals: number,
+};
+
+export type TransferError = "Locked" | "UnknownWallet" | 
+/**  A wallet, network or asset the core cannot send yet. */
+"Unsupported" | "BadAddress" | "BadAmount" | 
+/**  The fee has no fresh USD price, so the run cannot check its spend limit. */
+"NoPrice" | 
+/**  The core refused to sign: the transaction did not match its claim or its run. */
+"Refused" | "NetworkUnavailable" | "SidecarUnavailable" | "Storage";
+
+/**  The worst-case fee (`gas × maxFeePerGas`) in the native coin and in USD, and the total of a native transfer. */
+export type TransferQuote = TransferQuote_Serialize | TransferQuote_Deserialize;
+
+/**  The worst-case fee (`gas × maxFeePerGas`) in the native coin and in USD, and the total of a native transfer. */
+export type TransferQuote_Deserialize = {
+	fee: TokenAmount,
+	feeUsd: UsdAmount,
+	/**  The native coin the fee is paid in. */
+	symbol: string,
+	/**  Amount plus fee, for the native coin only (a token is a different asset). */
+	total?: TokenAmount | null,
+};
+
+/**  The worst-case fee (`gas × maxFeePerGas`) in the native coin and in USD, and the total of a native transfer. */
+export type TransferQuote_Serialize = {
+	fee: TokenAmount,
+	feeUsd: UsdAmount,
+	/**  The native coin the fee is paid in. */
+	symbol: string,
+	/**  Amount plus fee, for the native coin only (a token is a different asset). */
+	total: TokenAmount | null,
+};
+
+/**
+ *  What to send: from a stored wallet, on a network (`evm:<chain id>`), the native coin or a listed token by its
+ *  symbol, to an address, an amount as the person typed it (`0.40`).
+ */
+export type TransferRequest = {
+	walletId: string,
+	network: string,
+	asset: string,
+	to: string,
+	amount: string,
+};
+
+export type TransferSent = {
+	hash: string,
 };
 
 export type TxDirection = "in" | "out" | "self";

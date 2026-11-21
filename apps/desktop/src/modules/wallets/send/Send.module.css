@@ -1,0 +1,26 @@
+/* «Send» (prototype profiles.css `.form`, `.form--2`): one column of fields, the asset and the amount side by side. Tokens only. */
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+/* As the reference's `dd.mono`: the hash has its own line box, not a smaller font inside a larger line. */
+.hash {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+/* The reference draws «From» and «Asset» as native selects (prototype profiles.css .select-wrap .icon): the chevron
+   sits at --space-4 from the outer edge, over the border, in the secondary colour (as W03 and W05). */
+.select svg {
+  margin-right: calc(var(--border-width) * -1);
+  color: var(--text-secondary);
+}

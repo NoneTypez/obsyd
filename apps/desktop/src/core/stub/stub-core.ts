@@ -6,6 +6,7 @@ import { createStubExport } from "./stub-export";
 import { createStubNet } from "./stub-net";
 import { createStubPortfolio } from "./stub-portfolio";
 import { createStubProfiles, profilesPreset } from "./stub-profiles";
+import { createStubTransfer } from "./stub-transfer";
 import { createStubVault } from "./stub-vault";
 import { createStubWallets, walletsPreset } from "./stub-wallets";
 
@@ -30,6 +31,7 @@ export function createStubCore(search: string): CoreServices {
       logErrors: 3,
       runs: DEMO_RUNS,
     },
+    transfer: createStubTransfer(selection.overlay),
     vault: createStubVault(...stubVaultStart(selection.screen, selection.state)),
     wallets: createStubWallets(selection),
   };

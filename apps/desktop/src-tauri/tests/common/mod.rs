@@ -2,10 +2,12 @@
 //! SQLite reader (the `sqlite3` tool, otherwise the `sqlite3` module of Python).
 #![allow(dead_code)]
 
+pub mod chain;
 pub mod evm;
 pub mod evm_data;
 pub mod machine;
 pub mod node;
+pub mod rlp;
 
 use std::fs;
 use std::path::{Path, PathBuf};

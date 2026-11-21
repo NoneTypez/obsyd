@@ -20,7 +20,7 @@ pub use import::{
 };
 pub use list::{UsdAmount, WalletRow, list_wallets, list_with};
 pub use manage::{AssignWallets, assign_wallets, delete_wallets};
-pub use panel::wallet_panel;
+pub use panel::{TokenAmount, wallet_panel};
 pub use reveal::reveal_wallet_key;
 
 use serde::{Deserialize, Serialize};

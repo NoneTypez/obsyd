@@ -24,7 +24,7 @@ fn wallet(database: &Database, address: &str) -> String {
 fn permit(project_id: &str, wallet_ids: Vec<String>) -> NewRun {
     NewRun {
         id: new_id(),
-        project_id: project_id.to_owned(),
+        project_id: Some(project_id.to_owned()),
         max_usd: ("800".to_owned(), 0),
         max_actions: 150,
         deadline: "2026-11-22T00:00:00.000Z".to_owned(),

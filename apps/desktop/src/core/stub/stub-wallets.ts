@@ -5,6 +5,7 @@ import { type EvmPreset, evmPreset } from "./stub-evm";
 import { createStubGeneration } from "./stub-generate";
 import { createStubImport } from "./stub-import";
 import { createStubManage, type ManagePreset, managePreset } from "./stub-manage";
+import { type SendPreset, sendPreset } from "./stub-transfer";
 import { demoWalletPanel } from "./wallet-panel-demo";
 import { demoWallets } from "./wallets-demo";
 
@@ -27,6 +28,8 @@ export interface WalletsPreset extends ManagePreset {
   evm?: EvmPreset;
   /** The export dialog (W08) in its reference step; the selection of the page is its scope. */
   export?: ExportPreset;
+  /** «Send» (W07) from the first wallet, in its reference step. */
+  send?: { walletId: string; start: SendPreset };
 }
 
 export type GenerateStep = "config" | "preview" | "progress";
@@ -83,6 +86,9 @@ export function walletsPreset(dev: ScreenSelection): WalletsPreset | undefined {
   if (evm) preset.evm = evm;
   const exporting = dev.overlay?.startsWith("export") ? exportPreset(dev) : undefined;
   if (exporting) preset.export = exporting;
+  const send = sendPreset(dev.overlay);
+  const first = listOf(dev.state)[0];
+  if (send && first) preset.send = { walletId: first.id, start: send };
   return { ...preset, ...managePreset(dev.overlay, listOf(dev.state)) };
 }
 

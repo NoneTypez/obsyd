@@ -14,6 +14,7 @@ import type { NetService } from "./net-service";
 import type { PortfolioService } from "./portfolio-service";
 import type { ProfilesService } from "./profiles-service";
 import type { ScreenSelection } from "./stub/dev-params";
+import type { TransferService } from "./transfer-service";
 import type { WalletsService } from "./wallets-service";
 
 /**
@@ -28,6 +29,7 @@ export interface CoreServices {
   portfolio: PortfolioService;
   profiles: ProfilesService;
   shell: ShellStatus;
+  transfer: TransferService;
   vault: VaultService;
   wallets: WalletsService;
 }
