@@ -2,6 +2,12 @@ name: CI
 
 # `pnpm check` is the whole gate: Biome, tsc, the check:* scripts, Vitest (with the Chrome tests),
 # cargo fmt, cargo clippy -D warnings and cargo test. The same command runs on macOS and Windows.
+#
+# Where it runs: macOS on the owner's Mac, a self-hosted runner with the label `obsyd-mac` (no GitHub
+# minutes; the repository is private and has no outside contributors). Windows on a GitHub-hosted runner
+# costs minutes, so it runs only by hand (`workflow_dispatch`) or on pull requests labelled `windows`.
+# The self-hosted runner is the owner's machine: no job may change its global state (no `rustup default`,
+# no `git config --global`, no pnpm cache in the owner's store).
 on:
   pull_request:
     types: [opened, synchronize, reopened, labeled]
@@ -19,6 +25,8 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
   RUST_BACKTRACE: 1
+  # The toolchain of the project, chosen per process: the runner's default toolchain stays as it is.
+  RUSTUP_TOOLCHAIN: "1.98"
 
 defaults:
   run:
@@ -26,19 +34,26 @@ defaults:
 
 jobs:
   check:
-    name: check (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
+    name: check (${{ matrix.target }})
+    runs-on: ${{ matrix.target == 'windows' && 'windows-latest' || 'obsyd-mac' }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
+        target: ${{ fromJSON((github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'windows')) && '["macos","windows"]' || '["macos"]') }}
     steps:
-      # Long paths in node_modules and target on Windows; harmless elsewhere.
-      - name: Allow long paths
+      # Long paths in node_modules and target on Windows.
+      - name: Allow long paths (Windows)
+        if: runner.os == 'Windows'
         run: git config --global core.longpaths true
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The checkout cleans the workspace (git clean -ffdx), so the self-hosted runner keeps the cargo build
+      # outside it and every run is not a cold build of SQLCipher.
+      - name: Keep the cargo build between runs (self-hosted)
+        if: runner.environment == 'self-hosted'
+        run: echo "CARGO_TARGET_DIR=$RUNNER_WORKSPACE/cargo-target" >> "$GITHUB_ENV"
 
       # The pnpm version comes from "packageManager" in package.json.
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -47,12 +62,11 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
-          cache: pnpm
+          cache: ${{ runner.environment == 'github-hosted' && 'pnpm' || '' }}
 
       - name: Install Rust 1.98
         run: |
           rustup toolchain install 1.98 --profile minimal --component rustfmt --component clippy
-          rustup default 1.98
           rustc --version
           cargo --version
 
@@ -66,6 +80,7 @@ jobs:
           echo "OPENSSL_SRC_PERL=$perl_path" >> "$GITHUB_ENV"
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: runner.environment == 'github-hosted'
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -78,34 +93,38 @@ jobs:
         run: cargo test -p obsyd-core --test sqlcipher_spike -- --nocapture
 
   # T00f (ADR 0028): the installer with the Node sidecar is built, installed and asked to ping its sidecar.
-  # A release build is slow (Windows cold: well over 20 minutes), so this job runs on pushes to main, by hand,
-  # and on pull requests labelled `installer`; the check job above is not slowed down.
+  # A release build is slow, so this job runs on pushes to main, by hand and on pull requests labelled
+  # `installer`; Windows joins it by hand or with the `windows` label.
   installer:
-    name: installer (${{ matrix.os }})
+    name: installer (${{ matrix.target }})
     if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'installer')
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.target == 'windows' && 'windows-latest' || 'obsyd-mac' }}
     timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
+        target: ${{ fromJSON((github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'windows')) && '["macos","windows"]' || '["macos"]') }}
     steps:
-      - name: Allow long paths
+      - name: Allow long paths (Windows)
+        if: runner.os == 'Windows'
         run: git config --global core.longpaths true
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Keep the cargo build between runs (self-hosted)
+        if: runner.environment == 'self-hosted'
+        run: echo "CARGO_TARGET_DIR=$RUNNER_WORKSPACE/cargo-target" >> "$GITHUB_ENV"
 
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
-          cache: pnpm
+          cache: ${{ runner.environment == 'github-hosted' && 'pnpm' || '' }}
 
       - name: Install Rust 1.98
         run: |
           rustup toolchain install 1.98 --profile minimal
-          rustup default 1.98
           rustc --version
 
       - name: Use the native Perl for OpenSSL (Windows)
@@ -116,6 +135,7 @@ jobs:
           echo "OPENSSL_SRC_PERL=$perl_path" >> "$GITHUB_ENV"
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: runner.environment == 'github-hosted'
         with:
           key: installer
 
@@ -134,14 +154,16 @@ jobs:
       - name: Sizes
         run: |
           ls -la apps/desktop/src-tauri/binaries packages/sidecar/dist
-          ls -la target/release/bundle/*/
+          ls -la "${CARGO_TARGET_DIR:-target}"/release/bundle/*/
 
+      # Everything goes into the runner's temporary folder, never into /Applications.
       - name: Install and ping the sidecar (macOS)
         if: runner.os == 'macOS'
         run: |
-          dmg=$(ls target/release/bundle/dmg/*.dmg | head -n 1)
+          dmg=$(ls "${CARGO_TARGET_DIR:-target}"/release/bundle/dmg/*.dmg | head -n 1)
           mount="$RUNNER_TEMP/dmg"
           apps="$RUNNER_TEMP/Applications"
+          rm -rf "$apps"
           mkdir -p "$mount" "$apps"
           hdiutil attach "$dmg" -nobrowse -readonly -mountpoint "$mount"
           cp -R "$mount"/*.app "$apps/"
