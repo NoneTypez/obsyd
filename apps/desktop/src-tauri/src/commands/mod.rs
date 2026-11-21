@@ -72,7 +72,7 @@ pub use recovery::{
 pub use restore::{
     BackupFileInfo, PickedBackup, RestoreProgress, pick_backup_file, restore_backup,
 };
-pub use runs::spawn_run_watch;
+pub use runs::{CachedPricing, spawn_run_watch};
 pub use sidecar::{SidecarSlot, installed_sidecar, spawn_sidecar};
 pub use transfer::{
     FeeEstimate, RunRef, SEND_CALL_TIMEOUT, SendError, TransferCall, TransferError, TransferNode,

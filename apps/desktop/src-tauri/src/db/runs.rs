@@ -192,6 +192,19 @@ impl Runs {
         })
     }
 
+    /// The id of the newest run (by its approval), if any.
+    pub fn latest_id(&self) -> Result<Option<String>, DbError> {
+        self.0.with(|conn| {
+            Ok(conn
+                .query_row(
+                    "SELECT id FROM runs ORDER BY approved_at DESC, rowid DESC LIMIT 1",
+                    [],
+                    |row| row.get(0),
+                )
+                .optional()?)
+        })
+    }
+
     pub fn wallets_of(&self, id: &str) -> Result<Vec<String>, DbError> {
         self.strings(
             "SELECT wallet_id FROM run_items WHERE run_id = ?1 AND wallet_id IS NOT NULL ORDER BY rowid",
