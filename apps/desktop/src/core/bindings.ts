@@ -91,7 +91,10 @@ export const commands = {
 	renameProfileGroup: (id: string, name: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("rename_profile_group", { id, name }, options),
 	/**  Deletes a group; its profiles stay, without a group. */
 	deleteProfileGroup: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_profile_group", { id }, options),
-	/**  Adds an own EVM network once its RPC reports the same chain id. */
+	/**
+	 *  Adds an own EVM network once its RPC reports the same chain id, then asks the connection indicator for a round
+	 *  so the network shows there at once (W06, ADR 0047).
+	 */
 	addEvmChain: (network: NewEvmNetwork, options?: InvokeOptions) => __TAURI_INVOKE<EvmNetwork>("add_evm_chain", { network }, options),
 	/**  The own EVM networks in the order they were added. */
 	listEvmChains: (options?: InvokeOptions) => __TAURI_INVOKE<EvmNetwork[]>("list_evm_chains", undefined, options),
