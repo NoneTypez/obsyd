@@ -14,7 +14,7 @@ interface Vector {
 
 const VECTORS: { rfc8032: Vector[] } = JSON.parse(
   readFileSync(
-    new URL("../../../apps/desktop/src-tauri/src/signer/solana/vectors.json", import.meta.url),
+    new URL("../../apps/desktop/src-tauri/src/signer/solana/vectors.json", import.meta.url),
     "utf8",
   ),
 );

@@ -1,5 +1,5 @@
 {
-  "about": "Ed25519 keys and Solana addresses (N04, ADR 0055). rfc8032: the secret and public keys of RFC 8032 section 7.1 (TEST 1, 2, 3, 1024); address is the base58 of the public key, keypair the base58 of secret ‖ public (the form of Phantom and Solflare). Test keys of the RFC, nobody's wallets; checked against node:crypto by packages/sidecar/src/sol-vectors.test.ts.",
+  "about": "Ed25519 keys and Solana addresses (N04, ADR 0055). rfc8032: the secret and public keys of RFC 8032 section 7.1 (TEST 1, 2, 3, 1024); address is the base58 of the public key, keypair the base58 of secret ‖ public (the form of Phantom and Solflare). Test keys of the RFC, nobody's wallets; checked against node:crypto by tools/checks/solana-vectors.test.ts.",
   "rfc8032": [
     {
       "secret": "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60",

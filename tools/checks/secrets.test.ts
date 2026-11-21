@@ -1,10 +1,17 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { checkSecrets, scanSecrets } from "./secrets.ts";
 
 const HEX64 = "a".repeat(64);
+/** The RFC 8032 test keys of the core's Solana vectors (nobody's wallets). */
+const SOLANA = JSON.parse(
+  readFileSync(
+    new URL("../../apps/desktop/src-tauri/src/signer/solana/vectors.json", import.meta.url),
+    "utf8",
+  ),
+) as { rfc8032: unknown[] };
 const scan = (source: string) => scanSecrets("a.ts", source);
 
 describe("scanSecrets", () => {
@@ -21,6 +28,17 @@ describe("scanSecrets", () => {
       `c${"M".repeat(51)}`,
     ])
       expect(scan(`const k = "${wif}";`)).toMatchObject([{ rule: "key-literal" }]);
+  });
+
+  it("flags a Solana keypair in base58 or as a solana-keygen array, not a signature of the same length (N04)", () => {
+    const vector = SOLANA.rfc8032[0] as { secret: string; public: string; keypair: string };
+    const bytes = [...Buffer.from(vector.secret + vector.public, "hex")];
+    expect(scan(`const k = "${vector.keypair}";`)).toMatchObject([{ rule: "key-literal" }]);
+    expect(scan(`const k = [${bytes.join(", ")}];`)).toMatchObject([{ rule: "key-literal" }]);
+    const signature = `${vector.keypair.slice(0, -1)}${vector.keypair.endsWith("2") ? "3" : "2"}`;
+    expect(scan(`const s = "${signature}";`)).toEqual([]);
+    const mixed = [...bytes.slice(0, 32), ...Array(32).fill(7)];
+    expect(scan(`const a = [${mixed.join(",")}];`)).toEqual([]);
   });
 
   it("does not flag a bech32 address or a shorter base58 word", () => {
