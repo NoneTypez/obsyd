@@ -1,5 +1,6 @@
 import type { WalletPanel, WalletRow, WalletsService } from "../wallets-service";
 import type { ScreenSelection } from "./dev-params";
+import { type ExportPreset, exportPreset } from "./export-presets";
 import { type EvmPreset, evmPreset } from "./stub-evm";
 import { createStubGeneration } from "./stub-generate";
 import { createStubImport } from "./stub-import";
@@ -24,6 +25,8 @@ export interface WalletsPreset extends ManagePreset {
   import?: ImportStep;
   /** «Add EVM network» (W06) with the reference fields and result. */
   evm?: EvmPreset;
+  /** The export dialog (W08) in its reference step; the selection of the page is its scope. */
+  export?: ExportPreset;
 }
 
 export type GenerateStep = "config" | "preview" | "progress";
@@ -78,6 +81,8 @@ export function walletsPreset(dev: ScreenSelection): WalletsPreset | undefined {
   if (step) preset.import = step as ImportStep;
   const evm = evmPreset(dev.overlay);
   if (evm) preset.evm = evm;
+  const exporting = dev.overlay?.startsWith("export") ? exportPreset(dev) : undefined;
+  if (exporting) preset.export = exporting;
   return { ...preset, ...managePreset(dev.overlay, listOf(dev.state)) };
 }
 

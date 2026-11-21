@@ -48,3 +48,20 @@ describe("the export dialog in the reference states of the stub core (C08)", () 
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 });
+
+describe("the wallets screen opens its own export in the reference states (W08)", () => {
+  it("draws one dialog, narrowed to the three selected wallets", async () => {
+    openState("?screen=wallets&state=selected&overlay=export&sel=w0%2Cw1%2Cw2");
+    const dialog = await screen.findByRole("dialog", { name: "Export data" }, LAZY);
+    expect(await within(dialog).findByText("3 selected wallets")).toBeInTheDocument();
+    expect(screen.getAllByRole("dialog")).toHaveLength(1);
+    await waitFor(() => expect(window.__ready).toBe(true));
+  });
+
+  it("shows the result with the key column", async () => {
+    openState("?screen=wallets&state=normal&overlay=export-done-keys");
+    const done = await screen.findByRole("dialog", { name: "Export finished" }, LAZY);
+    expect(done).toHaveTextContent("obsyd-wallets-2026-11-13.csv");
+    expect(screen.getAllByRole("dialog")).toHaveLength(1);
+  });
+});

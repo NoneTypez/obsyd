@@ -11,6 +11,7 @@ use crate::vault::{
 use super::build::{csv_file, preview_rows};
 use super::place::{ExportFile, PickedExport, file_name, write_files};
 use super::plan::{Plan, plans};
+use super::shape::{Networks, shape_rows};
 use super::types::{ColumnInfo, ExportError, ExportReport, ExportRequest, PreviewSet, SetInfo};
 
 /// The word of confirmation in both languages of the catalog (`wl.exp.keys.word`).
@@ -50,10 +51,12 @@ pub fn preview_with(
     request: &ExportRequest,
 ) -> Result<Vec<PreviewSet>, ExportError> {
     let exports = exports(vault);
+    let networks = Networks::of(&vault.store_mut().database());
     plans(request)?
         .iter()
         .map(|plan| {
-            let rows = exports.read(plan.set, plan.ids.as_deref(), Some(PREVIEW_ROWS))?;
+            let mut rows = exports.read(plan.set, plan.ids.as_deref(), Some(PREVIEW_ROWS))?;
+            shape_rows(plan.set, &mut rows, &networks);
             let total = match &plan.ids {
                 None => exports.count(plan.set)?,
                 Some(ids) => u32::try_from(exports.read(plan.set, Some(ids), None)?.len())
@@ -147,9 +150,11 @@ fn build_files(
     date: &str,
 ) -> Result<Vec<ExportFile>, ExportError> {
     let exports = exports(vault);
+    let networks = Networks::of(&vault.store_mut().database());
     let mut files = Vec::with_capacity(plans.len());
     for plan in plans {
-        let rows = exports.read(plan.set, plan.ids.as_deref(), None)?;
+        let mut rows = exports.read(plan.set, plan.ids.as_deref(), None)?;
+        shape_rows(plan.set, &mut rows, &networks);
         let bytes = csv_file(plan, &rows, &mut |reading, id| {
             resolve(vault, pass, reading, id)
         })?;

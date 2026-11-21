@@ -47,6 +47,7 @@ export function WalletsPage() {
           busy={list.busy}
           onRefresh={() => void list.refresh()}
           onEvm={overlays.openEvm}
+          onExport={() => overlays.openExport([...screen.selection.getState().ids])}
           rows={screen.all}
           network={filters.network}
           onNetwork={filters.setNetwork}

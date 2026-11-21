@@ -7,6 +7,7 @@ mod csv;
 mod place;
 mod plan;
 mod run;
+mod shape;
 mod types;
 
 pub use place::PickedExport;
@@ -103,6 +104,8 @@ pub async fn export_data(
 #[cfg(test)]
 mod csv_tests;
 #[cfg(test)]
+mod shape_tests;
+#[cfg(test)]
 mod test_seed;
 #[cfg(test)]
 mod tests_build;
@@ -112,3 +115,5 @@ mod tests_flow;
 mod tests_flow_more;
 #[cfg(test)]
 mod tests_place;
+#[cfg(test)]
+mod tests_wallets_file;
