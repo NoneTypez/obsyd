@@ -2,6 +2,7 @@
 
 mod backup;
 pub mod base58;
+mod bech32_codec;
 mod bitcoin;
 mod cipher;
 mod clock;
@@ -21,6 +22,7 @@ mod secret;
 mod session;
 mod solana;
 mod store;
+mod sui;
 mod ton;
 mod ton_cell;
 mod wipe;
@@ -48,6 +50,7 @@ pub use session::{
 };
 pub use solana::{SolanaKey, SolanaKeyRefusal, SolanaPublicKey};
 pub use store::{EncryptedRecord, MemoryStore, OpenMode, SecretStore};
+pub use sui::{SuiAccount, SuiKey, SuiKeyRefusal, SuiPublicKey};
 pub use ton::{TonKey, TonKeyRefusal, TonPublicKey};
 
 use envelope::Slot;
@@ -386,6 +389,8 @@ mod tests_restore_steps;
 mod tests_solana;
 #[cfg(test)]
 mod tests_store;
+#[cfg(test)]
+mod tests_sui;
 #[cfg(test)]
 mod tests_ton;
 #[cfg(test)]

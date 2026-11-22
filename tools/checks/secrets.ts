@@ -19,9 +19,10 @@ export interface SecretFinding {
 
 // 64 hex digits (EVM), a PEM header, or a Bitcoin WIF: base58 of 37 or 38 bytes, 51 or 52 characters that start
 // with 5, K or L (mainnet) or 9, c (testnet). A Solana keypair and a TON secret key are checked by their curve
-// (`solana-keys.ts`, `ton-keys.ts`).
+// (`solana-keys.ts`, `ton-keys.ts`). A Sui key (N07): `suiprivkey1…` in either case, or the base64 of the Ed25519
+// flag 0x00 and 32 bytes (44 characters that start with A and A–P).
 const KEY_LITERAL =
-  /\b(?:0x)?[0-9a-fA-F]{64}\b|-----BEGIN [A-Z ]*PRIVATE KEY-----|\b[5KL9c][1-9A-HJ-NP-Za-km-z]{50,51}\b/g;
+  /\b(?:0x)?[0-9a-fA-F]{64}\b|-----BEGIN [A-Z ]*PRIVATE KEY-----|\b[5KL9c][1-9A-HJ-NP-Za-km-z]{50,51}\b|\b(?:suiprivkey|SUIPRIVKEY)1[0-9a-zA-Z]{58,}|(?<![A-Za-z0-9+/])A[A-P][A-Za-z0-9+/]{42}(?![A-Za-z0-9+/=])/g;
 const SECRET_IDENTIFIER = /private_?key|seed_?phrase|mnemonic|secret_?key|api_?secret/gi;
 const ALLOW = /check:secrets-allow:\s*\S/;
 

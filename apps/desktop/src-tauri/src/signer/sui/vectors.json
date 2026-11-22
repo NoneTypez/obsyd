@@ -1,0 +1,37 @@
+{
+  "about": "Ed25519 keys and Sui addresses (N07, ADR 0058). rfc8032: the secret and public keys of RFC 8032 section 7.1 (TEST 1, 2, 3, 1024); address is 0x and the hex of BLAKE2b-256(0x00 ‖ public key), suiprivkey the bech32 (HRP suiprivkey) of 0x00 ‖ secret (the export form of Sui wallets), base64 the older sui keytool form of the same 33 bytes. otherSchemes: the secret of TEST 1 under the flags 0x01 (secp256k1) and 0x02 (secp256r1), which the core does not take. Written once by unmodified @mysten/sui 2.39.1 (Ed25519Keypair, encodeSuiPrivateKey); checked against node:crypto by tools/checks/sui-vectors.test.ts. Test keys of the RFC, nobody's wallets.",
+  "rfc8032": [
+    {
+      "secret": "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60",
+      "public": "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a",
+      "address": "0x304af458e90e97c841685b8cbbc59b909f3e2cf150df590ada4c81452c29737d",
+      "suiprivkey": "suiprivkey1qzwkrvvaal745c96s390fyhv9nzygjw9d9any6gewqa6cqcu4elkqqfr3zg",
+      "base64": "AJ1hsZ3v/VpguoRK9JLsLMREScVpezJpGXA7rAMcrn9g"
+    },
+    {
+      "secret": "4ccd089b28ff96da9db6c346ec114e0f5b8a319f35aba624da8cf6ed4fb8a6fb",
+      "public": "3d4017c3e843895a92b70aa74d1b7ebc9c982ccf2ec4968cc0cd55f12af4660c",
+      "address": "0x9139e6b295e978c97bb2f6247ce95b0a684ea423f57a52fd719a46fd3f5b1865",
+      "suiprivkey": "suiprivkey1qpxv6zym9rledk5akmp5dmq3fc84hz33nu66hf3ym2x0dm20hzn0k4u8wqm",
+      "base64": "AEzNCJso/5banbbDRuwRTg9bijGfNaumJNqM9u1PuKb7"
+    },
+    {
+      "secret": "c5aa8df43f9f837bedb7442f31dcb7b166d38535076f094b85ce3a2e0b4458f7",
+      "public": "fc51cd8e6218a1a38da47ed00230f0580816ed13ba3303ac5deb911548908025",
+      "address": "0x90c0146128e3742ac6f63f3dd35d8751c8c0784289653b51808943a7d7b1d9f3",
+      "suiprivkey": "suiprivkey1qrz64r05870cx7ldkazz7vwuk7ckd5u9x5rk7z2tsh8r5tstg3v0wjy479z",
+      "base64": "AMWqjfQ/n4N77bdELzHct7Fm04U1B28JS4XOOi4LRFj3"
+    },
+    {
+      "secret": "f5e5767cf153319517630f226876b86c8160cc583bc013744c6bf255f5cc0ee5",
+      "public": "278117fc144c72340f67d0f2316e8386ceffbf2b2428c9c51fef7c597f1d426e",
+      "address": "0xc744fd82822bb5e7d018fbed6542946abb5dccca15ee71703ba34900ae4c42f7",
+      "suiprivkey": "suiprivkey1qr672anu79fnr9ghvv8jy6rkhpkgzcxvtqauqym5f34ly404es8w26apxa5",
+      "base64": "APXldnzxUzGVF2MPImh2uGyBYMxYO8ATdExr8lX1zA7l"
+    }
+  ],
+  "otherSchemes": {
+    "secp256k1": "suiprivkey1qxwkrvvaal745c96s390fyhv9nzygjw9d9any6gewqa6cqcu4elkq6kkwpl",
+    "secp256r1": "suiprivkey1q2wkrvvaal745c96s390fyhv9nzygjw9d9any6gewqa6cqcu4elkqa7qxy0"
+  }
+}

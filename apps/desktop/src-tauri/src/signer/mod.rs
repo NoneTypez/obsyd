@@ -5,4 +5,5 @@ pub mod cosmos;
 pub mod evm;
 pub mod exchange;
 pub mod solana;
+pub mod sui;
 pub mod ton;
