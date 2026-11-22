@@ -6,10 +6,10 @@ import { cosmosDataHandlers } from "./cosmos-data.ts";
 import { evmHandlers } from "./evm.ts";
 import { evmDataHandlers } from "./evm-data.ts";
 import { evmSendHandlers } from "./evm-send.ts";
+import { exchangeHandlers } from "./exchange/handlers.ts";
 import { pricesHandlers } from "./prices.ts";
 import { LineSplitter, Peer, PROTOCOL_VERSION } from "./rpc.ts";
 import { solDataHandlers } from "./sol-data.ts";
-import { spikeHandlers } from "./spike.ts";
 import { suiDataHandlers } from "./sui-data.ts";
 import { tonDataHandlers } from "./ton-data.ts";
 
@@ -27,7 +27,7 @@ const sign = coreSign(toCore);
 
 const peer: Peer = new Peer((line) => process.stdout.write(line), {
   ping: async () => ({ protocol: PROTOCOL_VERSION, node: process.version, pid: process.pid }),
-  ...spikeHandlers(sign),
+  ...exchangeHandlers(sign),
   ...evmHandlers(),
   ...evmDataHandlers(),
   ...btcDataHandlers(),

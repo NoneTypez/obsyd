@@ -1,0 +1,107 @@
+{
+  "about": "HTX (Huobi) spot API v1, in the shape of the HTX API documentation; values are fictional. HTX gives the permissions of a key only for a query that names the key, which the sidecar does not know: spot and withdraw are unknown.",
+  "answers": {
+    "GET /v1/account/accounts": {
+      "status": "ok",
+      "data": [
+        {
+          "id": 100009,
+          "type": "spot",
+          "subtype": "",
+          "state": "working"
+        },
+        {
+          "id": 100010,
+          "type": "otc",
+          "subtype": "",
+          "state": "working"
+        }
+      ]
+    },
+    "GET /v1/account/accounts/100009/balance": {
+      "status": "ok",
+      "data": {
+        "id": 100009,
+        "type": "spot",
+        "state": "working",
+        "list": [
+          {
+            "currency": "btc",
+            "type": "trade",
+            "balance": "0.12345678",
+            "seq-num": "1"
+          },
+          {
+            "currency": "btc",
+            "type": "frozen",
+            "balance": "0.001",
+            "seq-num": "1"
+          },
+          {
+            "currency": "usdt",
+            "type": "trade",
+            "balance": "1500.123456789012345678",
+            "seq-num": "1"
+          },
+          {
+            "currency": "usdt",
+            "type": "frozen",
+            "balance": "0",
+            "seq-num": "1"
+          },
+          {
+            "currency": "eth",
+            "type": "trade",
+            "balance": "0",
+            "seq-num": "1"
+          },
+          {
+            "currency": "eth",
+            "type": "frozen",
+            "balance": "0",
+            "seq-num": "1"
+          }
+        ]
+      }
+    }
+  },
+  "invalidKey": {
+    "status": 200,
+    "body": {
+      "status": "error",
+      "err-code": "api-signature-not-valid",
+      "err-msg": "Signature not valid: Incorrect Access key [Access key错误]",
+      "data": null
+    }
+  },
+  "noPermission": {
+    "GET /v1/account/accounts": {
+      "status": 200,
+      "body": {
+        "status": "error",
+        "err-code": "forbidden",
+        "err-msg": "API key has no permission",
+        "data": null
+      }
+    }
+  },
+  "expected": {
+    "permissions": {
+      "read": true,
+      "spot": null,
+      "withdraw": null
+    },
+    "balances": [
+      {
+        "asset": "BTC",
+        "free": "0.12345678",
+        "locked": "0.001"
+      },
+      {
+        "asset": "USDT",
+        "free": "1500.123456789012345678",
+        "locked": "0"
+      }
+    ]
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "about": "KuCoin spot API v1 (trade account), in the shape of the KuCoin API documentation; values are fictional.",
+  "answers": {
+    "GET /api/v1/accounts": {
+      "code": "200000",
+      "data": [
+        {
+          "id": "5bd6e9286d99522a52e458de",
+          "currency": "BTC",
+          "type": "trade",
+          "balance": "0.12445678",
+          "available": "0.12345678",
+          "holds": "0.001"
+        },
+        {
+          "id": "5bd6e9216d99522a52e458d6",
+          "currency": "USDT",
+          "type": "trade",
+          "balance": "1500.123456789012345678",
+          "available": "1500.123456789012345678",
+          "holds": "0"
+        },
+        {
+          "id": "5bd6e9216d99522a52e458d7",
+          "currency": "ETH",
+          "type": "trade",
+          "balance": "0",
+          "available": "0",
+          "holds": "0"
+        }
+      ]
+    },
+    "GET /api/v1/user/api-key": {
+      "code": "200000",
+      "data": {
+        "remark": "fictional",
+        "apiKey": "fictional-api-key-0001",
+        "apiVersion": 3,
+        "permission": "General,Spot",
+        "ipWhitelist": "",
+        "createdAt": 1700000000000,
+        "uid": 100000001,
+        "isMaster": true
+      }
+    }
+  },
+  "invalidKey": {
+    "status": 401,
+    "body": {
+      "code": "400003",
+      "msg": "KC-API-KEY not exists"
+    }
+  },
+  "noPermission": {
+    "GET /api/v1/user/api-key": {
+      "status": 200,
+      "body": {
+        "code": "200000",
+        "data": {
+          "remark": "fictional",
+          "apiVersion": 3,
+          "permission": "Spot",
+          "ipWhitelist": "",
+          "createdAt": 1700000000000,
+          "uid": 100000001,
+          "isMaster": true
+        }
+      }
+    }
+  },
+  "expected": {
+    "permissions": {
+      "read": true,
+      "spot": true,
+      "withdraw": false
+    },
+    "balances": [
+      {
+        "asset": "BTC",
+        "free": "0.12345678",
+        "locked": "0.001"
+      },
+      {
+        "asset": "USDT",
+        "free": "1500.123456789012345678",
+        "locked": "0"
+      }
+    ]
+  }
+}

@@ -24,7 +24,7 @@ const PRODUCTION: [(ExchangeId, &str); 8] = [
 ];
 
 /// The reads of v1: method and path, `{id}` standing for one segment of digits.
-const READS: [(ExchangeId, &str, &str); 16] = [
+const READS: [(ExchangeId, &str, &str); 14] = [
     (ExchangeId::Binance, "GET", "/api/v3/account"),
     (
         ExchangeId::Binance,
@@ -47,8 +47,6 @@ const READS: [(ExchangeId, &str, &str); 16] = [
     ),
     (ExchangeId::Htx, "GET", "/v1/account/accounts"),
     (ExchangeId::Htx, "GET", "/v1/account/accounts/{id}/balance"),
-    (ExchangeId::Htx, "GET", "/v2/user/uid"),
-    (ExchangeId::Htx, "GET", "/v2/user/api-key"),
 ];
 
 /// Where the core signs for each exchange.

@@ -1,0 +1,67 @@
+{
+  "about": "MEXC spot API v3, in the shape of the MEXC API documentation; values are fictional.",
+  "answers": {
+    "GET /api/v3/account": {
+      "makerCommission": null,
+      "takerCommission": null,
+      "canTrade": true,
+      "canWithdraw": false,
+      "canDeposit": true,
+      "updateTime": null,
+      "accountType": "SPOT",
+      "balances": [
+        {
+          "asset": "BTC",
+          "free": "0.12345678",
+          "locked": "0.001"
+        },
+        {
+          "asset": "USDT",
+          "free": "1500.123456789012345678",
+          "locked": "0"
+        },
+        {
+          "asset": "ETH",
+          "free": "0",
+          "locked": "0"
+        }
+      ],
+      "permissions": ["SPOT"]
+    }
+  },
+  "invalidKey": {
+    "status": 400,
+    "body": {
+      "code": 700002,
+      "msg": "Signature for this request is not valid."
+    }
+  },
+  "noPermission": {
+    "GET /api/v3/account": {
+      "status": 400,
+      "body": {
+        "code": 701,
+        "msg": "Please enable API Key read access"
+      }
+    }
+  },
+  "expected": {
+    "permissions": {
+      "read": true,
+      "spot": true,
+      "withdraw": false
+    },
+    "balances": [
+      {
+        "asset": "BTC",
+        "free": "0.12345678",
+        "locked": "0.001"
+      },
+      {
+        "asset": "USDT",
+        "free": "1500.123456789012345678",
+        "locked": "0"
+      }
+    ]
+  }
+}
