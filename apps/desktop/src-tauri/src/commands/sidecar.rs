@@ -10,10 +10,11 @@ use std::thread;
 
 use tauri::{AppHandle, Manager};
 
+use super::exchanges::DbAccounts;
 use super::vault::{VaultHandle, emit_events};
 use crate::sidecar::{RestartPolicy, SidecarCommand, SidecarError, Supervisor, SystemTiming};
-use crate::signer::exchange::{NoAccounts, SignError, SigningHandler, SigningPolicy, sign_request};
-use crate::vault::{Clock, SystemClock};
+use crate::signer::exchange::{SignError, SigningHandler, SigningPolicy, sign_request};
+use crate::vault::{Clock, SystemClock, VaultState};
 
 /// The managed state: the supervisor of the one sidecar of the application. Shared, so that a long call does not
 /// hold the slot.
@@ -43,21 +44,21 @@ pub fn installed_sidecar(resource_dir: &Path) -> Result<SidecarCommand, SidecarE
     SidecarCommand::bundled(exe_dir, resource_dir)
 }
 
-/// Signs with the vault of the application. Exchange accounts are not stored before E01: every account is unknown.
+/// Signs with the vault of the application for the accounts of its database, under the production policy (E01, Q34):
+/// the exchanges' own hosts, a request of now, reads only.
 fn signing_handler(app: AppHandle) -> SigningHandler {
     SigningHandler::new(move |account, exchange, request| {
         let vault = app.state::<VaultHandle>();
         let (result, events) = vault.call(|vault| {
+            // A locked vault has its database closed: it answers `Locked`, not "no such account".
+            if vault.status()? != VaultState::Unlocked {
+                return Ok(Err(SignError::Locked));
+            }
+            let accounts = DbAccounts::new(vault.store_mut().database());
             let policy = SigningPolicy::production();
             let now = SystemClock.now_ms();
             Ok(sign_request(
-                &NoAccounts,
-                vault,
-                &policy,
-                now,
-                account,
-                exchange,
-                request,
+                &accounts, vault, &policy, now, account, exchange, request,
             ))
         });
         emit_events(&app, events);

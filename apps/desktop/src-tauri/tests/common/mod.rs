@@ -7,6 +7,7 @@ pub mod chain;
 pub mod cosmos_data;
 pub mod evm;
 pub mod evm_data;
+pub mod exchange;
 pub mod machine;
 pub mod node;
 pub mod rlp;

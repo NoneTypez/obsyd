@@ -112,15 +112,6 @@ pub trait CredentialSource {
     fn keys(&self, account: &str) -> Option<AccountKeys>;
 }
 
-/// No accounts yet: the application until E01 stores exchange accounts.
-pub struct NoAccounts;
-
-impl CredentialSource for NoAccounts {
-    fn keys(&self, _account: &str) -> Option<AccountKeys> {
-        None
-    }
-}
-
 /// The operations of the vault the signer needs. The vault keeps the secret; only signatures come back.
 pub trait ExchangeVault {
     fn exchange_api_key(&mut self, id: SecretId) -> Result<String, VaultError>;

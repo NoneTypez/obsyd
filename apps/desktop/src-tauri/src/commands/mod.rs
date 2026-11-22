@@ -6,6 +6,7 @@ mod btc_data;
 mod cosmos_data;
 mod evm_chains;
 mod evm_data;
+mod exchanges;
 mod export;
 pub(crate) mod net;
 mod portfolio;
@@ -42,6 +43,11 @@ pub use evm_data::{
     EvmDataNode, HistoryItems, HistoryKind, HistoryPage, PortfolioNode, RawTransaction,
     RawTransfer, RefreshGate, RefreshReport, Token, refresh_balances, refresh_balances_with,
     refresh_history, refresh_history_with, refresh_portfolio_with, spawn_auto_refresh, tokens_of,
+};
+pub use exchanges::{
+    ConnectExchange, DbAccounts, EXCHANGE_CALL_TIMEOUT, ExchangeError, ExchangeNode,
+    KeyPermissions, SidecarExchanges, SpotBalance, check_key_with,
+    connect_with as connect_exchange_with, spot_balances_with,
 };
 pub use export::{
     ExportError, ExportPlace, ExportReport, ExportRequest, PickedExport, PreviewSet, SetChoice,
