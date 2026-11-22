@@ -63,7 +63,7 @@ pub enum Reading {
     WalletKey,
     AccountSecret,
     ProxyPassword,
-    /// The public API key of an exchange account; E01 adds where it is stored, until then the column is empty.
+    /// The API key of an exchange account: public, but kept in the account's vault record (E01, ADR 0059).
     ExchangeApiKey,
     ExchangeApiSecret,
     ExchangePassphrase,
@@ -128,10 +128,9 @@ pub const fn secret(
 /// Columns of the reference that have no source in the database yet: `(set, column, task that brings it)`.
 /// Their cells are empty; a gated one never reaches the vault.
 #[cfg(test)]
-pub const PENDING_COLUMNS: [(&str, &str, &str); 5] = [
+pub const PENDING_COLUMNS: [(&str, &str, &str); 4] = [
     ("exchanges", "status", "E04"),
     ("exchanges", "value_usd", "E04"),
-    ("exchanges", "api_key", "E01"),
     ("exchange_addresses", "source", "E05"),
     ("plugins", "requests", "PL01"),
 ];

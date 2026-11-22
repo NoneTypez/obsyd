@@ -95,15 +95,16 @@ fn gated_cells_come_from_the_vault_and_multi_line_cells_are_quoted() {
 }
 
 #[test]
-fn both_exchange_columns_read_their_own_part_of_one_record() {
+fn every_exchange_column_reads_its_own_part_of_one_record() {
     let text = file(&plan(
         ExportSet::Exchanges,
         Some(vec![id(50)]),
-        Some(&["api_secret", "passphrase"]),
+        Some(&["api_key", "api_secret", "passphrase"]),
     ));
     assert_eq!(
         text,
-        "api_secret,passphrase\r\nvalue-of-6-ExchangeApiSecret,value-of-6-ExchangePassphrase\r\n"
+        "api_key,api_secret,passphrase\r\nvalue-of-6-ExchangeApiKey,value-of-6-ExchangeApiSecret,\
+         value-of-6-ExchangePassphrase\r\n"
     );
 }
 

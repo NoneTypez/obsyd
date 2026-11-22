@@ -8,6 +8,7 @@ mod cipher;
 mod clock;
 mod cosmos;
 mod dbkey;
+pub mod digest;
 mod envelope;
 mod error;
 mod evm;

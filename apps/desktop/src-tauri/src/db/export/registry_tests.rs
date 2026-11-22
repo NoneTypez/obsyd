@@ -138,7 +138,6 @@ fn the_columns_without_a_source_yet_are_exactly_these() {
         [
             "exchanges.status:E04",
             "exchanges.value_usd:E04",
-            "exchanges.api_key:E01",
             "exchange_addresses.source:E05",
             "plugins.requests:PL01",
         ]

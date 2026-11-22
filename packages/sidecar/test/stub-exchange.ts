@@ -1,57 +1,54 @@
-// A stub exchange for the signing test (T00f, ADR 0028). It checks the signature of a private request the way
-// Binance, Bybit v5 and OKX do, with node:crypto (independent of ccxt and of the core), and answers 200 or
-// 401. The fictional credentials come from its environment; the sidecar never sees them. It prints
-// `listening <port>` when ready.
-import { createHmac } from "node:crypto";
+// A stub exchange for the exchange tests (T00f, E01; ADR 0028, 0059). It serves the eight exchanges at once on
+// their own paths: it tells the exchange by the header that carries the API key, checks the signature the way the
+// exchange does (`stub-exchange/verify.ts`, node:crypto, independent of ccxt and the core) and answers from the
+// recorded answers in `fixtures/exchanges`: a bad key or signature gets the exchange's "invalid key" answer, an
+// account of scenario `noPermission` its "no permission" answer. The fictional accounts come from `STUB_ACCOUNTS`
+// (JSON); the sidecar never sees them. It prints `listening <port>` when ready.
+import { readFileSync } from "node:fs";
 import { createServer, type IncomingMessage } from "node:http";
+import {
+  type ExchangeId,
+  exchangeOf,
+  type Incoming,
+  type StubAccount,
+  signer,
+} from "./stub-exchange/verify.ts";
 
-const SECRET = process.env.STUB_SECRET ?? "";
-const API_KEY = process.env.STUB_API_KEY ?? "";
-const PASSPHRASE = process.env.STUB_PASSPHRASE ?? "";
-
-const mac = (text: string, encoding: "hex" | "base64") =>
-  createHmac("sha256", SECRET).update(text).digest(encoding);
-const header = (request: IncomingMessage, name: string) => String(request.headers[name] ?? "");
-
-function binance(request: IncomingMessage, url: URL): boolean {
-  const query = url.search.slice(1);
-  const at = query.lastIndexOf("&signature=");
-  return (
-    at > 0 &&
-    header(request, "x-mbx-apikey") === API_KEY &&
-    query.slice(at + 11) === mac(query.slice(0, at), "hex")
-  );
+interface Answer {
+  status: number;
+  body: unknown;
 }
 
-function bybit(request: IncomingMessage, url: URL): boolean {
-  const text =
-    header(request, "x-bapi-timestamp") +
-    API_KEY +
-    header(request, "x-bapi-recv-window") +
-    url.search.slice(1);
-  return (
-    header(request, "x-bapi-api-key") === API_KEY &&
-    header(request, "x-bapi-sign") === mac(text, "hex")
-  );
+interface Fixture {
+  answers: Record<string, unknown>;
+  invalidKey: Answer;
+  noPermission: Record<string, Answer>;
 }
 
-function okx(request: IncomingMessage, url: URL, body: string): boolean {
-  const text =
-    header(request, "ok-access-timestamp") + request.method + url.pathname + url.search + body;
-  return (
-    header(request, "ok-access-key") === API_KEY &&
-    header(request, "ok-access-passphrase") === PASSPHRASE &&
-    header(request, "ok-access-sign") === mac(text, "base64")
-  );
+const ACCOUNTS = JSON.parse(process.env.STUB_ACCOUNTS ?? "[]") as StubAccount[];
+
+function fixture(id: ExchangeId): Fixture {
+  const url = new URL(`./fixtures/exchanges/${id}.json`, import.meta.url);
+  return JSON.parse(readFileSync(url, "utf8")) as Fixture;
 }
 
-function answer(path: string, accepted: boolean): unknown {
-  if (path.startsWith("/api/v5/")) return { code: accepted ? "0" : "50113", msg: "", data: [] };
-  if (path.startsWith("/v5/"))
-    return { retCode: accepted ? 0 : 10004, retMsg: accepted ? "OK" : "error sign", result: {} };
-  return accepted
-    ? { balances: [] }
-    : { code: -1022, msg: "Signature for this request is not valid." };
+function headers(request: IncomingMessage): Record<string, string> {
+  const flat: Record<string, string> = {};
+  for (const [name, value] of Object.entries(request.headers)) flat[name] = String(value ?? "");
+  return flat;
+}
+
+function answer(incoming: Incoming): Answer {
+  const target = exchangeOf(incoming);
+  if (target === undefined) return { status: 401, body: { error: "no API key" } };
+  const recorded = fixture(target.id);
+  const account = signer(incoming, ACCOUNTS);
+  if (account === undefined) return recorded.invalidKey;
+  const route = `${incoming.method} ${incoming.url.pathname}`;
+  const denied = recorded.noPermission[route];
+  if (account.scenario === "noPermission" && denied !== undefined) return denied;
+  if (!(route in recorded.answers)) return { status: 404, body: { error: "no such path" } };
+  return { status: 200, body: recorded.answers[route] };
 }
 
 const server = createServer((request, response) => {
@@ -60,14 +57,15 @@ const server = createServer((request, response) => {
     body += chunk.toString("utf8");
   });
   request.on("end", () => {
-    const url = new URL(request.url ?? "/", "http://stub.test");
-    const path = url.pathname;
-    let accepted = false;
-    if (path.startsWith("/api/v3/")) accepted = binance(request, url);
-    else if (path.startsWith("/v5/")) accepted = bybit(request, url);
-    else if (path.startsWith("/api/v5/")) accepted = okx(request, url, body);
-    response.writeHead(accepted ? 200 : 401, { "content-type": "application/json" });
-    response.end(JSON.stringify(answer(path, accepted)));
+    const url = new URL(request.url ?? "/", `http://${request.headers.host ?? "stub.test"}`);
+    const { status, body: reply } = answer({
+      method: request.method ?? "GET",
+      url,
+      headers: headers(request),
+      body,
+    });
+    response.writeHead(status, { "content-type": "application/json" });
+    response.end(JSON.stringify(reply));
   });
 });
 

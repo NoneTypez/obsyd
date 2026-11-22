@@ -181,6 +181,11 @@ fn the_sidecar_uses_the_same_codes_and_texts() {
         ErrorCode::ClaimMismatch,
         ErrorCode::NotAllowlisted,
         ErrorCode::NoPrice,
+        ErrorCode::HostNotAllowed,
+        ErrorCode::StaleTimestamp,
+        ErrorCode::OperationNotAllowed,
+        ErrorCode::ExchangeAuth,
+        ErrorCode::ExchangePermission,
     ];
     for code in codes {
         let name = format!("{code:?}");

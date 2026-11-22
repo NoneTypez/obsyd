@@ -1,0 +1,60 @@
+{
+  "about": "Gate API v4 (spot accounts), in the shape of the Gate API documentation; values are fictional. Gate does not report the permissions of a key: a read that works proves read.",
+  "answers": {
+    "GET /api/v4/spot/accounts": [
+      {
+        "currency": "BTC",
+        "available": "0.12345678",
+        "locked": "0.001",
+        "update_id": 1
+      },
+      {
+        "currency": "USDT",
+        "available": "1500.123456789012345678",
+        "locked": "0",
+        "update_id": 1
+      },
+      {
+        "currency": "ETH",
+        "available": "0",
+        "locked": "0",
+        "update_id": 1
+      }
+    ]
+  },
+  "invalidKey": {
+    "status": 401,
+    "body": {
+      "label": "INVALID_KEY",
+      "message": "Invalid key provided"
+    }
+  },
+  "noPermission": {
+    "GET /api/v4/spot/accounts": {
+      "status": 403,
+      "body": {
+        "label": "FORBIDDEN",
+        "message": "Your API key is not allowed to access this endpoint"
+      }
+    }
+  },
+  "expected": {
+    "permissions": {
+      "read": true,
+      "spot": null,
+      "withdraw": null
+    },
+    "balances": [
+      {
+        "asset": "BTC",
+        "free": "0.12345678",
+        "locked": "0.001"
+      },
+      {
+        "asset": "USDT",
+        "free": "1500.123456789012345678",
+        "locked": "0"
+      }
+    ]
+  }
+}

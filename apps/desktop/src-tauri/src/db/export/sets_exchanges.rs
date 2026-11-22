@@ -16,7 +16,11 @@ pub(super) const EXCHANGES: SetDef = SetDef {
         text("permissions", &["exchange_accounts.permissions"]),
         text("status", &[]),
         number("value_usd", &[]),
-        secret("api_key", Reading::ExchangeApiKey, &[]),
+        secret(
+            "api_key",
+            Reading::ExchangeApiKey,
+            &["exchange_accounts.secret_id"],
+        ),
         secret(
             "api_secret",
             Reading::ExchangeApiSecret,
@@ -31,7 +35,7 @@ pub(super) const EXCHANGES: SetDef = SetDef {
     // A sub-account is named after its main account: `Main / Sub`.
     query: "SELECT a.id, a.exchange, \
         CASE WHEN m.id IS NULL THEN a.label ELSE m.label || ' / ' || a.label END, \
-        a.kind, a.external_id, a.permissions, NULL, NULL, NULL, a.secret_id, a.secret_id \
+        a.kind, a.external_id, a.permissions, NULL, NULL, a.secret_id, a.secret_id, a.secret_id \
         FROM exchange_accounts a LEFT JOIN exchange_accounts m ON m.id = a.parent_id \
         WHERE (?1 IS NULL OR a.id IN (SELECT value FROM json_each(?1))) \
         ORDER BY a.exchange, COALESCE(m.label, a.label), a.kind, a.label, a.id LIMIT ?2",

@@ -1,0 +1,100 @@
+{
+  "about": "OKX API v5 (trading account), in the shape of the OKX API documentation; values are fictional.",
+  "answers": {
+    "GET /api/v5/account/balance": {
+      "code": "0",
+      "msg": "",
+      "data": [
+        {
+          "uTime": "1700000000000",
+          "totalEq": "0",
+          "details": [
+            {
+              "ccy": "BTC",
+              "availBal": "0.12345678",
+              "frozenBal": "0.001",
+              "cashBal": "0.12445678",
+              "eq": "0.12445678"
+            },
+            {
+              "ccy": "USDT",
+              "availBal": "1500.123456789012345678",
+              "frozenBal": "0",
+              "cashBal": "1500.123456789012345678",
+              "eq": "1500.123456789012345678"
+            },
+            {
+              "ccy": "ETH",
+              "availBal": "0",
+              "frozenBal": "0",
+              "cashBal": "0",
+              "eq": "0"
+            }
+          ]
+        }
+      ]
+    },
+    "GET /api/v5/account/config": {
+      "code": "0",
+      "msg": "",
+      "data": [
+        {
+          "uid": "100000001",
+          "mainUid": "100000001",
+          "acctLv": "1",
+          "posMode": "net_mode",
+          "autoLoan": false,
+          "greeksType": "PA",
+          "level": "Lv1",
+          "levelTmp": "",
+          "label": "fictional",
+          "ip": "",
+          "perm": "read_only,trade",
+          "kycLv": "2"
+        }
+      ]
+    }
+  },
+  "invalidKey": {
+    "status": 401,
+    "body": {
+      "code": "50111",
+      "msg": "Invalid OK-ACCESS-KEY",
+      "data": []
+    }
+  },
+  "noPermission": {
+    "GET /api/v5/account/config": {
+      "status": 200,
+      "body": {
+        "code": "0",
+        "msg": "",
+        "data": [
+          {
+            "uid": "100000001",
+            "perm": "trade"
+          }
+        ]
+      }
+    }
+  },
+  "expected": {
+    "permissions": {
+      "read": true,
+      "spot": true,
+      "withdraw": false
+    },
+    "balances": [
+      {
+        "asset": "BTC",
+        "free": "0.12345678",
+        "locked": "0.001"
+      },
+      {
+        "asset": "USDT",
+        "free": "1500.123456789012345678",
+        "locked": "0"
+      }
+    ]
+  }
+}

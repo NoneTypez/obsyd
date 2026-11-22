@@ -1,0 +1,115 @@
+{
+  "about": "Bybit API v5 (unified trading account), in the shape of the Bybit API documentation; values are fictional.",
+  "answers": {
+    "GET /v5/account/wallet-balance": {
+      "retCode": 0,
+      "retMsg": "OK",
+      "result": {
+        "list": [
+          {
+            "accountType": "UNIFIED",
+            "totalEquity": "0",
+            "coin": [
+              {
+                "coin": "BTC",
+                "walletBalance": "0.12445678",
+                "locked": "0.001",
+                "equity": "0.12445678",
+                "usdValue": "0"
+              },
+              {
+                "coin": "USDT",
+                "walletBalance": "1500.123456789012345678",
+                "locked": "0",
+                "equity": "1500.123456789012345678",
+                "usdValue": "0"
+              },
+              {
+                "coin": "ETH",
+                "walletBalance": "0",
+                "locked": "0",
+                "equity": "0",
+                "usdValue": "0"
+              }
+            ]
+          }
+        ]
+      },
+      "retExtInfo": {},
+      "time": 1700000000000
+    },
+    "GET /v5/user/query-api": {
+      "retCode": 0,
+      "retMsg": "",
+      "result": {
+        "id": "13770661",
+        "note": "fictional",
+        "apiKey": "fictional-api-key-0001",
+        "readOnly": 0,
+        "secret": "",
+        "permissions": {
+          "ContractTrade": [],
+          "Spot": ["SpotTrade"],
+          "Wallet": ["AccountTransfer", "SubMemberTransfer"],
+          "Options": [],
+          "Derivatives": [],
+          "CopyTrading": [],
+          "BlockTrade": [],
+          "Exchange": [],
+          "NFT": []
+        },
+        "ips": ["*"],
+        "type": 1,
+        "deadlineDay": 66,
+        "expiredAt": "",
+        "createdAt": "2023-11-14T22:13:20Z",
+        "unified": 0,
+        "uta": 1,
+        "userID": 100000001
+      },
+      "retExtInfo": {},
+      "time": 1700000000000
+    }
+  },
+  "invalidKey": {
+    "status": 401,
+    "body": {
+      "retCode": 10003,
+      "retMsg": "API key is invalid.",
+      "result": {},
+      "retExtInfo": {},
+      "time": 1700000000000
+    }
+  },
+  "noPermission": {
+    "GET /v5/user/query-api": {
+      "status": 200,
+      "body": {
+        "retCode": 10005,
+        "retMsg": "Permission denied, please check your API key permissions.",
+        "result": {},
+        "retExtInfo": {},
+        "time": 1700000000000
+      }
+    }
+  },
+  "expected": {
+    "permissions": {
+      "read": true,
+      "spot": true,
+      "withdraw": false
+    },
+    "balances": [
+      {
+        "asset": "BTC",
+        "free": "0.12345678",
+        "locked": "0.001"
+      },
+      {
+        "asset": "USDT",
+        "free": "1500.123456789012345678",
+        "locked": "0"
+      }
+    ]
+  }
+}

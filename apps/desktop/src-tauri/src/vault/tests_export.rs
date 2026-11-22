@@ -93,12 +93,17 @@ fn an_exchange_record_gives_its_secret_and_its_passphrase_apart() {
     let mut vault = open_vault();
     let with = vault
         .put_exchange_credentials(
+            "fictional-key-01",
             SecretBytes::new(b"fictional-hmac-01".to_vec()),
             Some(SecretBytes::new(b"fictional-phrase".to_vec())),
         )
         .expect("stores");
     let without = vault
-        .put_exchange_credentials(SecretBytes::new(b"fictional-hmac-02".to_vec()), None)
+        .put_exchange_credentials(
+            "fictional-key-02",
+            SecretBytes::new(b"fictional-hmac-02".to_vec()),
+            None,
+        )
         .expect("stores");
     let pass = vault
         .confirm_export(&password(PASSWORD))
@@ -112,6 +117,13 @@ fn an_exchange_record_gives_its_secret_and_its_passphrase_apart() {
     let none = vault
         .export_secret(&pass, without, ExportPart::ExchangePassphrase)
         .expect("exports");
+    let key = vault
+        .export_secret(&pass, without, ExportPart::ExchangeApiKey)
+        .expect("exports");
+    assert_eq!(
+        key.as_ref().map(SecretBytes::expose),
+        Some(&b"fictional-key-02"[..])
+    );
     assert_eq!(
         secret.as_ref().map(SecretBytes::expose),
         Some(&b"fictional-hmac-01"[..])

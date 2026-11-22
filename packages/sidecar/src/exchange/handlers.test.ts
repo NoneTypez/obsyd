@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { coreSign } from "./core.ts";
-import { ErrorCode, RpcFailure } from "./rpc.ts";
-import { spikeHandlers } from "./spike.ts";
+import { coreSign } from "../core.ts";
+import { ErrorCode, RpcFailure } from "../rpc.ts";
+import { exchangeHandlers } from "./handlers.ts";
 
 const neverSign = coreSign(async () => {
   throw new Error("the core is not called in this test");
@@ -16,15 +16,18 @@ async function failureCode(run: () => Promise<unknown>): Promise<number | undefi
   return undefined;
 }
 
-describe("spike.privateBalance", () => {
-  const handler = spikeHandlers(neverSign)["spike.privateBalance"];
+describe.each(["exchange.checkKey", "exchange.balance"])("%s", (method) => {
+  const handler = exchangeHandlers(neverSign)[method];
 
   it("checks its parameters", async () => {
     expect(handler).toBeDefined();
     const call = (params: unknown) => () => handler?.(params) ?? Promise.resolve();
     expect(
-      await failureCode(call({ exchange: "kucoin", account: "a", baseUrl: "http://127.0.0.1:1" })),
+      await failureCode(call({ exchange: "huobi", account: "a", baseUrl: "http://127.0.0.1:1" })),
     ).toBe(ErrorCode.UnsupportedExchange);
+    expect(await failureCode(call({ exchange: "okx", account: 7 }))).toBe(ErrorCode.InvalidParams);
+    const extra = { exchange: "okx", account: "a", apiKey: "x" };
+    expect(await failureCode(call(extra))).toBe(ErrorCode.InvalidParams);
     expect(await failureCode(call({ exchange: "okx", baseUrl: "http://127.0.0.1:1" }))).toBe(
       ErrorCode.InvalidParams,
     );
@@ -35,11 +38,11 @@ describe("spike.privateBalance", () => {
   });
 
   it("passes an error of the core through with its code", async () => {
-    const locked = spikeHandlers(
+    const locked = exchangeHandlers(
       coreSign(async () => {
         throw new RpcFailure(ErrorCode.Locked, "the vault is locked");
       }),
-    )["spike.privateBalance"];
+    )[method];
     const code = await failureCode(
       () =>
         locked?.({ exchange: "binance", account: "a", baseUrl: "http://127.0.0.1:1" }) ??

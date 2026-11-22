@@ -1,0 +1,83 @@
+{
+  "about": "Binance spot API v3 and SAPI, in the shape of the Binance API documentation; values are fictional.",
+  "answers": {
+    "GET /api/v3/account": {
+      "makerCommission": 10,
+      "takerCommission": 10,
+      "canTrade": true,
+      "canWithdraw": true,
+      "canDeposit": true,
+      "accountType": "SPOT",
+      "balances": [
+        {
+          "asset": "BTC",
+          "free": "0.12345678",
+          "locked": "0.00100000"
+        },
+        {
+          "asset": "USDT",
+          "free": "1500.123456789012345678",
+          "locked": "0.00000000"
+        },
+        {
+          "asset": "ETH",
+          "free": "0.00000000",
+          "locked": "0.00000000"
+        }
+      ],
+      "permissions": ["SPOT"],
+      "uid": 100000001
+    },
+    "GET /sapi/v1/account/apiRestrictions": {
+      "ipRestrict": false,
+      "createTime": 1700000000000,
+      "enableReading": true,
+      "enableSpotAndMarginTrading": true,
+      "enableWithdrawals": false,
+      "enableInternalTransfer": false,
+      "enableMargin": false,
+      "enableFutures": false,
+      "permitsUniversalTransfer": false,
+      "enableVanillaOptions": false,
+      "enablePortfolioMarginTrading": false
+    }
+  },
+  "invalidKey": {
+    "status": 401,
+    "body": {
+      "code": -2015,
+      "msg": "Invalid API-key, IP, or permissions for action."
+    }
+  },
+  "noPermission": {
+    "GET /sapi/v1/account/apiRestrictions": {
+      "status": 200,
+      "body": {
+        "ipRestrict": false,
+        "createTime": 1700000000000,
+        "enableReading": false,
+        "enableSpotAndMarginTrading": false,
+        "enableWithdrawals": false
+      }
+    }
+  },
+  "expected": {
+    "permissions": {
+      "read": true,
+      "spot": true,
+      "withdraw": false
+    },
+    "balances": [
+      {
+        "asset": "BTC",
+        "free": "0.12345678",
+        "locked": "0.001"
+      },
+      {
+        "asset": "USDT",
+        "free": "1500.123456789012345678",
+        "locked": "0"
+      }
+    ]
+  }
+}

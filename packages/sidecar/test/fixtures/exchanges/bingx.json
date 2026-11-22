@@ -1,0 +1,76 @@
+{
+  "about": "BingX spot API v1 and API key permissions, in the shape of the BingX API documentation; values are fictional. Permission codes: 1 spot trading, 2 read, 5 withdraw.",
+  "answers": {
+    "GET /openApi/spot/v1/account/balance": {
+      "code": 0,
+      "msg": "",
+      "debugMsg": "",
+      "data": {
+        "balances": [
+          {
+            "asset": "BTC",
+            "free": "0.12345678",
+            "locked": "0.001"
+          },
+          {
+            "asset": "USDT",
+            "free": "1500.123456789012345678",
+            "locked": "0"
+          },
+          {
+            "asset": "ETH",
+            "free": "0",
+            "locked": "0"
+          }
+        ]
+      }
+    },
+    "GET /openApi/v1/account/apiPermissions": {
+      "code": 0,
+      "msg": "",
+      "timestamp": 1700000000000,
+      "data": {
+        "ipAddresses": [],
+        "note": "fictional",
+        "permissions": [1, 2]
+      }
+    }
+  },
+  "invalidKey": {
+    "status": 200,
+    "body": {
+      "code": 100413,
+      "msg": "Incorrect apiKey, please check your valid api key",
+      "timestamp": 1700000000000
+    }
+  },
+  "noPermission": {
+    "GET /openApi/v1/account/apiPermissions": {
+      "status": 200,
+      "body": {
+        "code": 100004,
+        "msg": "Permission denied, the API key was created without the permission",
+        "timestamp": 1700000000000
+      }
+    }
+  },
+  "expected": {
+    "permissions": {
+      "read": true,
+      "spot": true,
+      "withdraw": false
+    },
+    "balances": [
+      {
+        "asset": "BTC",
+        "free": "0.12345678",
+        "locked": "0.001"
+      },
+      {
+        "asset": "USDT",
+        "free": "1500.123456789012345678",
+        "locked": "0"
+      }
+    ]
+  }
+}

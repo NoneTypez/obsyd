@@ -1,4 +1,4 @@
-// Test vectors for the exchange signing schemes of the core (T00f, ADR 0028), taken from UNMODIFIED ccxt.
+// Test vectors for the exchange signing schemes of the core (T00f, ADR 0028; E01, ADR 0059), taken from UNMODIFIED ccxt.
 // For each case: `input` is the request the core receives (ccxt with placeholders, as the sidecar sends it);
 // `expected` is the request ccxt itself signs with the fictional credentials below. The core must turn
 // `input` into `expected`. Run: `node packages/sidecar/test/make-vectors.ts` (writes the JSON next to the
@@ -6,7 +6,7 @@
 import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createExchange, type SpikeExchange } from "../src/exchange/create.ts";
+import { createExchange, type ExchangeId } from "../src/exchange/create.ts";
 import { type CoreSign, delegateSigning, type WireRequest } from "../src/exchange/delegate.ts";
 
 export const FICTIONAL = {
@@ -19,7 +19,7 @@ const BASE = "https://api.example.test";
 
 interface Case {
   name: string;
-  exchange: SpikeExchange;
+  exchange: ExchangeId;
   /** The implicit API method of ccxt. */
   call: string;
   params: Record<string, string>;
@@ -73,6 +73,82 @@ const CASES: Case[] = [
       sz: "0.001",
       px: "10000",
     },
+  },
+  {
+    name: "kucoin-get",
+    exchange: "kucoin",
+    call: "privateGetAccounts",
+    params: { type: "trade" },
+  },
+  {
+    name: "kucoin-post",
+    exchange: "kucoin",
+    call: "privatePostOrders",
+    params: {
+      clientOid: "obsyd-vector-1",
+      side: "buy",
+      symbol: "BTC-USDT",
+      type: "limit",
+      size: "0.001",
+      price: "10000",
+    },
+  },
+  {
+    name: "gate-get",
+    exchange: "gate",
+    call: "privateSpotGetAccounts",
+    params: { currency: "BTC" },
+  },
+  {
+    name: "gate-post",
+    exchange: "gate",
+    call: "privateSpotPostOrders",
+    params: {
+      currency_pair: "BTC_USDT",
+      side: "buy",
+      type: "limit",
+      amount: "0.001",
+      price: "10000",
+      text: "t-obsyd-vector-1",
+    },
+  },
+  { name: "mexc-get", exchange: "mexc", call: "spotPrivateGetAccount", params: {} },
+  {
+    name: "mexc-post",
+    exchange: "mexc",
+    call: "spotPrivatePostOrder",
+    params: {
+      symbol: "BTCUSDT",
+      side: "BUY",
+      type: "LIMIT",
+      quantity: "0.001",
+      price: "10000",
+    },
+  },
+  { name: "bingx-get", exchange: "bingx", call: "spotV1PrivateGetAccountBalance", params: {} },
+  {
+    name: "bingx-post",
+    exchange: "bingx",
+    call: "spotV1PrivatePostTradeOrder",
+    params: {
+      symbol: "BTC-USDT",
+      side: "BUY",
+      type: "LIMIT",
+      quantity: "0.001",
+      price: "10000",
+    },
+  },
+  {
+    name: "htx-get",
+    exchange: "htx",
+    call: "spotPrivateGetV1AccountAccountsAccountIdBalance",
+    params: { "account-id": "100009" },
+  },
+  {
+    name: "htx-post",
+    exchange: "htx",
+    call: "spotPrivatePostV1OrderOrdersOrderIdSubmitcancel",
+    params: { "order-id": "59378", symbol: "btcusdt" },
   },
 ];
 

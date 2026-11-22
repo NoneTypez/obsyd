@@ -5,11 +5,12 @@ use super::registry::ExportSet;
 use super::test_render::all_rows;
 
 #[test]
-fn exchange_accounts_name_a_sub_account_after_its_main_one_and_point_both_secrets_to_one_record() {
+fn exchange_accounts_name_a_sub_account_after_its_main_one_and_point_every_gated_column_to_one_record()
+ {
     assert_eq!(
         all_rows(ExportSet::Exchanges),
         [
-            "binance|Main|main|100|read trade||||#6|#6",
+            "binance|Main|main|100|read trade|||#6|#6|#6",
             "binance|Main / Sub 1|sub|101|read|||||"
         ]
     );

@@ -136,8 +136,7 @@ fn resolve(
         Reading::ServiceApiKey => ExportPart::Text(&[SecretKind::ServiceApiKey]),
         Reading::ExchangeApiSecret => ExportPart::ExchangeSecret,
         Reading::ExchangePassphrase => ExportPart::ExchangePassphrase,
-        // E01 decides where the API key lives; until then its cells hold no id and never get here.
-        Reading::ExchangeApiKey => return Err(ExportError::Damaged),
+        Reading::ExchangeApiKey => ExportPart::ExchangeApiKey,
     };
     Ok(vault.export_secret(pass, id, part)?)
 }

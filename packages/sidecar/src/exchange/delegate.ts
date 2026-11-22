@@ -1,4 +1,4 @@
-import type { SpikeExchange } from "./create.ts";
+import type { ExchangeId } from "./create.ts";
 
 // Signing of exchange requests is delegated to the core (ADR 0028, Q02 option A). ccxt gets placeholders
 // instead of keys; its `hmac` returns a placeholder signature; the finished request goes to the core, which
@@ -20,7 +20,7 @@ export interface WireRequest {
 
 export interface SignCall {
   account: string;
-  exchange: SpikeExchange;
+  exchange: ExchangeId;
   request: WireRequest;
 }
 
@@ -48,7 +48,7 @@ interface Delegable {
 }
 
 export interface Delegation {
-  exchange: SpikeExchange;
+  exchange: ExchangeId;
   account: string;
   sign: CoreSign;
   /** Where the signed request goes; by default the exchange's own `fetch`. */

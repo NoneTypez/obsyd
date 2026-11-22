@@ -82,6 +82,21 @@ impl Exchanges {
         Ok(id)
     }
 
+    /// The exchange (ccxt id) and the vault record of an account, for the signer (E01). `None`: no such account.
+    pub fn signing_account(&self, id: &str) -> Result<Option<(String, Option<SecretId>)>, DbError> {
+        self.0.with(|conn| {
+            match conn.query_row(
+                "SELECT exchange, secret_id FROM exchange_accounts WHERE id = ?1",
+                [id],
+                |row| Ok((row.get(0)?, row.get::<_, Option<u32>>(1)?.map(SecretId))),
+            ) {
+                Ok(account) => Ok(Some(account)),
+                Err(rusqlite::Error::QueryReturnedNoRows) => Ok(None),
+                Err(error) => Err(error.into()),
+            }
+        })
+    }
+
     pub fn set_deposit_address(&self, deposit: NewDepositAddress) -> Result<String, DbError> {
         let id = new_id();
         self.0.with(|conn| {
