@@ -113,8 +113,8 @@ fn an_asset_held_on_several_networks_has_the_price_of_its_first_listing() {
     let coins: HashSet<&str> = assets.iter().map(|a| a.coin.as_str()).collect();
     let names: HashSet<&str> = assets.iter().map(|a| a.asset.as_str()).collect();
     assert_eq!(coins.len(), names.len(), "one coin per asset");
-    assert_eq!(names.len(), 22);
-    assert_eq!(assets.len(), 48, "every (network, asset) pair is valued");
+    assert_eq!(names.len(), 23);
+    assert_eq!(assets.len(), 49, "every (network, asset) pair is valued");
 }
 
 #[test]
@@ -144,4 +144,10 @@ fn ton_prices_its_coin_and_its_jetton_list_by_their_first_listing() {
         let master = crate::signer::ton::TonAddress::parse(&token.address).expect("a master");
         assert_eq!(master.bounceable(), token.address, "written bounceable");
     }
+}
+
+#[test]
+fn the_cosmos_hub_is_priced_as_the_cosmos_coin_and_has_no_tokens() {
+    assert_eq!(coin_of("cosmos", "ATOM"), "coingecko:cosmos");
+    assert!(tokens_of("cosmos").is_empty());
 }

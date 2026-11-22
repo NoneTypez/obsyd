@@ -1,8 +1,9 @@
 //! Refreshing balances (N02, ADR 0038): each source is checked by its chain id, then read in chunks of wallets; the
 //! native coin is always written (every wallet gets a time), a token only when held or held before. The sources
 //! are asked at the same time (D02, ADR 0048) and a source that does not answer whole writes nothing. A Bitcoin
-//! source (N03, ADR 0054) reads the Bitcoin wallets, a Solana node (N04, ADR 0055) the Solana wallets and a toncenter
-//! API (N05, ADR 0056) the TON wallets in the same round.
+//! source (N03, ADR 0054) reads the Bitcoin wallets, a Solana node (N04, ADR 0055) the Solana wallets, a toncenter
+//! API (N05, ADR 0056) the TON wallets and a Cosmos SDK REST node (N06, ADR 0057) the Cosmos wallets in the same
+//! round.
 
 use std::thread;
 
@@ -13,11 +14,12 @@ use super::{
 };
 use crate::commands::VaultHandle;
 use crate::commands::btc_data::balances as btc;
+use crate::commands::cosmos_data::balances as atom;
 use crate::commands::net::{Source, SourceKind};
 use crate::commands::sol_data::balances as sol;
 use crate::commands::ton_data::balances as ton;
 use crate::db::{BalanceUpdate, Balances, Database, Wallet};
-use crate::signer::{bitcoin, evm, solana, ton as ton_chain};
+use crate::signer::{bitcoin, cosmos, evm, solana, ton as ton_chain};
 
 /// The wallets of each kind of source.
 struct Selected {
@@ -25,6 +27,7 @@ struct Selected {
     bitcoin: Vec<Wallet>,
     solana: Vec<Wallet>,
     ton: Vec<Wallet>,
+    cosmos: Vec<Wallet>,
 }
 
 impl Selected {
@@ -34,6 +37,7 @@ impl Selected {
             SourceKind::Bitcoin => &self.bitcoin,
             SourceKind::Solana => &self.solana,
             SourceKind::Ton => &self.ton,
+            SourceKind::Cosmos => &self.cosmos,
         }
     }
 }
@@ -117,6 +121,10 @@ fn ask_rows(
             let answers = ton::ask(node, source, wallets)?;
             Some(ton::updates(source, wallets, &answers))
         }
+        SourceKind::Cosmos => {
+            let amounts = atom::ask(node, source, wallets)?;
+            Some(atom::updates(source, wallets, &amounts))
+        }
     }
 }
 
@@ -166,6 +174,7 @@ fn refresh(
         bitcoin: of_chain(&wallets, bitcoin::CHAIN_KEY),
         solana: of_chain(&wallets, solana::CHAIN_KEY),
         ton: of_chain(&wallets, ton_chain::CHAIN_KEY),
+        cosmos: of_chain(&wallets, cosmos::CHAIN_KEY),
     };
     // The answers are written one source after another, in the order of the sources.
     for (source, answer) in sources.iter().zip(ask_all(node, sources, &selected)) {
