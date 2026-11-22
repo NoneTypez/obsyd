@@ -27,14 +27,17 @@ use crate::vault::{Clock, SystemClock};
 /// One page of history may wait out a rate limit (up to 10 s) between two requests of up to 30 s each.
 const HISTORY_CALL_TIMEOUT: Duration = Duration::from_secs(80);
 /// The questions that go to an explorer paced at one request per 350 ms: a history page, ten Bitcoin addresses of
-/// a balance question (N03), and every Solana question (N04: several paced batches each).
-const SLOW_METHODS: [&str; 6] = [
+/// a balance question (N03), every Solana question (N04: several paced batches each) and every TON question (N05:
+/// paced at 1.1 s a request).
+const SLOW_METHODS: [&str; 8] = [
     "evm.history",
     "btc.history",
     "btc.balances",
     "sol.history",
     "sol.balances",
     "sol.tokenAccounts",
+    "ton.balances",
+    "ton.history",
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

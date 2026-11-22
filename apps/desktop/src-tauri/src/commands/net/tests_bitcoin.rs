@@ -113,3 +113,5 @@ fn bitcoin_is_up_while_its_explorer_gives_the_newest_block() {
     assert!(!status.networks[0].up);
     assert_eq!(status.networks[0].last_ok.as_deref(), Some(T1));
 }
+
+crate::commands::ton_data::silent_ton_node!(Esplora);

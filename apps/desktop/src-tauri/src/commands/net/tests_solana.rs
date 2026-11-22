@@ -152,3 +152,5 @@ fn solana_is_up_only_while_its_node_reports_the_mainnet_genesis() {
     assert!(!status.networks[0].up, "a devnet node is not the source");
     assert_eq!(status.networks[0].last_ok.as_deref(), Some(T1));
 }
+
+crate::commands::ton_data::silent_ton_node!(Node);

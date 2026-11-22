@@ -40,7 +40,7 @@ impl Cell {
     }
 
     fn bit(&mut self, on: bool) -> &mut Self {
-        if self.bits % 8 == 0 {
+        if self.bits.is_multiple_of(8) {
             self.bytes.push(0);
         }
         if on {
@@ -68,7 +68,7 @@ impl Cell {
     /// The representation hash and the depth of the cell.
     fn hashed(&self) -> Child {
         let mut data = self.bytes.clone();
-        if self.bits % 8 != 0 {
+        if !self.bits.is_multiple_of(8) {
             let last = data.len() - 1;
             data[last] |= 0x80 >> (self.bits % 8);
         }

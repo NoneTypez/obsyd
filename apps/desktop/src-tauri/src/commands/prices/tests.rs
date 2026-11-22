@@ -100,8 +100,8 @@ fn ethereum_prices_its_coin_and_listed_tokens_first() {
     let assets = priced_assets();
     assert_eq!(
         assets.len(),
-        46,
-        "every (network, asset) pair, Bitcoin and Solana last"
+        48,
+        "every (network, asset) pair, Bitcoin, Solana and TON last"
     );
     assert_eq!(
         (
@@ -148,7 +148,7 @@ fn a_fetch_stores_each_price_exactly_with_its_change_in_basis_points() {
     assert_eq!(asked[0].0, PRICE_API);
     assert_eq!(
         asked[0].1.len(),
-        21,
+        22,
         "each coin once, whatever networks hold it"
     );
 }

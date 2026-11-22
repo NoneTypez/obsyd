@@ -31,14 +31,15 @@ use specta::Type;
 use super::VaultHandle;
 use super::btc_data::BitcoinNode;
 use super::sol_data::SolanaNode;
+use super::ton_data::TonNode;
 use crate::db::{Database, DbError, Wallet, Wallets};
-use crate::signer::{bitcoin, evm, solana};
+use crate::signer::{bitcoin, evm, solana, ton};
 use crate::vault::{VaultEvent, VaultState};
 
-/// A node that reads EVM, Bitcoin and Solana data (the sidecar does all), from several threads at once.
-pub trait DataNode: EvmDataNode + BitcoinNode + SolanaNode + Sync {}
+/// A node that reads EVM, Bitcoin, Solana and TON data (the sidecar does all), from several threads at once.
+pub trait DataNode: EvmDataNode + BitcoinNode + SolanaNode + TonNode + Sync {}
 
-impl<T: EvmDataNode + BitcoinNode + SolanaNode + Sync> DataNode for T {}
+impl<T: EvmDataNode + BitcoinNode + SolanaNode + TonNode + Sync> DataNode for T {}
 
 /// What one refresh did: rows written and the sources that did not answer (their data stays as it was).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
@@ -51,7 +52,7 @@ pub struct RefreshReport {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
 pub enum DataError {
     Locked,
-    /// A named wallet is not a stored wallet of a network with data (EVM, Bitcoin, Solana).
+    /// A named wallet is not a stored wallet of a network with data (EVM, Bitcoin, Solana, TON).
     UnknownWallet,
     /// Another refresh is running.
     Busy,
@@ -87,7 +88,13 @@ fn selected_wallets(database: &Database, ids: Option<&[String]>) -> Result<Vec<W
         .map_err(from_db)?
         .into_iter()
         .filter(|w| {
-            [evm::CHAIN_KEY, bitcoin::CHAIN_KEY, solana::CHAIN_KEY].contains(&w.chain_key.as_str())
+            let readable = [
+                evm::CHAIN_KEY,
+                bitcoin::CHAIN_KEY,
+                solana::CHAIN_KEY,
+                ton::CHAIN_KEY,
+            ];
+            readable.contains(&w.chain_key.as_str())
         })
         .collect();
     let Some(ids) = ids else {
@@ -102,7 +109,7 @@ fn selected_wallets(database: &Database, ids: Option<&[String]>) -> Result<Vec<W
         .collect())
 }
 
-/// The wallets of one stored network key (`evm`, `bitcoin` or `solana`).
+/// The wallets of one stored network key (`evm`, `bitcoin`, `solana` or `ton`).
 fn of_chain(wallets: &[Wallet], chain_key: &str) -> Vec<Wallet> {
     wallets
         .iter()
@@ -124,6 +131,8 @@ mod fake_node;
 #[cfg(test)]
 mod fake_sol;
 #[cfg(test)]
+mod fake_ton;
+#[cfg(test)]
 mod history_tests;
 #[cfg(test)]
 mod node_tests;
@@ -135,3 +144,5 @@ mod parallel_tests;
 mod portfolio_tests;
 #[cfg(test)]
 mod solana_tests;
+#[cfg(test)]
+mod ton_tests;
