@@ -166,14 +166,14 @@ fn recorded_answers_are_stored_with_their_time_and_survive_a_dropped_network() {
     );
 
     // The application after a restart without network: the own RPC of every default network, the own Esplora of
-    // Bitcoin (N03), the own Solana node (N04), the own TON API (N05) and the own Cosmos node (N06) are the silent
-    // server.
+    // Bitcoin (N03), the own Solana node (N04), the own TON API (N05), the own Cosmos node (N06) and the own Sui service
+    // (N07) are the silent server.
     for default in obsyd_core::commands::DEFAULT_SOURCES {
         ChainSources::new(db.clone())
             .insert(&format!("evm:{}", default.chain_id), &server.url)
             .expect("adds");
     }
-    for key in ["bitcoin", "solana", "cosmos", "ton"] {
+    for key in ["bitcoin", "solana", "cosmos", "ton", "sui"] {
         ChainSources::new(db.clone())
             .insert(key, &server.url)
             .expect("adds");
