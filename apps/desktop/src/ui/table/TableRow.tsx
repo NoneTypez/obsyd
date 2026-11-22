@@ -24,6 +24,8 @@ interface RowProps<Row extends RowData> {
   labels: TableLabels<Row>;
   selection?: RowSelection;
   menu?: (row: Row) => MenuEntry[];
+  /** The menu of this row stands open when it first shows. */
+  menuOpen?: boolean;
   measure: Ref<HTMLTableRowElement>;
 }
 
@@ -77,6 +79,7 @@ export function TableRow<Row extends RowData>(props: RowProps<Row>) {
           <DropdownMenu
             items={menu(row)}
             onOpenChange={(open) => open && selection?.ensure()}
+            {...(props.menuOpen ? { defaultOpen: true } : {})}
             trigger={
               <Button iconOnly kind="ghost" size="sm" icon="more" aria-label={labels.menu} />
             }

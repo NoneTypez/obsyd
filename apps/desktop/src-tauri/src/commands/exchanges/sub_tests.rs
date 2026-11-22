@@ -66,15 +66,15 @@ fn a_sub_account_is_added_under_the_main_account_with_its_uid_and_rights() {
     assert_eq!(added.rights, UNKNOWN);
     assert_eq!(permissions(&fixture, &added.id), "read,spot?,withdraw?");
     let card = card_with(&fixture, "okx").0.expect("reads the card");
-    let ids: Vec<&str> = card.accounts.iter().map(|a| a.id.as_str()).collect();
+    let ids: Vec<&str> = card.iter().map(|a| a.id.as_str()).collect();
     assert_eq!(ids, [main.id.as_str(), added.id.as_str()]);
-    let row = &card.accounts[1];
+    let row = &card[1];
     assert_eq!(row.kind, AccountKind::Sub);
     assert_eq!(row.label, "Farm 043 deposit");
     assert_eq!(row.uid.as_deref(), Some("48211502"));
     assert_eq!(row.rights, UNKNOWN);
-    assert_eq!(card.accounts[0].kind, AccountKind::Main);
-    assert_eq!(card.accounts[0].uid, None);
+    assert_eq!(card[0].kind, AccountKind::Main);
+    assert_eq!(card[0].uid, None);
     assert!(audit(&fixture).contains(&("add_sub".to_owned(), "exchange=okx".to_owned())));
 }
 
@@ -212,14 +212,8 @@ fn the_card_of_an_exchange_without_accounts_or_of_a_locked_vault_is_refused() {
     );
     connect(&fixture, &node(Ok(FULL)), "binance", API_KEY).expect("connects");
     let card = card_with(&fixture, "binance").0.expect("reads");
-    assert_eq!(
-        (card.exchange.as_str(), card.status),
-        ("binance", ExchangeStatus::Ok)
-    );
-    assert_eq!(
-        (card.with_address, card.wallet_count, card.usd),
-        (0, 0, None)
-    );
+    assert_eq!(card.len(), 1);
+    assert_eq!((card[0].wallets, card[0].usd.clone()), (0, None));
     let _ = fixture.call(|v| {
         v.lock();
         Ok(())

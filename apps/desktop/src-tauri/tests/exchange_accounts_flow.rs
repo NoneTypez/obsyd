@@ -64,9 +64,9 @@ fn a_sub_account_stays_only_when_the_exchange_accepts_its_key() {
         let card = exchange_card_with(&bench.vault, id.as_str())
             .0
             .expect("reads the card");
-        let ids: Vec<&str> = card.accounts.iter().map(|a| a.id.as_str()).collect();
+        let ids: Vec<&str> = card.iter().map(|a| a.id.as_str()).collect();
         assert_eq!(ids, [main.as_str(), added.id.as_str()], "{}", id.as_str());
-        assert_eq!(card.accounts[1].uid.as_deref(), Some("48211502"));
+        assert_eq!(card[1].uid.as_deref(), Some("48211502"));
     }
     let traffic = String::from_utf8_lossy(&bench.tap.lock().expect("tap")).into_owned();
     for id in ExchangeId::ALL {

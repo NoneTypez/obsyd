@@ -1,4 +1,5 @@
 import { render } from "@testing-library/react";
+import { createMemoryRouter, RouterProvider } from "react-router";
 import { vi } from "vitest";
 import type {
   ConnectedExchange,
@@ -8,8 +9,10 @@ import type {
 import { I18nProvider } from "../../core/i18n/I18nProvider";
 import type { Lang } from "../../core/i18n/lang";
 import { type CoreServices, ServicesProvider } from "../../core/services";
+import { demoAccounts } from "../../core/stub/exchange-accounts-demo";
 import { DEMO_WALLET_COUNT, demoExchanges } from "../../core/stub/exchanges-demo";
 import { PageActionsSlot } from "../../ui/PageHead";
+import { ExchangePage } from "./card/ExchangePage";
 import { ExchangesPage } from "./ExchangesPage";
 
 export const GOOD: ConnectedExchange = {
@@ -30,23 +33,64 @@ export function fakeExchanges(
     connect: vi.fn(connect),
     forget: vi.fn(() => Promise.resolve()),
     disconnect: vi.fn(() => Promise.resolve()),
+    card: vi.fn(() => Promise.resolve(demoAccounts("normal"))),
+    addSub: vi.fn(() => Promise.resolve({ ...GOOD, id: "a9" })),
+    replaceKeys: vi.fn(() => Promise.resolve(GOOD.rights)),
   };
 }
 
-/** The exchanges page with the slot of the shell head, a language and services. */
+/** The exchanges page with the slot of the shell head, a language and services; a card is one step away. */
 export function openExchanges(services: Partial<CoreServices>, lang: Lang = "en") {
-  return render(
+  const router = createMemoryRouter(
+    [
+      { path: "/exchanges", element: <ExchangesPage /> },
+      { path: "/exchanges/:exchange/:tab?", element: <p>exchange card</p> },
+    ],
+    { initialEntries: ["/exchanges"] },
+  );
+  const view = render(
     <ServicesProvider services={services}>
       <I18nProvider initial={lang}>
         <PageActionsSlot>
           {(slot) => (
             <>
               {slot}
-              <ExchangesPage />
+              <RouterProvider router={router} />
             </>
           )}
         </PageActionsSlot>
       </I18nProvider>
     </ServicesProvider>,
   );
+  return { ...view, router };
+}
+
+/** The card of an exchange at `path` (`/exchanges/<id>`) with the shell head slot, the list one step back. */
+export function openCard(
+  services: Partial<CoreServices>,
+  path = "/exchanges/binance",
+  lang: Lang = "en",
+) {
+  const router = createMemoryRouter(
+    [
+      { path: "/exchanges", element: <p>exchanges list</p> },
+      { path: "/exchanges/:exchange/:tab?", element: <ExchangePage /> },
+    ],
+    { initialEntries: [path] },
+  );
+  const view = render(
+    <ServicesProvider services={services}>
+      <I18nProvider initial={lang}>
+        <PageActionsSlot>
+          {(slot) => (
+            <>
+              {slot}
+              <RouterProvider router={router} />
+            </>
+          )}
+        </PageActionsSlot>
+      </I18nProvider>
+    </ServicesProvider>,
+  );
+  return { ...view, router };
 }

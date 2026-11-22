@@ -1,6 +1,7 @@
 import type { Lang } from "../i18n/lang";
 import type { AccessPreset } from "./access-presets";
 import states from "./states.json";
+import type { CardPreset } from "./stub-exchange-card";
 import type { ExchangesPreset } from "./stub-exchanges";
 import type { ProfilesPreset } from "./stub-profiles";
 import type { WalletsPreset } from "./stub-wallets";
@@ -17,6 +18,8 @@ export interface ScreenSelection {
   access?: AccessPreset | undefined;
   /** How the exchanges screen opens in the reference state (E02); set by the stub core. */
   exchanges?: ExchangesPreset | undefined;
+  /** How an exchange card opens in the reference state (E03); set by the stub core. */
+  exchangeCard?: CardPreset | undefined;
   /** How the profiles screen opens in the reference state (P01); set by the stub core. */
   profiles?: ProfilesPreset | undefined;
   /** How the wallets screen opens in the reference state (W01); set by the stub core. */

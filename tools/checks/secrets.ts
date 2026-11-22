@@ -33,6 +33,8 @@ const API_SECRET_PATH = new Set([
   "apps/desktop/src/core/exchanges-service.ts",
   "apps/desktop/src/modules/exchanges/connect-state.ts",
   "apps/desktop/src/modules/exchanges/ConnectParts.tsx",
+  "apps/desktop/src/modules/exchanges/card/sub-state.ts",
+  "apps/desktop/src/modules/exchanges/card/SubaccountFields.tsx",
 ]);
 
 const SOURCE_DIRS = ["apps/desktop/src", "packages/sidecar/src", "packages/plugin-sdk/src"];

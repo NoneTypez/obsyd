@@ -130,8 +130,8 @@ export const commands = {
 	forgetExchangeAccount: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("forget_exchange_account", { id }, options),
 	/**  «Disconnect»: every account of the exchange, its keys and deposit addresses. This cannot be undone. */
 	disconnectExchange: (exchange: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("disconnect_exchange", { exchange }, options),
-	/**  The card of one exchange: its summary and its accounts, the main one first (E03). */
-	listExchangeAccounts: (exchange: string, options?: InvokeOptions) => __TAURI_INVOKE<ExchangeCard_Serialize>("list_exchange_accounts", { exchange }, options),
+	/**  The accounts of one exchange, the main one first (E03). */
+	listExchangeAccounts: (exchange: string, options?: InvokeOptions) => __TAURI_INVOKE<AccountRow_Serialize[]>("list_exchange_accounts", { exchange }, options),
 	/**
 	 *  «Check key» of «Add subaccount keys»: stores the sub-account under the main account, checks it, removes it on a
 	 *  refusal (E03).
@@ -381,36 +381,6 @@ export type EvmNetwork = {
 	chainId: number,
 	rpcUrl: string,
 	symbol: string,
-};
-
-export type ExchangeCard = ExchangeCard_Serialize | ExchangeCard_Deserialize;
-
-export type ExchangeCard_Deserialize = {
-	exchange: string,
-	status: ExchangeStatus,
-	/**  `null` until E04. */
-	usd?: UsdAmount | null,
-	/**  `null` until E04. */
-	updatedAt?: string | null,
-	/**  Wallets with their own deposit address on any account of the exchange. */
-	withAddress: number,
-	walletCount: number,
-	/**  The main account first, then its sub-accounts in the order they were added. */
-	accounts: AccountRow_Deserialize[],
-};
-
-export type ExchangeCard_Serialize = {
-	exchange: string,
-	status: ExchangeStatus,
-	/**  `null` until E04. */
-	usd: UsdAmount | null,
-	/**  `null` until E04. */
-	updatedAt: string | null,
-	/**  Wallets with their own deposit address on any account of the exchange. */
-	withAddress: number,
-	walletCount: number,
-	/**  The main account first, then its sub-accounts in the order they were added. */
-	accounts: AccountRow_Serialize[],
 };
 
 /**  Why an exchange call did not succeed. The three of criterion 2 are `InvalidKey`, `NoPermission`, `Unreachable`. */

@@ -12,6 +12,8 @@ export function DisconnectDialog(props: {
   service: ExchangesService | undefined;
   still?: boolean;
   onClose: () => void;
+  /** Called instead of `onClose` once the exchange is gone (the card leaves for the list, E03). */
+  onDisconnected?: () => void;
 }) {
   const { t } = useT();
   const [status, setStatus] = useState<"idle" | "busy" | "failed">("idle");
@@ -21,7 +23,7 @@ export function DisconnectDialog(props: {
     setStatus("busy");
     try {
       await props.service.disconnect(props.info.id);
-      props.onClose();
+      (props.onDisconnected ?? props.onClose)();
     } catch {
       setStatus("failed");
     }

@@ -12,7 +12,7 @@ use super::manage::{ConnectedExchange, ExchangeList};
 use super::node::ExchangeNode;
 use super::node::{EXCHANGE_CALL_TIMEOUT, SidecarExchanges};
 use super::{
-    ConnectExchange, ExchangeCard, ExchangeError, KeyPermissions, NewKeys, NewSubaccount,
+    AccountRow, ConnectExchange, ExchangeError, KeyPermissions, NewKeys, NewSubaccount,
     add_subaccount_with, card_with, connect_checked_with, disconnect_with, forget_with, list_with,
     replace_keys_with,
 };
@@ -138,14 +138,14 @@ pub async fn connect_exchange(
     .await
 }
 
-/// The card of one exchange: its summary and its accounts, the main one first (E03).
+/// The accounts of one exchange, the main one first (E03).
 #[tauri::command]
 #[specta::specta]
 pub async fn list_exchange_accounts(
     app: AppHandle,
     vault: State<'_, VaultHandle>,
     exchange: String,
-) -> Result<ExchangeCard, ExchangeError> {
+) -> Result<Vec<AccountRow>, ExchangeError> {
     let (result, events) = card_with(&vault, &exchange);
     emit_events(&app, events);
     result

@@ -43,7 +43,10 @@ export const COLUMNS: TableColumn<Item>[] = [
 ];
 
 type Options = Partial<
-  Pick<TableProps<Item>, "rows" | "selection" | "menu" | "selectionBar" | "initialSort">
+  Pick<
+    TableProps<Item>,
+    "rows" | "selection" | "menu" | "selectionBar" | "initialSort" | "menuOpen" | "after"
+  >
 >;
 
 export function renderTable(props: Options = {}, extra?: ReactNode) {

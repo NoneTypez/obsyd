@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router";
 import type { ExchangeList } from "../../core/exchanges-service";
 import { formatNumber, formatTime, formatUsdRaw } from "../../core/format";
 import { useT } from "../../core/i18n/I18nProvider";
@@ -6,24 +7,25 @@ import { Logo } from "../../ui/brand/Logo";
 import { cls } from "../../ui/cls";
 import { Icon } from "../../ui/Icon";
 import { DropdownMenu } from "../../ui/Menu";
-import { Pill } from "../../ui/Pill";
+import { cardPath } from "./card/card-route";
+import type { CardEntry } from "./card/use-card-overlays";
+import { Status } from "./ExchangeStatus";
 import styles from "./Exchanges.module.css";
 import { type ExchangeView, exchangeViews } from "./exchanges-view";
 
-function Status(props: { status: ExchangeView["status"] }) {
-  const { t } = useT();
-  if (props.status === "ok") return <Pill kind="done">{t("ex.status.ok")}</Pill>;
-  if (props.status === "down") return <Pill kind="failed">{t("ex.status.down")}</Pill>;
-  return <Pill>{t("ex.status.off")}</Pill>;
-}
-
-/** «⋯» of a connected exchange: open (E03), refresh (E04) and change keys (E03) have no action yet (Q74). */
+/** «⋯» of a connected exchange: open and change keys lead to its card (E03); refresh comes with E04 (Q74). */
 function RowMenu(props: { view: ExchangeView; open: boolean; onDisconnect: () => void }) {
   const { t } = useT();
+  const navigate = useNavigate();
+  const card = cardPath(props.view.info.id);
   const items = [
-    { label: t("ex.menu.open"), icon: "exchanges" as const },
+    { label: t("ex.menu.open"), icon: "exchanges" as const, onSelect: () => navigate(card) },
     { label: t("ex.menu.refresh"), icon: "refresh" as const },
-    { label: t("ex.menu.edit"), icon: "key" as const },
+    {
+      label: t("ex.menu.edit"),
+      icon: "key" as const,
+      onSelect: () => navigate(card, { state: { edit: "main" } satisfies CardEntry }),
+    },
     "separator" as const,
     {
       label: t("ex.menu.disconnect"),
@@ -46,10 +48,15 @@ function Row(props: {
   onDisconnect: () => void;
 }) {
   const { t, lang } = useT();
+  const navigate = useNavigate();
   const { info, row } = props.view;
   const none = <span className={cls(styles.muted)}>{t("lg.none")}</span>;
   const name = row ? (
-    <button type="button" className={cls(styles.rowlink)}>
+    <button
+      type="button"
+      className={cls(styles.rowlink)}
+      onClick={() => navigate(cardPath(info.id))}
+    >
       <span className={cls(styles.ellipsis)}>{info.name}</span>
     </button>
   ) : (

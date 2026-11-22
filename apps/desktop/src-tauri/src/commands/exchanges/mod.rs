@@ -12,7 +12,7 @@ mod node;
 mod sub;
 
 pub use accounts::DbAccounts;
-pub use card::{AccountKind, AccountRow, ExchangeCard, card_with};
+pub use card::{AccountKind, AccountRow, card_with};
 pub use commands::{
     AddSubaccountRequest, ConnectExchangeRequest, ReplaceKeysRequest, add_exchange_subaccount,
     connect_exchange, disconnect_exchange, forget_exchange_account, list_exchange_accounts,

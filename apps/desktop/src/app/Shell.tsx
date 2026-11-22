@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { Outlet, useLocation, useMatches } from "react-router";
+import { Outlet, useLocation, useMatches, useNavigate } from "react-router";
 import { useT } from "../core/i18n/I18nProvider";
 import { useService } from "../core/services";
 import { cls } from "../ui/cls";
@@ -7,6 +7,7 @@ import { PageActionsSlot } from "../ui/PageHead";
 import { PageTitle } from "../ui/PageTitle";
 import { ReadySignal, useReadyHold } from "../ui/ReadySignal";
 import { Rail } from "./Rail";
+import type { PageHandle } from "./router";
 import styles from "./Shell.module.css";
 import { StaleBanner } from "./StaleBanner";
 import { StatusBar } from "./StatusBar";
@@ -23,13 +24,26 @@ function Holding() {
   return null;
 }
 
-/** The catalog key of the page title, set by the route (`handle.titleKey`). */
-function useTitleKey(): string | undefined {
-  const handle = useMatches().at(-1)?.handle;
-  if (typeof handle === "object" && handle !== null && "titleKey" in handle) {
-    return typeof handle.titleKey === "string" ? handle.titleKey : undefined;
-  }
-  return undefined;
+function isPageHandle(handle: unknown): handle is PageHandle {
+  return typeof handle === "object" && handle !== null && "titleKey" in handle;
+}
+
+/** The head of the page, set by the route (`handle`): its title and, on a card, the way back (E03). */
+function PageHead() {
+  const { t } = useT();
+  const navigate = useNavigate();
+  const match = useMatches().at(-1);
+  const handle = isPageHandle(match?.handle) ? match.handle : undefined;
+  if (!handle) return <PageTitle title="" />;
+  const own = handle.titleOf?.(match?.params ?? {});
+  const parent = handle.parent;
+  if (own === undefined || !parent) return <PageTitle title={t(handle.titleKey)} />;
+  return (
+    <PageTitle
+      title={own}
+      parent={{ label: t(parent.titleKey), onClick: () => navigate(parent.path) }}
+    />
+  );
 }
 
 /**
@@ -37,9 +51,7 @@ function useTitleKey(): string | undefined {
  * and the status bar. A new screen enters softly once: the head and the body are new blocks per path (C06).
  */
 export function Shell() {
-  const { t } = useT();
   const dev = useService("dev");
-  const titleKey = useTitleKey();
   const { pathname } = useLocation();
 
   return (
@@ -53,7 +65,7 @@ export function Shell() {
               className={cls(styles.head, styles.entering)}
               data-entering=""
             >
-              <PageTitle title={titleKey ? t(titleKey) : ""} />
+              <PageHead />
               {actions}
             </header>
             <main
