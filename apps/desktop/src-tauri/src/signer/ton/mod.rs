@@ -3,9 +3,9 @@
 
 mod address;
 
-pub use address::{AddressRefusal, TonAddress};
 #[cfg(test)]
 use address::crc16;
+pub use address::{AddressRefusal, TonAddress};
 
 /// `wallets.chain_key` of every TON wallet, and the network key of its balances and history.
 pub const CHAIN_KEY: &str = "ton";

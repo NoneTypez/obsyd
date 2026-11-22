@@ -91,7 +91,11 @@ fn test_network_addresses_and_other_text_are_refused() {
         format!("2:{account}"),
         account.clone(),
     ] {
-        assert_eq!(TonAddress::parse(&form), Err(AddressRefusal::Format), "{form}");
+        assert_eq!(
+            TonAddress::parse(&form),
+            Err(AddressRefusal::Format),
+            "{form}"
+        );
     }
 }
 

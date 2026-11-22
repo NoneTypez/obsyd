@@ -127,3 +127,25 @@ fn a_solana_key_is_shown_as_its_base58_keypair() {
     );
     assert!(!log(&fixture).iter().any(|e| e.contains(&wallet.address)));
 }
+
+#[test]
+fn a_ton_key_is_shown_as_its_128_hex_secret_key() {
+    let fixture = opened();
+    let vectors: serde_json::Value =
+        serde_json::from_str(include_str!("../../signer/ton/vectors.json")).expect("parse");
+    let line = vectors["rfc8032"][3]["secretKey"]
+        .as_str()
+        .expect("secretKey");
+    let upper = line.to_uppercase();
+    let (report, _) = fixture.call(|v| Ok(super::import_evm_lines_with(v, &[upper.as_str()])));
+    let wallet = report.expect("runs").expect("imports").accepted.remove(0);
+    let shown = reveal(&fixture, &wallet.id, PASSWORD).expect("shows");
+    assert_eq!(shown.value, line);
+    assert_eq!(shown.hide_after_ms, 30_000);
+    assert!(
+        log(&fixture)
+            .iter()
+            .any(|e| e.contains("reveal_key") && e.contains("chain=ton"))
+    );
+    assert!(!log(&fixture).iter().any(|e| e.contains(&wallet.address)));
+}

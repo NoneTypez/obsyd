@@ -19,9 +19,9 @@ mod recovery_key;
 mod secret;
 mod session;
 mod solana;
+mod store;
 mod ton;
 mod ton_cell;
-mod store;
 mod wipe;
 
 use std::fmt;
@@ -45,8 +45,8 @@ pub use session::{
     AutoLockMinutes, KEY_REVEAL_VISIBLE_MS, REVEAL_VISIBLE_MS, VaultEvent, VaultState,
 };
 pub use solana::{SolanaKey, SolanaKeyRefusal, SolanaPublicKey};
-pub use ton::{TonKey, TonKeyRefusal, TonPublicKey};
 pub use store::{EncryptedRecord, MemoryStore, OpenMode, SecretStore};
+pub use ton::{TonKey, TonKeyRefusal, TonPublicKey};
 
 use envelope::Slot;
 use session::{ActiveReveal, Session};
