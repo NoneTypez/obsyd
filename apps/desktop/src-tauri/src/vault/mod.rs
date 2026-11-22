@@ -19,6 +19,8 @@ mod recovery_key;
 mod secret;
 mod session;
 mod solana;
+mod ton;
+mod ton_cell;
 mod store;
 mod wipe;
 
@@ -43,6 +45,7 @@ pub use session::{
     AutoLockMinutes, KEY_REVEAL_VISIBLE_MS, REVEAL_VISIBLE_MS, VaultEvent, VaultState,
 };
 pub use solana::{SolanaKey, SolanaKeyRefusal, SolanaPublicKey};
+pub use ton::{TonKey, TonKeyRefusal, TonPublicKey};
 pub use store::{EncryptedRecord, MemoryStore, OpenMode, SecretStore};
 
 use envelope::Slot;
@@ -379,6 +382,8 @@ mod tests_restore_steps;
 mod tests_solana;
 #[cfg(test)]
 mod tests_store;
+#[cfg(test)]
+mod tests_ton;
 #[cfg(test)]
 mod tests_wallet_keys;
 #[cfg(test)]
