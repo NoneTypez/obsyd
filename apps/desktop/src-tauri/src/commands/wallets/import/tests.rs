@@ -52,7 +52,7 @@ fn sample_file(fixture: &Fixture) -> PathBuf {
     write_file(fixture, "keys-batch-03.txt", &sample_lines().join("\n"))
 }
 
-fn import(
+pub(super) fn import(
     fixture: &Fixture,
     text: &str,
 ) -> (
@@ -69,7 +69,7 @@ fn import(
     (result.expect("runs"), seen)
 }
 
-fn refused(line: u32, reason: LineRefusal) -> RefusedLine {
+pub(super) fn refused(line: u32, reason: LineRefusal) -> RefusedLine {
     RefusedLine { line, reason }
 }
 
@@ -332,50 +332,4 @@ fn nothing_the_window_or_the_log_sees_carries_a_line_of_the_file() {
         let body = line.trim().trim_start_matches("0x");
         assert!(!seen_by_window.contains(body), "leaks a line: {body:.12}…");
     }
-}
-
-fn ton_vector(index: usize, name: &str) -> String {
-    let vectors: Value =
-        serde_json::from_str(include_str!("../../../signer/ton/vectors.json")).expect("parse");
-    vectors["rfc8032"][index][name]
-        .as_str()
-        .expect(name)
-        .to_owned()
-}
-
-#[test]
-fn a_ton_secret_key_line_becomes_a_wallet_with_its_w5r1_address() {
-    let fixture = opened();
-    let mixed = format!("{}{}", ton_vector(0, "secret"), ton_vector(1, "public"));
-    let text = [
-        ton_vector(0, "secretKey"),
-        ton_vector(0, "secretKey").to_uppercase(),
-        mixed,
-        ton_vector(1, "secretKey"),
-    ]
-    .join("\n");
-    let (summary, _) = import(&fixture, &text);
-    let summary = summary.expect("imports");
-    assert_eq!(summary.accepted, 2);
-    assert_eq!(
-        summary.refused,
-        [
-            refused(2, LineRefusal::Duplicate),
-            refused(3, LineRefusal::Format)
-        ]
-    );
-    let (rows, _) = fixture.call(|v| Ok(Wallets::new(v.store_mut().database()).list()));
-    let mut wallets: Vec<(String, String)> = rows
-        .expect("runs")
-        .expect("lists")
-        .into_iter()
-        .map(|w| (w.chain_key, w.address))
-        .collect();
-    wallets.sort();
-    let mut expected = vec![
-        ("ton".to_owned(), ton_vector(0, "address")),
-        ("ton".to_owned(), ton_vector(1, "address")),
-    ];
-    expected.sort();
-    assert_eq!(wallets, expected);
 }

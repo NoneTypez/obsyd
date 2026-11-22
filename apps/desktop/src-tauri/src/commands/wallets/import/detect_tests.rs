@@ -120,6 +120,27 @@ fn one_hundred_twenty_eight_hex_is_ton() {
 }
 
 #[test]
+fn a_cosmos_prefix_before_64_hex_is_cosmos_and_bare_64_hex_stays_evm() {
+    let digits = format!("{:064x}", 5);
+    assert_eq!(classify(&format!("cosmos:{digits}")), Ok(KeyShape::Cosmos));
+    assert_eq!(
+        classify(&format!("cosmos:0x{digits}")),
+        Ok(KeyShape::Cosmos)
+    );
+    assert_eq!(classify(&digits), Ok(KeyShape::Evm));
+    for line in [
+        format!("cosmos:{}", &digits[1..]),
+        format!("cosmos: {digits}"),
+        format!("COSMOS:{digits}"),
+        format!("atom:{digits}"),
+        format!("cosmos:{:0128x}", 5),
+        "cosmos:".to_owned(),
+    ] {
+        assert_eq!(classify(&line), Err(LineRefusal::Format), "{line}");
+    }
+}
+
+#[test]
 fn a_seed_phrase_or_text_is_an_unrecognized_format() {
     let words =
         "abandon ability able about above absent absorb abstract absurd abuse access accident";

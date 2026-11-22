@@ -9,7 +9,7 @@ use super::{RevealedKey, WalletError};
 use crate::commands::vault::emit_events;
 use crate::commands::{AppVault, VaultHandle};
 use crate::db::{DbError, Wallets};
-use crate::signer::{bitcoin, evm, solana, ton};
+use crate::signer::{bitcoin, cosmos, evm, solana, ton};
 use crate::vault::{PasswordInput, VaultError};
 
 pub fn reveal_key_with(
@@ -28,6 +28,7 @@ pub fn reveal_key_with(
         bitcoin::CHAIN_KEY => vault.reveal_bitcoin_key(wallet.secret_id, &password),
         solana::CHAIN_KEY => vault.reveal_solana_key(wallet.secret_id, &password),
         ton::CHAIN_KEY => vault.reveal_ton_key(wallet.secret_id, &password),
+        cosmos::CHAIN_KEY => vault.reveal_cosmos_key(wallet.secret_id, &password),
         _ => return Err(WalletError::Storage),
     };
     let details = format!("wallet={wallet_id}; chain={}", wallet.chain_key);

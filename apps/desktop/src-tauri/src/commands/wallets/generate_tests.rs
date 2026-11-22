@@ -30,6 +30,7 @@ fn the_core_offers_the_networks_it_can_make_keys_for() {
             ChainKey::Evm,
             ChainKey::Bitcoin,
             ChainKey::Solana,
+            ChainKey::Cosmos,
             ChainKey::Ton
         ]
     );
@@ -231,5 +232,38 @@ fn ton_wallets_get_the_non_bounceable_addresses_of_their_w5r1_contracts() {
         let parsed = crate::signer::ton::TonAddress::parse(address).expect("an address");
         assert_eq!(&parsed.to_string(), address);
         assert!(address.starts_with("UQ"), "{address}");
+    }
+}
+
+#[test]
+fn cosmos_wallets_get_account_addresses_of_their_own_keys() {
+    let fixture = opened();
+    let cancel = AtomicBool::new(false);
+    let request = GenerateBatch {
+        chains: vec![ChainKey::Cosmos],
+        count: 3,
+    };
+    let (report, _) =
+        fixture.call(|v| Ok(generate_batch_with(v, &request, &cancel, &mut |_, _| ())));
+    let report = report.expect("runs").expect("generates");
+    assert_eq!(
+        report.created,
+        vec![GeneratedCount {
+            chain: ChainKey::Cosmos,
+            count: 3
+        }]
+    );
+    let (list, _) = fixture.call(|v| Ok(Wallets::new(v.store_mut().database()).list()));
+    let cosmos: Vec<String> = list
+        .expect("runs")
+        .expect("lists")
+        .into_iter()
+        .filter(|w| w.chain_key == "cosmos")
+        .map(|w| w.address)
+        .collect();
+    assert_eq!(cosmos.iter().collect::<HashSet<_>>().len(), 3);
+    for address in &cosmos {
+        let parsed = crate::signer::cosmos::CosmosAddress::parse(address).expect("an address");
+        assert_eq!(&parsed.to_string(), address);
     }
 }
