@@ -1,5 +1,6 @@
 //! N03 (ADR 0054): RIPEMD-160 lives in the vault next to SHA-256 (the key hash of a Bitcoin key), bech32 only in
-//! the Bitcoin part of the signer (addresses from key hashes).
+//! the Bitcoin part of the signer (addresses from key hashes). N06 (ADR 0057): the Cosmos part of the signer writes
+//! bech32 too (account addresses from the same key hashes).
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -61,14 +62,20 @@ fn only_the_vault_hashes_a_bitcoin_key() {
 }
 
 #[test]
-fn only_the_bitcoin_signer_writes_bech32() {
+fn only_the_bitcoin_and_cosmos_signers_write_bech32() {
     let used = files_using("bech32");
-    assert!(!used.is_empty(), "the Bitcoin signer uses bech32");
-    for file in used {
+    let signer = src().join("signer");
+    for network in ["bitcoin", "cosmos"] {
+        let dir = signer.join(network);
         assert!(
-            file.starts_with(src().join("signer").join("bitcoin")),
-            "{}",
-            file.display()
+            used.iter().any(|f| f.starts_with(&dir)),
+            "{network} uses bech32"
         );
+    }
+    for file in used {
+        let allowed = ["bitcoin", "cosmos"]
+            .iter()
+            .any(|network| file.starts_with(signer.join(network)));
+        assert!(allowed, "{}", file.display());
     }
 }

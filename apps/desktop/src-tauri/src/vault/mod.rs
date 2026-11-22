@@ -5,6 +5,7 @@ pub mod base58;
 mod bitcoin;
 mod cipher;
 mod clock;
+mod cosmos;
 mod dbkey;
 mod envelope;
 mod error;
@@ -32,6 +33,7 @@ pub use backup::{BackupFile, RestoreMode, RestoreReport, RestoreStep};
 pub use bitcoin::{BitcoinKey, BitcoinKeyHash, BitcoinKeyRefusal, BitcoinPublicKey};
 pub use cipher::Sealed;
 pub use clock::{Clock, ManualClock, SystemClock};
+pub use cosmos::{COSMOS_LINE_PREFIX, CosmosKey, CosmosKeyHash, CosmosKeyRefusal, CosmosPublicKey};
 pub use dbkey::DbKey;
 pub use envelope::{KeyEnvelope, KeySet};
 pub use error::VaultError;
@@ -364,6 +366,8 @@ mod tests;
 mod tests_backup;
 #[cfg(test)]
 mod tests_bitcoin;
+#[cfg(test)]
+mod tests_cosmos;
 #[cfg(test)]
 mod tests_evm;
 #[cfg(test)]
