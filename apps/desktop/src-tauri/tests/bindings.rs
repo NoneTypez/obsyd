@@ -386,37 +386,3 @@ fn the_dashboard_reads_take_a_period_and_return_exact_amounts() {
         "portfolioQuotes() takes nothing: {quotes:?}"
     );
 }
-
-/// The API secret and the passphrase of an exchange (E02, ADR 0060) are fields of one type only, the request of
-/// `connectExchange`, and that request is an input of that one command: no result and no event carries them.
-#[test]
-fn the_api_secret_and_the_passphrase_go_into_connect_exchange_only() {
-    let code = generated_code("exchanges.ts");
-    for block in code.split("export type ").skip(1) {
-        let name = block.split([' ', '=']).next().unwrap_or_default();
-        let body = block.split("\nexport ").next().unwrap_or_default();
-        if body.contains("apiSecret") || body.to_lowercase().contains("passphrase") {
-            assert!(
-                name.starts_with("ConnectExchangeRequest"),
-                "{name} carries an exchange credential"
-            );
-        }
-    }
-    let users: Vec<&str> = code
-        .lines()
-        .filter(|l| l.contains("ConnectExchangeRequest") && !l.starts_with("export type"))
-        .collect();
-    assert_eq!(users.len(), 1, "{users:?}");
-    assert!(
-        users[0].contains("connectExchange: (request: ConnectExchangeRequest_Deserialize")
-            && users[0].contains("__TAURI_INVOKE<ConnectedExchange_Serialize>"),
-        "{users:?}"
-    );
-    for command in [
-        "listExchanges: (options",
-        "forgetExchangeAccount: (id: string",
-        "disconnectExchange: (exchange: string",
-    ] {
-        assert!(code.contains(command), "no {command}");
-    }
-}

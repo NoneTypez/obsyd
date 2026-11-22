@@ -9,6 +9,7 @@ import type {
   VaultStatus,
 } from "./bindings";
 import type { EvmService } from "./evm-service";
+import type { ExchangesService } from "./exchanges-service";
 import type { ExportService } from "./export-service";
 import type { NetService } from "./net-service";
 import type { PortfolioService } from "./portfolio-service";
@@ -24,6 +25,7 @@ import type { WalletsService } from "./wallets-service";
 export interface CoreServices {
   dev: ScreenSelection;
   evm: EvmService;
+  exchanges: ExchangesService;
   export: ExportService;
   net: NetService;
   portfolio: PortfolioService;

@@ -6,7 +6,9 @@ import { tonSecretKeys } from "./ton-keys.ts";
 
 // check:secrets: class 1 secrets (keys, seed phrases, exchange API secrets) live only in the Rust core.
 // The interface, the sidecar and the plugin SDK must neither contain key-shaped literals nor
-// name things after a secret. The one command that returns a secret is reveal_secret.
+// name things after a secret. The one command that returns a secret is reveal_secret. The API secret of an exchange
+// crosses the window once, from the connect form into `connect_exchange` (E02, ADR 0060): only the files of that
+// path may name it, and only it.
 
 export type SecretRule = "key-literal" | "secret-identifier";
 
@@ -25,6 +27,13 @@ const KEY_LITERAL =
   /\b(?:0x)?[0-9a-fA-F]{64}\b|-----BEGIN [A-Z ]*PRIVATE KEY-----|\b[5KL9c][1-9A-HJ-NP-Za-km-z]{50,51}\b|\b(?:suiprivkey|SUIPRIVKEY)1[0-9a-zA-Z]{58,}|(?<![A-Za-z0-9+/])A[A-P][A-Za-z0-9+/]{42}(?![A-Za-z0-9+/=])/g;
 const SECRET_IDENTIFIER = /private_?key|seed_?phrase|mnemonic|secret_?key|api_?secret/gi;
 const ALLOW = /check:secrets-allow:\s*\S/;
+const API_SECRET = /^api_?secret$/i;
+const API_SECRET_PATH = new Set([
+  "apps/desktop/src/core/bindings.ts",
+  "apps/desktop/src/core/exchanges-service.ts",
+  "apps/desktop/src/modules/exchanges/connect-state.ts",
+  "apps/desktop/src/modules/exchanges/ConnectParts.tsx",
+]);
 
 const SOURCE_DIRS = ["apps/desktop/src", "packages/sidecar/src", "packages/plugin-sdk/src"];
 
@@ -39,6 +48,13 @@ export function scanSecrets(file: string, source: string): SecretFinding[] {
     ];
     for (const [rule, pattern] of rules) {
       for (const match of code.matchAll(pattern)) {
+        if (
+          rule === "secret-identifier" &&
+          API_SECRET.test(match[0]) &&
+          API_SECRET_PATH.has(file.replaceAll("\\", "/"))
+        ) {
+          continue;
+        }
         findings.push({ file, line: index + 1, rule, text: match[0] });
       }
     }

@@ -1,5 +1,6 @@
 import { commands, events } from "../bindings";
 import type { EvmService } from "../evm-service";
+import type { ExchangesService } from "../exchanges-service";
 import type { ExportService } from "../export-service";
 import { localDate } from "../format";
 import type { NetService } from "../net-service";
@@ -12,6 +13,7 @@ import { asChainKeys, type WalletsService } from "../wallets-service";
 /** The services of the Rust core, over the generated commands. The other contracts come with their tasks. */
 export function createTauriCore(): {
   evm: EvmService;
+  exchanges: ExchangesService;
   export: ExportService;
   net: NetService;
   portfolio: PortfolioService;
@@ -22,6 +24,7 @@ export function createTauriCore(): {
 } {
   return {
     evm: { add: (network) => commands.addEvmChain(network) },
+    exchanges: exchangesCore(),
     export: {
       sets: () => commands.exportSets(),
       preview: (request) => commands.exportPreview(request),
@@ -29,16 +32,7 @@ export function createTauriCore(): {
       run: (request, password, word) => commands.exportData(request, password, word),
       fileDate: () => localDate(new Date()),
     },
-    net: {
-      status: () => commands.netStatus(),
-      onChange: (listener) => {
-        const listening = events.netStatusChanged.listen((event) => listener(event.payload.status));
-        return () => {
-          void listening.then((stop) => stop());
-        };
-      },
-      check: () => commands.checkSources().then(() => null),
-    },
+    net: netCore(),
     portfolio: {
       chart: (network, period) => commands.portfolioChart({ network, period }),
       quotes: () => commands.portfolioQuotes(),
@@ -89,6 +83,30 @@ export function createTauriCore(): {
  * The wallets contract: the list, the panel (W02), the generation (W03), the key file import (W04), assigning,
  * deleting and «Show key» (W05).
  */
+/** The data sources and the connection indicator (X02). */
+function netCore(): NetService {
+  return {
+    status: () => commands.netStatus(),
+    onChange: (listener) => {
+      const listening = events.netStatusChanged.listen((event) => listener(event.payload.status));
+      return () => {
+        void listening.then((stop) => stop());
+      };
+    },
+    check: () => commands.checkSources().then(() => null),
+  };
+}
+
+/** The exchanges of the core (E02): the API secret goes in once, with `connect`. */
+function exchangesCore(): ExchangesService {
+  return {
+    list: () => commands.listExchanges(),
+    connect: (request) => commands.connectExchange(request),
+    forget: (id) => commands.forgetExchangeAccount(id).then(() => undefined),
+    disconnect: (exchange) => commands.disconnectExchange(exchange).then(() => undefined),
+  };
+}
+
 function walletsCore(): WalletsService {
   return {
     list: () => commands.listWallets(),
