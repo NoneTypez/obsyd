@@ -109,9 +109,9 @@ mod tests {
             echo().handle(METHOD, extra),
             error(ErrorCode::InvalidParams)
         );
-        let kucoin = json!({"account": "a", "exchange": "kucoin", "request": request()});
+        let huobi = json!({"account": "a", "exchange": "huobi", "request": request()});
         assert_eq!(
-            echo().handle(METHOD, kucoin),
+            echo().handle(METHOD, huobi),
             error(ErrorCode::UnsupportedExchange)
         );
         let locked = json!({"account": "locked", "exchange": "okx", "request": request()});

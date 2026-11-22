@@ -6,7 +6,7 @@
 //! One record per exchange account fits `exchange_accounts.secret_id` (ADR 0026, 0028).
 
 use hmac::{Hmac, KeyInit, Mac};
-use sha2::Sha256;
+use sha2::{Digest, Sha256, Sha512};
 use zeroize::Zeroizing;
 
 use super::secret::SecretBytes;
@@ -19,6 +19,20 @@ pub(in crate::vault) fn hmac_sha256(key: &[u8], message: &[u8]) -> [u8; 32] {
         <Hmac<Sha256> as KeyInit>::new_from_slice(key).expect("HMAC takes a key of any length");
     mac.update(message);
     mac.finalize().into_bytes().into()
+}
+
+/// HMAC-SHA512 of `message` under `key` (Gate, E01). Visible inside the vault only.
+pub(in crate::vault) fn hmac_sha512(key: &[u8], message: &[u8]) -> [u8; 64] {
+    let mut mac =
+        <Hmac<Sha512> as KeyInit>::new_from_slice(key).expect("HMAC takes a key of any length");
+    mac.update(message);
+    mac.finalize().into_bytes().into()
+}
+
+/// SHA-512 of public data (the body of a Gate request). Not a secret operation: it lives here because `sha2`
+/// belongs to the vault (ADR 0028).
+pub fn sha512(data: &[u8]) -> [u8; 64] {
+    Sha512::digest(data).into()
 }
 
 /// The decrypted content of an exchange record.
@@ -99,6 +113,16 @@ mod tests {
                 b"Test Using Larger Than Block-Size Key - Hash Key First"
             )),
             "60e431591ee0b67f0d8a26aacbf5b77f8e0bc6213728c5140546040f0ee37f54"
+        );
+    }
+
+    // RFC 4231, test case 2 (HMAC-SHA-512).
+    #[test]
+    fn hmac_sha512_matches_rfc_4231() {
+        assert_eq!(
+            hex(&hmac_sha512(b"Jefe", b"what do ya want for nothing?")),
+            "164b7a7bfcf819e2e395fbe73b56e0a387bd64222e831fd610270cd7ea250554\
+             9758bf75c05a994a6d034f65f8f0e6fdcaeab1a34d4a6b4b636e070a38bce737"
         );
     }
 }

@@ -32,14 +32,29 @@ pub enum ExchangeId {
     Binance,
     Bybit,
     Okx,
+    Kucoin,
+    Gate,
+    Mexc,
+    Bingx,
+    Htx,
 }
 
 impl ExchangeId {
-    /// The id of ccxt (`binance`, `bybit`, `okx`).
+    /// The exchanges of v1 in the order of the reference (E01, ADR 0059).
+    pub const ALL: [Self; 8] = [
+        Self::Binance,
+        Self::Bybit,
+        Self::Okx,
+        Self::Kucoin,
+        Self::Gate,
+        Self::Mexc,
+        Self::Bingx,
+        Self::Htx,
+    ];
+
+    /// The id of ccxt (`binance`, `bybit`, `okx`, `kucoin`, `gate`, `mexc`, `bingx`, `htx`).
     pub fn parse(text: &str) -> Option<Self> {
-        [Self::Binance, Self::Bybit, Self::Okx]
-            .into_iter()
-            .find(|id| id.as_str() == text)
+        Self::ALL.into_iter().find(|id| id.as_str() == text)
     }
 
     pub fn as_str(self) -> &'static str {
@@ -47,6 +62,11 @@ impl ExchangeId {
             Self::Binance => "binance",
             Self::Bybit => "bybit",
             Self::Okx => "okx",
+            Self::Kucoin => "kucoin",
+            Self::Gate => "gate",
+            Self::Mexc => "mexc",
+            Self::Bingx => "bingx",
+            Self::Htx => "htx",
         }
     }
 }
@@ -92,10 +112,13 @@ impl CredentialSource for NoAccounts {
     }
 }
 
-/// The two operations of the vault the signer needs. The vault keeps the secret; only signatures come back.
+/// The operations of the vault the signer needs. The vault keeps the secret; only signatures come back.
 pub trait ExchangeVault {
     fn exchange_mac(&mut self, id: SecretId, message: &[u8]) -> Result<[u8; 32], VaultError>;
+    fn exchange_mac_sha512(&mut self, id: SecretId, message: &[u8])
+    -> Result<[u8; 64], VaultError>;
     fn exchange_passphrase(&mut self, id: SecretId) -> Result<Option<SecretBytes>, VaultError>;
+    fn exchange_passphrase_mac(&mut self, id: SecretId) -> Result<Option<[u8; 32]>, VaultError>;
 }
 
 impl<S: SecretStore, C: Clock> ExchangeVault for Vault<S, C> {
@@ -103,8 +126,20 @@ impl<S: SecretStore, C: Clock> ExchangeVault for Vault<S, C> {
         Vault::exchange_mac(self, id, message)
     }
 
+    fn exchange_mac_sha512(
+        &mut self,
+        id: SecretId,
+        message: &[u8],
+    ) -> Result<[u8; 64], VaultError> {
+        Vault::exchange_mac_sha512(self, id, message)
+    }
+
     fn exchange_passphrase(&mut self, id: SecretId) -> Result<Option<SecretBytes>, VaultError> {
         Vault::exchange_passphrase(self, id)
+    }
+
+    fn exchange_passphrase_mac(&mut self, id: SecretId) -> Result<Option<[u8; 32]>, VaultError> {
+        Vault::exchange_passphrase_mac(self, id)
     }
 }
 

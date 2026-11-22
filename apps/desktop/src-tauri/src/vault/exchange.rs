@@ -21,6 +21,28 @@ impl<S: SecretStore, C: Clock> Vault<S, C> {
         Ok(mac::hmac_sha256(credentials.secret.expose(), message))
     }
 
+    /// HMAC-SHA512 of `message` with the exchange secret `id` (Gate). Only the signature leaves.
+    pub fn exchange_mac_sha512(
+        &mut self,
+        id: SecretId,
+        message: &[u8],
+    ) -> Result<[u8; 64], VaultError> {
+        let credentials = self.exchange_credentials(id)?;
+        Ok(mac::hmac_sha512(credentials.secret.expose(), message))
+    }
+
+    /// HMAC-SHA256 of the passphrase with the secret (KuCoin key version 2): the passphrase stays in the vault,
+    /// only its signature leaves. `None` when the account has no passphrase.
+    pub fn exchange_passphrase_mac(
+        &mut self,
+        id: SecretId,
+    ) -> Result<Option<[u8; 32]>, VaultError> {
+        let credentials = self.exchange_credentials(id)?;
+        Ok(credentials
+            .passphrase
+            .map(|passphrase| mac::hmac_sha256(credentials.secret.expose(), passphrase.expose())))
+    }
+
     /// The passphrase of the exchange account, for the signer to put into the signed request (ADR 0028, "A+").
     pub fn exchange_passphrase(&mut self, id: SecretId) -> Result<Option<SecretBytes>, VaultError> {
         Ok(self.exchange_credentials(id)?.passphrase)

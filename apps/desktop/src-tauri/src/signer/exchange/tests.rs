@@ -1,4 +1,4 @@
-//! The signing schemes against vectors taken from unmodified ccxt 4.5.92 (`vectors.json`, made by
+//! The signing schemes of the eight exchanges against vectors taken from unmodified ccxt 4.5.92 (`vectors.json`, made by
 //! `packages/sidecar/test/make-vectors.ts`). All keys are fictional.
 
 use std::collections::{BTreeMap, HashMap};
@@ -63,8 +63,8 @@ fn setup(credentials: &Credentials) -> (TestVault, Accounts) {
         .create(&PasswordInput::new("fictional-pass-1234".to_owned()))
         .expect("creates");
     let mut accounts = HashMap::new();
-    for exchange in [ExchangeId::Binance, ExchangeId::Bybit, ExchangeId::Okx] {
-        let passphrase = (exchange == ExchangeId::Okx)
+    for exchange in ExchangeId::ALL {
+        let passphrase = matches!(exchange, ExchangeId::Okx | ExchangeId::Kucoin)
             .then(|| SecretBytes::new(credentials.passphrase.as_bytes().to_vec()));
         let secret = vault
             .put_exchange_credentials(
@@ -90,7 +90,7 @@ fn as_map(headers: &BTreeMap<String, String>) -> BTreeMap<String, String> {
 fn the_core_signs_every_vector_exactly_like_ccxt() {
     let vectors = vectors();
     let (mut vault, accounts) = setup(&vectors.credentials);
-    assert_eq!(vectors.cases.len(), 6);
+    assert_eq!(vectors.cases.len(), 16);
     for case in vectors.cases {
         let exchange = ExchangeId::parse(&case.exchange).expect("known exchange");
         let signed = sign_request(&accounts, &mut vault, &case.exchange, exchange, case.input)
@@ -185,7 +185,17 @@ fn exchange_ids_parse_from_the_names_of_ccxt_only() {
     assert_eq!(ExchangeId::parse("bybit"), Some(ExchangeId::Bybit));
     assert_eq!(ExchangeId::parse("okx"), Some(ExchangeId::Okx));
     assert_eq!(ExchangeId::parse("Binance"), None);
-    assert_eq!(ExchangeId::parse("kucoin"), None);
+    assert_eq!(ExchangeId::parse("huobi"), None);
+    for id in ExchangeId::ALL {
+        assert_eq!(ExchangeId::parse(id.as_str()), Some(id));
+    }
+    let names: Vec<&str> = ExchangeId::ALL.iter().map(|id| id.as_str()).collect();
+    assert_eq!(
+        names,
+        [
+            "binance", "bybit", "okx", "kucoin", "gate", "mexc", "bingx", "htx"
+        ]
+    );
 }
 
 #[test]
@@ -200,4 +210,55 @@ fn errors_name_no_value() {
         let text = format!("{error} {error:?}");
         assert!(!text.contains("fictional"), "{text}");
     }
+}
+
+fn refused(name: &str, change: impl FnOnce(&mut WireRequest)) -> Result<(), SignError> {
+    let (vectors, mut input) = case(name);
+    let (mut vault, accounts) = setup(&vectors.credentials);
+    change(&mut input);
+    let exchange = ExchangeId::parse(name.split('-').next().expect("name")).expect("id");
+    sign_request(&accounts, &mut vault, exchange.as_str(), exchange, input).map(|_| ())
+}
+
+#[test]
+fn the_new_schemes_refuse_requests_outside_their_form() {
+    let malformed = Err(SignError::MalformedRequest);
+    // KuCoin key version 1 would put the passphrase in clear.
+    let v1 = refused("kucoin-get", |r| {
+        r.headers.insert("KC-API-KEY-VERSION".into(), "1".into());
+    });
+    assert_eq!(v1, malformed);
+    let no_key = refused("htx-get", |r| {
+        r.url = r.url.replace("AccessKeyId=OBSYD_API_KEY&", "");
+    });
+    assert_eq!(no_key, malformed);
+    let twice = refused("htx-get", |r| {
+        r.url = r.url.replace("?", "?AccessKeyId=OBSYD_API_KEY&");
+    });
+    assert_eq!(twice, malformed);
+    let body = refused("bingx-get", |r| r.body = Some("{}".into()));
+    assert_eq!(body, malformed);
+    let broken = refused("gate-get", |r| r.url.push_str("%zz"));
+    assert_eq!(broken, malformed);
+    let unsigned = refused("mexc-get", |r| {
+        r.url = r.url.replace("&signature=OBSYD_SIGNATURE", "");
+    });
+    assert_eq!(unsigned, malformed);
+}
+
+#[test]
+fn kucoin_without_a_passphrase_cannot_be_signed() {
+    let (vectors, input) = case("kucoin-get");
+    let (mut vault, mut accounts) = setup(&vectors.credentials);
+    let secret = vault
+        .put_exchange_credentials(SecretBytes::new(b"fictional-s".to_vec()), None)
+        .expect("stores");
+    let keys = AccountKeys {
+        exchange: ExchangeId::Kucoin,
+        api_key: "fictional-k".into(),
+        secret,
+    };
+    accounts.0.insert("bare".into(), keys);
+    let result = sign_request(&accounts, &mut vault, "bare", ExchangeId::Kucoin, input);
+    assert_eq!(result.map(|_| ()), Err(SignError::SigningFailed));
 }

@@ -127,3 +127,65 @@ fn the_record_format_round_trips_and_rejects_trailing_or_missing_bytes() {
     assert!(mac::unpack_credentials(&packed.expose()[..packed.len() - 1]).is_none());
     assert!(mac::unpack_credentials(&[]).is_none());
 }
+
+/// HMAC-SHA512(EXCHANGE_SECRET, MESSAGE) and HMAC-SHA256(EXCHANGE_SECRET, PASSPHRASE), Python `hmac` (E01).
+const EXPECTED_SHA512_HEX: &str = "2d2ce9d235620866c44c77dc2ef84b9200303eba0b99eec6b4fad0c4a53d2bc5\
+                                   4fa84f575f0690df1d44fe3e9bf38decb38fff0e5a05429b829cf5a3d641fb86";
+const EXPECTED_PASSPHRASE_MAC_HEX: &str =
+    "2cfc7f59f49f67c9c756575f2096f961660e1917dab5c62187399ad14a42ce48";
+
+#[test]
+fn the_vault_signs_with_sha512_for_gate() {
+    let mut vault = open_vault();
+    let id = store_credentials(&mut vault, false);
+    let signature = vault.exchange_mac_sha512(id, MESSAGE).expect("signs");
+    assert_eq!(hex(&signature), EXPECTED_SHA512_HEX);
+}
+
+#[test]
+fn the_vault_signs_the_passphrase_for_kucoin_without_giving_it_out() {
+    let mut vault = open_vault();
+    let id = store_credentials(&mut vault, true);
+    let mac = vault.exchange_passphrase_mac(id).expect("signs");
+    assert_eq!(hex(&mac.expect("present")), EXPECTED_PASSPHRASE_MAC_HEX);
+    let without = store_credentials(&mut vault, false);
+    assert_eq!(vault.exchange_passphrase_mac(without), Ok(None));
+}
+
+#[test]
+fn the_new_operations_keep_the_rules_of_kind_and_lock() {
+    let mut vault = open_vault();
+    let id = store_credentials(&mut vault, true);
+    let wallet_key = vault
+        .put(
+            SecretKind::PrivateKey,
+            SecretBytes::new(EXCHANGE_SECRET.to_vec()),
+        )
+        .expect("stores");
+    assert_eq!(
+        vault.exchange_mac_sha512(wallet_key, MESSAGE).map(|_| ()),
+        Err(VaultError::WrongSecretKind)
+    );
+    assert_eq!(
+        vault.exchange_passphrase_mac(wallet_key).map(|_| ()),
+        Err(VaultError::WrongSecretKind)
+    );
+    vault.lock();
+    assert_eq!(
+        vault.exchange_mac_sha512(id, MESSAGE).map(|_| ()),
+        Err(VaultError::Locked)
+    );
+    assert_eq!(
+        vault.exchange_passphrase_mac(id).map(|_| ()),
+        Err(VaultError::Locked)
+    );
+}
+
+#[test]
+fn sha512_of_public_data_is_open_to_the_signer() {
+    assert_eq!(
+        hex(&sha512(b"")),
+        "cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce\
+         47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e"
+    );
+}
