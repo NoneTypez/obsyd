@@ -11,6 +11,7 @@ pub mod machine;
 pub mod node;
 pub mod rlp;
 pub mod sol_data;
+pub mod sui_data;
 pub mod ton_data;
 
 use std::fs;

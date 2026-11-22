@@ -204,8 +204,8 @@ export type ChainError = "Locked" | "InvalidLabel" | "InvalidChainId" | "Invalid
 /**  The sidecar is not running (starting, restarting or given up). */
 "SidecarUnavailable" | "UnknownChain" | "UnknownWallet" | "Storage";
 
-/**  The networks a wallet can belong to. N01 brings EVM, N03 Bitcoin, N04 Solana, N05 TON, N06 Cosmos; N07 adds Sui. */
-export type ChainKey = "evm" | "bitcoin" | "solana" | "cosmos" | "ton";
+/**  The networks a wallet can belong to. N01 brings EVM, N03 Bitcoin, N04 Solana, N05 TON, N06 Cosmos, N07 Sui. */
+export type ChainKey = "evm" | "bitcoin" | "solana" | "cosmos" | "ton" | "sui";
 
 /**  The periods of the chart, named as the reference names them. */
 export type ChartPeriod = "24h" | "7d" | "30d" | "90d";
@@ -255,7 +255,7 @@ export type CoreInfo = {
 };
 
 export type DataError = "Locked" | 
-/**  A named wallet is not a stored wallet of a network with data (EVM, Bitcoin, Solana, TON, Cosmos). */
+/**  A named wallet is not a stored wallet of a network with data (EVM, Bitcoin, Solana, TON, Cosmos, Sui). */
 "UnknownWallet" | 
 /**  Another refresh is running. */
 "Busy" | "Storage";
@@ -377,7 +377,7 @@ export type KeyFileInfo = {
 export type LineRefusal = "Format" | "OutOfRange" | "Duplicate" | 
 /**  A line in the form of a key that fits no network's form. */
 "Network" | 
-/**  A key of a network the core holds no keys for yet (Sui until N07), or of the Bitcoin test network. */
+/**  A key the core does not take: of the Bitcoin test network, or a Sui key of a scheme other than Ed25519 (Q71). */
 "Unsupported";
 
 /**  The native balance in the smallest unit (wei) as digits, with its scale and symbol. */

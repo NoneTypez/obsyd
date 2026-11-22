@@ -155,3 +155,4 @@ fn solana_is_up_only_while_its_node_reports_the_mainnet_genesis() {
 
 crate::commands::ton_data::silent_ton_node!(Node);
 crate::commands::cosmos_data::silent_cosmos_node!(Node);
+crate::commands::sui_data::silent_sui_node!(Node);

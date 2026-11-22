@@ -59,6 +59,18 @@ describe("scanSecrets", () => {
     expect(scan(`const a = "cosmos1${"q".repeat(38)}";`)).toEqual([]);
   });
 
+  it("flags a suiprivkey line in either case and base64 of an Ed25519 flag and 32 bytes, not a Sui address (N07)", () => {
+    const data = "q".repeat(59);
+    expect(scan(`const k = "suiprivkey1${data}";`)).toMatchObject([{ rule: "key-literal" }]);
+    expect(scan(`const k = "SUIPRIVKEY1${data.toUpperCase()}";`)).toMatchObject([
+      { rule: "key-literal" },
+    ]);
+    const flagged = Buffer.concat([Buffer.from([0]), Buffer.alloc(32, 9)]).toString("base64");
+    expect(scan(`const k = "${flagged}";`)).toMatchObject([{ rule: "key-literal" }]);
+    expect(scan(`const a = "0x${"ab".repeat(16)}";`)).toEqual([]);
+    expect(scan(`const s = "${Buffer.alloc(33, 1).toString("base64")}";`)).toEqual([]);
+  });
+
   it("does not flag a bech32 address or a shorter base58 word", () => {
     expect(scan(`const a = "bc1q${"w".repeat(38)}";`)).toEqual([]);
     expect(scan(`const s = "K${"w".repeat(43)}";`)).toEqual([]);

@@ -78,7 +78,7 @@ pub fn redirected<'a>(
 }
 
 /// The request line and the body.
-fn read_request(stream: &TcpStream) -> Option<(String, String)> {
+pub fn read_request(stream: &TcpStream) -> Option<(String, String)> {
     let mut reader = BufReader::new(stream);
     let mut first = String::new();
     reader.read_line(&mut first).ok()?;

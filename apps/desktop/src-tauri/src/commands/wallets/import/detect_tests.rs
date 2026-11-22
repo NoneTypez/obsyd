@@ -108,6 +108,8 @@ fn a_json_array_that_is_not_sixty_four_bytes_is_no_key() {
 fn suiprivkey_bech32_and_flagged_base64_are_sui() {
     let data = "q".repeat(59);
     assert_eq!(classify(&format!("suiprivkey1{data}")), Ok(KeyShape::Sui));
+    let upper = format!("SUIPRIVKEY1{}", data.to_uppercase());
+    assert_eq!(classify(&upper), Ok(KeyShape::Sui));
     let mut flagged = vec![0u8];
     flagged.extend(counting(32));
     assert_eq!(classify(&STANDARD.encode(&flagged)), Ok(KeyShape::Sui));

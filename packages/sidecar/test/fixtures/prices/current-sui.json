@@ -1,0 +1,17 @@
+{
+  "coins": {
+    "coingecko:sui": {
+      "price": 0.8,
+      "symbol": "SUI",
+      "timestamp": 1795340000,
+      "confidence": 0.99
+    },
+    "ethereum:0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48": {
+      "decimals": 6,
+      "price": 1,
+      "symbol": "USDC",
+      "timestamp": 1795340000,
+      "confidence": 0.99
+    }
+  }
+}

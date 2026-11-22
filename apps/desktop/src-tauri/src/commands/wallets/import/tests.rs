@@ -20,6 +20,17 @@ fn evm_key(index: usize) -> String {
         .to_owned()
 }
 
+/// A Sui key of the secp256k1 scheme (the RFC 8032 TEST 1 secret under the flag 0x01): a known form the core does not
+/// take (Q71).
+fn sui_secp256k1_key() -> String {
+    let vectors: Value =
+        serde_json::from_str(include_str!("../../../signer/sui/vectors.json")).expect("parse");
+    vectors["otherSchemes"]["secp256k1"]
+        .as_str()
+        .expect("secp256k1")
+        .to_owned()
+}
+
 /// One line of each form, blank lines between them, then text, an address and a key that is already in. The
 /// Solana array counts 1 to 64 and the TON line is the number 5, so neither public half is the key of its secret
 /// half.
@@ -31,7 +42,7 @@ fn sample_lines() -> Vec<String> {
         "KwDiBf89QgGbjEhKnhXJuH7LrciVrZi3qYjgd9M7rFU73sVHnoWn".to_owned(),
         "   ".to_owned(),
         format!("[{}]", solana.join(",")),
-        format!("suiprivkey1{}", "q".repeat(59)),
+        sui_secp256k1_key(),
         format!("{:0128x}", 5),
         "abandon ability able about above absent absorb abstract absurd abuse access accident"
             .to_owned(),

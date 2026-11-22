@@ -51,9 +51,11 @@ fn is_keypair_array(line: &str) -> bool {
     numbers.len() == 64 && numbers.iter().all(|n| n.parse::<u8>().is_ok())
 }
 
+/// Bech32 may be written in upper case too; mixed case is the vault's `Format` (N07).
 fn is_sui_bech32(line: &str) -> bool {
+    let lower = line.to_ascii_lowercase();
     line.len() == SUI_LENGTH
-        && line
+        && lower
             .strip_prefix(SUI_PREFIX)
             .is_some_and(|data| data.chars().all(|c| BECH32.contains(c)))
 }

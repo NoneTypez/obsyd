@@ -168,7 +168,7 @@ fn an_import_is_audited_with_counts_and_stores_imported_wallets() {
         (entry.action.as_str(), entry.details.as_str()),
         (
             "import",
-            "count=2; evm=2; bitcoin=0; solana=0; cosmos=0; ton=0; refused=3"
+            "count=2; evm=2; bitcoin=0; solana=0; cosmos=0; ton=0; sui=0; refused=3"
         )
     );
     let (rows, _) = fixture.call(|v| Ok(Wallets::new(v.store_mut().database()).list()));

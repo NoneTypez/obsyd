@@ -12,17 +12,25 @@ use crate::commands::btc_data::BitcoinNode;
 use crate::commands::cosmos_data::{CosmosNode, MAINNET_CHAIN_ID};
 use crate::commands::prices::PRICE_SOURCE;
 use crate::commands::sol_data::{MAINNET_GENESIS, SolanaNode};
+use crate::commands::sui_data::{MAINNET_CHAIN, SuiNode};
 use crate::commands::ton_data::{MAINNET_GLOBAL_ID, TonNode};
 use crate::commands::{EvmNode, RefreshReport};
 
 /// A node that can ask a source of any kind (the sidecar does all), from several threads at once.
-pub trait SourceNode: EvmNode + BitcoinNode + SolanaNode + TonNode + CosmosNode + Sync {}
+pub trait SourceNode:
+    EvmNode + BitcoinNode + SolanaNode + TonNode + CosmosNode + SuiNode + Sync
+{
+}
 
-impl<T: EvmNode + BitcoinNode + SolanaNode + TonNode + CosmosNode + Sync> SourceNode for T {}
+impl<T: EvmNode + BitcoinNode + SolanaNode + TonNode + CosmosNode + SuiNode + Sync> SourceNode
+    for T
+{
+}
 
 /// An EVM source answers when it reports the chain id it must; an Esplora when it gives the newest block (N03); a
 /// Solana node when it reports the genesis of mainnet (N04); a toncenter API when it reports the global id of
-/// mainnet (N05); a Cosmos SDK REST node when it reports the chain id of the Hub (N06).
+/// mainnet (N05); a Cosmos SDK REST node when it reports the chain id of the Hub (N06); a Sui GraphQL service when it
+/// reports the chain identifier of mainnet (N07).
 fn answers(node: &dyn SourceNode, source: &Source) -> bool {
     match source.kind {
         SourceKind::Evm => node.chain_id(&source.rpc_url) == Ok(source.chain_id),
@@ -34,6 +42,9 @@ fn answers(node: &dyn SourceNode, source: &Source) -> bool {
         SourceKind::Cosmos => node
             .cosmos_network(&source.rpc_url)
             .is_ok_and(|id| id == MAINNET_CHAIN_ID),
+        SourceKind::Sui => node
+            .sui_network(&source.rpc_url)
+            .is_ok_and(|chain| chain == MAINNET_CHAIN),
     }
 }
 
