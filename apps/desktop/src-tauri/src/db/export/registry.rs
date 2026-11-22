@@ -128,17 +128,14 @@ pub const fn secret(
 /// Columns of the reference that have no source in the database yet: `(set, column, task that brings it)`.
 /// Their cells are empty; a gated one never reaches the vault.
 #[cfg(test)]
-pub const PENDING_COLUMNS: [(&str, &str, &str); 4] = [
-    ("exchanges", "status", "E04"),
-    ("exchanges", "value_usd", "E04"),
+pub const PENDING_COLUMNS: [(&str, &str, &str); 2] = [
     ("exchange_addresses", "source", "E05"),
     ("plugins", "requests", "PL01"),
 ];
 
 /// Data sets whose table does not exist yet: `(set, task)`. They export the header only.
 #[cfg(test)]
-pub const PENDING_SETS: [(&str, &str); 2] =
-    [("exchange_balances", "E04"), ("project_volume", "J03")];
+pub const PENDING_SETS: [(&str, &str); 1] = [("project_volume", "J03")];
 
 pub fn set_def(set: ExportSet) -> &'static SetDef {
     use super::{

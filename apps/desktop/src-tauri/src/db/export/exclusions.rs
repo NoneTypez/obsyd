@@ -21,6 +21,7 @@ pub const EXCLUDED: &[(&str, &[&str], &str)] = &[
     ("wallets", &["id"], SERVICE_ID),
     ("exchange_accounts", &["id"], SERVICE_ID),
     ("wallet_exchange_addresses", &["id"], SERVICE_ID),
+    ("exchange_balances", &["id"], SERVICE_ID),
     ("activity_log", &["id"], SERVICE_ID),
     ("custom_evm_chains", &["id"], SERVICE_ID),
     ("chain_sources", &["id"], SERVICE_ID),

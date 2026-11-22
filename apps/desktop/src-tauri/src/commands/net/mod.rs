@@ -20,4 +20,6 @@ mod tests;
 #[cfg(test)]
 mod tests_bitcoin;
 #[cfg(test)]
+mod tests_exchanges;
+#[cfg(test)]
 mod tests_solana;

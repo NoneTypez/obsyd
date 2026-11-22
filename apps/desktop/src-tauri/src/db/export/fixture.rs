@@ -54,6 +54,16 @@ INSERT INTO exchange_accounts (id, exchange, kind, parent_id, label, external_id
     ('00000000-0000-0000-0000-000000000050', 'binance', 'main', NULL, 'Main', '100', 6, 'read trade'),
     ('00000000-0000-0000-0000-000000000051', 'binance', 'sub', '00000000-0000-0000-0000-000000000050', 'Sub 1',
      '101', NULL, 'read');
+INSERT INTO exchange_balances (id, account_id, asset, free_raw, free_decimals, locked_raw, locked_decimals, usd_raw,
+    usd_decimals) VALUES
+    ('00000000-0000-0000-0000-000000000054', '00000000-0000-0000-0000-000000000050', 'USDT', '10', 0, '0', 0, '10', 0),
+    ('00000000-0000-0000-0000-000000000055', '00000000-0000-0000-0000-000000000050', 'BTC', '5', 1, '1', 1, '58452',
+     0),
+    ('00000000-0000-0000-0000-000000000056', '00000000-0000-0000-0000-000000000051', 'PEPE', '1000', 0, '0', 0, NULL,
+     NULL);
+INSERT INTO exchange_reads (account_id, read_at, failed_at) VALUES
+    ('00000000-0000-0000-0000-000000000050', '2026-11-22T10:00:00Z', NULL),
+    ('00000000-0000-0000-0000-000000000051', '2026-11-22T09:00:00Z', '2026-11-22T10:00:00Z');
 INSERT INTO wallet_exchange_addresses (id, wallet_id, exchange_account_id, network, address, memo) VALUES
     ('00000000-0000-0000-0000-000000000052', '00000000-0000-0000-0000-000000000010',
      '00000000-0000-0000-0000-000000000050', 'ETH', '0xdep1', NULL),

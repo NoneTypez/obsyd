@@ -135,16 +135,11 @@ fn the_columns_without_a_source_yet_are_exactly_these() {
         .collect();
     assert_eq!(
         columns,
-        [
-            "exchanges.status:E04",
-            "exchanges.value_usd:E04",
-            "exchange_addresses.source:E05",
-            "plugins.requests:PL01",
-        ]
+        ["exchange_addresses.source:E05", "plugins.requests:PL01",]
     );
     let sets: Vec<String> = PENDING_SETS
         .iter()
         .map(|(set, task)| format!("{set}:{task}"))
         .collect();
-    assert_eq!(sets, ["exchange_balances:E04", "project_volume:J03"]);
+    assert_eq!(sets, ["project_volume:J03"]);
 }

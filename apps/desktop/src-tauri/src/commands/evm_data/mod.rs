@@ -13,7 +13,7 @@ mod normalize;
 mod portfolio;
 mod tokens;
 
-pub use app::{BalancesRefresh, refresh_balances, refresh_history};
+pub use app::{BalancesRefresh, refresh_balances, refresh_exchange_balances, refresh_history};
 pub use auto::{AUTO_REFRESH_PERIOD, AutoRefresh, spawn_auto_refresh};
 pub use balances::refresh_balances_with;
 pub use gate::RefreshGate;
@@ -22,7 +22,9 @@ pub use node::{
     BalancesReply, Cursor, EvmDataNode, HistoryItems, HistoryKind, HistoryPage, RawTransaction,
     RawTransfer,
 };
-pub use portfolio::{PortfolioNode, refresh_portfolio_with};
+pub use portfolio::{
+    PortfolioNode, refresh_all_with, refresh_exchange_values_with, refresh_portfolio_with,
+};
 pub use tokens::{Token, tokens_of};
 
 use serde::Serialize;
@@ -137,6 +139,8 @@ mod balances_tests;
 mod bitcoin_tests;
 #[cfg(test)]
 mod cosmos_tests;
+#[cfg(test)]
+mod exchanges_tests;
 #[cfg(test)]
 mod fake_btc;
 #[cfg(test)]

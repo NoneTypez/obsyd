@@ -4,14 +4,17 @@
 //! (E02); these are the core functions they wrap.
 
 mod accounts;
+mod balances;
 mod card;
 mod commands;
 mod flow;
+mod holdings;
 mod manage;
 mod node;
 mod sub;
 
 pub use accounts::DbAccounts;
+pub use balances::{ExchangeReport, exchange_name, refresh_exchanges_with};
 pub use card::{AccountKind, AccountRow, card_with};
 pub use commands::{
     AddSubaccountRequest, ConnectExchangeRequest, ReplaceKeysRequest, add_exchange_subaccount,
@@ -19,6 +22,7 @@ pub use commands::{
     list_exchanges, replace_exchange_keys,
 };
 pub use flow::{NewKeys, check_key_with, connect_with, spot_balances_with};
+pub use holdings::{AccountBalances, BalanceRow, balances_with, exchange_balances};
 pub use manage::{
     ConnectedExchange, ExchangeList, ExchangeRow, ExchangeStatus, connect_checked_with,
     disconnect_with, forget_with, list_with,
@@ -105,6 +109,8 @@ impl ExchangeError {
     }
 }
 
+#[cfg(test)]
+mod balances_tests;
 #[cfg(test)]
 mod card_tests;
 #[cfg(test)]

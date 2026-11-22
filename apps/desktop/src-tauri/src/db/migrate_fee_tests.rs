@@ -36,7 +36,7 @@ fn stored_bitcoin_fees_get_eight_decimals_and_others_keep_theirs() {
     old_row(&conn, &id(1), "bitcoin", Some("141"));
     old_row(&conn, &id(2), "bitcoin", None);
     old_row(&conn, &id(3), "evm:1", Some("21000000000000"));
-    assert_eq!(apply(&mut conn, MIGRATIONS), Ok(6));
+    assert_eq!(apply(&mut conn, &MIGRATIONS[..6]), Ok(6));
     assert_eq!(fee_decimals(&conn, &id(1)), Some(8));
     assert_eq!(fee_decimals(&conn, &id(2)), None);
     assert_eq!(fee_decimals(&conn, &id(3)), Some(18));

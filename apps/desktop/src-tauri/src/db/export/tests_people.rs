@@ -81,10 +81,7 @@ fn a_limit_cuts_the_rows_and_the_count_sees_them_all() {
         1
     );
     assert_eq!(exports.count(ExportSet::Wallets).expect("counts"), 3);
-    assert_eq!(
-        exports.count(ExportSet::ExchangeBalances).expect("counts"),
-        0
-    );
+    assert_eq!(exports.count(ExportSet::ProjectVolume).expect("counts"), 0);
 }
 
 #[test]

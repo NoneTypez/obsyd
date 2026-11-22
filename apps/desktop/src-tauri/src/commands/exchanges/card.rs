@@ -1,7 +1,7 @@
 //! The accounts tab of an exchange card (E03, ADR 0061); the summary above it is the exchange's row of
 //! `list_exchanges`, read apart so it stands while the accounts load. A row names the account, its kind, its UID,
 //! the rights of its last key check and the wallets with their own deposit address on it; never a key or a vault
-//! record. Balances are `null` until exchange balances are read (E04).
+//! record. The value is that of the last balance read (E04, ADR 0062).
 
 use serde::Serialize;
 use specta::Type;
@@ -33,7 +33,7 @@ pub struct AccountRow {
     pub rights: KeyPermissions,
     /// Wallets with their own deposit address on this account.
     pub wallets: u32,
-    /// The spot value of the account; `null` until E04.
+    /// The spot value of the account; `null` before a valued read (E04).
     pub usd: Option<UsdAmount>,
 }
 
@@ -67,7 +67,10 @@ fn row(view: AccountView) -> AccountRow {
         uid: view.external_id,
         rights: rights_of(&view.permissions),
         wallets: view.wallets,
-        usd: None,
+        usd: view.usd.map(|usd| UsdAmount {
+            raw: usd.raw,
+            decimals: usd.decimals,
+        }),
     }
 }
 

@@ -1,10 +1,12 @@
 //! The accounts tab of an exchange card (E03): the main account first, then its sub-accounts in the order they were
 //! added, each with its label, UID, the rights of its last key check and the wallets with their own deposit address
-//! on it. No key and no vault record leave here.
+//! on it, and (E04) the value of its stored balances. No key and no vault record leave here.
 
+use super::decimal::DecimalSum;
 use super::error::DbError;
 use super::exchanges::ExchangeKind;
 use super::handle::Database;
+use super::valuation::Usd;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AccountView {
@@ -17,6 +19,8 @@ pub struct AccountView {
     pub permissions: String,
     /// Distinct wallets with a deposit address on this account.
     pub wallets: u32,
+    /// The valued assets of the account added up; `None` when none is valued.
+    pub usd: Option<Usd>,
 }
 
 #[derive(Debug, Clone)]
@@ -44,9 +48,29 @@ impl ExchangeAccountsView {
                     external_id: row.get(3)?,
                     permissions: row.get(4)?,
                     wallets: row.get(5)?,
+                    usd: None,
                 })
             })?;
-            Ok(rows.collect::<Result<_, _>>()?)
+            let mut views: Vec<AccountView> = rows.collect::<Result<_, _>>()?;
+            for view in &mut views {
+                view.usd = value_of(conn, &view.id)?;
+            }
+            Ok(views)
         })
     }
+}
+
+fn value_of(conn: &rusqlite::Connection, account_id: &str) -> Result<Option<Usd>, DbError> {
+    let mut query = conn.prepare(
+        "SELECT usd_raw, usd_decimals FROM exchange_balances WHERE account_id = ?1 AND usd_raw IS NOT NULL",
+    )?;
+    let rows = query.query_map([account_id], |row| {
+        Ok((row.get::<_, String>(0)?, row.get::<_, u32>(1)?))
+    })?;
+    let mut sum = DecimalSum::default();
+    for row in rows {
+        let (raw, decimals) = row?;
+        sum.add(&raw, decimals);
+    }
+    Ok(sum.raw().map(|(raw, decimals)| Usd { raw, decimals }))
 }

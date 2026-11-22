@@ -1,6 +1,7 @@
 //! The monitor: asks every source in one round, keeps the state and wakes on a check (X02, ADR 0037). A balance
 //! refresh tells it what it could read (D02, ADR 0048): a network it could not read stays down until a refresh
-//! reads it again, and the price source is a group of its own.
+//! reads it again, and the price source is a group of its own. Exchanges join with the answer of their last balance
+//! read (E04, Q72 A); the monitor never asks an exchange.
 
 use std::collections::{HashMap, HashSet};
 use std::sync::{Condvar, Mutex, MutexGuard, PoisonError};
@@ -14,7 +15,7 @@ use crate::commands::prices::PRICE_SOURCE;
 use crate::commands::sol_data::{MAINNET_GENESIS, SolanaNode};
 use crate::commands::sui_data::{MAINNET_CHAIN, SuiNode};
 use crate::commands::ton_data::{MAINNET_GLOBAL_ID, TonNode};
-use crate::commands::{EvmNode, RefreshReport};
+use crate::commands::{EvmNode, ExchangeReport, RefreshReport, exchange_name};
 
 /// A node that can ask a source of any kind (the sidecar does all), from several threads at once.
 pub trait SourceNode:
@@ -64,6 +65,8 @@ struct Inner {
     stale: HashSet<Key>,
     /// The price source after the last refresh that asked it.
     rates: Option<SourceStatus>,
+    /// The exchanges after their last balance read, in the order of `ExchangeId::ALL`.
+    exchanges: Vec<SourceStatus>,
     woken: bool,
     stopped: bool,
 }
@@ -90,12 +93,13 @@ impl Inner {
     /// The new state from the networks of this moment; `None` when nothing changed.
     fn publish(&mut self, networks: Vec<SourceStatus>) -> Option<NetStatus> {
         let rates: Vec<SourceStatus> = self.rates.iter().cloned().collect();
-        let all: Vec<&SourceStatus> = networks.iter().chain(&rates).collect();
+        let exchanges = self.exchanges.clone();
+        let all: Vec<&SourceStatus> = networks.iter().chain(&rates).chain(&exchanges).collect();
         let status = NetStatus {
             connection: connection_of(&all),
             last_ok: all.iter().filter_map(|s| s.last_ok.clone()).max(),
             networks,
-            exchanges: Vec::new(),
+            exchanges,
             rates,
         };
         if status == self.status {
@@ -194,6 +198,42 @@ impl NetMonitor {
                 },
             });
         }
+        inner.publish(networks)
+    }
+
+    /// What a read of exchange balances could read (E04, Q72 A): each exchange read is up when every account answered,
+    /// and keeps the time of its last whole answer. A `whole` read (every exchange) drops the exchanges it did not
+    /// ask (disconnected); a read of one exchange keeps the others.
+    pub fn record_exchanges(
+        &self,
+        report: &ExchangeReport,
+        whole: bool,
+        now: &str,
+    ) -> Option<NetStatus> {
+        let mut inner = self.lock();
+        let before = std::mem::take(&mut inner.exchanges);
+        let last = |name: &str| {
+            before
+                .iter()
+                .find(|s| s.name == name)
+                .and_then(|s| s.last_ok.clone())
+        };
+        let mut exchanges: Vec<SourceStatus> = Vec::new();
+        for exchange in crate::signer::exchange::ExchangeId::ALL {
+            let name = exchange_name(exchange);
+            if report.read.contains(&exchange) {
+                let up = !report.failed.contains(&exchange);
+                exchanges.push(SourceStatus {
+                    name: name.to_owned(),
+                    up,
+                    last_ok: if up { Some(now.to_owned()) } else { last(name) },
+                });
+            } else if let Some(kept) = before.iter().find(|s| s.name == name && !whole) {
+                exchanges.push(kept.clone());
+            }
+        }
+        inner.exchanges = exchanges;
+        let networks = inner.status.networks.clone();
         inner.publish(networks)
     }
 

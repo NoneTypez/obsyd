@@ -13,15 +13,19 @@ use tauri_specta::Event;
 
 use super::auto::AutoRefresh;
 use super::{
-    DataError, RefreshGate, RefreshReport, open_database, refresh_history_with,
-    refresh_portfolio_with,
+    DataError, RefreshGate, RefreshReport, open_database, refresh_all_with,
+    refresh_exchange_values_with, refresh_history_with, refresh_portfolio_with,
 };
 use crate::commands::net::{
     NetMonitor, NetStatusChanged, Source, iso_utc, resolve_sources, wake_net_monitor,
 };
 use crate::commands::vault::emit_events;
-use crate::commands::{NODE_CALL_TIMEOUT, SidecarNode, SidecarSlot, VaultHandle};
+use crate::commands::{
+    EXCHANGE_CALL_TIMEOUT, ExchangeReport, NODE_CALL_TIMEOUT, SidecarExchanges, SidecarNode,
+    SidecarSlot, VaultHandle,
+};
 use crate::sidecar::SidecarError;
+use crate::signer::exchange::ExchangeId;
 use crate::vault::{Clock, SystemClock};
 
 /// One page of history may wait out a rate limit (up to 10 s) between two requests of up to 30 s each.
@@ -49,6 +53,8 @@ const SLOW_METHODS: [&str; 12] = [
 enum Kind {
     Balances,
     History,
+    /// The balances of the exchanges only (E04): every exchange, or one.
+    Exchanges(Option<ExchangeId>),
 }
 
 /// A balance refresh began or ended, manual or automatic (D02, ADR 0048): the window keeps «Refresh balances»
@@ -69,7 +75,7 @@ fn run(
     let (database, events) = open_database(&vault);
     emit_events(app, events);
     let sources = resolve_sources(Some(&database?));
-    let balances = kind == Kind::Balances;
+    let balances = kind != Kind::History;
     if balances {
         let _ = BalancesRefresh { running: true }.emit(app);
     }
@@ -79,6 +85,40 @@ fn run(
     }
     wake_net_monitor(app);
     report
+}
+
+/// The sidecar as a node, with the time each method may take.
+fn ask(
+    supervisor: &Option<std::sync::Arc<crate::sidecar::Supervisor>>,
+    method: &str,
+    params: serde_json::Value,
+    timeout: Duration,
+) -> Result<serde_json::Value, SidecarError> {
+    match supervisor {
+        Some(supervisor) => supervisor.call(method, params, timeout),
+        None => Err(SidecarError::NotRunning),
+    }
+}
+
+/// Tells the monitor what a balance refresh could read: networks and prices, then exchanges.
+fn record(
+    app: &AppHandle,
+    sources: &[Source],
+    report: &RefreshReport,
+    exchanges: Option<(&ExchangeReport, bool)>,
+    now: &str,
+) {
+    let monitor = app.state::<NetMonitor>();
+    let mut status = None;
+    if exchanges.is_none_or(|(_, whole)| whole) {
+        status = monitor.record_refresh(sources, report, now).or(status);
+    }
+    if let Some((read, whole)) = exchanges {
+        status = monitor.record_exchanges(read, whole, now).or(status);
+    }
+    if let Some(status) = status {
+        let _ = NetStatusChanged { status }.emit(app);
+    }
 }
 
 fn read(
@@ -94,28 +134,42 @@ fn read(
         } else {
             NODE_CALL_TIMEOUT
         };
-        match &supervisor {
-            Some(supervisor) => supervisor.call(method, params, timeout),
-            None => Err(SidecarError::NotRunning),
-        }
+        ask(&supervisor, method, params, timeout)
+    });
+    let exchanges = SidecarExchanges::new(|method: &str, params| {
+        ask(&supervisor, method, params, EXCHANGE_CALL_TIMEOUT)
     });
     let vault = app.state::<VaultHandle>();
     let now = iso_utc(SystemClock.now_ms());
-    let (report, events) = match kind {
-        Kind::Balances => refresh_portfolio_with(&vault, &node, sources, wallet_ids, &now),
-        Kind::History => refresh_history_with(&vault, &node, sources, wallet_ids, &now),
+    let (report, events) = match (kind, wallet_ids) {
+        (Kind::Balances, None) => {
+            let (both, events) = refresh_all_with(&vault, &node, &exchanges, sources, &now);
+            (both.map(|both| (both.0, Some((both.1, true)))), events)
+        }
+        (Kind::Balances, Some(ids)) => {
+            let (wallets, events) = refresh_portfolio_with(&vault, &node, sources, Some(ids), &now);
+            (wallets.map(|w| (w, None)), events)
+        }
+        (Kind::Exchanges(only), _) => {
+            let (both, events) =
+                refresh_exchange_values_with(&vault, &node, &exchanges, only, &now);
+            (
+                both.map(|both| (both.0, Some((both.1, only.is_none())))),
+                events,
+            )
+        }
+        (Kind::History, _) => {
+            let (history, events) = refresh_history_with(&vault, &node, sources, wallet_ids, &now);
+            emit_events(app, events);
+            return history;
+        }
     };
     emit_events(app, events);
-    if let (Kind::Balances, Ok(report)) = (kind, &report) {
-        app.state::<AutoRefresh>().ran(SystemClock.now_ms());
-        if let Some(status) = app
-            .state::<NetMonitor>()
-            .record_refresh(sources, report, &now)
-        {
-            let _ = NetStatusChanged { status }.emit(app);
-        }
-    }
-    report
+    let (report, exchanges) = report?;
+    app.state::<AutoRefresh>().ran(SystemClock.now_ms());
+    let exchanges = exchanges.as_ref().map(|(read, whole)| (read, *whole));
+    record(app, sources, &report, exchanges, &now);
+    Ok(report)
 }
 
 /// The automatic refresh (`auto.rs`): every wallet, through the same gate as the button.
@@ -142,6 +196,21 @@ pub async fn refresh_balances(
     wallet_ids: Option<Vec<String>>,
 ) -> Result<RefreshReport, DataError> {
     spawn(app, Kind::Balances, wallet_ids).await
+}
+
+/// Reads the spot balances of the accounts of one exchange (every exchange without `exchange`), then the USD prices,
+/// and values them (E04, ADR 0062). An exchange whose accounts did not all answer is named in `failed`.
+#[tauri::command]
+#[specta::specta]
+pub async fn refresh_exchange_balances(
+    app: AppHandle,
+    exchange: Option<String>,
+) -> Result<RefreshReport, DataError> {
+    let only = match exchange {
+        Some(name) => Some(ExchangeId::parse(&name).ok_or(DataError::Storage)?),
+        None => None,
+    };
+    spawn(app, Kind::Exchanges(only), None).await
 }
 
 /// Reads the history of the wallets (all of them without `walletIds`; EVM and Bitcoin, N03) from every explorer and
