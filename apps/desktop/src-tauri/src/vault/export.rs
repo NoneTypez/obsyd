@@ -21,6 +21,7 @@ impl fmt::Debug for ExportPass {
 #[derive(Debug, Clone, Copy)]
 pub enum ExportPart {
     Text(&'static [SecretKind]),
+    ExchangeApiKey,
     ExchangeSecret,
     ExchangePassphrase,
 }
@@ -45,9 +46,9 @@ impl<S: SecretStore, C: Clock> Vault<S, C> {
         let record: EncryptedRecord = self.store.get(id)?.ok_or(VaultError::UnknownSecret)?;
         let accepted = match part {
             ExportPart::Text(kinds) => kinds.contains(&record.kind),
-            ExportPart::ExchangeSecret | ExportPart::ExchangePassphrase => {
-                record.kind == SecretKind::ExchangeApiSecret
-            }
+            ExportPart::ExchangeApiKey
+            | ExportPart::ExchangeSecret
+            | ExportPart::ExchangePassphrase => record.kind == SecretKind::ExchangeApiSecret,
         };
         if !accepted {
             return Err(VaultError::WrongSecretKind);
@@ -60,10 +61,11 @@ impl<S: SecretStore, C: Clock> Vault<S, C> {
         self.mark_active();
         match part {
             ExportPart::Text(_) => Ok(Some(plain)),
-            ExportPart::ExchangeSecret | ExportPart::ExchangePassphrase => {
+            _ => {
                 let credentials =
                     mac::unpack_credentials(plain.expose()).ok_or(VaultError::Corrupt)?;
                 Ok(match part {
+                    ExportPart::ExchangeApiKey => credentials.api_key,
                     ExportPart::ExchangeSecret => Some(credentials.secret),
                     _ => credentials.passphrase,
                 })

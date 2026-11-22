@@ -1,17 +1,20 @@
 //! HMAC with exchange secrets (T00f, ADR 0028). The secret is decrypted and used here and nowhere else;
 //! only the signature (public) leaves the vault.
 //!
-//! An exchange record (`SecretKind::ExchangeApiSecret`) holds the HMAC secret and, for exchanges that need one
-//! (OKX), the passphrase: `1 · u16 length · secret · 0|1 · [u16 length · passphrase]` (big-endian lengths).
-//! One record per exchange account fits `exchange_accounts.secret_id` (ADR 0026, 0028).
+//! An exchange record (`SecretKind::ExchangeApiSecret`) holds the API key (E01), the HMAC secret and, for
+//! exchanges that need one (OKX, KuCoin), the passphrase:
+//! `2 · u16 length · API key · u16 length · secret · 0|1 · [u16 length · passphrase]` (big-endian lengths).
+//! Format 1 of T00f had no API key: it still signs, but gives no key. One record per exchange account fits
+//! `exchange_accounts.secret_id` (ADR 0026, 0028, 0059).
 
 use hmac::{Hmac, KeyInit, Mac};
-use sha2::{Digest, Sha256, Sha512};
+use sha2::{Sha256, Sha512};
 use zeroize::Zeroizing;
 
 use super::secret::SecretBytes;
 
-const FORMAT: u8 = 1;
+const FORMAT: u8 = 2;
+const FORMAT_WITHOUT_KEY: u8 = 1;
 
 /// HMAC-SHA256 of `message` under `key`. Visible inside the vault only.
 pub(in crate::vault) fn hmac_sha256(key: &[u8], message: &[u8]) -> [u8; 32] {
@@ -29,14 +32,9 @@ pub(in crate::vault) fn hmac_sha512(key: &[u8], message: &[u8]) -> [u8; 64] {
     mac.finalize().into_bytes().into()
 }
 
-/// SHA-512 of public data (the body of a Gate request). Not a secret operation: it lives here because `sha2`
-/// belongs to the vault (ADR 0028).
-pub fn sha512(data: &[u8]) -> [u8; 64] {
-    Sha512::digest(data).into()
-}
-
 /// The decrypted content of an exchange record.
 pub(in crate::vault) struct ExchangeCredentials {
+    pub api_key: Option<SecretBytes>,
     pub secret: SecretBytes,
     pub passphrase: Option<SecretBytes>,
 }
@@ -48,10 +46,12 @@ fn push_part(out: &mut Vec<u8>, part: &[u8]) {
 }
 
 pub(in crate::vault) fn pack_credentials(
+    api_key: &[u8],
     secret: &SecretBytes,
     passphrase: Option<&SecretBytes>,
 ) -> SecretBytes {
     let mut out = Zeroizing::new(vec![FORMAT]);
+    push_part(&mut out, api_key);
     push_part(&mut out, secret.expose());
     match passphrase {
         Some(passphrase) => {
@@ -74,9 +74,11 @@ fn take_part<'a>(bytes: &mut &'a [u8]) -> Option<&'a [u8]> {
 
 pub(in crate::vault) fn unpack_credentials(bytes: &[u8]) -> Option<ExchangeCredentials> {
     let (&format, mut rest) = bytes.split_first()?;
-    if format != FORMAT {
-        return None;
-    }
+    let api_key = match format {
+        FORMAT => Some(SecretBytes::new(take_part(&mut rest)?.to_vec())),
+        FORMAT_WITHOUT_KEY => None,
+        _ => return None,
+    };
     let secret = SecretBytes::new(take_part(&mut rest)?.to_vec());
     let (&flag, mut rest) = rest.split_first()?;
     let passphrase = match flag {
@@ -84,8 +86,11 @@ pub(in crate::vault) fn unpack_credentials(bytes: &[u8]) -> Option<ExchangeCrede
         1 => Some(SecretBytes::new(take_part(&mut rest)?.to_vec())),
         _ => return None,
     };
-    rest.is_empty()
-        .then_some(ExchangeCredentials { secret, passphrase })
+    rest.is_empty().then_some(ExchangeCredentials {
+        api_key,
+        secret,
+        passphrase,
+    })
 }
 
 #[cfg(test)]

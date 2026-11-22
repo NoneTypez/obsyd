@@ -5,7 +5,7 @@ use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 
 use super::text::percent_encode;
-use super::{AccountKeys, ExchangeVault, SignError, WireRequest, split_url};
+use super::{ExchangeVault, SignError, SigningKeys, WireRequest, split_url};
 
 const KEY_PART: &str = "AccessKeyId=OBSYD_API_KEY";
 const SIGNATURE_SUFFIX: &str = "&Signature=OBSYD_SIGNATURE";
@@ -31,7 +31,7 @@ fn query_with_key(query: &str, api_key: &str) -> Result<String, SignError> {
 }
 
 pub(super) fn sign(
-    keys: &AccountKeys,
+    keys: &SigningKeys,
     vault: &mut impl ExchangeVault,
     request: &mut WireRequest,
 ) -> Result<(), SignError> {

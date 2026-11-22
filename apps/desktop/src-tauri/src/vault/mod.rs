@@ -8,6 +8,7 @@ mod cipher;
 mod clock;
 mod cosmos;
 mod dbkey;
+pub mod digest;
 mod envelope;
 mod error;
 mod evm;
@@ -43,7 +44,6 @@ pub use evm::{EvmKey, EvmKeyRefusal, EvmPublicKey, EvmSignature};
 pub use export::{ExportPart, ExportPass};
 pub use held_evm::HeldEvmKeys;
 pub use kdf::{KdfParams, KdfPolicy};
-pub use mac::sha512;
 pub use recovery_key::{RecoveryKey, RecoveryKeyInput};
 pub use secret::{PasswordInput, SecretBytes, SecretId, SecretKind, ct_eq};
 pub use session::{

@@ -5,12 +5,12 @@ use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 
 use super::{
-    AccountKeys, ExchangeVault, SignError, WireRequest, fill_header, header, path_and_query,
+    ExchangeVault, SignError, SigningKeys, WireRequest, fill_header, header, path_and_query,
 };
 use crate::signer::exchange::{PLACEHOLDER_API_KEY, PLACEHOLDER_PASSPHRASE, PLACEHOLDER_SIGNATURE};
 
 pub(super) fn sign(
-    keys: &AccountKeys,
+    keys: &SigningKeys,
     vault: &mut impl ExchangeVault,
     request: &mut WireRequest,
 ) -> Result<(), SignError> {

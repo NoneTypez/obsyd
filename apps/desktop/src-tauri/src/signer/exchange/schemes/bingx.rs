@@ -3,13 +3,13 @@
 
 use super::text::{hex, percent_decode};
 use super::{
-    AccountKeys, ExchangeVault, SignError, WireRequest, fill_header, query,
+    ExchangeVault, SignError, SigningKeys, WireRequest, fill_header, query,
     replace_signature_suffix, strip_signature_suffix,
 };
 use crate::signer::exchange::PLACEHOLDER_API_KEY;
 
 pub(super) fn sign(
-    keys: &AccountKeys,
+    keys: &SigningKeys,
     vault: &mut impl ExchangeVault,
     request: &mut WireRequest,
 ) -> Result<(), SignError> {

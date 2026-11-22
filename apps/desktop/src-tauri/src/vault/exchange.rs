@@ -5,13 +5,15 @@ use super::mac::{self, ExchangeCredentials};
 use super::{Clock, SecretBytes, SecretId, SecretKind, SecretStore, Vault, VaultError};
 
 impl<S: SecretStore, C: Clock> Vault<S, C> {
-    /// Stores the credentials of one exchange account in one record: the HMAC secret and an optional passphrase.
+    /// Stores the credentials of one exchange account in one record: the API key, the HMAC secret and an optional
+    /// passphrase.
     pub fn put_exchange_credentials(
         &mut self,
+        api_key: &str,
         secret: SecretBytes,
         passphrase: Option<SecretBytes>,
     ) -> Result<SecretId, VaultError> {
-        let packed = mac::pack_credentials(&secret, passphrase.as_ref());
+        let packed = mac::pack_credentials(api_key.as_bytes(), &secret, passphrase.as_ref());
         self.put(SecretKind::ExchangeApiSecret, packed)
     }
 
@@ -41,6 +43,16 @@ impl<S: SecretStore, C: Clock> Vault<S, C> {
         Ok(credentials
             .passphrase
             .map(|passphrase| mac::hmac_sha256(credentials.secret.expose(), passphrase.expose())))
+    }
+
+    /// The API key of the account: not a secret (it travels in clear), but kept with the secret so that it reaches
+    /// neither the database text nor a log (E01, ADR 0059). A record without one (format 1) is `Corrupt`.
+    pub fn exchange_api_key(&mut self, id: SecretId) -> Result<String, VaultError> {
+        let key = self
+            .exchange_credentials(id)?
+            .api_key
+            .ok_or(VaultError::Corrupt)?;
+        String::from_utf8(key.expose().to_vec()).map_err(|_| VaultError::Corrupt)
     }
 
     /// The passphrase of the exchange account, for the signer to put into the signed request (ADR 0028, "A+").

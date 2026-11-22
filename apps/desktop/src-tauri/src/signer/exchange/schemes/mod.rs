@@ -12,13 +12,13 @@ mod mexc;
 mod okx;
 mod text;
 
-use super::{AccountKeys, ExchangeId, ExchangeVault, SignError, SignedRequest, WireRequest};
+use super::{ExchangeId, ExchangeVault, SignError, SignedRequest, SigningKeys, WireRequest};
 
 pub(super) use text::{path_and_query, percent_decode, query, split_url};
 
 pub(super) fn sign(
     exchange: ExchangeId,
-    keys: &AccountKeys,
+    keys: &SigningKeys,
     vault: &mut impl ExchangeVault,
     request: WireRequest,
 ) -> Result<SignedRequest, SignError> {

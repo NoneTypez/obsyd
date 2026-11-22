@@ -93,15 +93,21 @@ pub struct SignedRequest {
     pub body: Option<String>,
 }
 
-/// The keys of one exchange account: the API key is public (it travels in a header), the secret is a vault id.
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// An exchange account as the signer finds it: its exchange and its vault record (API key, secret, passphrase).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct AccountKeys {
     pub exchange: ExchangeId,
+    pub secret: SecretId,
+}
+
+/// What a scheme signs with: the API key read from the record (public: it travels in a header or the query)
+/// and the id of the record, through which the vault computes every HMAC.
+pub(super) struct SigningKeys {
     pub api_key: String,
     pub secret: SecretId,
 }
 
-/// Where the core finds the keys of an account (the database from E01; in the spike, memory).
+/// Where the core finds an account: the database of the application (E01), memory in tests.
 pub trait CredentialSource {
     fn keys(&self, account: &str) -> Option<AccountKeys>;
 }
@@ -117,6 +123,7 @@ impl CredentialSource for NoAccounts {
 
 /// The operations of the vault the signer needs. The vault keeps the secret; only signatures come back.
 pub trait ExchangeVault {
+    fn exchange_api_key(&mut self, id: SecretId) -> Result<String, VaultError>;
     fn exchange_mac(&mut self, id: SecretId, message: &[u8]) -> Result<[u8; 32], VaultError>;
     fn exchange_mac_sha512(&mut self, id: SecretId, message: &[u8])
     -> Result<[u8; 64], VaultError>;
@@ -125,6 +132,10 @@ pub trait ExchangeVault {
 }
 
 impl<S: SecretStore, C: Clock> ExchangeVault for Vault<S, C> {
+    fn exchange_api_key(&mut self, id: SecretId) -> Result<String, VaultError> {
+        Vault::exchange_api_key(self, id)
+    }
+
     fn exchange_mac(&mut self, id: SecretId, message: &[u8]) -> Result<[u8; 32], VaultError> {
         Vault::exchange_mac(self, id, message)
     }
@@ -204,6 +215,10 @@ pub fn sign_request(
         return Err(SignError::ExchangeMismatch);
     }
     policy.check(exchange, &request, now_ms)?;
+    let keys = SigningKeys {
+        api_key: vault.exchange_api_key(keys.secret)?,
+        secret: keys.secret,
+    };
     let signed = schemes::sign(exchange, &keys, vault, request)?;
     if has_placeholder(&signed) {
         return Err(SignError::MalformedRequest);

@@ -1,11 +1,11 @@
 //! Bybit v5: HMAC-SHA256, hex, of `timestamp + api key + recv window + (query for GET, body otherwise)`.
 
 use super::text::hex;
-use super::{AccountKeys, ExchangeVault, SignError, WireRequest, fill_header, header, query};
+use super::{ExchangeVault, SignError, SigningKeys, WireRequest, fill_header, header, query};
 use crate::signer::exchange::{PLACEHOLDER_API_KEY, PLACEHOLDER_SIGNATURE};
 
 pub(super) fn sign(
-    keys: &AccountKeys,
+    keys: &SigningKeys,
     vault: &mut impl ExchangeVault,
     request: &mut WireRequest,
 ) -> Result<(), SignError> {

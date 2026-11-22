@@ -107,11 +107,14 @@ fn world() -> World {
         let passphrase =
             (exchange == ExchangeId::Okx).then(|| SecretBytes::new(PASSPHRASE.as_bytes().to_vec()));
         let id = vault
-            .put_exchange_credentials(SecretBytes::new(secret.as_bytes().to_vec()), passphrase)
+            .put_exchange_credentials(
+                API_KEY,
+                SecretBytes::new(secret.as_bytes().to_vec()),
+                passphrase,
+            )
             .expect("stores");
         let keys = AccountKeys {
             exchange,
-            api_key: API_KEY.to_owned(),
             secret: id,
         };
         accounts.insert(name.to_owned(), keys);

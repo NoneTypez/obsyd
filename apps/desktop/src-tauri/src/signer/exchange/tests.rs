@@ -68,15 +68,12 @@ pub(super) fn setup(credentials: &Credentials) -> (TestVault, Accounts) {
             .then(|| SecretBytes::new(credentials.passphrase.as_bytes().to_vec()));
         let secret = vault
             .put_exchange_credentials(
+                &credentials.api_key,
                 SecretBytes::new(credentials.secret.as_bytes().to_vec()),
                 passphrase,
             )
             .expect("stores");
-        let keys = AccountKeys {
-            exchange,
-            api_key: credentials.api_key.clone(),
-            secret,
-        };
+        let keys = AccountKeys { exchange, secret };
         accounts.insert(exchange.as_str().to_owned(), keys);
     }
     (vault, Accounts(accounts))
@@ -124,7 +121,11 @@ fn the_core_signs_every_vector_exactly_like_ccxt() {
     assert_eq!(vectors.cases.len(), 16);
     for case in vectors.cases {
         let exchange = ExchangeId::parse(&case.exchange).expect("known exchange");
-        let keys = accounts.keys(&case.exchange).expect("account");
+        let account = accounts.keys(&case.exchange).expect("account");
+        let keys = SigningKeys {
+            api_key: vectors.credentials.api_key.clone(),
+            secret: account.secret,
+        };
         let signed = schemes::sign(exchange, &keys, &mut vault, case.input)
             .unwrap_or_else(|error| panic!("{}: {error}", case.name));
         assert_eq!(signed.url, case.expected.url, "{}", case.name);
@@ -283,11 +284,14 @@ fn kucoin_without_a_passphrase_cannot_be_signed() {
     let (vectors, input) = case("kucoin-get");
     let (mut vault, mut accounts) = setup(&vectors.credentials);
     let secret = vault
-        .put_exchange_credentials(SecretBytes::new(b"fictional-s".to_vec()), None)
+        .put_exchange_credentials(
+            "fictional-k",
+            SecretBytes::new(b"fictional-s".to_vec()),
+            None,
+        )
         .expect("stores");
     let keys = AccountKeys {
         exchange: ExchangeId::Kucoin,
-        api_key: "fictional-k".into(),
         secret,
     };
     accounts.0.insert("bare".into(), keys);

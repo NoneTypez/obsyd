@@ -2,12 +2,12 @@
 //! query is the URL query before percent-encoding; the path is the whole path (`/api/v4/...`).
 
 use super::text::{hex, percent_decode};
-use super::{AccountKeys, ExchangeVault, SignError, WireRequest, fill_header, header, split_url};
+use super::{ExchangeVault, SignError, SigningKeys, WireRequest, fill_header, header, split_url};
 use crate::signer::exchange::{PLACEHOLDER_API_KEY, PLACEHOLDER_SIGNATURE};
-use crate::vault::sha512;
+use crate::vault::digest::sha512;
 
 pub(super) fn sign(
-    keys: &AccountKeys,
+    keys: &SigningKeys,
     vault: &mut impl ExchangeVault,
     request: &mut WireRequest,
 ) -> Result<(), SignError> {
