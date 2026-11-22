@@ -2,6 +2,7 @@
 // nothing else, so every console output goes to stderr. When the core goes away (stdin ends) the sidecar exits.
 import { btcDataHandlers } from "./btc-data.ts";
 import { coreSign } from "./core.ts";
+import { cosmosDataHandlers } from "./cosmos-data.ts";
 import { evmHandlers } from "./evm.ts";
 import { evmDataHandlers } from "./evm-data.ts";
 import { evmSendHandlers } from "./evm-send.ts";
@@ -31,6 +32,7 @@ const peer: Peer = new Peer((line) => process.stdout.write(line), {
   ...btcDataHandlers(),
   ...solDataHandlers(),
   ...tonDataHandlers(),
+  ...cosmosDataHandlers(),
   ...evmSendHandlers(toCore),
   ...pricesHandlers(),
 });
