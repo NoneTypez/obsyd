@@ -61,6 +61,15 @@ impl fmt::Debug for BitcoinKey {
     }
 }
 
+/// `RIPEMD-160(SHA-256(compressed public key))`: the 20 bytes of a P2WPKH program (N03) and of a Cosmos account
+/// address (N06).
+pub(super) fn hash160(public_key: &[u8; 33]) -> [u8; 20] {
+    let digest = Ripemd160::digest(Sha256::digest(public_key));
+    let mut hash = [0u8; 20];
+    hash.copy_from_slice(&digest);
+    hash
+}
+
 /// The first four bytes of double SHA-256.
 fn checksum(payload: &[u8]) -> [u8; 4] {
     let digest = Sha256::digest(Sha256::digest(payload));
@@ -105,10 +114,7 @@ impl BitcoinKey {
     }
 
     pub fn key_hash(&self) -> BitcoinKeyHash {
-        let digest = Ripemd160::digest(Sha256::digest(self.public_key().as_bytes()));
-        let mut hash = [0u8; 20];
-        hash.copy_from_slice(&digest);
-        BitcoinKeyHash(hash)
+        BitcoinKeyHash(hash160(self.public_key().as_bytes()))
     }
 
     /// The compressed mainnet WIF: the form «Show key» gives and wallets take.

@@ -21,4 +21,6 @@ use run::import_text_with;
 #[cfg(test)]
 mod detect_tests;
 #[cfg(test)]
+mod network_tests;
+#[cfg(test)]
 mod tests;

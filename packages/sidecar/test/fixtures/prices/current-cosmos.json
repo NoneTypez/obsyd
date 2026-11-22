@@ -1,0 +1,10 @@
+{
+  "coins": {
+    "coingecko:cosmos": {
+      "price": 4.2,
+      "symbol": "ATOM",
+      "timestamp": 1795340000,
+      "confidence": 0.99
+    }
+  }
+}

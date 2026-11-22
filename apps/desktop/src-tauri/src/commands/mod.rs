@@ -3,6 +3,7 @@
 //! `create_vault` and `recover_vault`, which hand out the recovery key once (ADR 0030, 0031).
 
 mod btc_data;
+mod cosmos_data;
 mod evm_chains;
 mod evm_data;
 mod export;

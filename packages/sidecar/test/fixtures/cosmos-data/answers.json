@@ -1,0 +1,1396 @@
+{
+  "about": "Recorded answers of a Cosmos SDK REST (LCD) node for cosmos.* of the sidecar (N06, ADR 0057), written by hand in the shape cosmos-rest.publicnode.com gave on 2026-11-22 (gaia v29.1.0, SDK v0.53.8: no fee attribute on the tx event, the fee moves through the feemarket module in events without msg_index). The failed transaction keeps only the events of its fee, as the SDK writes them. The wallets are the accounts of a public test mnemonic (signer/cosmos/vectors.json); the counterparty and the module accounts are bech32 of repeated bytes; amounts, hashes and memos are made up. Nobody's wallets.",
+  "wallet": "cosmos19rl4cm2hmr8afy4kldpxz3fka4jguq0auqdal4",
+  "other": "cosmos1jrkmdcwgq94uaamx6zax2luewlhf7u4kucx3kz",
+  "empty": "cosmos1kng7tv83qesgvv2ze7hxlw4urfrjk8vqqnpqdt",
+  "counterparty": "cosmos1zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3pahzj0",
+  "nodeInfo": {
+    "default_node_info": {
+      "protocol_version": {
+        "p2p": "8",
+        "block": "11",
+        "app": "0"
+      },
+      "default_node_id": "0000000000000000000000000000000000000000",
+      "listen_addr": "tcp://0.0.0.0:26656",
+      "network": "cosmoshub-4",
+      "version": "0.38.19",
+      "channels": "40202122233038606100",
+      "moniker": "fictional",
+      "other": {
+        "tx_index": "on",
+        "rpc_address": "tcp://0.0.0.0:26657"
+      }
+    },
+    "application_version": {
+      "name": "gaia",
+      "app_name": "gaiad",
+      "version": "v29.1.0",
+      "git_commit": "",
+      "build_tags": "",
+      "go_version": "go1.24",
+      "build_deps": [],
+      "cosmos_sdk_version": "v0.53.8"
+    }
+  },
+  "balances": {
+    "cosmos19rl4cm2hmr8afy4kldpxz3fka4jguq0auqdal4": {
+      "balance": {
+        "denom": "uatom",
+        "amount": "12500000"
+      }
+    },
+    "cosmos1jrkmdcwgq94uaamx6zax2luewlhf7u4kucx3kz": {
+      "balance": {
+        "denom": "uatom",
+        "amount": "300000"
+      }
+    },
+    "cosmos1kng7tv83qesgvv2ze7hxlw4urfrjk8vqqnpqdt": {
+      "balance": {
+        "denom": "uatom",
+        "amount": "0"
+      }
+    }
+  },
+  "txs": {
+    "spent:1": {
+      "txs": [],
+      "tx_responses": [
+        {
+          "height": "33990001",
+          "txhash": "A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1",
+          "codespace": "",
+          "code": 0,
+          "data": "",
+          "raw_log": "",
+          "logs": [],
+          "info": "",
+          "gas_wanted": "150000",
+          "gas_used": "98000",
+          "timestamp": "2026-11-20T10:00:00Z",
+          "events": [
+            {
+              "type": "tx",
+              "attributes": [
+                {
+                  "key": "acc_seq",
+                  "value": "cosmos19rl4cm2hmr8afy4kldpxz3fka4jguq0auqdal4/7",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "tx",
+              "attributes": [
+                {
+                  "key": "signature",
+                  "value": "ZmljdGlvbmFs",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "coin_spent",
+              "attributes": [
+                {
+                  "key": "spender",
+                  "value": "cosmos19rl4cm2hmr8afy4kldpxz3fka4jguq0auqdal4",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "5000uatom",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "coin_received",
+              "attributes": [
+                {
+                  "key": "receiver",
+                  "value": "cosmos1yg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zwqjy6c",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "5000uatom",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "transfer",
+              "attributes": [
+                {
+                  "key": "recipient",
+                  "value": "cosmos1yg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zwqjy6c",
+                  "index": true
+                },
+                {
+                  "key": "sender",
+                  "value": "cosmos19rl4cm2hmr8afy4kldpxz3fka4jguq0auqdal4",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "5000uatom",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "coin_spent",
+              "attributes": [
+                {
+                  "key": "spender",
+                  "value": "cosmos19rl4cm2hmr8afy4kldpxz3fka4jguq0auqdal4",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "500000uatom",
+                  "index": true
+                },
+                {
+                  "key": "msg_index",
+                  "value": "0",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "coin_received",
+              "attributes": [
+                {
+                  "key": "receiver",
+                  "value": "cosmos1zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3pahzj0",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "500000uatom",
+                  "index": true
+                },
+                {
+                  "key": "msg_index",
+                  "value": "0",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "transfer",
+              "attributes": [
+                {
+                  "key": "recipient",
+                  "value": "cosmos1zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3pahzj0",
+                  "index": true
+                },
+                {
+                  "key": "sender",
+                  "value": "cosmos19rl4cm2hmr8afy4kldpxz3fka4jguq0auqdal4",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "500000uatom",
+                  "index": true
+                },
+                {
+                  "key": "msg_index",
+                  "value": "0",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "coin_spent",
+              "attributes": [
+                {
+                  "key": "spender",
+                  "value": "cosmos1yg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zwqjy6c",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "4514uatom",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "coin_received",
+              "attributes": [
+                {
+                  "key": "receiver",
+                  "value": "cosmos1g3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyr3dxfy",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "4514uatom",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "transfer",
+              "attributes": [
+                {
+                  "key": "recipient",
+                  "value": "cosmos1g3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyr3dxfy",
+                  "index": true
+                },
+                {
+                  "key": "sender",
+                  "value": "cosmos1yg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zwqjy6c",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "4514uatom",
+                  "index": true
+                }
+              ]
+            }
+          ],
+          "tx": {
+            "@type": "/cosmos.tx.v1beta1.Tx",
+            "body": {
+              "messages": [
+                {
+                  "@type": "/cosmos.bank.v1beta1.MsgSend"
+                }
+              ],
+              "memo": "fictional memo text",
+              "timeout_height": "0",
+              "unordered": false
+            },
+            "auth_info": {
+              "fee": {
+                "amount": [
+                  {
+                    "denom": "uatom",
+                    "amount": "5000"
+                  }
+                ],
+                "gas_limit": "150000",
+                "payer": "",
+                "granter": ""
+              }
+            }
+          }
+        },
+        {
+          "height": "33980002",
+          "txhash": "B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2",
+          "codespace": "",
+          "code": 0,
+          "data": "",
+          "raw_log": "",
+          "logs": [],
+          "info": "",
+          "gas_wanted": "150000",
+          "gas_used": "98000",
+          "timestamp": "2026-11-19T09:00:00Z",
+          "events": [
+            {
+              "type": "tx",
+              "attributes": [
+                {
+                  "key": "acc_seq",
+                  "value": "cosmos19rl4cm2hmr8afy4kldpxz3fka4jguq0auqdal4/7",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "tx",
+              "attributes": [
+                {
+                  "key": "signature",
+                  "value": "ZmljdGlvbmFs",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "coin_spent",
+              "attributes": [
+                {
+                  "key": "spender",
+                  "value": "cosmos19rl4cm2hmr8afy4kldpxz3fka4jguq0auqdal4",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "4464uatom",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "coin_received",
+              "attributes": [
+                {
+                  "key": "receiver",
+                  "value": "cosmos1yg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zwqjy6c",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "4464uatom",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "transfer",
+              "attributes": [
+                {
+                  "key": "recipient",
+                  "value": "cosmos1yg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zwqjy6c",
+                  "index": true
+                },
+                {
+                  "key": "sender",
+                  "value": "cosmos19rl4cm2hmr8afy4kldpxz3fka4jguq0auqdal4",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "4464uatom",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "coin_spent",
+              "attributes": [
+                {
+                  "key": "spender",
+                  "value": "cosmos1xvenxvenxvenxvenxvenxvenxvenxvenu79e02",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "4513770uatom",
+                  "index": true
+                },
+                {
+                  "key": "msg_index",
+                  "value": "0",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "coin_received",
+              "attributes": [
+                {
+                  "key": "receiver",
+                  "value": "cosmos19rl4cm2hmr8afy4kldpxz3fka4jguq0auqdal4",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "4513770uatom",
+                  "index": true
+                },
+                {
+                  "key": "msg_index",
+                  "value": "0",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "transfer",
+              "attributes": [
+                {
+                  "key": "recipient",
+                  "value": "cosmos19rl4cm2hmr8afy4kldpxz3fka4jguq0auqdal4",
+                  "index": true
+                },
+                {
+                  "key": "sender",
+                  "value": "cosmos1xvenxvenxvenxvenxvenxvenxvenxvenu79e02",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "4513770uatom",
+                  "index": true
+                },
+                {
+                  "key": "msg_index",
+                  "value": "0",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "coin_spent",
+              "attributes": [
+                {
+                  "key": "spender",
+                  "value": "cosmos1yg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zwqjy6c",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "4030uatom",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "coin_received",
+              "attributes": [
+                {
+                  "key": "receiver",
+                  "value": "cosmos1g3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyr3dxfy",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "4030uatom",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "transfer",
+              "attributes": [
+                {
+                  "key": "recipient",
+                  "value": "cosmos1g3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyr3dxfy",
+                  "index": true
+                },
+                {
+                  "key": "sender",
+                  "value": "cosmos1yg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zwqjy6c",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "4030uatom",
+                  "index": true
+                }
+              ]
+            }
+          ],
+          "tx": {
+            "@type": "/cosmos.tx.v1beta1.Tx",
+            "body": {
+              "messages": [
+                {
+                  "@type": "/cosmos.distribution.v1beta1.MsgWithdrawDelegatorReward"
+                }
+              ],
+              "memo": "",
+              "timeout_height": "0",
+              "unordered": false
+            },
+            "auth_info": {
+              "fee": {
+                "amount": [
+                  {
+                    "denom": "uatom",
+                    "amount": "4464"
+                  }
+                ],
+                "gas_limit": "150000",
+                "payer": "",
+                "granter": ""
+              }
+            }
+          }
+        },
+        {
+          "height": "33970003",
+          "txhash": "C3C3C3C3C3C3C3C3C3C3C3C3C3C3C3C3C3C3C3C3C3C3C3C3C3C3C3C3C3C3C3C3",
+          "codespace": "sdk",
+          "code": 5,
+          "data": "",
+          "raw_log": "",
+          "logs": [],
+          "info": "",
+          "gas_wanted": "150000",
+          "gas_used": "98000",
+          "timestamp": "2026-11-18T08:00:00Z",
+          "events": [
+            {
+              "type": "tx",
+              "attributes": [
+                {
+                  "key": "acc_seq",
+                  "value": "cosmos19rl4cm2hmr8afy4kldpxz3fka4jguq0auqdal4/7",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "tx",
+              "attributes": [
+                {
+                  "key": "signature",
+                  "value": "ZmljdGlvbmFs",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "coin_spent",
+              "attributes": [
+                {
+                  "key": "spender",
+                  "value": "cosmos19rl4cm2hmr8afy4kldpxz3fka4jguq0auqdal4",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "3000uatom",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "coin_received",
+              "attributes": [
+                {
+                  "key": "receiver",
+                  "value": "cosmos1yg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zwqjy6c",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "3000uatom",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "transfer",
+              "attributes": [
+                {
+                  "key": "recipient",
+                  "value": "cosmos1yg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zwqjy6c",
+                  "index": true
+                },
+                {
+                  "key": "sender",
+                  "value": "cosmos19rl4cm2hmr8afy4kldpxz3fka4jguq0auqdal4",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "3000uatom",
+                  "index": true
+                }
+              ]
+            }
+          ],
+          "tx": {
+            "@type": "/cosmos.tx.v1beta1.Tx",
+            "body": {
+              "messages": [
+                {
+                  "@type": "/cosmos.bank.v1beta1.MsgSend"
+                }
+              ],
+              "memo": "",
+              "timeout_height": "0",
+              "unordered": false
+            },
+            "auth_info": {
+              "fee": {
+                "amount": [
+                  {
+                    "denom": "uatom",
+                    "amount": "3000"
+                  }
+                ],
+                "gas_limit": "150000",
+                "payer": "",
+                "granter": ""
+              }
+            }
+          }
+        }
+      ],
+      "pagination": null,
+      "total": "26"
+    },
+    "spent:2": {
+      "txs": [],
+      "tx_responses": [
+        {
+          "height": "33960004",
+          "txhash": "D4D4D4D4D4D4D4D4D4D4D4D4D4D4D4D4D4D4D4D4D4D4D4D4D4D4D4D4D4D4D4D4",
+          "codespace": "",
+          "code": 0,
+          "data": "",
+          "raw_log": "",
+          "logs": [],
+          "info": "",
+          "gas_wanted": "150000",
+          "gas_used": "98000",
+          "timestamp": "2026-11-17T07:00:00Z",
+          "events": [
+            {
+              "type": "tx",
+              "attributes": [
+                {
+                  "key": "acc_seq",
+                  "value": "cosmos19rl4cm2hmr8afy4kldpxz3fka4jguq0auqdal4/7",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "tx",
+              "attributes": [
+                {
+                  "key": "signature",
+                  "value": "ZmljdGlvbmFs",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "coin_spent",
+              "attributes": [
+                {
+                  "key": "spender",
+                  "value": "cosmos19rl4cm2hmr8afy4kldpxz3fka4jguq0auqdal4",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "6000uatom",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "coin_received",
+              "attributes": [
+                {
+                  "key": "receiver",
+                  "value": "cosmos1yg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zwqjy6c",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "6000uatom",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "transfer",
+              "attributes": [
+                {
+                  "key": "recipient",
+                  "value": "cosmos1yg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zwqjy6c",
+                  "index": true
+                },
+                {
+                  "key": "sender",
+                  "value": "cosmos19rl4cm2hmr8afy4kldpxz3fka4jguq0auqdal4",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "6000uatom",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "coin_spent",
+              "attributes": [
+                {
+                  "key": "spender",
+                  "value": "cosmos19rl4cm2hmr8afy4kldpxz3fka4jguq0auqdal4",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "1000uatom,25ibc/FICTIONAL0DENOM",
+                  "index": true
+                },
+                {
+                  "key": "msg_index",
+                  "value": "0",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "coin_received",
+              "attributes": [
+                {
+                  "key": "receiver",
+                  "value": "cosmos19rl4cm2hmr8afy4kldpxz3fka4jguq0auqdal4",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "1000uatom,25ibc/FICTIONAL0DENOM",
+                  "index": true
+                },
+                {
+                  "key": "msg_index",
+                  "value": "0",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "transfer",
+              "attributes": [
+                {
+                  "key": "recipient",
+                  "value": "cosmos19rl4cm2hmr8afy4kldpxz3fka4jguq0auqdal4",
+                  "index": true
+                },
+                {
+                  "key": "sender",
+                  "value": "cosmos19rl4cm2hmr8afy4kldpxz3fka4jguq0auqdal4",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "1000uatom,25ibc/FICTIONAL0DENOM",
+                  "index": true
+                },
+                {
+                  "key": "msg_index",
+                  "value": "0",
+                  "index": true
+                }
+              ]
+            }
+          ],
+          "tx": {
+            "@type": "/cosmos.tx.v1beta1.Tx",
+            "body": {
+              "messages": [
+                {
+                  "@type": "/cosmos.bank.v1beta1.MsgSend"
+                }
+              ],
+              "memo": "",
+              "timeout_height": "0",
+              "unordered": false
+            },
+            "auth_info": {
+              "fee": {
+                "amount": [
+                  {
+                    "denom": "uatom",
+                    "amount": "6000"
+                  }
+                ],
+                "gas_limit": "150000",
+                "payer": "",
+                "granter": ""
+              }
+            }
+          }
+        }
+      ],
+      "pagination": null,
+      "total": "26"
+    },
+    "received:1": {
+      "txs": [],
+      "tx_responses": [
+        {
+          "height": "33992005",
+          "txhash": "E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5",
+          "codespace": "",
+          "code": 0,
+          "data": "",
+          "raw_log": "",
+          "logs": [],
+          "info": "",
+          "gas_wanted": "150000",
+          "gas_used": "98000",
+          "timestamp": "2026-11-21T11:00:00Z",
+          "events": [
+            {
+              "type": "tx",
+              "attributes": [
+                {
+                  "key": "acc_seq",
+                  "value": "cosmos1zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3pahzj0/7",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "tx",
+              "attributes": [
+                {
+                  "key": "signature",
+                  "value": "ZmljdGlvbmFs",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "coin_spent",
+              "attributes": [
+                {
+                  "key": "spender",
+                  "value": "cosmos1zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3pahzj0",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "5000uatom",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "coin_received",
+              "attributes": [
+                {
+                  "key": "receiver",
+                  "value": "cosmos1yg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zwqjy6c",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "5000uatom",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "transfer",
+              "attributes": [
+                {
+                  "key": "recipient",
+                  "value": "cosmos1yg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zwqjy6c",
+                  "index": true
+                },
+                {
+                  "key": "sender",
+                  "value": "cosmos1zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3pahzj0",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "5000uatom",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "coin_spent",
+              "attributes": [
+                {
+                  "key": "spender",
+                  "value": "cosmos1zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3pahzj0",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "2000000uatom",
+                  "index": true
+                },
+                {
+                  "key": "msg_index",
+                  "value": "0",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "coin_received",
+              "attributes": [
+                {
+                  "key": "receiver",
+                  "value": "cosmos19rl4cm2hmr8afy4kldpxz3fka4jguq0auqdal4",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "2000000uatom",
+                  "index": true
+                },
+                {
+                  "key": "msg_index",
+                  "value": "0",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "transfer",
+              "attributes": [
+                {
+                  "key": "recipient",
+                  "value": "cosmos19rl4cm2hmr8afy4kldpxz3fka4jguq0auqdal4",
+                  "index": true
+                },
+                {
+                  "key": "sender",
+                  "value": "cosmos1zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3pahzj0",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "2000000uatom",
+                  "index": true
+                },
+                {
+                  "key": "msg_index",
+                  "value": "0",
+                  "index": true
+                }
+              ]
+            }
+          ],
+          "tx": {
+            "@type": "/cosmos.tx.v1beta1.Tx",
+            "body": {
+              "messages": [
+                {
+                  "@type": "/cosmos.bank.v1beta1.MsgSend"
+                }
+              ],
+              "memo": "another fictional memo",
+              "timeout_height": "0",
+              "unordered": false
+            },
+            "auth_info": {
+              "fee": {
+                "amount": [
+                  {
+                    "denom": "uatom",
+                    "amount": "5000"
+                  }
+                ],
+                "gas_limit": "150000",
+                "payer": "",
+                "granter": ""
+              }
+            }
+          }
+        },
+        {
+          "height": "33980002",
+          "txhash": "B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2",
+          "codespace": "",
+          "code": 0,
+          "data": "",
+          "raw_log": "",
+          "logs": [],
+          "info": "",
+          "gas_wanted": "150000",
+          "gas_used": "98000",
+          "timestamp": "2026-11-19T09:00:00Z",
+          "events": [
+            {
+              "type": "tx",
+              "attributes": [
+                {
+                  "key": "acc_seq",
+                  "value": "cosmos19rl4cm2hmr8afy4kldpxz3fka4jguq0auqdal4/7",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "tx",
+              "attributes": [
+                {
+                  "key": "signature",
+                  "value": "ZmljdGlvbmFs",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "coin_spent",
+              "attributes": [
+                {
+                  "key": "spender",
+                  "value": "cosmos19rl4cm2hmr8afy4kldpxz3fka4jguq0auqdal4",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "4464uatom",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "coin_received",
+              "attributes": [
+                {
+                  "key": "receiver",
+                  "value": "cosmos1yg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zwqjy6c",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "4464uatom",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "transfer",
+              "attributes": [
+                {
+                  "key": "recipient",
+                  "value": "cosmos1yg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zwqjy6c",
+                  "index": true
+                },
+                {
+                  "key": "sender",
+                  "value": "cosmos19rl4cm2hmr8afy4kldpxz3fka4jguq0auqdal4",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "4464uatom",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "coin_spent",
+              "attributes": [
+                {
+                  "key": "spender",
+                  "value": "cosmos1xvenxvenxvenxvenxvenxvenxvenxvenu79e02",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "4513770uatom",
+                  "index": true
+                },
+                {
+                  "key": "msg_index",
+                  "value": "0",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "coin_received",
+              "attributes": [
+                {
+                  "key": "receiver",
+                  "value": "cosmos19rl4cm2hmr8afy4kldpxz3fka4jguq0auqdal4",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "4513770uatom",
+                  "index": true
+                },
+                {
+                  "key": "msg_index",
+                  "value": "0",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "transfer",
+              "attributes": [
+                {
+                  "key": "recipient",
+                  "value": "cosmos19rl4cm2hmr8afy4kldpxz3fka4jguq0auqdal4",
+                  "index": true
+                },
+                {
+                  "key": "sender",
+                  "value": "cosmos1xvenxvenxvenxvenxvenxvenxvenxvenu79e02",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "4513770uatom",
+                  "index": true
+                },
+                {
+                  "key": "msg_index",
+                  "value": "0",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "coin_spent",
+              "attributes": [
+                {
+                  "key": "spender",
+                  "value": "cosmos1yg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zwqjy6c",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "4030uatom",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "coin_received",
+              "attributes": [
+                {
+                  "key": "receiver",
+                  "value": "cosmos1g3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyr3dxfy",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "4030uatom",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "transfer",
+              "attributes": [
+                {
+                  "key": "recipient",
+                  "value": "cosmos1g3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyr3dxfy",
+                  "index": true
+                },
+                {
+                  "key": "sender",
+                  "value": "cosmos1yg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zwqjy6c",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "4030uatom",
+                  "index": true
+                }
+              ]
+            }
+          ],
+          "tx": {
+            "@type": "/cosmos.tx.v1beta1.Tx",
+            "body": {
+              "messages": [
+                {
+                  "@type": "/cosmos.distribution.v1beta1.MsgWithdrawDelegatorReward"
+                }
+              ],
+              "memo": "",
+              "timeout_height": "0",
+              "unordered": false
+            },
+            "auth_info": {
+              "fee": {
+                "amount": [
+                  {
+                    "denom": "uatom",
+                    "amount": "4464"
+                  }
+                ],
+                "gas_limit": "150000",
+                "payer": "",
+                "granter": ""
+              }
+            }
+          }
+        },
+        {
+          "height": "33950006",
+          "txhash": "F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6",
+          "codespace": "",
+          "code": 0,
+          "data": "",
+          "raw_log": "",
+          "logs": [],
+          "info": "",
+          "gas_wanted": "150000",
+          "gas_used": "98000",
+          "timestamp": "2026-11-16T06:00:00Z",
+          "events": [
+            {
+              "type": "tx",
+              "attributes": [
+                {
+                  "key": "acc_seq",
+                  "value": "cosmos1zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3pahzj0/7",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "tx",
+              "attributes": [
+                {
+                  "key": "signature",
+                  "value": "ZmljdGlvbmFs",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "coin_spent",
+              "attributes": [
+                {
+                  "key": "spender",
+                  "value": "cosmos1zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3pahzj0",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "7000uatom",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "coin_received",
+              "attributes": [
+                {
+                  "key": "receiver",
+                  "value": "cosmos1yg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zwqjy6c",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "7000uatom",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "transfer",
+              "attributes": [
+                {
+                  "key": "recipient",
+                  "value": "cosmos1yg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zwqjy6c",
+                  "index": true
+                },
+                {
+                  "key": "sender",
+                  "value": "cosmos1zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3pahzj0",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "7000uatom",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "coin_spent",
+              "attributes": [
+                {
+                  "key": "spender",
+                  "value": "cosmos1zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3pahzj0",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "7ibc/FICTIONAL0DENOM",
+                  "index": true
+                },
+                {
+                  "key": "msg_index",
+                  "value": "0",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "coin_received",
+              "attributes": [
+                {
+                  "key": "receiver",
+                  "value": "cosmos19rl4cm2hmr8afy4kldpxz3fka4jguq0auqdal4",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "7ibc/FICTIONAL0DENOM",
+                  "index": true
+                },
+                {
+                  "key": "msg_index",
+                  "value": "0",
+                  "index": true
+                }
+              ]
+            },
+            {
+              "type": "transfer",
+              "attributes": [
+                {
+                  "key": "recipient",
+                  "value": "cosmos19rl4cm2hmr8afy4kldpxz3fka4jguq0auqdal4",
+                  "index": true
+                },
+                {
+                  "key": "sender",
+                  "value": "cosmos1zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3pahzj0",
+                  "index": true
+                },
+                {
+                  "key": "amount",
+                  "value": "7ibc/FICTIONAL0DENOM",
+                  "index": true
+                },
+                {
+                  "key": "msg_index",
+                  "value": "0",
+                  "index": true
+                }
+              ]
+            }
+          ],
+          "tx": {
+            "@type": "/cosmos.tx.v1beta1.Tx",
+            "body": {
+              "messages": [
+                {
+                  "@type": "/ibc.core.channel.v1.MsgRecvPacket"
+                }
+              ],
+              "memo": "",
+              "timeout_height": "0",
+              "unordered": false
+            },
+            "auth_info": {
+              "fee": {
+                "amount": [
+                  {
+                    "denom": "uatom",
+                    "amount": "7000"
+                  }
+                ],
+                "gas_limit": "150000",
+                "payer": "",
+                "granter": ""
+              }
+            }
+          }
+        }
+      ],
+      "pagination": null,
+      "total": "3"
+    }
+  }
+}

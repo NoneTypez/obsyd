@@ -1,6 +1,6 @@
 //! The import of key lines (W04, ADR 0045; the core function of N01, ADR 0036): each non-blank line is judged by
-//! its form; EVM keys, Bitcoin WIF (N03, ADR 0054), Solana keypairs (N04, ADR 0055) and TON secret keys (N05,
-//! ADR 0056) are stored in one transaction, every other line is refused by number and reason. Progress
+//! its form; EVM keys, Bitcoin WIF (N03, ADR 0054), Solana keypairs (N04, ADR 0055), TON secret keys (N05,
+//! ADR 0056) and `cosmos:` lines (N06, ADR 0057) are stored in one transaction, every other line is refused by number and reason. Progress
 //! goes out as counts at most every 1 % and always at the end; a cancel between two lines stores nothing.
 
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -10,17 +10,20 @@ use specta::Type;
 use tauri_specta::Event;
 
 use super::super::flow::{
-    audit, from_db, open_database, store_bitcoin, store_evm, store_solana, store_ton,
+    audit, from_db, open_database, store_bitcoin, store_cosmos, store_evm, store_solana, store_ton,
 };
 use super::super::{ChainKey, ImportReport, LineRefusal, RefusedLine, WalletError};
 use super::detect::{KeyShape, classify};
 use crate::commands::AppVault;
 use crate::db::{Database, WalletOrigin, Wallets};
 use crate::signer::bitcoin::BitcoinAddress;
+use crate::signer::cosmos::CosmosAddress;
 use crate::signer::evm::EvmAddress;
 use crate::signer::solana::SolanaAddress;
 use crate::signer::ton::TonAddress;
-use crate::vault::{BitcoinKey, BitcoinKeyRefusal, EvmKey, EvmKeyRefusal, SolanaKey, TonKey};
+use crate::vault::{
+    BitcoinKey, BitcoinKeyRefusal, CosmosKey, EvmKey, EvmKeyRefusal, SolanaKey, TonKey,
+};
 
 /// How far the import has got, in non-blank lines. The only thing the event carries.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type, Event)]
@@ -140,7 +143,28 @@ fn import_ton(
     Ok(None)
 }
 
-/// Judges one line; a network without keys in the core yet is `Unsupported` (N06–N07).
+/// A `cosmos:` line (N06): the address is the account of the key hash; zero or a number from the order up is a
+/// format, as for EVM.
+fn import_cosmos(
+    vault: &mut AppVault,
+    database: &Database,
+    text: &str,
+    report: &mut ImportReport,
+) -> Result<Option<LineRefusal>, WalletError> {
+    let Ok(key) = CosmosKey::parse(text) else {
+        return Ok(Some(LineRefusal::Format));
+    };
+    let address = CosmosAddress::from_key_hash(&key.key_hash()).to_string();
+    if taken(database, ChainKey::Cosmos, &address)? {
+        return Ok(Some(LineRefusal::Duplicate));
+    }
+    report
+        .accepted
+        .push(store_cosmos(vault, database, key, WalletOrigin::Imported)?);
+    Ok(None)
+}
+
+/// Judges one line; a network without keys in the core yet is `Unsupported` (Sui until N07).
 fn import_line(
     vault: &mut AppVault,
     database: &Database,
@@ -152,12 +176,13 @@ fn import_line(
         Ok(KeyShape::Bitcoin) => import_bitcoin(vault, database, text, report),
         Ok(KeyShape::Solana) => import_solana(vault, database, text, report),
         Ok(KeyShape::Ton) => import_ton(vault, database, text, report),
+        Ok(KeyShape::Cosmos) => import_cosmos(vault, database, text, report),
         Ok(_) => Ok(Some(LineRefusal::Unsupported)),
         Err(reason) => Ok(Some(reason)),
     }
 }
 
-/// Counts and networks only: `count=3; evm=2; bitcoin=1; solana=0; ton=0; refused=4`.
+/// Counts and networks only: `count=3; evm=2; bitcoin=1; solana=0; cosmos=0; ton=0; refused=4`.
 fn audit_details(report: &ImportReport) -> String {
     let per_network: Vec<String> = ChainKey::ALL
         .iter()

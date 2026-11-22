@@ -8,10 +8,13 @@ use super::{ChainKey, CreatedWallet, GenerateWallets, ImportReport, WalletError}
 use crate::commands::AppVault;
 use crate::db::{ActivityLog, Database, DbError, NewWallet, WalletOrigin, Wallets};
 use crate::signer::bitcoin::BitcoinAddress;
+use crate::signer::cosmos::CosmosAddress;
 use crate::signer::evm::EvmAddress;
 use crate::signer::solana::SolanaAddress;
 use crate::signer::ton::TonAddress;
-use crate::vault::{BitcoinKey, EvmKey, SecretId, SolanaKey, TonKey, VaultError, VaultState};
+use crate::vault::{
+    BitcoinKey, CosmosKey, EvmKey, SecretId, SolanaKey, TonKey, VaultError, VaultState,
+};
 
 /// The most wallets one generation makes (ADR 0036 item 5).
 pub const MAX_COUNT: u32 = 1000;
@@ -97,6 +100,18 @@ pub(super) fn store_solana(
     store(database, secret_id, ChainKey::Solana, address, origin)
 }
 
+/// Stores a Cosmos key and its wallet (the account address of its key hash) in the pool.
+pub(super) fn store_cosmos(
+    vault: &mut AppVault,
+    database: &Database,
+    key: CosmosKey,
+    origin: WalletOrigin,
+) -> Result<CreatedWallet, WalletError> {
+    let address = CosmosAddress::from_key_hash(&key.key_hash()).to_string();
+    let secret_id = vault.put_cosmos_key(key).map_err(from_vault)?;
+    store(database, secret_id, ChainKey::Cosmos, address, origin)
+}
+
 /// Stores a TON key and its wallet (the non-bounceable address of its W5R1 contract) in the pool.
 pub(super) fn store_ton(
     vault: &mut AppVault,
@@ -130,6 +145,10 @@ pub(super) fn generate_one(
         ChainKey::Solana => {
             let key = SolanaKey::generate().map_err(from_vault)?;
             store_solana(vault, database, key, origin)
+        }
+        ChainKey::Cosmos => {
+            let key = CosmosKey::generate().map_err(from_vault)?;
+            store_cosmos(vault, database, key, origin)
         }
         ChainKey::Ton => {
             let key = TonKey::generate().map_err(from_vault)?;
@@ -167,8 +186,8 @@ pub fn generate_with(
     Ok(created)
 }
 
-/// Imports key lines (EVM, Bitcoin WIF since N03, Solana keypairs since N04, TON secret keys since N05) without
-/// progress or cancel (N01, ADR 0036); the file import of W04 runs the same code.
+/// Imports key lines (EVM, Bitcoin WIF since N03, Solana keypairs since N04, TON secret keys since N05, `cosmos:`
+/// lines since N06) without progress or cancel (N01, ADR 0036); the file import of W04 runs the same code.
 pub fn import_evm_lines_with(
     vault: &mut AppVault,
     lines: &[&str],

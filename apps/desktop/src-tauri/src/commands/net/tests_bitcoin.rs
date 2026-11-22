@@ -115,3 +115,4 @@ fn bitcoin_is_up_while_its_explorer_gives_the_newest_block() {
 }
 
 crate::commands::ton_data::silent_ton_node!(Esplora);
+crate::commands::cosmos_data::silent_cosmos_node!(Esplora);

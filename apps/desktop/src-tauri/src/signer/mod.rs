@@ -1,6 +1,7 @@
 //! Signing of transactions and exchange requests; works only inside an allowed run (K01, RN01).
 
 pub mod bitcoin;
+pub mod cosmos;
 pub mod evm;
 pub mod exchange;
 pub mod solana;

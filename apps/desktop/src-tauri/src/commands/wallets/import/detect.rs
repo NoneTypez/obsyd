@@ -7,14 +7,16 @@ use base64::engine::general_purpose::STANDARD;
 use zeroize::Zeroizing;
 
 use super::super::LineRefusal;
-use crate::vault::base58;
+use crate::vault::{COSMOS_LINE_PREFIX, base58};
 
-/// The networks whose key lines have a form of their own. Cosmos has none: its raw key is 64 hex, read as EVM (Q01).
+/// The networks whose key lines have a form of their own. A raw Cosmos key is 64 hex like an EVM key (Q01), so its
+/// line names the network: `cosmos:<64 hex>` (Q58, N06).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum KeyShape {
     Evm,
     Bitcoin,
     Solana,
+    Cosmos,
     Sui,
     Ton,
 }
@@ -99,6 +101,11 @@ fn looks_like_key(line: &str) -> bool {
 /// The network of a trimmed, non-blank line, or why it has none: `Format` for text (a seed phrase too, Q01),
 /// `Network` for a key-like word that fits no network's form.
 pub fn classify(line: &str) -> Result<KeyShape, LineRefusal> {
+    if let Some(digits) = line.strip_prefix(COSMOS_LINE_PREFIX) {
+        return (hex_shape(digits) == Some(KeyShape::Evm))
+            .then_some(KeyShape::Cosmos)
+            .ok_or(LineRefusal::Format);
+    }
     if line.starts_with('[') {
         return is_keypair_array(line)
             .then_some(KeyShape::Solana)

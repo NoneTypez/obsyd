@@ -1,10 +1,10 @@
 //! The data sources of the networks (X02, ADR 0037): the public default of each network the core can ask, an
 //! own RPC from `chain_sources` instead of it, and the own EVM networks. Bitcoin (N03, ADR 0054) is one more
 //! source of another kind: an Esplora API; Solana (N04, ADR 0055) a third: a Solana JSON-RPC node; TON (N05,
-//! ADR 0056) a fourth: toncenter API v3.
+//! ADR 0056) a fourth: toncenter API v3; the Cosmos Hub (N06, ADR 0057) a fifth: a Cosmos SDK REST node.
 
 use crate::db::{Balances, ChainSources, Database, EvmChains};
-use crate::signer::{bitcoin, solana, ton};
+use crate::signer::{bitcoin, cosmos, solana, ton};
 
 /// The keyless Esplora the core reads Bitcoin from (N03, ADR 0054); `chain_sources` under `bitcoin` replaces it.
 pub const BITCOIN_API: &str = "https://mempool.space/api";
@@ -15,6 +15,11 @@ const BITCOIN_SYMBOL: &str = "BTC";
 pub const SOLANA_RPC: &str = "https://api.mainnet-beta.solana.com";
 const SOLANA_NAME: &str = "Solana";
 const SOLANA_SYMBOL: &str = "SOL";
+/// The keyless REST node the core reads the Cosmos Hub from (N06, ADR 0057): balances and both history feeds in one
+/// place; `chain_sources` under `cosmos` replaces it.
+pub const COSMOS_REST: &str = "https://cosmos-rest.publicnode.com";
+const COSMOS_NAME: &str = "Cosmos Hub";
+const COSMOS_SYMBOL: &str = "ATOM";
 /// The keyless API the core reads TON from (N05, ADR 0056): toncenter API v3, one request a second without a key,
 /// balances of many wallets in one request; `chain_sources` under `ton` replaces it.
 pub const TON_API: &str = "https://toncenter.com/api/v3";
@@ -22,12 +27,14 @@ const TON_NAME: &str = "TON";
 const TON_SYMBOL: &str = "TON";
 
 /// How a source is asked: an EVM RPC (its chain id answers), an Esplora API (its newest block answers), a Solana
-/// node (the genesis hash of mainnet answers) or a toncenter API (the global id of mainnet answers).
+/// node (the genesis hash of mainnet answers), a toncenter API (the global id of mainnet answers) or a Cosmos SDK REST
+/// node (the chain id of the Hub answers).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SourceKind {
     Evm,
     Bitcoin,
     Solana,
+    Cosmos,
     Ton,
 }
 
@@ -105,12 +112,13 @@ pub struct Source {
 }
 
 impl Source {
-    /// The network key of balances and history: `evm:<chain id>`, `bitcoin`, `solana` or `ton`.
+    /// The network key of balances and history: `evm:<chain id>`, `bitcoin`, `solana`, `cosmos` or `ton`.
     pub fn network_key(&self) -> String {
         match self.kind {
             SourceKind::Evm => network_key(self.chain_id),
             SourceKind::Bitcoin => bitcoin::CHAIN_KEY.to_owned(),
             SourceKind::Solana => solana::CHAIN_KEY.to_owned(),
+            SourceKind::Cosmos => cosmos::CHAIN_KEY.to_owned(),
             SourceKind::Ton => ton::CHAIN_KEY.to_owned(),
         }
     }
@@ -125,6 +133,7 @@ fn keyed_source(
 ) -> Source {
     let key = match kind {
         SourceKind::Solana => solana::CHAIN_KEY,
+        SourceKind::Cosmos => cosmos::CHAIN_KEY,
         SourceKind::Ton => ton::CHAIN_KEY,
         _ => bitcoin::CHAIN_KEY,
     };
@@ -141,14 +150,17 @@ fn keyed_source(
     }
 }
 
-/// Bitcoin, Solana, then TON: the networks without chain ids, after the EVM defaults.
-fn keyed_sources(database: Option<&Database>) -> [Source; 3] {
+/// Bitcoin, Solana, the Cosmos Hub, then TON (the order of the reference): the networks without chain ids, after the
+/// EVM defaults.
+fn keyed_sources(database: Option<&Database>) -> [Source; 4] {
     let bitcoin = (BITCOIN_NAME, BITCOIN_API, BITCOIN_SYMBOL);
     let solana = (SOLANA_NAME, SOLANA_RPC, SOLANA_SYMBOL);
+    let cosmos = (COSMOS_NAME, COSMOS_REST, COSMOS_SYMBOL);
     let ton = (TON_NAME, TON_API, TON_SYMBOL);
     [
         keyed_source(database, SourceKind::Bitcoin, bitcoin),
         keyed_source(database, SourceKind::Solana, solana),
+        keyed_source(database, SourceKind::Cosmos, cosmos),
         keyed_source(database, SourceKind::Ton, ton),
     ]
 }
