@@ -1,0 +1,435 @@
+{
+  "about": "Answers of toncenter API v3 in the shape it gave on 2026-11-22 (masterchainInfo, accountStates, jetton/wallets, actions with include_transactions), written by hand for N05 (ADR 0056). wallet, other and empty are the W5R1 wallets of RFC 8032 test keys 1-3 (signer/ton/vectors.json); jetton is invented; every amount, hash, time and cursor is invented. Nobody's wallets.",
+  "wallet": "0:94A7AE12249E74E5D21D7201C31B5A03F0928C2D7A50CEEE56EA52C57501AD03",
+  "other": "0:71D98CFA2BA8EDE7E2C797C9CF5878C08651CDB1DE357813CB9AB49209ABAB15",
+  "empty": "0:6C77D097C44B6131760DE21D0033E9DF849DC745806FE44B0F886A3568E33B97",
+  "usdt": "0:B113A994B5024A16719F69139328EB759596C38A25F59028B146FECDC3621DFE",
+  "jetton": "0:5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E",
+  "cursor": "Y3Vyc29yLWFmdGVyLXBhZ2UtMQ",
+  "masterchainInfo": {
+    "last": {
+      "workchain": -1,
+      "shard": "8000000000000000",
+      "seqno": 107000000,
+      "global_id": -239
+    },
+    "first": {
+      "workchain": -1,
+      "seqno": 1
+    }
+  },
+  "accountStates": {
+    "accounts": [
+      {
+        "address": "0:94A7AE12249E74E5D21D7201C31B5A03F0928C2D7A50CEEE56EA52C57501AD03",
+        "account_state_hash": "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo=",
+        "balance": "3500000000",
+        "extra_currencies": {},
+        "status": "active",
+        "last_transaction_hash": "W1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1s=",
+        "last_transaction_lt": "9001",
+        "code_hash": "IINLe3KxEhR+Gy+0V7hOdNGjDwT3N9T2KmaOlVLSty8=",
+        "interfaces": [
+          "wallet_v5r1"
+        ]
+      },
+      {
+        "address": "0:71D98CFA2BA8EDE7E2C797C9CF5878C08651CDB1DE357813CB9AB49209ABAB15",
+        "account_state_hash": "XFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFw=",
+        "balance": "120000000",
+        "extra_currencies": {},
+        "status": "uninit",
+        "last_transaction_hash": "XV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV0=",
+        "last_transaction_lt": "9002",
+        "contract_methods": null,
+        "interfaces": []
+      }
+    ],
+    "address_book": {
+      "0:94A7AE12249E74E5D21D7201C31B5A03F0928C2D7A50CEEE56EA52C57501AD03": {
+        "user_friendly": "(as written by the API)",
+        "domain": null,
+        "interfaces": []
+      },
+      "0:71D98CFA2BA8EDE7E2C797C9CF5878C08651CDB1DE357813CB9AB49209ABAB15": {
+        "user_friendly": "(as written by the API)",
+        "domain": null,
+        "interfaces": []
+      }
+    },
+    "metadata": {}
+  },
+  "jettonWallets": {
+    "jetton_wallets": [
+      {
+        "address": "0:2222222222222222222222222222222222222222222222222222222222222222",
+        "balance": "25000000",
+        "owner": "0:94A7AE12249E74E5D21D7201C31B5A03F0928C2D7A50CEEE56EA52C57501AD03",
+        "jetton": "0:B113A994B5024A16719F69139328EB759596C38A25F59028B146FECDC3621DFE",
+        "last_transaction_lt": "9003",
+        "code_hash": "Xl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl4=",
+        "data_hash": "X19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX18="
+      }
+    ],
+    "address_book": {},
+    "metadata": {}
+  },
+  "actions": {
+    "first": {
+      "actions": [
+        {
+          "trace_id": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=",
+          "action_id": "ZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWU=",
+          "start_lt": "4999",
+          "end_lt": "5000",
+          "start_utime": 1795300900,
+          "end_utime": 1795300900,
+          "transactions": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=",
+            "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI="
+          ],
+          "success": true,
+          "type": "ton_transfer",
+          "details": {
+            "source": "0:94A7AE12249E74E5D21D7201C31B5A03F0928C2D7A50CEEE56EA52C57501AD03",
+            "destination": "0:71D98CFA2BA8EDE7E2C797C9CF5878C08651CDB1DE357813CB9AB49209ABAB15",
+            "value": "1500000000",
+            "value_extra_currencies": {},
+            "comment": "fictional memo",
+            "encrypted": false
+          },
+          "trace_external_hash": "MzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzM=",
+          "trace_external_hash_norm": "MzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzM=",
+          "transactions_full": [
+            {
+              "account": "0:94A7AE12249E74E5D21D7201C31B5A03F0928C2D7A50CEEE56EA52C57501AD03",
+              "hash": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=",
+              "lt": "1001",
+              "now": 1795300001,
+              "total_fees": "2500000",
+              "description": {
+                "aborted": false
+              }
+            },
+            {
+              "account": "0:71D98CFA2BA8EDE7E2C797C9CF5878C08651CDB1DE357813CB9AB49209ABAB15",
+              "hash": "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI=",
+              "lt": "1002",
+              "now": 1795300002,
+              "total_fees": "300000",
+              "description": {
+                "aborted": false
+              }
+            }
+          ],
+          "finality": "finalized"
+        },
+        {
+          "trace_id": "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI=",
+          "action_id": "ZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmY=",
+          "start_lt": "4998",
+          "end_lt": "4999",
+          "start_utime": 1795300800,
+          "end_utime": 1795300800,
+          "transactions": [
+            "AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM=",
+            "BAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=",
+            "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU="
+          ],
+          "success": true,
+          "type": "jetton_transfer",
+          "details": {
+            "asset": "0:B113A994B5024A16719F69139328EB759596C38A25F59028B146FECDC3621DFE",
+            "sender": "0:71D98CFA2BA8EDE7E2C797C9CF5878C08651CDB1DE357813CB9AB49209ABAB15",
+            "receiver": "0:94A7AE12249E74E5D21D7201C31B5A03F0928C2D7A50CEEE56EA52C57501AD03",
+            "sender_jetton_wallet": "0:1111111111111111111111111111111111111111111111111111111111111111",
+            "receiver_jetton_wallet": "0:2222222222222222222222222222222222222222222222222222222222222222",
+            "amount": "10000000",
+            "comment": null,
+            "is_encrypted_comment": false,
+            "query_id": "7",
+            "response_destination": "0:71D98CFA2BA8EDE7E2C797C9CF5878C08651CDB1DE357813CB9AB49209ABAB15",
+            "custom_payload": null,
+            "forward_payload": null,
+            "forward_amount": "0"
+          },
+          "trace_external_hash": "NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ=",
+          "trace_external_hash_norm": "NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ=",
+          "transactions_full": [
+            {
+              "account": "0:71D98CFA2BA8EDE7E2C797C9CF5878C08651CDB1DE357813CB9AB49209ABAB15",
+              "hash": "AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM=",
+              "lt": "1003",
+              "now": 1795300003,
+              "total_fees": "400000",
+              "description": {
+                "aborted": false
+              }
+            },
+            {
+              "account": "0:1111111111111111111111111111111111111111111111111111111111111111",
+              "hash": "BAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=",
+              "lt": "1004",
+              "now": 1795300004,
+              "total_fees": "130000",
+              "description": {
+                "aborted": false
+              }
+            },
+            {
+              "account": "0:2222222222222222222222222222222222222222222222222222222222222222",
+              "hash": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU=",
+              "lt": "1005",
+              "now": 1795300005,
+              "total_fees": "120000",
+              "description": {
+                "aborted": false
+              }
+            }
+          ],
+          "finality": "finalized"
+        },
+        {
+          "trace_id": "AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM=",
+          "action_id": "Z2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2c=",
+          "start_lt": "4997",
+          "end_lt": "4998",
+          "start_utime": 1795300700,
+          "end_utime": 1795300700,
+          "transactions": [
+            "BgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgY=",
+            "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc="
+          ],
+          "success": true,
+          "type": "ton_transfer",
+          "details": {
+            "source": "0:71D98CFA2BA8EDE7E2C797C9CF5878C08651CDB1DE357813CB9AB49209ABAB15",
+            "destination": "0:94A7AE12249E74E5D21D7201C31B5A03F0928C2D7A50CEEE56EA52C57501AD03",
+            "value": "2000000000",
+            "value_extra_currencies": {},
+            "comment": null,
+            "encrypted": false
+          },
+          "trace_external_hash": "NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU=",
+          "trace_external_hash_norm": "NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU=",
+          "transactions_full": [
+            {
+              "account": "0:71D98CFA2BA8EDE7E2C797C9CF5878C08651CDB1DE357813CB9AB49209ABAB15",
+              "hash": "BgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgY=",
+              "lt": "1006",
+              "now": 1795300006,
+              "total_fees": "400000",
+              "description": {
+                "aborted": false
+              }
+            },
+            {
+              "account": "0:94A7AE12249E74E5D21D7201C31B5A03F0928C2D7A50CEEE56EA52C57501AD03",
+              "hash": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=",
+              "lt": "1007",
+              "now": 1795300007,
+              "total_fees": "100000",
+              "description": {
+                "aborted": false
+              }
+            }
+          ],
+          "finality": "finalized"
+        },
+        {
+          "trace_id": "AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM=",
+          "action_id": "aGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGg=",
+          "start_lt": "4997",
+          "end_lt": "4998",
+          "start_utime": 1795300700,
+          "end_utime": 1795300700,
+          "transactions": [
+            "BgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgY=",
+            "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc="
+          ],
+          "success": true,
+          "type": "jetton_transfer",
+          "details": {
+            "asset": "0:5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E",
+            "sender": "0:71D98CFA2BA8EDE7E2C797C9CF5878C08651CDB1DE357813CB9AB49209ABAB15",
+            "receiver": "0:94A7AE12249E74E5D21D7201C31B5A03F0928C2D7A50CEEE56EA52C57501AD03",
+            "sender_jetton_wallet": "0:3333333333333333333333333333333333333333333333333333333333333333",
+            "receiver_jetton_wallet": "0:4444444444444444444444444444444444444444444444444444444444444444",
+            "amount": "5000",
+            "comment": null,
+            "is_encrypted_comment": false,
+            "query_id": "8",
+            "response_destination": "0:71D98CFA2BA8EDE7E2C797C9CF5878C08651CDB1DE357813CB9AB49209ABAB15",
+            "custom_payload": null,
+            "forward_payload": null,
+            "forward_amount": "1"
+          },
+          "trace_external_hash": "NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU=",
+          "trace_external_hash_norm": "NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU=",
+          "transactions_full": [
+            {
+              "account": "0:71D98CFA2BA8EDE7E2C797C9CF5878C08651CDB1DE357813CB9AB49209ABAB15",
+              "hash": "BgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgY=",
+              "lt": "1006",
+              "now": 1795300006,
+              "total_fees": "400000",
+              "description": {
+                "aborted": false
+              }
+            },
+            {
+              "account": "0:94A7AE12249E74E5D21D7201C31B5A03F0928C2D7A50CEEE56EA52C57501AD03",
+              "hash": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=",
+              "lt": "1007",
+              "now": 1795300007,
+              "total_fees": "100000",
+              "description": {
+                "aborted": false
+              }
+            }
+          ],
+          "finality": "finalized"
+        },
+        {
+          "trace_id": "BAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=",
+          "action_id": "aGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGg=",
+          "start_lt": "4996",
+          "end_lt": "4997",
+          "start_utime": 1795300600,
+          "end_utime": 1795300600,
+          "transactions": [
+            "CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg=",
+            "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk="
+          ],
+          "success": false,
+          "type": "call_contract",
+          "details": {
+            "opcode": "0x12345678",
+            "source": "0:94A7AE12249E74E5D21D7201C31B5A03F0928C2D7A50CEEE56EA52C57501AD03",
+            "destination": "0:6666666666666666666666666666666666666666666666666666666666666666",
+            "value": "0",
+            "value_extra_currencies": {}
+          },
+          "trace_external_hash": "NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY=",
+          "trace_external_hash_norm": "NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY=",
+          "transactions_full": [
+            {
+              "account": "0:94A7AE12249E74E5D21D7201C31B5A03F0928C2D7A50CEEE56EA52C57501AD03",
+              "hash": "CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg=",
+              "lt": "1008",
+              "now": 1795300008,
+              "total_fees": "1200000",
+              "description": {
+                "aborted": false
+              }
+            },
+            {
+              "account": "0:6666666666666666666666666666666666666666666666666666666666666666",
+              "hash": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQk=",
+              "lt": "1009",
+              "now": 1795300009,
+              "total_fees": "200000",
+              "description": {
+                "aborted": true
+              }
+            }
+          ],
+          "finality": "finalized"
+        }
+      ],
+      "address_book": {
+        "0:94A7AE12249E74E5D21D7201C31B5A03F0928C2D7A50CEEE56EA52C57501AD03": {
+          "user_friendly": "(as written by the API)",
+          "domain": null,
+          "interfaces": []
+        },
+        "0:71D98CFA2BA8EDE7E2C797C9CF5878C08651CDB1DE357813CB9AB49209ABAB15": {
+          "user_friendly": "(as written by the API)",
+          "domain": null,
+          "interfaces": []
+        }
+      },
+      "metadata": {
+        "0:5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E": {
+          "is_indexed": true,
+          "token_info": [
+            {
+              "valid": true,
+              "type": "jetton_masters",
+              "name": "Fictional",
+              "symbol": "FICT",
+              "extra": {
+                "decimals": "6"
+              }
+            }
+          ]
+        }
+      },
+      "next_cursor": "Y3Vyc29yLWFmdGVyLXBhZ2UtMQ"
+    },
+    "Y3Vyc29yLWFmdGVyLXBhZ2UtMQ": {
+      "actions": [
+        {
+          "trace_id": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU=",
+          "action_id": "aWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWk=",
+          "start_lt": "4995",
+          "end_lt": "4996",
+          "start_utime": 1795300500,
+          "end_utime": 1795300500,
+          "transactions": [
+            "CgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo=",
+            "CwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCws="
+          ],
+          "success": true,
+          "type": "ton_transfer",
+          "details": {
+            "source": "0:71D98CFA2BA8EDE7E2C797C9CF5878C08651CDB1DE357813CB9AB49209ABAB15",
+            "destination": "0:94A7AE12249E74E5D21D7201C31B5A03F0928C2D7A50CEEE56EA52C57501AD03",
+            "value": "40000000000",
+            "value_extra_currencies": {},
+            "comment": null,
+            "encrypted": false
+          },
+          "trace_external_hash": "Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc=",
+          "trace_external_hash_norm": "Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc=",
+          "transactions_full": [
+            {
+              "account": "0:71D98CFA2BA8EDE7E2C797C9CF5878C08651CDB1DE357813CB9AB49209ABAB15",
+              "hash": "CgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo=",
+              "lt": "1010",
+              "now": 1795300010,
+              "total_fees": "400000",
+              "description": {
+                "aborted": false
+              }
+            },
+            {
+              "account": "0:94A7AE12249E74E5D21D7201C31B5A03F0928C2D7A50CEEE56EA52C57501AD03",
+              "hash": "CwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCws=",
+              "lt": "1011",
+              "now": 1795300011,
+              "total_fees": "100000",
+              "description": {
+                "aborted": false
+              }
+            }
+          ],
+          "finality": "finalized"
+        }
+      ],
+      "address_book": {
+        "0:94A7AE12249E74E5D21D7201C31B5A03F0928C2D7A50CEEE56EA52C57501AD03": {
+          "user_friendly": "(as written by the API)",
+          "domain": null,
+          "interfaces": []
+        },
+        "0:71D98CFA2BA8EDE7E2C797C9CF5878C08651CDB1DE357813CB9AB49209ABAB15": {
+          "user_friendly": "(as written by the API)",
+          "domain": null,
+          "interfaces": []
+        }
+      },
+      "metadata": {}
+    }
+  }
+}
