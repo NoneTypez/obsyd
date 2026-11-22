@@ -24,7 +24,10 @@ const LISTS = JSON.parse(
   ),
 ) as Record<string, Array<{ symbol: string; address: string; decimals: number }>>;
 const TOKENS = LISTS.ton ?? [];
-const RAW_USDT = "0:b113a994b5024a16719f69139328eb759596c38a25f59028b146fecdc3621dfe";
+/** The raw form of a user-friendly address: workchain 0 and the 32 bytes after the tag and the workchain byte. */
+const rawOf = (friendly: string) =>
+  `0:${Buffer.from(friendly, "base64url").subarray(2, 34).toString("hex")}`;
+const RAW_USDT = rawOf(TOKENS[0]?.address ?? "");
 const handlers = tonDataHandlers();
 const call = (method: string, params: unknown) => {
   const handler = handlers[method];

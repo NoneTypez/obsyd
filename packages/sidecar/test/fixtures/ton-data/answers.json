@@ -29,9 +29,7 @@
         "last_transaction_hash": "W1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1s=",
         "last_transaction_lt": "9001",
         "code_hash": "IINLe3KxEhR+Gy+0V7hOdNGjDwT3N9T2KmaOlVLSty8=",
-        "interfaces": [
-          "wallet_v5r1"
-        ]
+        "interfaces": ["wallet_v5r1"]
       },
       {
         "address": "0:71D98CFA2BA8EDE7E2C797C9CF5878C08651CDB1DE357813CB9AB49209ABAB15",

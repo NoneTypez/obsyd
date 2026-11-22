@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { listFiles } from "./files.ts";
 import { solanaKeypairs } from "./solana-keys.ts";
+import { tonSecretKeys } from "./ton-keys.ts";
 
 // check:secrets: class 1 secrets (keys, seed phrases, exchange API secrets) live only in the Rust core.
 // The interface, the sidecar and the plugin SDK must neither contain key-shaped literals nor
@@ -17,7 +18,8 @@ export interface SecretFinding {
 }
 
 // 64 hex digits (EVM), a PEM header, or a Bitcoin WIF: base58 of 37 or 38 bytes, 51 or 52 characters that start
-// with 5, K or L (mainnet) or 9, c (testnet). A Solana keypair is checked by its curve (`solana-keys.ts`).
+// with 5, K or L (mainnet) or 9, c (testnet). A Solana keypair and a TON secret key are checked by their curve
+// (`solana-keys.ts`, `ton-keys.ts`).
 const KEY_LITERAL =
   /\b(?:0x)?[0-9a-fA-F]{64}\b|-----BEGIN [A-Z ]*PRIVATE KEY-----|\b[5KL9c][1-9A-HJ-NP-Za-km-z]{50,51}\b/g;
 const SECRET_IDENTIFIER = /private_?key|seed_?phrase|mnemonic|secret_?key|api_?secret/gi;
@@ -39,7 +41,7 @@ export function scanSecrets(file: string, source: string): SecretFinding[] {
         findings.push({ file, line: index + 1, rule, text: match[0] });
       }
     }
-    for (const text of solanaKeypairs(code)) {
+    for (const text of [...solanaKeypairs(code), ...tonSecretKeys(code)]) {
       findings.push({ file, line: index + 1, rule: "key-literal", text });
     }
   });

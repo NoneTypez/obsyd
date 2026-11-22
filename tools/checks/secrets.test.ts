@@ -41,6 +41,15 @@ describe("scanSecrets", () => {
     expect(scan(`const a = [${mixed.join(",")}];`)).toEqual([]);
   });
 
+  it("flags a TON secret key of 128 hex digits in either case, not a 64-byte hash (N05)", () => {
+    const vector = SOLANA.rfc8032[1] as { secret: string; public: string };
+    const line = `${vector.secret}${vector.public}`;
+    expect(scan(`const k = "${line}";`)).toMatchObject([{ rule: "key-literal" }]);
+    expect(scan(`const k = "${line.toUpperCase()}";`)).toMatchObject([{ rule: "key-literal" }]);
+    const hash = `${vector.secret}${"c".repeat(64)}`;
+    expect(scan(`const h = "${hash}";`)).toEqual([]);
+  });
+
   it("does not flag a bech32 address or a shorter base58 word", () => {
     expect(scan(`const a = "bc1q${"w".repeat(38)}";`)).toEqual([]);
     expect(scan(`const s = "K${"w".repeat(43)}";`)).toEqual([]);

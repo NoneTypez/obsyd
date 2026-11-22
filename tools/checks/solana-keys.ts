@@ -19,7 +19,8 @@ function base58(word: string): Buffer {
   return Buffer.concat([Buffer.alloc(zeros), number === 0n ? Buffer.alloc(0) : body]);
 }
 
-function isKeypair(bytes: Buffer): boolean {
+/** 64 bytes whose second half is the Ed25519 public key of the first (Solana and TON keep keys this way). */
+export function isKeypair(bytes: Buffer): boolean {
   if (bytes.length !== 64) return false;
   const key = createPrivateKey({
     key: Buffer.concat([PKCS8_HEADER, bytes.subarray(0, 32)]),
