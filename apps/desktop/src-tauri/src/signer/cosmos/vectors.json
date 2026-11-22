@@ -1,6 +1,6 @@
 {
   "about": "Cosmos keys and account addresses (N06, ADR 0057): the keys of the public test mnemonic 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about' at m/44'/118'/0'/0/0, 0/1, 0/2 (BIP-39 seed, SLIP-10 secp256k1), the compressed public key and the address bech32('cosmos', RIPEMD-160(SHA-256(public key))). Written once by unmodified @cosmjs/crypto 0.39.0 (Slip10, Secp256k1) and @cosmjs/amino 0.39.0 (pubkeyToAddress; Secp256k1HdWallet gives the same first address); checked by tools/checks/cosmos-vectors.test.ts with node:crypto. Test keys of a public mnemonic, nobody's wallets.",
-  "mnemonic": [
+  "accounts": [
     {
       "path": "m/44'/118'/0'/0/0",
       "key": "c4a48e2fce1481cd3294b4490f6678090ea98d3d0e5cd984558ab0968741b104",

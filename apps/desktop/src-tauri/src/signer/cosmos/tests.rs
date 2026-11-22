@@ -9,7 +9,7 @@ use crate::vault::CosmosKey;
 
 fn vectors() -> Vec<Value> {
     let all: Value = serde_json::from_str(include_str!("vectors.json")).expect("vectors parse");
-    all["mnemonic"].as_array().expect("vectors").clone()
+    all["accounts"].as_array().expect("vectors").clone()
 }
 
 fn written(vector: &Value) -> String {

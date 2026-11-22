@@ -13,7 +13,7 @@ interface Vector {
   address: string;
 }
 
-const VECTORS: { mnemonic: Vector[] } = JSON.parse(
+const VECTORS: { accounts: Vector[] } = JSON.parse(
   readFileSync(
     new URL("../../apps/desktop/src-tauri/src/signer/cosmos/vectors.json", import.meta.url),
     "utf8",
@@ -62,14 +62,14 @@ const hash160 = (bytes: Buffer) =>
 
 describe("Cosmos vectors", () => {
   it("has three keys of the test mnemonic", () => {
-    expect(VECTORS.mnemonic.map((v) => v.path)).toEqual([
+    expect(VECTORS.accounts.map((v) => v.path)).toEqual([
       "m/44'/118'/0'/0/0",
       "m/44'/118'/0'/0/1",
       "m/44'/118'/0'/0/2",
     ]);
   });
 
-  it.each(VECTORS.mnemonic)("$address is the account of its key", (vector) => {
+  it.each(VECTORS.accounts)("$address is the account of its key", (vector) => {
     const publicKey = publicOf(vector.key);
     expect(publicKey.toString("hex")).toBe(vector.pubkey);
     expect(bech32("cosmos", hash160(publicKey))).toBe(vector.address);

@@ -1,7 +1,7 @@
 // `cosmos.*` of the sidecar (N06, ADR 0057) against the public REST node the core reads the Cosmos Hub from by default
 // (cosmos-rest.publicnode.com without a key). It asks the public network, so it runs only by hand:
 // `OBSYD_LIVE=1 pnpm vitest run packages/sidecar/src/cosmos-data.live.test.ts`.
-// The wallet is the first account of the public test mnemonic of `signer/cosmos/vectors.json`, nobody's (its feeds are
+// The wallet is the first account of the public test vectors of `signer/cosmos/vectors.json`, nobody's (its feeds are
 // empty). A real page of transactions passes through the parser from the spent feed of whoever signed a transaction in one of the
 // latest blocks who signed few transactions before: the address is read at run time and never written down. (A module account's feed is too long for the
 // node to sort: it answers 500 after 30 s.)
@@ -15,8 +15,8 @@ const VECTORS = JSON.parse(
     new URL("../../../apps/desktop/src-tauri/src/signer/cosmos/vectors.json", import.meta.url),
     "utf8",
   ),
-) as { mnemonic: Array<{ address: string }> };
-const WALLET = VECTORS.mnemonic[0]?.address ?? "";
+) as { accounts: Array<{ address: string }> };
+const WALLET = VECTORS.accounts[0]?.address ?? "";
 const handlers = cosmosDataHandlers();
 
 /** The most transactions an account may have signed to be read here: a relayer's feed (tens of thousands) takes the

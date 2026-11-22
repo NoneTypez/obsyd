@@ -23,7 +23,10 @@ const T2: &str = "2026-11-22T13:00:00Z";
 fn vector(name: &str) -> String {
     let vectors: Value =
         serde_json::from_str(include_str!("../src/signer/cosmos/vectors.json")).expect("json");
-    vectors["mnemonic"][0][name].as_str().expect(name).to_owned()
+    vectors["accounts"][0][name]
+        .as_str()
+        .expect(name)
+        .to_owned()
 }
 
 fn database(vault: &VaultHandle) -> Database {
@@ -54,7 +57,10 @@ fn import_key(vault: &VaultHandle) -> String {
     let mut report = report.expect("runs").expect("imports");
     let wallet = report.accepted.remove(0);
     assert_eq!(wallet.address, vector("address"));
-    assert_eq!(answers()["wallet"].as_str(), Some(vector("address").as_str()));
+    assert_eq!(
+        answers()["wallet"].as_str(),
+        Some(vector("address").as_str())
+    );
     wallet.id
 }
 
@@ -113,7 +119,13 @@ fn reads_the_history(vault: &VaultHandle, node: &dyn PortfolioNode, source: &Sou
         .iter()
         .map(|r| {
             let fee = r.fee.as_ref().map(|f| format!("{}/{}", f.raw, f.decimals));
-            (r.hash[..2].to_owned(), r.direction, r.amount_raw.clone(), fee, r.status)
+            (
+                r.hash[..2].to_owned(),
+                r.direction,
+                r.amount_raw.clone(),
+                fee,
+                r.status,
+            )
         })
         .collect();
     seen.sort_by(|a, b| a.0.cmp(&b.0));
@@ -122,14 +134,47 @@ fn reads_the_history(vault: &VaultHandle, node: &dyn PortfolioNode, source: &Sou
     assert_eq!(
         seen,
         [
-            ("a1".to_owned(), TxDirection::Out, "500000".to_owned(), fee("5000"), ok),
-            ("b2".to_owned(), TxDirection::In, "4513770".to_owned(), fee("4464"), ok),
-            ("c3".to_owned(), TxDirection::Out, "0".to_owned(), fee("3000"), TxStatus::Failed),
-            ("d4".to_owned(), TxDirection::Out, "0".to_owned(), fee("6000"), ok),
-            ("e5".to_owned(), TxDirection::In, "2000000".to_owned(), None, ok),
+            (
+                "a1".to_owned(),
+                TxDirection::Out,
+                "500000".to_owned(),
+                fee("5000"),
+                ok
+            ),
+            (
+                "b2".to_owned(),
+                TxDirection::In,
+                "4513770".to_owned(),
+                fee("4464"),
+                ok
+            ),
+            (
+                "c3".to_owned(),
+                TxDirection::Out,
+                "0".to_owned(),
+                fee("3000"),
+                TxStatus::Failed
+            ),
+            (
+                "d4".to_owned(),
+                TxDirection::Out,
+                "0".to_owned(),
+                fee("6000"),
+                ok
+            ),
+            (
+                "e5".to_owned(),
+                TxDirection::In,
+                "2000000".to_owned(),
+                None,
+                ok
+            ),
         ]
     );
-    assert!(rows.iter().all(|r| r.chain_key == "cosmos" && r.asset == "ATOM" && r.decimals == 6));
+    assert!(
+        rows.iter()
+            .all(|r| r.chain_key == "cosmos" && r.asset == "ATOM" && r.decimals == 6)
+    );
 }
 
 #[test]
@@ -145,7 +190,10 @@ fn a_cosmos_line_wallet_is_read_from_recorded_answers_and_keeps_its_data_offline
     let status = NetMonitor::default()
         .run_round(std::slice::from_ref(&source), &node_of(&sidecar), T1)
         .expect("changes");
-    assert!(status.networks[0].up, "the node reports the chain id of the Hub");
+    assert!(
+        status.networks[0].up,
+        "the node reports the chain id of the Hub"
+    );
     reads_the_balance(&vault, &node, &source, &wallet);
     reads_the_history(&vault, &node, &source, &wallet);
 
@@ -164,10 +212,18 @@ fn a_cosmos_line_wallet_is_read_from_recorded_answers_and_keeps_its_data_offline
             !contains(&traffic, secret.as_bytes()),
             "the key never reaches the sidecar"
         );
-        assert!(server.seen().iter().all(|request| !request.contains(&secret)));
+        assert!(
+            server
+                .seen()
+                .iter()
+                .all(|request| !request.contains(&secret))
+        );
     }
     let memo = "fictional memo";
-    assert!(!contains(&traffic, memo.as_bytes()), "no memo reaches the core");
+    assert!(
+        !contains(&traffic, memo.as_bytes()),
+        "no memo reaches the core"
+    );
 }
 
 /// By hand: `cargo test -p obsyd-core --test cosmos_data_flow -- --ignored` asks cosmos-rest.publicnode.com and

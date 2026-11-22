@@ -155,11 +155,11 @@ fn a_cosmos_key_is_shown_as_its_64_hex_digits_without_the_prefix() {
     let fixture = opened();
     let vectors: serde_json::Value =
         serde_json::from_str(include_str!("../../signer/cosmos/vectors.json")).expect("parse");
-    let key = vectors["mnemonic"][2]["key"].as_str().expect("key");
+    let key = vectors["accounts"][2]["key"].as_str().expect("key");
     let line = format!("cosmos:0x{}", key.to_uppercase());
     let (report, _) = fixture.call(|v| Ok(super::import_evm_lines_with(v, &[line.as_str()])));
     let wallet = report.expect("runs").expect("imports").accepted.remove(0);
-    assert_eq!(wallet.address, vectors["mnemonic"][2]["address"]);
+    assert_eq!(wallet.address, vectors["accounts"][2]["address"]);
     let shown = reveal(&fixture, &wallet.id, PASSWORD).expect("shows");
     assert_eq!(shown.value, key);
     assert_eq!(shown.hide_after_ms, 30_000);

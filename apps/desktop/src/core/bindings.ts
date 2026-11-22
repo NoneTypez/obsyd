@@ -255,7 +255,7 @@ export type CoreInfo = {
 };
 
 export type DataError = "Locked" | 
-/**  A named wallet is not a stored wallet of a network with data (EVM, Bitcoin, Solana, TON). */
+/**  A named wallet is not a stored wallet of a network with data (EVM, Bitcoin, Solana, TON, Cosmos). */
 "UnknownWallet" | 
 /**  Another refresh is running. */
 "Busy" | "Storage";

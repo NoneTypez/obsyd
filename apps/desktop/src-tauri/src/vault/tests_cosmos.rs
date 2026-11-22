@@ -31,7 +31,7 @@ fn open_vault() -> Vault<MemoryStore, ManualClock> {
 fn vectors() -> Vec<Value> {
     let all: Value =
         serde_json::from_str(include_str!("../signer/cosmos/vectors.json")).expect("vectors parse");
-    all["mnemonic"].as_array().expect("vectors").clone()
+    all["accounts"].as_array().expect("vectors").clone()
 }
 
 fn hex(bytes: &[u8]) -> String {

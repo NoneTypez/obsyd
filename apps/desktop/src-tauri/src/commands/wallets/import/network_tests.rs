@@ -57,7 +57,7 @@ fn a_ton_secret_key_line_becomes_a_wallet_with_its_w5r1_address() {
 fn cosmos_vector(index: usize, name: &str) -> String {
     let vectors: Value =
         serde_json::from_str(include_str!("../../../signer/cosmos/vectors.json")).expect("parse");
-    vectors["mnemonic"][index][name]
+    vectors["accounts"][index][name]
         .as_str()
         .expect(name)
         .to_owned()

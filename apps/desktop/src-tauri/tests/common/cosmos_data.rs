@@ -99,11 +99,7 @@ impl CosmosServer {
                 }
             }
         });
-        Self {
-            root,
-            silent,
-            seen,
-        }
+        Self { root, silent, seen }
     }
 
     /// From now on no request gets an answer: the network dropped.
