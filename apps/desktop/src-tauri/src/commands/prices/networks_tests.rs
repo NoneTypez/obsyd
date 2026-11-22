@@ -113,8 +113,8 @@ fn an_asset_held_on_several_networks_has_the_price_of_its_first_listing() {
     let coins: HashSet<&str> = assets.iter().map(|a| a.coin.as_str()).collect();
     let names: HashSet<&str> = assets.iter().map(|a| a.asset.as_str()).collect();
     assert_eq!(coins.len(), names.len(), "one coin per asset");
-    assert_eq!(names.len(), 23);
-    assert_eq!(assets.len(), 49, "every (network, asset) pair is valued");
+    assert_eq!(names.len(), 24);
+    assert_eq!(assets.len(), 51, "every (network, asset) pair is valued");
 }
 
 #[test]
@@ -150,4 +150,16 @@ fn ton_prices_its_coin_and_its_jetton_list_by_their_first_listing() {
 fn the_cosmos_hub_is_priced_as_the_cosmos_coin_and_has_no_tokens() {
     assert_eq!(coin_of("cosmos", "ATOM"), "coingecko:cosmos");
     assert!(tokens_of("cosmos").is_empty());
+}
+
+#[test]
+fn sui_prices_its_coin_and_its_coin_list_by_their_first_listing() {
+    assert_eq!(coin_of("sui", "SUI"), "coingecko:sui");
+    assert_eq!(symbols("sui"), ["USDC"]);
+    assert_eq!(coin_of("sui", "USDC"), coin_of("evm:1", "USDC"));
+    for token in tokens_of("sui") {
+        let (package, _) = token.address.split_once("::").expect("a coin type");
+        let address = crate::signer::sui::SuiAddress::parse(package).expect("a package");
+        assert_eq!(address.to_string(), package, "the long form");
+    }
 }

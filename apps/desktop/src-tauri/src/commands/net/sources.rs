@@ -1,10 +1,11 @@
 //! The data sources of the networks (X02, ADR 0037): the public default of each network the core can ask, an
 //! own RPC from `chain_sources` instead of it, and the own EVM networks. Bitcoin (N03, ADR 0054) is one more
 //! source of another kind: an Esplora API; Solana (N04, ADR 0055) a third: a Solana JSON-RPC node; TON (N05,
-//! ADR 0056) a fourth: toncenter API v3; the Cosmos Hub (N06, ADR 0057) a fifth: a Cosmos SDK REST node.
+//! ADR 0056) a fourth: toncenter API v3; the Cosmos Hub (N06, ADR 0057) a fifth: a Cosmos SDK REST node; Sui (N07,
+//! ADR 0058) a sixth: the Sui GraphQL service.
 
 use crate::db::{Balances, ChainSources, Database, EvmChains};
-use crate::signer::{bitcoin, cosmos, solana, ton};
+use crate::signer::{bitcoin, cosmos, solana, sui, ton};
 
 /// The keyless Esplora the core reads Bitcoin from (N03, ADR 0054); `chain_sources` under `bitcoin` replaces it.
 pub const BITCOIN_API: &str = "https://mempool.space/api";
@@ -25,10 +26,15 @@ const COSMOS_SYMBOL: &str = "ATOM";
 pub const TON_API: &str = "https://toncenter.com/api/v3";
 const TON_NAME: &str = "TON";
 const TON_SYMBOL: &str = "TON";
+/// The keyless service the core reads Sui from (N07, ADR 0058): the GraphQL service of Mysten Labs (the public
+/// JSON-RPC of the full nodes is switched off); `chain_sources` under `sui` replaces it.
+pub const SUI_GRAPHQL: &str = "https://graphql.mainnet.sui.io/graphql";
+const SUI_NAME: &str = "Sui";
+const SUI_SYMBOL: &str = "SUI";
 
 /// How a source is asked: an EVM RPC (its chain id answers), an Esplora API (its newest block answers), a Solana
 /// node (the genesis hash of mainnet answers), a toncenter API (the global id of mainnet answers) or a Cosmos SDK REST
-/// node (the chain id of the Hub answers).
+/// node (the chain id of the Hub answers) or a Sui GraphQL service (the chain identifier of mainnet answers).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SourceKind {
     Evm,
@@ -36,6 +42,7 @@ pub enum SourceKind {
     Solana,
     Cosmos,
     Ton,
+    Sui,
 }
 
 /// A public source that works without any setup.
@@ -112,7 +119,7 @@ pub struct Source {
 }
 
 impl Source {
-    /// The network key of balances and history: `evm:<chain id>`, `bitcoin`, `solana`, `cosmos` or `ton`.
+    /// The network key of balances and history: `evm:<chain id>`, `bitcoin`, `solana`, `cosmos`, `ton` or `sui`.
     pub fn network_key(&self) -> String {
         match self.kind {
             SourceKind::Evm => network_key(self.chain_id),
@@ -120,6 +127,7 @@ impl Source {
             SourceKind::Solana => solana::CHAIN_KEY.to_owned(),
             SourceKind::Cosmos => cosmos::CHAIN_KEY.to_owned(),
             SourceKind::Ton => ton::CHAIN_KEY.to_owned(),
+            SourceKind::Sui => sui::CHAIN_KEY.to_owned(),
         }
     }
 }
@@ -135,6 +143,7 @@ fn keyed_source(
         SourceKind::Solana => solana::CHAIN_KEY,
         SourceKind::Cosmos => cosmos::CHAIN_KEY,
         SourceKind::Ton => ton::CHAIN_KEY,
+        SourceKind::Sui => sui::CHAIN_KEY,
         _ => bitcoin::CHAIN_KEY,
     };
     let own = database.and_then(|db| ChainSources::new(db.clone()).for_chain(key).ok().flatten());
@@ -150,18 +159,20 @@ fn keyed_source(
     }
 }
 
-/// Bitcoin, Solana, the Cosmos Hub, then TON (the order of the reference): the networks without chain ids, after the
-/// EVM defaults.
-fn keyed_sources(database: Option<&Database>) -> [Source; 4] {
+/// Bitcoin, Solana, the Cosmos Hub, TON, then Sui (the order of the reference): the networks without chain ids, after
+/// the EVM defaults.
+fn keyed_sources(database: Option<&Database>) -> [Source; 5] {
     let bitcoin = (BITCOIN_NAME, BITCOIN_API, BITCOIN_SYMBOL);
     let solana = (SOLANA_NAME, SOLANA_RPC, SOLANA_SYMBOL);
     let cosmos = (COSMOS_NAME, COSMOS_REST, COSMOS_SYMBOL);
     let ton = (TON_NAME, TON_API, TON_SYMBOL);
+    let sui = (SUI_NAME, SUI_GRAPHQL, SUI_SYMBOL);
     [
         keyed_source(database, SourceKind::Bitcoin, bitcoin),
         keyed_source(database, SourceKind::Solana, solana),
         keyed_source(database, SourceKind::Cosmos, cosmos),
         keyed_source(database, SourceKind::Ton, ton),
+        keyed_source(database, SourceKind::Sui, sui),
     ]
 }
 

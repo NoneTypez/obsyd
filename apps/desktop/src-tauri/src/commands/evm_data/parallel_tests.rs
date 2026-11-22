@@ -153,3 +153,4 @@ fn the_sources_of_one_refresh_are_asked_at_the_same_time() {
 
 crate::commands::ton_data::silent_ton_node!(Meeting);
 crate::commands::cosmos_data::silent_cosmos_node!(Meeting);
+crate::commands::sui_data::silent_sui_node!(Meeting);

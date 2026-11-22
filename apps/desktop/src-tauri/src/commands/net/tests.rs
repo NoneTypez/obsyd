@@ -151,8 +151,9 @@ fn an_own_rpc_replaces_the_public_one_and_own_networks_follow() {
         sources.last(),
         Some(&source("Fictional Local", 31_337, "http://127.0.0.1:8546"))
     );
-    // The five EVM defaults, Bitcoin (N03), Solana (N04), the Cosmos Hub (N06), TON (N05), then the own network.
-    assert_eq!(sources.len(), DEFAULT_SOURCES.len() + 5);
+    // The five EVM defaults, Bitcoin (N03), Solana (N04), the Cosmos Hub (N06), TON (N05), Sui (N07), then the own
+    // network.
+    assert_eq!(sources.len(), DEFAULT_SOURCES.len() + 6);
 }
 
 #[test]
@@ -395,3 +396,4 @@ fn the_rates_are_a_group_of_their_own_after_the_first_refresh() {
 
 crate::commands::ton_data::silent_ton_node!(FakeNode);
 crate::commands::cosmos_data::silent_cosmos_node!(FakeNode);
+crate::commands::sui_data::silent_sui_node!(FakeNode);
