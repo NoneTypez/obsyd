@@ -1,0 +1,60 @@
+import { fireEvent, screen, within } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { fakeExchanges, openExchanges } from "./testing";
+
+const rowOf = (name: string) => screen.getByText(name).closest("tr") as HTMLElement;
+
+describe("the exchanges screen (E02)", () => {
+  it("lists the eight exchanges with status, accounts, coverage, balance and time", async () => {
+    openExchanges({ exchanges: fakeExchanges() });
+    await screen.findByText("Binance");
+    const binance = rowOf("Binance");
+    for (const text of ["Connected", "7", "41 of 112", "$62,400"]) {
+      expect(within(binance).getByText(text)).toBeInTheDocument();
+    }
+    expect(within(binance).getByRole("button", { name: "More actions" })).toBeInTheDocument();
+    expect(within(rowOf("OKX")).getByText("Not responding")).toBeInTheDocument();
+    const bingx = rowOf("BingX");
+    expect(within(bingx).getByText("Not connected")).toBeInTheDocument();
+    expect(within(bingx).getByRole("button", { name: "Connect" })).toBeInTheDocument();
+    expect(within(bingx).getAllByText("—")).toHaveLength(3);
+    expect(
+      screen.getByText("Own exchange: add an adapter in Plugins → Exchange adapters"),
+    ).toBeInTheDocument();
+  });
+
+  it("shows a dash for a balance the core has not read yet", async () => {
+    const fresh = {
+      exchange: "okx",
+      accounts: 1,
+      withAddress: 0,
+      status: "ok" as const,
+      usd: null,
+      updatedAt: null,
+    };
+    openExchanges({ exchanges: fakeExchanges([fresh]) });
+    await screen.findByText("OKX");
+    const row = rowOf("OKX");
+    expect(within(row).getByText("Connected")).toBeInTheDocument();
+    expect(within(row).getByText("0 of 112")).toBeInTheDocument();
+    expect(within(row).getByText("—")).toBeInTheDocument();
+  });
+
+  it("offers every exchange when none is connected", async () => {
+    const service = fakeExchanges([]);
+    openExchanges({ exchanges: service });
+    expect(await screen.findByText("No exchange connected")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "HTX" }));
+    expect(await screen.findByRole("dialog", { name: "Connect HTX" })).toBeInTheDocument();
+  });
+
+  it("says when the list cannot be read and reads it again on «Retry»", async () => {
+    const service = fakeExchanges();
+    service.list.mockRejectedValueOnce("Refused");
+    openExchanges({ exchanges: service });
+    expect(await screen.findByText("Could not load exchanges")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(await screen.findByText("Binance")).toBeInTheDocument();
+    expect(service.list).toHaveBeenCalledTimes(2);
+  });
+});

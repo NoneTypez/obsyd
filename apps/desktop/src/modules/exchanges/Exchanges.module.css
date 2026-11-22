@@ -1,0 +1,165 @@
+/* The exchanges screen (prototype exchanges.css, profiles.css .pr__main .pr__table .tbl--rows .rowlink .form,
+   dashboard.css .tbl .cell .logo--mono, screens.css .auth__progress). Sizes and colors come from tokens only. */
+.main {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--surface-card-lit), var(--surface-card) 60%);
+  border: var(--border-width) solid var(--border-subtle);
+  border-top-color: var(--border-card-top);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.list {
+  flex: 1;
+  min-height: 0;
+  padding: 0 var(--space-5) var(--space-4);
+  overflow: auto;
+}
+
+/* prototype `.ex__list .empty--page`: 48 px above and below the empty or error state, inside the list's own
+   bottom padding. */
+.page {
+  padding-top: var(--space-12);
+  padding-bottom: calc(var(--space-12) + var(--space-4));
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.missing td {
+  color: var(--text-secondary);
+}
+
+.table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--space-3) var(--space-3) var(--space-2) 0;
+  background: var(--surface-card);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  text-align: left;
+}
+
+.table td {
+  height: var(--row-height);
+  padding: var(--space-1) var(--space-3) var(--space-1) 0;
+  border-top: var(--border-width) solid var(--border-subtle);
+  vertical-align: middle;
+}
+
+.table td:last-child,
+.table th:last-child {
+  padding-right: 0;
+}
+
+.table tbody tr:first-child td {
+  border-top: 0;
+}
+
+.table tbody tr:hover td {
+  background: var(--overlay-hover);
+}
+
+.table td:has(> .rowlink) {
+  width: 100%;
+  max-width: 0;
+}
+
+.table th.end,
+.table td.end {
+  text-align: right;
+}
+
+.upd {
+  white-space: nowrap;
+}
+
+.menuCol {
+  width: var(--control-height);
+}
+
+.cell {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+.rowlink {
+  display: flex;
+  align-items: center;
+  min-width: var(--target-min);
+  max-width: 100%;
+  min-height: var(--target-min);
+  color: var(--text-primary);
+  font-weight: var(--weight-medium);
+  text-align: left;
+}
+
+.rowlink:hover {
+  color: var(--accent);
+}
+
+.ellipsis {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The tile of the own-adapter row (prototype .logo.logo--mono). */
+.mono {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--logo-size);
+  height: var(--logo-size);
+  color: var(--text-secondary);
+  background: var(--surface-raised);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
+.skelrow {
+  display: grid;
+  grid-template-columns: 4% 34% 14% 20% 12%;
+  gap: var(--space-5);
+  align-items: center;
+  height: calc(var(--control-height) + var(--space-3));
+}
+
+/* prototype .row-actions.row-actions--wrap: the exchanges of the empty state, the rights of a checked key. */
+.choices,
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+  max-width: var(--modal-width-lg);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.progress {
+  display: grid;
+  gap: var(--space-2);
+}

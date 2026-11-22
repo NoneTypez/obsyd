@@ -17,7 +17,8 @@ use common::exchange::{derivatives, expected, stub_accounts};
 use common::node::{dev_sidecar, node_path, repository};
 use obsyd_core::commands::{
     ConnectExchange, DbAccounts, EXCHANGE_CALL_TIMEOUT, ExchangeError, ExchangeNode,
-    SidecarExchanges, VaultHandle, check_key_with, connect_exchange_with, spot_balances_with,
+    SidecarExchanges, VaultHandle, check_key_with, connect_checked_with, connect_exchange_with,
+    list_exchanges_with, spot_balances_with,
 };
 use obsyd_core::sidecar::{Sidecar, SidecarError, Tap};
 use obsyd_core::signer::exchange::{
@@ -139,17 +140,20 @@ fn node<'a>(
     SidecarExchanges::at(ask, origin)
 }
 
-fn connect(bench: &Bench, id: ExchangeId, api_key: &str, secret: &str) -> String {
+fn request(id: ExchangeId, api_key: &str, secret: &str) -> ConnectExchange {
     let passphrase = matches!(id, ExchangeId::Okx | ExchangeId::Kucoin)
         .then(|| Zeroizing::new(PASSPHRASE.to_owned()));
-    let request = ConnectExchange {
+    ConnectExchange {
         exchange: id.as_str().to_owned(),
         label: "Main".to_owned(),
         api_key: api_key.to_owned(),
         secret: Zeroizing::new(secret.to_owned()),
         passphrase,
-    };
-    connect_exchange_with(&bench.vault, request)
+    }
+}
+
+fn connect(bench: &Bench, id: ExchangeId, api_key: &str, secret: &str) -> String {
+    connect_exchange_with(&bench.vault, request(id, api_key, secret))
         .0
         .expect("connects")
 }
@@ -270,4 +274,43 @@ fn a_locked_vault_signs_nothing() {
     assert_eq!(asked, Err(ExchangeError::Locked));
     let unknown = node.check_key(ExchangeId::Okx, "00000000-0000-0000-0000-000000000000");
     assert_eq!(unknown, Err(ExchangeError::Locked));
+}
+
+/// E02 (ADR 0060): «Check key» on the real sidecar. A good key stays with the rights the exchange reported, a key
+/// without read leaves no account behind, the same key again is refused, and the secret is not in the traffic.
+#[test]
+fn the_check_key_command_keeps_a_good_key_and_leaves_nothing_of_a_refused_one() {
+    let bench = bench();
+    let node = node(&bench, &bench.stub.origin);
+    for id in ExchangeId::ALL {
+        let (api_key, secret) = key(id, "ok");
+        let connected = connect_checked_with(&bench.vault, &node, request(id, &api_key, &secret));
+        assert_eq!(
+            connected.0.map(|c| c.rights),
+            Ok(expected(id).0),
+            "{}",
+            id.as_str()
+        );
+        let again = connect_checked_with(&bench.vault, &node, request(id, &api_key, &secret));
+        assert_eq!(again.0.map(|c| c.rights), Err(ExchangeError::Duplicate));
+        let (api_key, secret) = key(id, "np");
+        let denied = connect_checked_with(&bench.vault, &node, request(id, &api_key, &secret));
+        assert_eq!(denied.0.map(|c| c.rights), Err(ExchangeError::NoPermission));
+    }
+    let list = list_exchanges_with(&bench.vault).0.expect("lists");
+    assert_eq!(list.rows.len(), ExchangeId::ALL.len());
+    assert!(list.rows.iter().all(|row| row.accounts == 1), "{list:?}");
+    let traffic = String::from_utf8_lossy(&bench.tap.lock().expect("tap")).into_owned();
+    for id in ExchangeId::ALL {
+        for form in ["ok", "np"]
+            .iter()
+            .flat_map(|tag| derivatives(&key(id, tag).1))
+        {
+            assert!(
+                !traffic.contains(&form),
+                "{}: the traffic holds {form}",
+                id.as_str()
+            );
+        }
+    }
 }

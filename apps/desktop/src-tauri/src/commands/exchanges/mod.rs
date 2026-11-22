@@ -4,13 +4,25 @@
 //! (E02); these are the core functions they wrap.
 
 mod accounts;
+mod commands;
 mod flow;
+mod manage;
 mod node;
 
 pub use accounts::DbAccounts;
+pub use commands::{
+    ConnectExchangeRequest, connect_exchange, disconnect_exchange, forget_exchange_account,
+    list_exchanges,
+};
 pub use flow::{check_key_with, connect_with, spot_balances_with};
+pub use manage::{
+    ConnectedExchange, ExchangeList, ExchangeRow, ExchangeStatus, connect_checked_with,
+    disconnect_with, forget_with, list_with,
+};
 pub use node::{EXCHANGE_CALL_TIMEOUT, ExchangeNode, SidecarExchanges};
 
+use serde::Serialize;
+use specta::Type;
 use zeroize::Zeroizing;
 
 /// What the person enters to connect a main account. `passphrase` only where the exchange has one (OKX, KuCoin).
@@ -33,7 +45,7 @@ impl std::fmt::Debug for ConnectExchange {
 }
 
 /// What the key may do. `None`: the exchange does not say (Gate, HTX).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
 pub struct KeyPermissions {
     pub read: bool,
     pub spot: Option<bool>,
@@ -49,12 +61,14 @@ pub struct SpotBalance {
 }
 
 /// Why an exchange call did not succeed. The three of criterion 2 are `InvalidKey`, `NoPermission`, `Unreachable`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
 pub enum ExchangeError {
     Locked,
     UnknownAccount,
     /// The connection is not complete: an unknown exchange, an empty field, a missing or needless passphrase.
     Invalid,
+    /// This API key is already connected on the exchange (E02, Q73); nothing was stored.
+    Duplicate,
     /// The exchange refused the key or its signature.
     InvalidKey,
     /// The key lacks a permission (read, at least).
@@ -73,6 +87,7 @@ impl ExchangeError {
             Self::Locked => "locked",
             Self::UnknownAccount => "unknown_account",
             Self::Invalid => "invalid",
+            Self::Duplicate => "duplicate",
             Self::InvalidKey => "invalid_key",
             Self::NoPermission => "no_permission",
             Self::Unreachable => "unreachable",
@@ -82,5 +97,7 @@ impl ExchangeError {
     }
 }
 
+#[cfg(test)]
+mod manage_tests;
 #[cfg(test)]
 mod tests;

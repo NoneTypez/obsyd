@@ -45,9 +45,12 @@ pub use evm_data::{
     refresh_history, refresh_history_with, refresh_portfolio_with, spawn_auto_refresh, tokens_of,
 };
 pub use exchanges::{
-    ConnectExchange, DbAccounts, EXCHANGE_CALL_TIMEOUT, ExchangeError, ExchangeNode,
-    KeyPermissions, SidecarExchanges, SpotBalance, check_key_with,
-    connect_with as connect_exchange_with, spot_balances_with,
+    ConnectExchange, ConnectExchangeRequest, ConnectedExchange, DbAccounts, EXCHANGE_CALL_TIMEOUT,
+    ExchangeError, ExchangeList, ExchangeNode, ExchangeRow, ExchangeStatus, KeyPermissions,
+    SidecarExchanges, SpotBalance, check_key_with, connect_checked_with, connect_exchange,
+    connect_with as connect_exchange_with, disconnect_exchange, disconnect_with,
+    forget_exchange_account, forget_with as forget_exchange_with, list_exchanges,
+    list_with as list_exchanges_with, spot_balances_with,
 };
 pub use export::{
     ExportError, ExportPlace, ExportReport, ExportRequest, PickedExport, PreviewSet, SetChoice,

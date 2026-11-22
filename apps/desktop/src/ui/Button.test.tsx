@@ -54,6 +54,13 @@ describe("Button", () => {
     expect(screen.getByRole("button", { name: "Start run" })).toContainElement(svg as SVGElement);
   });
 
+  it("draws a lead (a logo) as its own part before the text, like an icon", () => {
+    render(<Button lead={<img alt="" data-testid="logo" />}>Binance</Button>);
+    const button = screen.getByRole("button", { name: "Binance" });
+    expect(button.firstElementChild).toBe(screen.getByTestId("logo"));
+    expect(button.lastElementChild).toHaveTextContent("Binance");
+  });
+
   it("is named by aria-label when it has only an icon", () => {
     render(<Button iconOnly icon="more" aria-label="More actions" />);
     expect(screen.getByRole("button", { name: "More actions" })).toBeInTheDocument();

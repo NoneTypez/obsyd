@@ -40,9 +40,11 @@ fn the_test_command_is_in_the_bindings_with_a_typed_result() {
 const BANNED: [&str; 5] = ["private", "seed", "mnemonic", "secret", "password"];
 
 /// The explicit exceptions (K01, ADR 0023 item 4 and 0024; K03 adds two error names, ADR 0027; T00f adds one, ADR 0028). four commands return a secret (`reveal_secret`, `reveal_wallet_key`, `create_vault`, `recover_vault`: ADR 0030, 0031 and 0046); the master password goes in as a parameter of three commands and the backup password (which becomes the master password) of a fourth, `restoreBackup` (ADR 0032), and the master password again of a fifth, `exportData`, with the word (ADR 0033), and of a sixth, `revealWalletKey` (ADR 0046); the new one after a recovery is `newPassword` (and in the call objects); the error
-/// names tell what went wrong.
+/// names tell what went wrong. The API secret of an exchange goes in once, as `apiSecret` of the request of
+/// `connectExchange` (E02, ADR 0060; the test below keeps it there).
 /// Everything else that carries a banned word is a failure.
-const ALLOWED: [&str; 16] = [
+const ALLOWED: [&str; 17] = [
+    "apiSecret: string",
     "revealSecret",
     "reveal_secret",
     "RevealedSecret",

@@ -122,6 +122,14 @@ export const commands = {
 	 *  stores it.
 	 */
 	refreshHistory: (walletIds: string[] | null, options?: InvokeOptions) => __TAURI_INVOKE<RefreshReport>("refresh_history", { walletIds }, options),
+	/**  The connected exchanges with their counts, and the number of wallets. */
+	listExchanges: (options?: InvokeOptions) => __TAURI_INVOKE<ExchangeList_Serialize>("list_exchanges", undefined, options),
+	/**  «Check key»: stores the account, asks the exchange for the key's rights, removes the account on a refusal. */
+	connectExchange: (request: ConnectExchangeRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<ConnectedExchange_Serialize>("connect_exchange", { request }, options),
+	/**  «Cancel» after a good check: forgets the account just connected. */
+	forgetExchangeAccount: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("forget_exchange_account", { id }, options),
+	/**  «Disconnect»: every account of the exchange, its keys and deposit addresses. This cannot be undone. */
+	disconnectExchange: (exchange: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("disconnect_exchange", { exchange }, options),
 };
 
 /** Events */
@@ -246,6 +254,51 @@ export type ColumnInfo = {
 	gated: boolean,
 };
 
+/**
+ *  What the person typed into the connect dialog. `passphrase` only for OKX and KuCoin. No `Debug`: it holds the
+ *  secret, which moves into a wiped buffer as soon as the command runs.
+ */
+export type ConnectExchangeRequest = ConnectExchangeRequest_Serialize | ConnectExchangeRequest_Deserialize;
+
+/**
+ *  What the person typed into the connect dialog. `passphrase` only for OKX and KuCoin. No `Debug`: it holds the
+ *  secret, which moves into a wiped buffer as soon as the command runs.
+ */
+export type ConnectExchangeRequest_Deserialize = {
+	exchange: string,
+	label: string,
+	apiKey: string,
+	apiSecret: string,
+	passphrase?: string | null,
+};
+
+/**
+ *  What the person typed into the connect dialog. `passphrase` only for OKX and KuCoin. No `Debug`: it holds the
+ *  secret, which moves into a wiped buffer as soon as the command runs.
+ */
+export type ConnectExchangeRequest_Serialize = {
+	exchange: string,
+	label: string,
+	apiKey: string,
+	apiSecret: string,
+	passphrase: string | null,
+};
+
+/**  A key the exchange accepted: the new account and what the key may do. */
+export type ConnectedExchange = ConnectedExchange_Serialize | ConnectedExchange_Deserialize;
+
+/**  A key the exchange accepted: the new account and what the key may do. */
+export type ConnectedExchange_Deserialize = {
+	id: string,
+	rights: KeyPermissions_Deserialize,
+};
+
+/**  A key the exchange accepted: the new account and what the key may do. */
+export type ConnectedExchange_Serialize = {
+	id: string,
+	rights: KeyPermissions_Serialize,
+};
+
 export type Connection = "ok" | "partial" | "off";
 
 /**  What the interface may know about the core: public data only. */
@@ -267,6 +320,69 @@ export type EvmNetwork = {
 	rpcUrl: string,
 	symbol: string,
 };
+
+/**  Why an exchange call did not succeed. The three of criterion 2 are `InvalidKey`, `NoPermission`, `Unreachable`. */
+export type ExchangeError = "Locked" | "UnknownAccount" | 
+/**  The connection is not complete: an unknown exchange, an empty field, a missing or needless passphrase. */
+"Invalid" | 
+/**  This API key is already connected on the exchange (E02, Q73); nothing was stored. */
+"Duplicate" | 
+/**  The exchange refused the key or its signature. */
+"InvalidKey" | 
+/**  The key lacks a permission (read, at least). */
+"NoPermission" | 
+/**  The exchange did not answer. */
+"Unreachable" | 
+/**  Any other refusal, of the exchange or of the core's signing policy. */
+"Refused" | "SidecarUnavailable";
+
+export type ExchangeList = ExchangeList_Serialize | ExchangeList_Deserialize;
+
+export type ExchangeList_Deserialize = {
+	rows: ExchangeRow_Deserialize[],
+	/**  Every wallet of the vault, the «of N» of the coverage column. */
+	walletCount: number,
+};
+
+export type ExchangeList_Serialize = {
+	rows: ExchangeRow_Serialize[],
+	/**  Every wallet of the vault, the «of N» of the coverage column. */
+	walletCount: number,
+};
+
+/**  One connected exchange of the list. Exchanges without an account are not in it: the window knows all eight. */
+export type ExchangeRow = ExchangeRow_Serialize | ExchangeRow_Deserialize;
+
+/**  One connected exchange of the list. Exchanges without an account are not in it: the window knows all eight. */
+export type ExchangeRow_Deserialize = {
+	/**  The ccxt id (`binance`, `okx`, …). */
+	exchange: string,
+	accounts: number,
+	/**  Wallets with their own deposit address on this exchange. */
+	withAddress: number,
+	status: ExchangeStatus,
+	/**  The spot value of its accounts; `null` until exchange balances are read (E04). */
+	usd?: UsdAmount | null,
+	/**  ISO 8601 UTC of the last balance; `null` until E04. */
+	updatedAt?: string | null,
+};
+
+/**  One connected exchange of the list. Exchanges without an account are not in it: the window knows all eight. */
+export type ExchangeRow_Serialize = {
+	/**  The ccxt id (`binance`, `okx`, …). */
+	exchange: string,
+	accounts: number,
+	/**  Wallets with their own deposit address on this exchange. */
+	withAddress: number,
+	status: ExchangeStatus,
+	/**  The spot value of its accounts; `null` until exchange balances are read (E04). */
+	usd: UsdAmount | null,
+	/**  ISO 8601 UTC of the last balance; `null` until E04. */
+	updatedAt: string | null,
+};
+
+/**  How an exchange answers. `Down` comes with the balance refresh of exchanges (E04, Q72). */
+export type ExchangeStatus = "ok" | "down";
 
 /**  Why an export did not happen. No variant carries a value, a path or a column of data. */
 export type ExportError = 
@@ -371,6 +487,23 @@ export type KeyFileInfo = {
 	name: string,
 	/**  The lines that are not blank: one key each. */
 	lines: number,
+};
+
+/**  What the key may do. `None`: the exchange does not say (Gate, HTX). */
+export type KeyPermissions = KeyPermissions_Serialize | KeyPermissions_Deserialize;
+
+/**  What the key may do. `None`: the exchange does not say (Gate, HTX). */
+export type KeyPermissions_Deserialize = {
+	read: boolean,
+	spot?: boolean | null,
+	withdraw?: boolean | null,
+};
+
+/**  What the key may do. `None`: the exchange does not say (Gate, HTX). */
+export type KeyPermissions_Serialize = {
+	read: boolean,
+	spot: boolean | null,
+	withdraw: boolean | null,
 };
 
 /**  Why one import line was not taken. The line itself is never kept. */

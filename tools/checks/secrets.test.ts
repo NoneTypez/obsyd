@@ -107,6 +107,28 @@ describe("scanSecrets", () => {
     expect(scan("export function revealSecret() {}")).toEqual([]);
   });
 
+  it("allows the API secret of an exchange only on its way into connect_exchange (E02)", () => {
+    const line = "const request = { apiSecret: form.apiSecret };";
+    for (const file of [
+      "apps/desktop/src/core/bindings.ts",
+      "apps/desktop/src/core/exchanges-service.ts",
+      "apps/desktop/src/modules/exchanges/connect-state.ts",
+      "apps/desktop/src/modules/exchanges/ConnectParts.tsx",
+    ]) {
+      expect(scanSecrets(file, line)).toEqual([]);
+    }
+    for (const file of [
+      "apps/desktop/src/modules/wallets/WalletsPage.tsx",
+      "packages/sidecar/src/exchange/readers.ts",
+      "apps/desktop/src/modules/exchanges/ExchangesTable.tsx",
+    ]) {
+      expect(scanSecrets(file, line)).toHaveLength(2);
+    }
+    expect(
+      scanSecrets("apps/desktop/src/core/exchanges-service.ts", "const secretKey = 1;"),
+    ).toHaveLength(1);
+  });
+
   it("accepts a line marked with check:secrets-allow and a reason", () => {
     expect(scan("const x = { privateKey: 1 }; // check:secrets-allow: fixture name")).toEqual([]);
     expect(scan("// check:secrets-allow: negative test\nconst x = { privateKey: 1 };")).toEqual([]);
