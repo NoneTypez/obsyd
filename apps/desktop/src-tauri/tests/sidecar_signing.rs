@@ -15,10 +15,11 @@ use common::node::{dev_sidecar, node_path, repository};
 use obsyd_core::sidecar::rpc::{ErrorCode, RpcError};
 use obsyd_core::sidecar::{Sidecar, SidecarError, Tap};
 use obsyd_core::signer::exchange::{
-    AccountKeys, CredentialSource, ExchangeId, SigningHandler, sign_request,
+    AccountKeys, CredentialSource, ExchangeId, SigningHandler, SigningPolicy, sign_request,
 };
 use obsyd_core::vault::{
-    KdfParams, KdfPolicy, ManualClock, MemoryStore, PasswordInput, SecretBytes, Vault,
+    Clock, KdfParams, KdfPolicy, ManualClock, MemoryStore, PasswordInput, SecretBytes, SystemClock,
+    Vault,
 };
 use serde_json::{Value, json};
 
@@ -121,11 +122,20 @@ fn world() -> World {
     add("bybit-foreign", ExchangeId::Bybit, OTHER_SECRET);
     let vault = Arc::new(Mutex::new(vault));
     let signing_vault = Arc::clone(&vault);
+    let stub = Stub::start();
+    let policy = SigningPolicy::new(
+        ExchangeId::ALL
+            .into_iter()
+            .map(|id| (id, stub.base_url.clone()))
+            .collect(),
+    );
     let handler = SigningHandler::new(move |account, exchange, request| {
         let mut vault = signing_vault.lock().unwrap_or_else(PoisonError::into_inner);
         sign_request(
             &Accounts(accounts.clone()),
             &mut *vault,
+            &policy,
+            SystemClock.now_ms(),
             account,
             exchange,
             request,
@@ -138,7 +148,7 @@ fn world() -> World {
         vault,
         sidecar,
         tap,
-        stub: Stub::start(),
+        stub,
     }
 }
 

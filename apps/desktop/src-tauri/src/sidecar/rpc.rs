@@ -75,6 +75,16 @@ pub enum ErrorCode {
     NotAllowlisted,
     /// The fee cannot be valued in USD, so the spend limit cannot be checked (RN01a).
     NoPrice,
+    /// The core does not sign for this host (E01, Q34).
+    HostNotAllowed,
+    /// The time of the exchange request is outside the signing window (E01, Q34).
+    StaleTimestamp,
+    /// The exchange operation is not a read and no run allows it (E01, Q34).
+    OperationNotAllowed,
+    /// The exchange refused the API key or its signature (E01).
+    ExchangeAuth,
+    /// The API key lacks a permission the request needs (E01).
+    ExchangePermission,
 }
 
 impl ErrorCode {
@@ -99,6 +109,11 @@ impl ErrorCode {
             Self::ClaimMismatch => -32021,
             Self::NotAllowlisted => -32022,
             Self::NoPrice => -32023,
+            Self::HostNotAllowed => -32024,
+            Self::StaleTimestamp => -32025,
+            Self::OperationNotAllowed => -32026,
+            Self::ExchangeAuth => -32027,
+            Self::ExchangePermission => -32028,
         }
     }
 
@@ -123,6 +138,11 @@ impl ErrorCode {
             Self::ClaimMismatch => "the transaction does not match its claim",
             Self::NotAllowlisted => "the address is not allowed in this run",
             Self::NoPrice => "the fee has no USD price",
+            Self::HostNotAllowed => "the request does not go to a host of the exchange",
+            Self::StaleTimestamp => "the time of the request is outside the signing window",
+            Self::OperationNotAllowed => "the operation is not allowed outside a run",
+            Self::ExchangeAuth => "the exchange refused the API key",
+            Self::ExchangePermission => "the API key lacks a permission",
         }
     }
 }

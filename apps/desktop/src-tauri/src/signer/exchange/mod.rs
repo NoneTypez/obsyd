@@ -3,7 +3,9 @@
 //! itself, has the vault compute the HMAC and fills the placeholders. The HMAC secret never leaves the vault.
 
 mod handler;
+mod policy;
 mod schemes;
+mod stamp;
 
 use std::collections::BTreeMap;
 use std::fmt;
@@ -13,6 +15,7 @@ use serde::{Deserialize, Serialize};
 use crate::vault::{Clock, SecretBytes, SecretId, SecretStore, Vault, VaultError};
 
 pub use handler::{METHOD as SIGN_METHOD, SigningHandler};
+pub use policy::{SigningPolicy, WINDOW_MS as SIGNING_WINDOW_MS};
 
 /// Placeholders of protocol v1: the sidecar gives them to ccxt instead of the credentials.
 pub const PLACEHOLDER_API_KEY: &str = "OBSYD_API_KEY";
@@ -151,6 +154,12 @@ pub enum SignError {
     ExchangeMismatch,
     MalformedRequest,
     SigningFailed,
+    /// The request goes to a host that is not the exchange's (Q34).
+    HostNotAllowed,
+    /// The time of the request is outside the signing window of the core's clock (Q34).
+    StaleTimestamp,
+    /// Not a read of v1: orders, withdrawals and transfers need a permitted run (Q34, ADR 0006).
+    OperationNotAllowed,
 }
 
 impl fmt::Display for SignError {
@@ -161,6 +170,9 @@ impl fmt::Display for SignError {
             Self::ExchangeMismatch => "the account belongs to another exchange",
             Self::MalformedRequest => "the request does not follow the signing scheme",
             Self::SigningFailed => "the request could not be signed",
+            Self::HostNotAllowed => "the request does not go to a host of the exchange",
+            Self::StaleTimestamp => "the time of the request is outside the signing window",
+            Self::OperationNotAllowed => "the operation is not allowed outside a run",
         })
     }
 }
@@ -176,10 +188,13 @@ impl From<VaultError> for SignError {
     }
 }
 
-/// Signs `request` for `account` on `exchange` and returns it with every placeholder filled.
+/// Signs `request` for `account` on `exchange` and returns it with every placeholder filled, once `policy`
+/// allows it at `now_ms` (the core's clock).
 pub fn sign_request(
     accounts: &impl CredentialSource,
     vault: &mut impl ExchangeVault,
+    policy: &SigningPolicy,
+    now_ms: u64,
     account: &str,
     exchange: ExchangeId,
     request: WireRequest,
@@ -188,6 +203,7 @@ pub fn sign_request(
     if keys.exchange != exchange {
         return Err(SignError::ExchangeMismatch);
     }
+    policy.check(exchange, &request, now_ms)?;
     let signed = schemes::sign(exchange, &keys, vault, request)?;
     if has_placeholder(&signed) {
         return Err(SignError::MalformedRequest);
@@ -205,3 +221,5 @@ fn has_placeholder(request: &SignedRequest) -> bool {
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_policy;

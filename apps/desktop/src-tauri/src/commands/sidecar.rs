@@ -12,7 +12,8 @@ use tauri::{AppHandle, Manager};
 
 use super::vault::{VaultHandle, emit_events};
 use crate::sidecar::{RestartPolicy, SidecarCommand, SidecarError, Supervisor, SystemTiming};
-use crate::signer::exchange::{NoAccounts, SignError, SigningHandler, sign_request};
+use crate::signer::exchange::{NoAccounts, SignError, SigningHandler, SigningPolicy, sign_request};
+use crate::vault::{Clock, SystemClock};
 
 /// The managed state: the supervisor of the one sidecar of the application. Shared, so that a long call does not
 /// hold the slot.
@@ -46,8 +47,19 @@ pub fn installed_sidecar(resource_dir: &Path) -> Result<SidecarCommand, SidecarE
 fn signing_handler(app: AppHandle) -> SigningHandler {
     SigningHandler::new(move |account, exchange, request| {
         let vault = app.state::<VaultHandle>();
-        let (result, events) =
-            vault.call(|vault| Ok(sign_request(&NoAccounts, vault, account, exchange, request)));
+        let (result, events) = vault.call(|vault| {
+            let policy = SigningPolicy::production();
+            let now = SystemClock.now_ms();
+            Ok(sign_request(
+                &NoAccounts,
+                vault,
+                &policy,
+                now,
+                account,
+                exchange,
+                request,
+            ))
+        });
         emit_events(&app, events);
         result.unwrap_or(Err(SignError::SigningFailed))
     })

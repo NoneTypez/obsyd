@@ -42,6 +42,9 @@ fn code(error: SignError) -> ErrorCode {
         SignError::ExchangeMismatch => ErrorCode::ExchangeMismatch,
         SignError::MalformedRequest => ErrorCode::MalformedRequest,
         SignError::SigningFailed => ErrorCode::SigningFailed,
+        SignError::HostNotAllowed => ErrorCode::HostNotAllowed,
+        SignError::StaleTimestamp => ErrorCode::StaleTimestamp,
+        SignError::OperationNotAllowed => ErrorCode::OperationNotAllowed,
     }
 }
 

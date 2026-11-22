@@ -11,28 +11,28 @@ use crate::vault::{
 };
 
 #[derive(Deserialize)]
-struct Vectors {
-    credentials: Credentials,
-    cases: Vec<Case>,
+pub(super) struct Vectors {
+    pub(super) credentials: Credentials,
+    pub(super) cases: Vec<Case>,
 }
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct Credentials {
+pub(super) struct Credentials {
     api_key: String,
     secret: String,
     passphrase: String,
 }
 
 #[derive(Deserialize)]
-struct Case {
-    name: String,
+pub(super) struct Case {
+    pub(super) name: String,
     exchange: String,
-    input: WireRequest,
+    pub(super) input: WireRequest,
     expected: WireRequest,
 }
 
-type TestVault = Vault<MemoryStore, ManualClock>;
+pub(super) type TestVault = Vault<MemoryStore, ManualClock>;
 
 const CHEAP: KdfParams = KdfParams {
     memory_kib: 64,
@@ -40,11 +40,11 @@ const CHEAP: KdfParams = KdfParams {
     lanes: 1,
 };
 
-fn vectors() -> Vectors {
+pub(super) fn vectors() -> Vectors {
     serde_json::from_str(include_str!("vectors.json")).expect("vectors.json parses")
 }
 
-struct Accounts(HashMap<String, AccountKeys>);
+pub(super) struct Accounts(HashMap<String, AccountKeys>);
 
 impl CredentialSource for Accounts {
     fn keys(&self, account: &str) -> Option<AccountKeys> {
@@ -53,7 +53,7 @@ impl CredentialSource for Accounts {
 }
 
 /// A vault with one account per exchange of the spike, named after the exchange.
-fn setup(credentials: &Credentials) -> (TestVault, Accounts) {
+pub(super) fn setup(credentials: &Credentials) -> (TestVault, Accounts) {
     let mut vault = Vault::new(
         MemoryStore::new(),
         ManualClock::new(1_000),
@@ -82,6 +82,37 @@ fn setup(credentials: &Credentials) -> (TestVault, Accounts) {
     (vault, Accounts(accounts))
 }
 
+/// The time of every vector (`nonce` of make-vectors.ts) and a policy that allows the vectors' host.
+pub(super) const NOW: u64 = 1_700_000_000_000;
+
+pub(super) fn open_policy() -> SigningPolicy {
+    SigningPolicy::new(
+        ExchangeId::ALL
+            .into_iter()
+            .map(|id| (id, "https://api.example.test".to_owned()))
+            .collect(),
+    )
+}
+
+/// `sign_request` under the open policy at the time of the vectors.
+pub(super) fn sign_now(
+    accounts: &Accounts,
+    vault: &mut TestVault,
+    account: &str,
+    exchange: ExchangeId,
+    request: WireRequest,
+) -> Result<SignedRequest, SignError> {
+    sign_request(
+        accounts,
+        vault,
+        &open_policy(),
+        NOW,
+        account,
+        exchange,
+        request,
+    )
+}
+
 fn as_map(headers: &BTreeMap<String, String>) -> BTreeMap<String, String> {
     headers.clone()
 }
@@ -93,7 +124,8 @@ fn the_core_signs_every_vector_exactly_like_ccxt() {
     assert_eq!(vectors.cases.len(), 16);
     for case in vectors.cases {
         let exchange = ExchangeId::parse(&case.exchange).expect("known exchange");
-        let signed = sign_request(&accounts, &mut vault, &case.exchange, exchange, case.input)
+        let keys = accounts.keys(&case.exchange).expect("account");
+        let signed = schemes::sign(exchange, &keys, &mut vault, case.input)
             .unwrap_or_else(|error| panic!("{}: {error}", case.name));
         assert_eq!(signed.url, case.expected.url, "{}", case.name);
         assert_eq!(signed.body, case.expected.body, "{}", case.name);
@@ -106,7 +138,7 @@ fn the_core_signs_every_vector_exactly_like_ccxt() {
     }
 }
 
-fn case(name: &str) -> (Vectors, WireRequest) {
+pub(super) fn case(name: &str) -> (Vectors, WireRequest) {
     let mut vectors = vectors();
     let at = vectors
         .cases
@@ -121,7 +153,7 @@ fn case(name: &str) -> (Vectors, WireRequest) {
 fn unknown_accounts_and_foreign_exchanges_are_refused() {
     let (vectors, input) = case("bybit-get");
     let (mut vault, accounts) = setup(&vectors.credentials);
-    let unknown = sign_request(
+    let unknown = sign_now(
         &accounts,
         &mut vault,
         "nobody",
@@ -129,7 +161,7 @@ fn unknown_accounts_and_foreign_exchanges_are_refused() {
         input.clone(),
     );
     assert_eq!(unknown.map(|_| ()), Err(SignError::UnknownAccount));
-    let foreign = sign_request(&accounts, &mut vault, "okx", ExchangeId::Bybit, input);
+    let foreign = sign_now(&accounts, &mut vault, "okx", ExchangeId::Bybit, input);
     assert_eq!(foreign.map(|_| ()), Err(SignError::ExchangeMismatch));
 }
 
@@ -138,7 +170,7 @@ fn a_locked_vault_refuses_to_sign() {
     let (vectors, input) = case("okx-get");
     let (mut vault, accounts) = setup(&vectors.credentials);
     vault.lock();
-    let result = sign_request(&accounts, &mut vault, "okx", ExchangeId::Okx, input);
+    let result = sign_now(&accounts, &mut vault, "okx", ExchangeId::Okx, input);
     assert_eq!(result.map(|_| ()), Err(SignError::Locked));
 }
 
@@ -147,7 +179,7 @@ fn a_request_without_the_signature_placeholder_is_malformed() {
     let (vectors, mut input) = case("binance-get");
     let (mut vault, accounts) = setup(&vectors.credentials);
     input.url = input.url.replace("&signature=OBSYD_SIGNATURE", "");
-    let result = sign_request(&accounts, &mut vault, "binance", ExchangeId::Binance, input);
+    let result = sign_now(&accounts, &mut vault, "binance", ExchangeId::Binance, input);
     assert_eq!(result.map(|_| ()), Err(SignError::MalformedRequest));
 }
 
@@ -161,7 +193,7 @@ fn a_placeholder_outside_the_fields_of_the_scheme_is_malformed() {
             .headers
             .insert(field.to_owned(), "OBSYD_PASSPHRASE".to_owned());
         let exchange = ExchangeId::parse(name.split('-').next().expect("name")).expect("id");
-        let result = sign_request(&accounts, &mut vault, exchange.as_str(), exchange, input);
+        let result = sign_now(&accounts, &mut vault, exchange.as_str(), exchange, input);
         assert_eq!(
             result.map(|_| ()),
             Err(SignError::MalformedRequest),
@@ -172,10 +204,10 @@ fn a_placeholder_outside_the_fields_of_the_scheme_is_malformed() {
 
 #[test]
 fn a_missing_timestamp_header_is_malformed() {
-    let (vectors, mut input) = case("okx-post");
+    let (vectors, mut input) = case("okx-get");
     let (mut vault, accounts) = setup(&vectors.credentials);
     input.headers.remove("OK-ACCESS-TIMESTAMP");
-    let result = sign_request(&accounts, &mut vault, "okx", ExchangeId::Okx, input);
+    let result = sign_now(&accounts, &mut vault, "okx", ExchangeId::Okx, input);
     assert_eq!(result.map(|_| ()), Err(SignError::MalformedRequest));
 }
 
@@ -217,7 +249,7 @@ fn refused(name: &str, change: impl FnOnce(&mut WireRequest)) -> Result<(), Sign
     let (mut vault, accounts) = setup(&vectors.credentials);
     change(&mut input);
     let exchange = ExchangeId::parse(name.split('-').next().expect("name")).expect("id");
-    sign_request(&accounts, &mut vault, exchange.as_str(), exchange, input).map(|_| ())
+    sign_now(&accounts, &mut vault, exchange.as_str(), exchange, input).map(|_| ())
 }
 
 #[test]
@@ -259,6 +291,6 @@ fn kucoin_without_a_passphrase_cannot_be_signed() {
         secret,
     };
     accounts.0.insert("bare".into(), keys);
-    let result = sign_request(&accounts, &mut vault, "bare", ExchangeId::Kucoin, input);
+    let result = sign_now(&accounts, &mut vault, "bare", ExchangeId::Kucoin, input);
     assert_eq!(result.map(|_| ()), Err(SignError::SigningFailed));
 }

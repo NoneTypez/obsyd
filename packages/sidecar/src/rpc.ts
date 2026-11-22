@@ -25,6 +25,11 @@ export const ErrorCode = {
   ClaimMismatch: -32021,
   NotAllowlisted: -32022,
   NoPrice: -32023,
+  HostNotAllowed: -32024,
+  StaleTimestamp: -32025,
+  OperationNotAllowed: -32026,
+  ExchangeAuth: -32027,
+  ExchangePermission: -32028,
 } as const;
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
 
@@ -49,6 +54,11 @@ const MESSAGES: Record<number, string> = {
   [ErrorCode.ClaimMismatch]: "the transaction does not match its claim",
   [ErrorCode.NotAllowlisted]: "the address is not allowed in this run",
   [ErrorCode.NoPrice]: "the fee has no USD price",
+  [ErrorCode.HostNotAllowed]: "the request does not go to a host of the exchange",
+  [ErrorCode.StaleTimestamp]: "the time of the request is outside the signing window",
+  [ErrorCode.OperationNotAllowed]: "the operation is not allowed outside a run",
+  [ErrorCode.ExchangeAuth]: "the exchange refused the API key",
+  [ErrorCode.ExchangePermission]: "the API key lacks a permission",
 };
 
 /** A failure with a protocol code. Thrown by handlers, and by `request` when the core answers with an error. */

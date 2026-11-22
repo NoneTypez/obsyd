@@ -14,7 +14,7 @@ mod text;
 
 use super::{AccountKeys, ExchangeId, ExchangeVault, SignError, SignedRequest, WireRequest};
 
-pub(super) use text::{path_and_query, query, split_url};
+pub(super) use text::{path_and_query, percent_decode, query, split_url};
 
 pub(super) fn sign(
     exchange: ExchangeId,

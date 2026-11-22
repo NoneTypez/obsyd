@@ -44,7 +44,7 @@ fn hex_value(digit: u8) -> Option<u8> {
 
 /// Decodes `%XX` (the raw query that Gate and BingX sign is the URL query before encoding). A broken escape or
 /// a result that is not UTF-8 is `MalformedRequest`.
-pub(super) fn percent_decode(text: &str) -> Result<String, SignError> {
+pub(in crate::signer::exchange) fn percent_decode(text: &str) -> Result<String, SignError> {
     let bytes = text.as_bytes();
     let mut out = Vec::with_capacity(bytes.len());
     let mut at = 0;
