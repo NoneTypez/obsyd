@@ -1,0 +1,17 @@
+{
+  "coins": {
+    "coingecko:the-open-network": {
+      "price": 2.5,
+      "symbol": "TON",
+      "timestamp": 1795340000,
+      "confidence": 0.99
+    },
+    "ethereum:0xdAC17F958D2ee523a2206206994597C13D831ec7": {
+      "decimals": 6,
+      "price": 1.0001,
+      "symbol": "USDT",
+      "timestamp": 1795340000,
+      "confidence": 0.99
+    }
+  }
+}

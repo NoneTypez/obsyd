@@ -6,7 +6,7 @@
 // (a public contract already in the list), so a real page of actions passes through the parser.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { tonDataHandlers } from "./ton-data.ts";
+import { TON_PAUSE_MS, tonDataHandlers } from "./ton-data.ts";
 
 const API = "https://toncenter.com/api/v3";
 const MAINNET = -239;
@@ -57,6 +57,8 @@ describe.skipIf(!process.env.OBSYD_LIVE)("toncenter.com API v3", () => {
   it("names every listed jetton with the decimals of the list", async () => {
     expect(TOKENS.map((t) => t.symbol)).toEqual(["USDT"]);
     for (const token of TOKENS) {
+      // Outside the paced sidecar: wait the pause of a keyless API first.
+      await new Promise((resolve) => setTimeout(resolve, TON_PAUSE_MS));
       const response = await fetch(`${API}/jetton/masters?address=${token.address}`);
       const body = (await response.json()) as {
         jetton_masters: Array<{ jetton_content: { decimals?: string } }>;
