@@ -45,6 +45,12 @@ pub use evm_data::{
     refresh_history, refresh_history_with, refresh_portfolio_with, spawn_auto_refresh, tokens_of,
 };
 pub use exchanges::{
+    AccountKind, AccountRow, AddSubaccountRequest, ExchangeCard, NewKeys, NewSubaccount,
+    ReplaceKeysRequest, add_exchange_subaccount, add_subaccount_with,
+    card_with as exchange_card_with, list_exchange_accounts, replace_exchange_keys,
+    replace_keys_with,
+};
+pub use exchanges::{
     ConnectExchange, ConnectExchangeRequest, ConnectedExchange, DbAccounts, EXCHANGE_CALL_TIMEOUT,
     ExchangeError, ExchangeList, ExchangeNode, ExchangeRow, ExchangeStatus, KeyPermissions,
     SidecarExchanges, SpotBalance, check_key_with, connect_checked_with, connect_exchange,

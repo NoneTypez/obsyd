@@ -20,6 +20,15 @@ impl ExchangeKind {
             Self::Sub => "sub",
         }
     }
+
+    /// The stored word; the schema allows only these two.
+    pub(super) fn from_stored(text: &str) -> Self {
+        if text == "main" {
+            Self::Main
+        } else {
+            Self::Sub
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -118,6 +127,54 @@ impl Exchanges {
                 })
             })?;
             Ok(rows.collect::<Result<_, _>>()?)
+        })
+    }
+
+    /// The main account of an exchange (E03), the parent of its sub-accounts.
+    pub fn main_of(&self, exchange: &str) -> Result<Option<String>, DbError> {
+        self.0.with(|conn| {
+            match conn.query_row(
+                "SELECT id FROM exchange_accounts WHERE exchange = ?1 AND kind = 'main' \
+                 ORDER BY created_at, rowid LIMIT 1",
+                [exchange],
+                |row| row.get(0),
+            ) {
+                Ok(id) => Ok(Some(id)),
+                Err(rusqlite::Error::QueryReturnedNoRows) => Ok(None),
+                Err(error) => Err(error.into()),
+            }
+        })
+    }
+
+    /// Whether an account of the exchange already has this UID (E03): a UID is unique within its exchange.
+    pub fn uid_taken(&self, exchange: &str, uid: &str) -> Result<bool, DbError> {
+        self.0.with(|conn| {
+            Ok(conn.query_row(
+                "SELECT EXISTS (SELECT 1 FROM exchange_accounts WHERE exchange = ?1 AND external_id = ?2)",
+                [exchange, uid],
+                |row| row.get(0),
+            )?)
+        })
+    }
+
+    /// Points an account at another vault record and returns the one it had (E03, «Change keys»): the caller
+    /// deletes whichever record is no longer used, in the same transaction.
+    pub fn set_secret(&self, id: &str, secret: SecretId) -> Result<Option<SecretId>, DbError> {
+        self.0.with(|conn| {
+            let old = match conn.query_row(
+                "SELECT secret_id FROM exchange_accounts WHERE id = ?1",
+                [id],
+                |row| row.get::<_, Option<u32>>(0),
+            ) {
+                Ok(old) => old.map(SecretId),
+                Err(rusqlite::Error::QueryReturnedNoRows) => return Err(DbError::NotFound),
+                Err(error) => return Err(error.into()),
+            };
+            conn.execute(
+                "UPDATE exchange_accounts SET secret_id = ?2 WHERE id = ?1",
+                (id, secret.0),
+            )?;
+            Ok(old)
         })
     }
 

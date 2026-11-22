@@ -130,6 +130,15 @@ export const commands = {
 	forgetExchangeAccount: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("forget_exchange_account", { id }, options),
 	/**  «Disconnect»: every account of the exchange, its keys and deposit addresses. This cannot be undone. */
 	disconnectExchange: (exchange: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("disconnect_exchange", { exchange }, options),
+	/**  The card of one exchange: its summary and its accounts, the main one first (E03). */
+	listExchangeAccounts: (exchange: string, options?: InvokeOptions) => __TAURI_INVOKE<ExchangeCard_Serialize>("list_exchange_accounts", { exchange }, options),
+	/**
+	 *  «Check key» of «Add subaccount keys»: stores the sub-account under the main account, checks it, removes it on a
+	 *  refusal (E03).
+	 */
+	addExchangeSubaccount: (request: AddSubaccountRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<ConnectedExchange_Serialize>("add_exchange_subaccount", { request }, options),
+	/**  «Change keys»: the new keys replace the old ones only once the exchange accepts them (E03). */
+	replaceExchangeKeys: (request: ReplaceKeysRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<KeyPermissions_Serialize>("replace_exchange_keys", { request }, options),
 };
 
 /** Events */
@@ -144,6 +153,59 @@ export const events = {
 };
 
 /* Types */
+export type AccountKind = "main" | "sub";
+
+export type AccountRow = AccountRow_Serialize | AccountRow_Deserialize;
+
+export type AccountRow_Deserialize = {
+	id: string,
+	kind: AccountKind,
+	label: string,
+	/**  The UID on the exchange; `null` for a main account (Q75). */
+	uid?: string | null,
+	rights: KeyPermissions_Deserialize,
+	/**  Wallets with their own deposit address on this account. */
+	wallets: number,
+	/**  The spot value of the account; `null` until E04. */
+	usd?: UsdAmount | null,
+};
+
+export type AccountRow_Serialize = {
+	id: string,
+	kind: AccountKind,
+	label: string,
+	/**  The UID on the exchange; `null` for a main account (Q75). */
+	uid: string | null,
+	rights: KeyPermissions_Serialize,
+	/**  Wallets with their own deposit address on this account. */
+	wallets: number,
+	/**  The spot value of the account; `null` until E04. */
+	usd: UsdAmount | null,
+};
+
+/**  What the person typed into «Add subaccount keys» (E03). No `Debug`: it holds the secret. */
+export type AddSubaccountRequest = AddSubaccountRequest_Serialize | AddSubaccountRequest_Deserialize;
+
+/**  What the person typed into «Add subaccount keys» (E03). No `Debug`: it holds the secret. */
+export type AddSubaccountRequest_Deserialize = {
+	exchange: string,
+	label: string,
+	uid: string,
+	apiKey: string,
+	apiSecret: string,
+	passphrase?: string | null,
+};
+
+/**  What the person typed into «Add subaccount keys» (E03). No `Debug`: it holds the secret. */
+export type AddSubaccountRequest_Serialize = {
+	exchange: string,
+	label: string,
+	uid: string,
+	apiKey: string,
+	apiSecret: string,
+	passphrase: string | null,
+};
+
 /**  An asset held in wallets with its cached price, the 24-hour change in basis points and when it was fetched. */
 export type AssetQuote = AssetQuote_Serialize | AssetQuote_Deserialize;
 
@@ -321,12 +383,44 @@ export type EvmNetwork = {
 	symbol: string,
 };
 
+export type ExchangeCard = ExchangeCard_Serialize | ExchangeCard_Deserialize;
+
+export type ExchangeCard_Deserialize = {
+	exchange: string,
+	status: ExchangeStatus,
+	/**  `null` until E04. */
+	usd?: UsdAmount | null,
+	/**  `null` until E04. */
+	updatedAt?: string | null,
+	/**  Wallets with their own deposit address on any account of the exchange. */
+	withAddress: number,
+	walletCount: number,
+	/**  The main account first, then its sub-accounts in the order they were added. */
+	accounts: AccountRow_Deserialize[],
+};
+
+export type ExchangeCard_Serialize = {
+	exchange: string,
+	status: ExchangeStatus,
+	/**  `null` until E04. */
+	usd: UsdAmount | null,
+	/**  `null` until E04. */
+	updatedAt: string | null,
+	/**  Wallets with their own deposit address on any account of the exchange. */
+	withAddress: number,
+	walletCount: number,
+	/**  The main account first, then its sub-accounts in the order they were added. */
+	accounts: AccountRow_Serialize[],
+};
+
 /**  Why an exchange call did not succeed. The three of criterion 2 are `InvalidKey`, `NoPermission`, `Unreachable`. */
 export type ExchangeError = "Locked" | "UnknownAccount" | 
 /**  The connection is not complete: an unknown exchange, an empty field, a missing or needless passphrase. */
 "Invalid" | 
 /**  This API key is already connected on the exchange (E02, Q73); nothing was stored. */
 "Duplicate" | 
+/**  Another account of the exchange already has this UID (E03); nothing was stored. */
+"UidTaken" | 
 /**  The exchange refused the key or its signature. */
 "InvalidKey" | 
 /**  The key lacks a permission (read, at least). */
@@ -709,6 +803,25 @@ export type RefusedLine = {
 	/**  From 1, as an editor counts. */
 	line: number,
 	reason: LineRefusal,
+};
+
+/**  The new keys of «Change keys» (E03). No `Debug`: it holds the secret. */
+export type ReplaceKeysRequest = ReplaceKeysRequest_Serialize | ReplaceKeysRequest_Deserialize;
+
+/**  The new keys of «Change keys» (E03). No `Debug`: it holds the secret. */
+export type ReplaceKeysRequest_Deserialize = {
+	id: string,
+	apiKey: string,
+	apiSecret: string,
+	passphrase?: string | null,
+};
+
+/**  The new keys of «Change keys» (E03). No `Debug`: it holds the secret. */
+export type ReplaceKeysRequest_Serialize = {
+	id: string,
+	apiKey: string,
+	apiSecret: string,
+	passphrase: string | null,
 };
 
 /**  How far the restore has got, 0 to 100. The only thing the event carries. */

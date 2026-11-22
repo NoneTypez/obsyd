@@ -7,6 +7,7 @@ mod connection;
 pub mod decimal;
 mod error;
 mod evm_chains;
+mod exchange_accounts_view;
 mod exchange_overview;
 mod exchanges;
 mod export;
@@ -33,6 +34,7 @@ pub use balances::{Balance, BalanceUpdate, Balances};
 pub use chain_sources::ChainSources;
 pub use error::{DbError, Violation};
 pub use evm_chains::{EvmChain, EvmChains, NewEvmChain};
+pub use exchange_accounts_view::{AccountView, ExchangeAccountsView};
 pub use exchange_overview::{ExchangeCounts, ExchangeOverview, ExchangeSummary};
 pub use exchanges::{
     DepositAddress, ExchangeKind, Exchanges, NewDepositAddress, NewExchangeAccount, StoredAccount,

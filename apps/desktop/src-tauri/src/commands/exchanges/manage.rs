@@ -64,7 +64,7 @@ fn open(vault: &mut AppVault) -> Result<Database, VaultError> {
 }
 
 /// Runs `flow` on the database of an unlocked vault, under the vault lock.
-fn with_database<T>(
+pub(super) fn with_database<T>(
     vault: &VaultHandle,
     flow: impl FnOnce(&mut AppVault, &Database) -> Result<T, ExchangeError>,
 ) -> (Result<T, ExchangeError>, Events) {
@@ -100,7 +100,7 @@ pub fn list_with(vault: &VaultHandle) -> (Result<ExchangeList, ExchangeError>, E
 }
 
 /// The rights as the account stores them: `read,spot,withdraw`, a `?` after one the exchange does not report.
-fn rights_text(rights: KeyPermissions) -> String {
+pub(super) fn rights_text(rights: KeyPermissions) -> String {
     let word = |name: &str, right: Option<bool>| match right {
         Some(true) => Some(name.to_owned()),
         Some(false) => None,
@@ -123,7 +123,17 @@ pub fn connect_checked_with(
     node: &dyn ExchangeNode,
     request: ConnectExchange,
 ) -> (Result<ConnectedExchange, ExchangeError>, Events) {
-    let (stored, mut events) = connect_with(vault, request);
+    let (stored, events) = connect_with(vault, request);
+    settle(vault, node, stored, events)
+}
+
+/// Checks the key of an account just stored and keeps it with its rights, or removes it with its record (Q73).
+pub(super) fn settle(
+    vault: &VaultHandle,
+    node: &dyn ExchangeNode,
+    stored: Result<String, ExchangeError>,
+    mut events: Events,
+) -> (Result<ConnectedExchange, ExchangeError>, Events) {
     let id = match stored {
         Ok(id) => id,
         Err(error) => return (Err(error), events),
@@ -150,7 +160,7 @@ pub fn connect_checked_with(
     (result, events)
 }
 
-fn exchange_of(database: &Database, id: &str) -> Result<String, ExchangeError> {
+pub(super) fn exchange_of(database: &Database, id: &str) -> Result<String, ExchangeError> {
     Exchanges::new(database.clone())
         .signing_account(id)
         .map_err(from_db)?

@@ -6,10 +6,10 @@ use zeroize::Zeroizing;
 
 use super::node::ExchangeNode;
 use super::{ConnectExchange, ExchangeError, KeyPermissions, SpotBalance};
-use crate::commands::VaultHandle;
+use crate::commands::{AppVault, VaultHandle};
 use crate::db::{ActivityLog, Database, DbError, ExchangeKind, Exchanges, NewExchangeAccount};
 use crate::signer::exchange::ExchangeId;
-use crate::vault::{SecretBytes, VaultError, VaultEvent, VaultState};
+use crate::vault::{SecretBytes, SecretId, VaultError, VaultEvent, VaultState};
 
 type Events = Vec<VaultEvent>;
 
@@ -28,37 +28,65 @@ fn needs_passphrase(exchange: ExchangeId) -> bool {
     matches!(exchange, ExchangeId::Okx | ExchangeId::Kucoin)
 }
 
-/// The checked parts of a connection: the exchange, the trimmed label, key and secret, the passphrase.
-struct Checked {
-    exchange: ExchangeId,
-    label: String,
-    api_key: String,
+/// The keys as the person typed them (E03): the API key, the secret and, for OKX and KuCoin, the passphrase.
+#[derive(Clone, PartialEq, Eq)]
+pub struct NewKeys {
+    pub api_key: String,
+    pub secret: Zeroizing<String>,
+    pub passphrase: Option<Zeroizing<String>>,
+}
+
+impl std::fmt::Debug for NewKeys {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("NewKeys").finish_non_exhaustive()
+    }
+}
+
+/// Checked keys: trimmed and non-empty, the passphrase exactly where the exchange has one.
+pub(super) struct CheckedKeys {
+    pub(super) api_key: String,
     secret: SecretBytes,
     passphrase: Option<SecretBytes>,
 }
 
-fn check(request: &ConnectExchange) -> Result<Checked, ExchangeError> {
-    let exchange = ExchangeId::parse(&request.exchange).ok_or(ExchangeError::Invalid)?;
-    let (label, api_key) = (request.label.trim(), request.api_key.trim());
-    let secret = Zeroizing::new(request.secret.trim().to_owned());
-    let passphrase = request
-        .passphrase
-        .as_ref()
-        .map(|p| Zeroizing::new(p.to_string()));
-    let passphrase_fits = match &passphrase {
+pub(super) fn checked_keys(
+    exchange: ExchangeId,
+    api_key: &str,
+    secret: &str,
+    passphrase: Option<&str>,
+) -> Result<CheckedKeys, ExchangeError> {
+    let api_key = api_key.trim();
+    let secret = Zeroizing::new(secret.trim().to_owned());
+    let fits = match passphrase {
         Some(passphrase) => needs_passphrase(exchange) && !passphrase.is_empty(),
         None => !needs_passphrase(exchange),
     };
-    if label.is_empty() || api_key.is_empty() || secret.is_empty() || !passphrase_fits {
+    if api_key.is_empty() || secret.is_empty() || !fits {
         return Err(ExchangeError::Invalid);
     }
-    Ok(Checked {
-        exchange,
-        label: label.to_owned(),
+    Ok(CheckedKeys {
         api_key: api_key.to_owned(),
         secret: SecretBytes::new(secret.as_bytes().to_vec()),
         passphrase: passphrase.map(|p| SecretBytes::new(p.as_bytes().to_vec())),
     })
+}
+
+pub(super) fn keys_of(exchange: ExchangeId, keys: &NewKeys) -> Result<CheckedKeys, ExchangeError> {
+    checked_keys(
+        exchange,
+        &keys.api_key,
+        &keys.secret,
+        keys.passphrase.as_ref().map(|p| p.as_str()),
+    )
+}
+
+/// The account row a connection writes: a main account, or a sub-account under its main one with its UID.
+pub(super) struct NewRow {
+    pub(super) exchange: ExchangeId,
+    pub(super) kind: ExchangeKind,
+    pub(super) parent_id: Option<String>,
+    pub(super) label: String,
+    pub(super) external_id: Option<String>,
 }
 
 /// Connects a main account: one vault record (API key, secret, passphrase), one row, one audit line.
@@ -66,63 +94,101 @@ pub fn connect_with(
     vault: &VaultHandle,
     request: ConnectExchange,
 ) -> (Result<String, ExchangeError>, Events) {
-    let checked = match check(&request) {
+    let checked = ExchangeId::parse(&request.exchange)
+        .ok_or(ExchangeError::Invalid)
+        .and_then(|exchange| {
+            let keys = checked_keys(
+                exchange,
+                &request.api_key,
+                &request.secret,
+                request.passphrase.as_ref().map(|p| p.as_str()),
+            )?;
+            let label = request.label.trim();
+            if label.is_empty() {
+                return Err(ExchangeError::Invalid);
+            }
+            let row = NewRow {
+                exchange,
+                kind: ExchangeKind::Main,
+                parent_id: None,
+                label: label.to_owned(),
+                external_id: None,
+            };
+            Ok((row, keys))
+        });
+    drop(request);
+    let (row, keys) = match checked {
         Ok(checked) => checked,
         Err(error) => return (Err(error), Vec::new()),
     };
-    drop(request);
     let (result, events) = vault.call(|v| {
         if v.status()? != VaultState::Unlocked {
             return Err(VaultError::Locked);
         }
         let database = v.store_mut().database();
-        Ok(store(v, &database, checked))
+        Ok(store_account(v, &database, row, keys, "connect"))
     });
     (result.map_err(from_vault).and_then(|stored| stored), events)
 }
 
-fn store(
-    vault: &mut crate::commands::AppVault,
+/// Stores the record and the row and writes `action` to the audit log, in one transaction; a key already connected
+/// on the exchange is refused first.
+pub(super) fn store_account(
+    vault: &mut AppVault,
     database: &Database,
-    checked: Checked,
+    row: NewRow,
+    keys: CheckedKeys,
+    action: &str,
 ) -> Result<String, ExchangeError> {
-    refuse_a_repeated_key(vault, database, &checked)?;
+    refuse_a_repeated_key(vault, database, row.exchange, &keys.api_key, None)?;
     let batch = database.begin_batch().map_err(from_db)?;
     let secret = vault
-        .put_exchange_credentials(&checked.api_key, checked.secret, checked.passphrase)
+        .put_exchange_credentials(&keys.api_key, keys.secret, keys.passphrase)
         .map_err(from_vault)?;
     let id = Exchanges::new(database.clone())
         .add_account(NewExchangeAccount {
-            exchange: checked.exchange.as_str().to_owned(),
-            kind: ExchangeKind::Main,
-            parent_id: None,
-            label: checked.label,
-            external_id: None,
+            exchange: row.exchange.as_str().to_owned(),
+            kind: row.kind,
+            parent_id: row.parent_id,
+            label: row.label,
+            external_id: row.external_id,
             secret_id: Some(secret),
             permissions: String::new(),
         })
         .map_err(from_db)?;
-    let details = format!("exchange={}", checked.exchange.as_str());
+    let details = format!("exchange={}", row.exchange.as_str());
     ActivityLog::new(database.clone())
-        .append("exchanges", "connect", &details)
+        .append("exchanges", action, &details)
         .map_err(from_db)?;
     batch.commit().map_err(from_db)?;
     Ok(id)
 }
 
+/// Puts new keys into a record of their own, for «Change keys» (E03).
+pub(super) fn put_keys(vault: &mut AppVault, keys: CheckedKeys) -> Result<SecretId, ExchangeError> {
+    vault
+        .put_exchange_credentials(&keys.api_key, keys.secret, keys.passphrase)
+        .map_err(from_vault)
+}
+
 /// One API key is connected once on an exchange (Q73): the vault compares it with the record of every account of
-/// that exchange, so no stored key leaves the vault for this.
-fn refuse_a_repeated_key(
-    vault: &mut crate::commands::AppVault,
+/// that exchange (but `except`, the account whose keys change), so no stored key leaves the vault for this.
+pub(super) fn refuse_a_repeated_key(
+    vault: &mut AppVault,
     database: &Database,
-    checked: &Checked,
+    exchange: ExchangeId,
+    api_key: &str,
+    except: Option<&str>,
 ) -> Result<(), ExchangeError> {
     let accounts = Exchanges::new(database.clone())
-        .accounts_of(checked.exchange.as_str())
+        .accounts_of(exchange.as_str())
         .map_err(from_db)?;
-    for secret in accounts.into_iter().filter_map(|account| account.secret_id) {
+    let others = accounts
+        .into_iter()
+        .filter(|account| Some(account.id.as_str()) != except);
+    for secret in others.filter_map(|account| account.secret_id) {
         if vault
-            .exchange_api_key_matches(secret, &checked.api_key)
+            .exchange_api_key_matches(secret, api_key)
             .map_err(from_vault)?
         {
             return Err(ExchangeError::Duplicate);

@@ -13,9 +13,9 @@ use crate::db::test_support::{count_rows, text_of};
 use crate::db::{ActivityLog, Database, ExchangeKind, Exchanges, NewExchangeAccount};
 use crate::signer::exchange::ExchangeId;
 
-const API_KEY: &str = "fictional-api-key-0001";
-const SECRET: &str = "fictional-exchange-secret-0001";
-const PASSPHRASE: &str = "fictional-passphrase-01";
+pub(super) const API_KEY: &str = "fictional-api-key-0001";
+pub(super) const SECRET: &str = "fictional-exchange-secret-0001";
+pub(super) const PASSPHRASE: &str = "fictional-passphrase-01";
 
 fn request(exchange: &str, api_key: &str) -> ConnectExchange {
     let passphrase =
@@ -30,24 +30,24 @@ fn request(exchange: &str, api_key: &str) -> ConnectExchange {
 }
 
 /// A node that answers one check and counts the questions.
-struct Node {
-    answer: Result<KeyPermissions, ExchangeError>,
-    asked: Cell<u32>,
+pub(super) struct Node {
+    pub(super) answer: Result<KeyPermissions, ExchangeError>,
+    pub(super) asked: Cell<u32>,
 }
 
-fn node(answer: Result<KeyPermissions, ExchangeError>) -> Node {
+pub(super) fn node(answer: Result<KeyPermissions, ExchangeError>) -> Node {
     Node {
         answer,
         asked: Cell::new(0),
     }
 }
 
-const FULL: KeyPermissions = KeyPermissions {
+pub(super) const FULL: KeyPermissions = KeyPermissions {
     read: true,
     spot: Some(true),
     withdraw: Some(true),
 };
-const UNKNOWN: KeyPermissions = KeyPermissions {
+pub(super) const UNKNOWN: KeyPermissions = KeyPermissions {
     read: true,
     spot: None,
     withdraw: None,
@@ -64,22 +64,22 @@ impl ExchangeNode for Node {
     }
 }
 
-fn database(fixture: &Fixture) -> Database {
+pub(super) fn database(fixture: &Fixture) -> Database {
     fixture
         .call(|v| Ok(v.store_mut().database()))
         .0
         .expect("database")
 }
 
-fn secrets(fixture: &Fixture) -> i64 {
+pub(super) fn secrets(fixture: &Fixture) -> i64 {
     count_rows(&database(fixture), "secrets")
 }
 
-fn accounts(fixture: &Fixture) -> i64 {
+pub(super) fn accounts(fixture: &Fixture) -> i64 {
     count_rows(&database(fixture), "exchange_accounts")
 }
 
-fn audit(fixture: &Fixture) -> Vec<(String, String)> {
+pub(super) fn audit(fixture: &Fixture) -> Vec<(String, String)> {
     ActivityLog::new(database(fixture))
         .recent(50)
         .expect("reads")
@@ -89,7 +89,7 @@ fn audit(fixture: &Fixture) -> Vec<(String, String)> {
         .collect()
 }
 
-fn connect(
+pub(super) fn connect(
     fixture: &Fixture,
     node: &Node,
     exchange: &str,
@@ -98,7 +98,7 @@ fn connect(
     connect_checked_with(fixture, node, request(exchange, key)).0
 }
 
-fn permissions(fixture: &Fixture, id: &str) -> String {
+pub(super) fn permissions(fixture: &Fixture, id: &str) -> String {
     text_of(&database(fixture), "exchange_accounts", "permissions", id)
 }
 
