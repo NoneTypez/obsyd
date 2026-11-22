@@ -49,6 +49,10 @@ export type TableProps<Row extends RowData> = TableName & {
   menu?: (row: Row) => MenuEntry[];
   /** The actions of the selection bar, after the count; the bar opens while something is selected. */
   selectionBar?: (count: number) => ReactNode;
+  /** What follows the rows inside the scrolled area (a hint, a note: the exchange card, E03). */
+  after?: ReactNode;
+  /** The id of a row whose menu stands open when the table first shows (a reference state). Read once. */
+  menuOpen?: string;
   /** The sort the table opens in (a sortable column id); the header clicks go on from it. Read once. */
   initialSort?: { id: string; desc: boolean };
 };

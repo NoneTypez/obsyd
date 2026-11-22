@@ -1,0 +1,191 @@
+/* The card of one exchange (prototype exchanges.css `.ex`, profiles.css `.pf`, `.pr__toolbar`, `.pr__table`,
+   `.skelrow`). Sizes and colors come from tokens only. */
+.page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: 0;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--surface-card-lit), var(--surface-card) 60%);
+  border: var(--border-width) solid var(--border-subtle);
+  border-top-color: var(--border-card-top);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.sum {
+  display: flex;
+  gap: var(--space-8);
+  align-items: flex-start;
+  padding: var(--space-5) var(--space-6);
+  border-bottom: var(--border-width) solid var(--border-subtle);
+}
+
+.stat {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+  font-size: var(--text-sm);
+}
+
+.stat strong {
+  font-size: var(--text-md);
+}
+
+.stat .big {
+  font-size: var(--text-xl);
+  letter-spacing: var(--tracking-tight);
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
+.tabs {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-6);
+  border-bottom: var(--border-width) solid var(--border-subtle);
+}
+
+.toolbar {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-4) var(--space-5);
+  border-bottom: var(--border-width) solid var(--border-subtle);
+}
+
+.spacer {
+  flex: 1;
+}
+
+/* The table keeps its own padding; the card adds the bottom room of the reference (`.ex__table`). */
+.table {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding-bottom: calc(var(--space-12) - var(--space-4));
+}
+
+.skeletons {
+  padding: 0 var(--space-5);
+}
+
+.skelrow {
+  display: grid;
+  grid-template-columns: 4% 34% 14% 20% 12%;
+  gap: var(--space-5);
+  align-items: center;
+  height: calc(var(--control-height) + var(--space-3));
+}
+
+.cell {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ellipsis {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A line box of its own, as the reference's `td.mono` (an inline span would sit on the 14 px strut). */
+.uid {
+  display: block;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+/* prototype `.rights-btn`: the ghost button sits a step left, with a narrow padding. */
+.rights {
+  display: inline-flex;
+  margin-inline-start: calc(-1 * var(--space-2));
+}
+
+.rights > button {
+  padding-inline: var(--space-2);
+}
+
+.pills {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+/* prototype `.empty--inline`: the hint under a lone main account. */
+.inline {
+  padding: var(--space-8) 0 var(--space-4);
+}
+
+.note {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin-top: var(--space-4);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.error {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding-bottom: var(--space-12);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* prototype `.form.form--2`: the label and the UID side by side. */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+/* The tab row of the card (prototype `.pf__tabs`): the tab list itself carries the padding and the line. */
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.body > [role="tablist"] {
+  display: flex;
+  padding: var(--space-3) var(--space-6);
+  border-bottom: var(--border-width) solid var(--border-subtle);
+}
+
+.panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* The panels of the other tabs stay hidden: the display above must not show them. */
+.panel[hidden] {
+  display: none;
+}

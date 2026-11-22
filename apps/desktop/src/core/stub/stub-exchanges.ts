@@ -1,6 +1,13 @@
-import type { ExchangeRow, ExchangesService, KeyRights } from "../exchanges-service";
+import type {
+  AccountRow,
+  ExchangeRow,
+  ExchangesService,
+  KeyRights,
+  SubaccountRequest,
+} from "../exchanges-service";
 import type { ScreenSelection } from "./dev-params";
 import { DEMO_FORM, DEMO_WALLET_COUNT, demoExchanges } from "./exchanges-demo";
+import { stubCard } from "./stub-exchange-card";
 
 /** The step the reference connect dialog stands at. `ok` and `withdraw` show the result of a good key. */
 export type ConnectStep = "form" | "checking" | "ok" | "withdraw" | "error";
@@ -51,14 +58,24 @@ function listOf(state: string | undefined): ExchangeRow[] {
   return state === "empty" ? [] : demoExchanges();
 }
 
+/** A sub-account added here: the reference rights, no wallet, no balance yet. */
+function subRow(id: string, request: SubaccountRequest): AccountRow {
+  const named = { id, kind: "sub" as const, label: request.label.trim(), uid: request.uid.trim() };
+  return { ...named, rights: DEMO_RIGHTS, wallets: 0, usd: null };
+}
+
 /**
  * The stand-in exchanges: the reference list of the state; its read never answers in the loading state and is
  * refused in the error state. Connecting accepts any key with the reference rights; all changes live in memory.
+ * The card of an exchange (E03) comes from `stubCard`.
  */
 export function createStubExchanges(dev: ScreenSelection): ExchangesService {
-  let rows = listOf(dev.state);
+  // The card states (E03) name the state of its accounts tab; the exchanges stay those of the reference.
+  let rows = dev.screen === "exchange" ? demoExchanges() : listOf(dev.state);
   const accounts = new Map<string, string>();
+  const cards = stubCard(dev, () => rows);
   let next = 1;
+  const nextId = () => `stub-account-${next++}`;
   const change = (exchange: string, by: number) => {
     const found = rows.find((row) => row.exchange === exchange);
     const count = (found?.accounts ?? 0) + by;
@@ -70,20 +87,24 @@ export function createStubExchanges(dev: ScreenSelection): ExchangesService {
   };
   return {
     list: () => {
-      if (dev.state === "loading") return new Promise(() => undefined);
-      if (dev.state === "error") return Promise.reject("Refused");
+      // On a card (E03) the state is that of its accounts tab: the summary above it stands.
+      const card = dev.screen === "exchange";
+      if (!card && dev.state === "loading") return new Promise(() => undefined);
+      if (!card && dev.state === "error") return Promise.reject("Refused");
       return Promise.resolve({ rows: [...rows], walletCount: DEMO_WALLET_COUNT });
     },
     connect: (request) => {
-      const id = `stub-account-${next++}`;
+      const id = nextId();
       accounts.set(id, request.exchange);
       change(request.exchange, 1);
+      cards.connected(request.exchange, id, request.label);
       return Promise.resolve({ id, rights: DEMO_RIGHTS });
     },
     forget: (id) => {
-      const exchange = accounts.get(id);
+      const exchange = accounts.get(id) ?? cards.remove(id);
       if (!exchange) return Promise.reject("UnknownAccount");
       accounts.delete(id);
+      cards.remove(id);
       change(exchange, -1);
       return Promise.resolve();
     },
@@ -91,5 +112,15 @@ export function createStubExchanges(dev: ScreenSelection): ExchangesService {
       rows = rows.filter((row) => row.exchange !== exchange);
       return Promise.resolve();
     },
+    card: cards.card,
+    addSub: (request) => {
+      const id = nextId();
+      const refused = cards.add(request.exchange, subRow(id, request));
+      if (refused) return Promise.reject(refused);
+      accounts.set(id, request.exchange);
+      change(request.exchange, 1);
+      return Promise.resolve({ id, rights: DEMO_RIGHTS });
+    },
+    replaceKeys: () => Promise.resolve(DEMO_RIGHTS),
   };
 }

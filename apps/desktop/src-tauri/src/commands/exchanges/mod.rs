@@ -4,22 +4,27 @@
 //! (E02); these are the core functions they wrap.
 
 mod accounts;
+mod card;
 mod commands;
 mod flow;
 mod manage;
 mod node;
+mod sub;
 
 pub use accounts::DbAccounts;
+pub use card::{AccountKind, AccountRow, card_with};
 pub use commands::{
-    ConnectExchangeRequest, connect_exchange, disconnect_exchange, forget_exchange_account,
-    list_exchanges,
+    AddSubaccountRequest, ConnectExchangeRequest, ReplaceKeysRequest, add_exchange_subaccount,
+    connect_exchange, disconnect_exchange, forget_exchange_account, list_exchange_accounts,
+    list_exchanges, replace_exchange_keys,
 };
-pub use flow::{check_key_with, connect_with, spot_balances_with};
+pub use flow::{NewKeys, check_key_with, connect_with, spot_balances_with};
 pub use manage::{
     ConnectedExchange, ExchangeList, ExchangeRow, ExchangeStatus, connect_checked_with,
     disconnect_with, forget_with, list_with,
 };
 pub use node::{EXCHANGE_CALL_TIMEOUT, ExchangeNode, SidecarExchanges};
+pub use sub::{NewSubaccount, add_subaccount_with, replace_keys_with};
 
 use serde::Serialize;
 use specta::Type;
@@ -69,6 +74,8 @@ pub enum ExchangeError {
     Invalid,
     /// This API key is already connected on the exchange (E02, Q73); nothing was stored.
     Duplicate,
+    /// Another account of the exchange already has this UID (E03); nothing was stored.
+    UidTaken,
     /// The exchange refused the key or its signature.
     InvalidKey,
     /// The key lacks a permission (read, at least).
@@ -88,6 +95,7 @@ impl ExchangeError {
             Self::UnknownAccount => "unknown_account",
             Self::Invalid => "invalid",
             Self::Duplicate => "duplicate",
+            Self::UidTaken => "uid_taken",
             Self::InvalidKey => "invalid_key",
             Self::NoPermission => "no_permission",
             Self::Unreachable => "unreachable",
@@ -98,6 +106,10 @@ impl ExchangeError {
 }
 
 #[cfg(test)]
+mod card_tests;
+#[cfg(test)]
 mod manage_tests;
+#[cfg(test)]
+mod sub_tests;
 #[cfg(test)]
 mod tests;

@@ -64,6 +64,7 @@ export function Table<Row extends RowData>(props: TableProps<Row>) {
                   labels={labels}
                   measure={win.measure}
                   {...(menu ? { menu } : {})}
+                  {...(props.menuOpen === item.id ? { menuOpen: true } : {})}
                   {...(chosen ? { selection: chosen.row(item.id) } : {})}
                 />
               );
@@ -71,6 +72,7 @@ export function Table<Row extends RowData>(props: TableProps<Row>) {
             <Spacer height={win.after} span={span} />
           </tbody>
         </table>
+        {props.after}
       </div>
       {chosen && selectionBar ? (
         <SelectionBar label={labels.selection} open={chosen.count > 0}>

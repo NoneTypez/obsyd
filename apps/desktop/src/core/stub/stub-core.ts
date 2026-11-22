@@ -2,6 +2,7 @@ import type { ActiveRun, CoreServices } from "../services";
 import { accessPreset, stubVaultStart } from "./access-presets";
 import { parseDevParams } from "./dev-params";
 import { createStubEvm } from "./stub-evm";
+import { cardPreset } from "./stub-exchange-card";
 import { createStubExchanges, exchangesPreset } from "./stub-exchanges";
 import { createStubExport } from "./stub-export";
 import { createStubNet } from "./stub-net";
@@ -18,6 +19,7 @@ export function createStubCore(search: string): CoreServices {
     ...selection,
     access: accessPreset(selection.screen, selection.state),
     exchanges: exchangesPreset(selection),
+    exchangeCard: cardPreset(selection),
     profiles: profilesPreset(selection),
     wallets: walletsPreset(selection),
   };

@@ -19,6 +19,18 @@ describe("row menu: the button, the right click and the keyboard show one list",
     expect(screen.getAllByRole("button", { name: "More actions" })).toHaveLength(4);
   });
 
+  it("shows the list of one row open from the start when asked (a reference state)", async () => {
+    renderTable({ menu, menuOpen: "r3" });
+    expect(await screen.findByRole("menuitem", { name: "Edit Charlie" })).toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: "Edit alpha" })).toBeNull();
+  });
+
+  it("draws what comes after the rows inside the scrolled area", () => {
+    renderTable({ after: <p>after the rows</p> });
+    const after = screen.getByText("after the rows");
+    expect(after.parentElement?.querySelector("table")).not.toBeNull();
+  });
+
   it("opens the list of the row from the button", async () => {
     renderTable({ menu });
     fireEvent.keyDown(moreButton(1) as Element, { key: "Enter" });

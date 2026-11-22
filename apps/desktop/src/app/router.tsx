@@ -3,6 +3,8 @@ import type { ScreenSelection } from "../core/stub/dev-params";
 import { LockLayout } from "../modules/access/LockWatcher";
 import { ACCESS_SCREENS, accessRoute } from "../modules/access/routes";
 import { VaultGate } from "../modules/access/vault-state";
+import { cardTitle } from "../modules/exchanges/card/card-route";
+import { ExchangePage } from "../modules/exchanges/card/ExchangePage";
 import { ExchangesPage } from "../modules/exchanges/ExchangesPage";
 import { ProfilesPage } from "../modules/profiles/ProfilesPage";
 import { WalletsPage } from "../modules/wallets/WalletsPage";
@@ -20,6 +22,24 @@ const PAGES: Partial<Record<SectionId, () => React.JSX.Element>> = {
   exchanges: ExchangesPage,
   profiles: ProfilesPage,
   wallets: WalletsPage,
+};
+
+/** The head of a page that a route sets: the title key, or a title of its own with the way back (E03). */
+export interface PageHandle {
+  titleKey: string;
+  titleOf?: (params: Record<string, string | undefined>) => string | undefined;
+  parent?: { titleKey: string; path: string };
+}
+
+// The card of one exchange under the exchanges section (E03): «← Exchanges / Binance».
+const EXCHANGE_CARD: RouteObject = {
+  path: "exchanges/:exchange/:tab?",
+  element: <ExchangePage />,
+  handle: {
+    titleKey: sectionTitleKey("exchanges"),
+    titleOf: cardTitle,
+    parent: { titleKey: sectionTitleKey("exchanges"), path: sectionPath("exchanges") },
+  } satisfies PageHandle,
 };
 
 // Nine sections under one shell; the title comes from the route.
@@ -72,6 +92,7 @@ function buildRoutes(dev: ScreenSelection | undefined): RouteObject[] {
           children: [
             { index: true, element: <Navigate to={HOME} replace /> },
             ...SECTION_IDS.map((id) => sectionRoute(id, dev)),
+            EXCHANGE_CARD,
             ...devRoutes(dev),
             { path: "*", element: <Navigate to={HOME} replace /> },
           ],
@@ -103,5 +124,6 @@ function isAccessScreen(screen: string | undefined): screen is (typeof ACCESS_SC
 export function initialRoute(dev: ScreenSelection | undefined): string {
   if (dev && isAccessScreen(dev.screen)) return `/access/${dev.screen}`;
   if (STUB && dev?.screen === "brand") return "/dev/brand";
+  if (dev?.screen === "exchange") return `/exchanges/${dev.extra.ex ?? "binance"}`;
   return dev && isSectionId(dev.screen) ? sectionPath(dev.screen) : HOME;
 }

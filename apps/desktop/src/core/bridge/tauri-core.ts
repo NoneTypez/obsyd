@@ -97,13 +97,16 @@ function netCore(): NetService {
   };
 }
 
-/** The exchanges of the core (E02): the API secret goes in once, with `connect`. */
+/** The exchanges of the core (E02, E03): the API secret goes in with `connect`, `addSub` and `replaceKeys`. */
 function exchangesCore(): ExchangesService {
   return {
     list: () => commands.listExchanges(),
     connect: (request) => commands.connectExchange(request),
     forget: (id) => commands.forgetExchangeAccount(id).then(() => undefined),
     disconnect: (exchange) => commands.disconnectExchange(exchange).then(() => undefined),
+    card: (exchange) => commands.listExchangeAccounts(exchange),
+    addSub: (request) => commands.addExchangeSubaccount(request),
+    replaceKeys: (request) => commands.replaceExchangeKeys(request),
   };
 }
 

@@ -107,13 +107,15 @@ describe("scanSecrets", () => {
     expect(scan("export function revealSecret() {}")).toEqual([]);
   });
 
-  it("allows the API secret of an exchange only on its way into connect_exchange (E02)", () => {
+  it("allows the API secret of an exchange only on its way into the core (E02, E03)", () => {
     const line = "const request = { apiSecret: form.apiSecret };";
     for (const file of [
       "apps/desktop/src/core/bindings.ts",
       "apps/desktop/src/core/exchanges-service.ts",
       "apps/desktop/src/modules/exchanges/connect-state.ts",
       "apps/desktop/src/modules/exchanges/ConnectParts.tsx",
+      "apps/desktop/src/modules/exchanges/card/sub-state.ts",
+      "apps/desktop/src/modules/exchanges/card/SubaccountFields.tsx",
     ]) {
       expect(scanSecrets(file, line)).toEqual([]);
     }
@@ -121,6 +123,7 @@ describe("scanSecrets", () => {
       "apps/desktop/src/modules/wallets/WalletsPage.tsx",
       "packages/sidecar/src/exchange/readers.ts",
       "apps/desktop/src/modules/exchanges/ExchangesTable.tsx",
+      "apps/desktop/src/modules/exchanges/card/ExchangePage.tsx",
     ]) {
       expect(scanSecrets(file, line)).toHaveLength(2);
     }

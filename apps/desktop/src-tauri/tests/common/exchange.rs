@@ -14,7 +14,7 @@ pub fn stub_accounts(passphrase: &str) -> String {
     let accounts: Vec<Value> = ExchangeId::ALL
         .into_iter()
         .flat_map(|id| {
-            [("ok", "ok"), ("np", "noPermission")].map(|(tag, scenario)| {
+            [("ok", "ok"), ("np", "noPermission"), ("sub", "ok")].map(|(tag, scenario)| {
                 json!({
                     "apiKey": format!("fictional-{}-key-{tag}", id.as_str()),
                     "secret": format!("fictional-{}-secret-{tag}", id.as_str()),

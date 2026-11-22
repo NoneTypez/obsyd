@@ -10,16 +10,28 @@ export interface TabData {
   content: ReactNode;
 }
 
+/** Either the tab list keeps its own choice (`defaultValue`), or the page holds it (`value`, `onValueChange`). */
+type Choice =
+  | { defaultValue: string; value?: undefined; onValueChange?: undefined }
+  | { value: string; onValueChange: (value: string) => void; defaultValue?: undefined };
+
 /** Tabs: the arrows move between them and select, the focus stays on the tab; a new tab enters softly. */
-export function Tabs(props: {
-  label: string;
-  tabs: TabData[];
-  defaultValue: string;
-  /** The layout of the list and the panels (for example the gap between them). */
-  className?: string | undefined;
-}) {
+export function Tabs(
+  props: Choice & {
+    label: string;
+    tabs: TabData[];
+    /** The layout of the list and the panels (for example the gap between them). */
+    className?: string | undefined;
+    /** The layout of a panel and of its soft entry (for example a column that fills the card, E03). */
+    panelClassName?: string | undefined;
+  },
+) {
+  const choice =
+    props.value === undefined
+      ? { defaultValue: props.defaultValue }
+      : { value: props.value, onValueChange: props.onValueChange };
   return (
-    <Radix.Root defaultValue={props.defaultValue} className={props.className}>
+    <Radix.Root {...choice} className={props.className}>
       <Radix.List aria-label={props.label} className={cls(styles.tabList)}>
         {props.tabs.map((tab) => (
           <Radix.Trigger key={tab.value} value={tab.value} className={cls(styles.tab)}>
@@ -28,8 +40,10 @@ export function Tabs(props: {
         ))}
       </Radix.List>
       {props.tabs.map((tab) => (
-        <Radix.Content key={tab.value} value={tab.value}>
-          <Entering id={tab.value}>{tab.content}</Entering>
+        <Radix.Content key={tab.value} value={tab.value} className={props.panelClassName}>
+          <Entering id={tab.value} className={props.panelClassName}>
+            {tab.content}
+          </Entering>
         </Radix.Content>
       ))}
     </Radix.Root>

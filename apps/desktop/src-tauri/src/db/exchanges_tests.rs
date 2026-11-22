@@ -3,8 +3,8 @@
 
 use super::test_support::{add_secret, memory_database};
 use super::{
-    Database, DbError, ExchangeKind, ExchangeOverview, ExchangeSummary, Exchanges,
-    NewDepositAddress, NewExchangeAccount, NewWallet, WalletOrigin, Wallets,
+    Database, DbError, ExchangeAccountsView, ExchangeKind, ExchangeOverview, ExchangeSummary,
+    Exchanges, NewDepositAddress, NewExchangeAccount, NewWallet, WalletOrigin, Wallets,
 };
 
 fn account(
@@ -165,4 +165,106 @@ fn deleting_an_account_returns_its_record_and_takes_its_addresses() {
     assert!(exchanges.accounts_of("bybit").expect("reads").is_empty());
     assert!(exchanges.deposit_addresses(&w).expect("reads").is_empty());
     assert_eq!(exchanges.delete_account(&id), Err(DbError::NotFound));
+}
+
+fn sub_account(db: &Database, main: &str, uid: &str, label: &str) -> String {
+    let mut sub = account("binance", ExchangeKind::Sub, Some(main), Some(uid), db);
+    sub.label = label.to_owned();
+    Exchanges::new(db.clone())
+        .add_account(sub)
+        .expect("adds a sub-account")
+}
+
+#[test]
+fn the_card_lists_the_main_account_first_then_its_sub_accounts_with_their_wallets() {
+    let db = memory_database();
+    let main = main_account(&db, "binance");
+    let first = sub_account(&db, &main, "fictional-uid-1", "Farm 031 deposit");
+    let second = sub_account(&db, &main, "fictional-uid-2", "Farm 022 deposit");
+    main_account(&db, "okx");
+    Exchanges::new(db.clone())
+        .set_permissions(&first, "read,spot")
+        .expect("stores");
+    let (a, b) = (wallet(&db, "0xA1"), wallet(&db, "0xB2"));
+    bind(&db, &a, &first, "dep-1");
+    bind(&db, &b, &first, "dep-2");
+    bind(&db, &a, &second, "dep-3");
+
+    let rows = ExchangeAccountsView::new(db.clone())
+        .read("binance")
+        .expect("reads");
+    let ids: Vec<&str> = rows.iter().map(|r| r.id.as_str()).collect();
+    assert_eq!(ids, [main.as_str(), first.as_str(), second.as_str()]);
+    assert_eq!(rows[0].kind, ExchangeKind::Main);
+    assert_eq!(rows[0].external_id, None);
+    assert_eq!(rows[0].wallets, 0);
+    assert_eq!(rows[1].kind, ExchangeKind::Sub);
+    assert_eq!(rows[1].label, "Farm 031 deposit");
+    assert_eq!(rows[1].external_id.as_deref(), Some("fictional-uid-1"));
+    assert_eq!(rows[1].permissions, "read,spot");
+    assert_eq!(rows[1].wallets, 2);
+    assert_eq!(rows[2].wallets, 1);
+    assert!(
+        ExchangeAccountsView::new(db)
+            .read("gate")
+            .expect("reads")
+            .is_empty()
+    );
+}
+
+#[test]
+fn the_main_account_and_a_taken_uid_are_found_per_exchange() {
+    let db = memory_database();
+    let exchanges = Exchanges::new(db.clone());
+    assert_eq!(exchanges.main_of("binance").expect("reads"), None);
+    let main = main_account(&db, "binance");
+    sub_account(&db, &main, "fictional-uid-1", "Farm");
+    assert_eq!(exchanges.main_of("binance").expect("reads"), Some(main));
+    assert!(
+        exchanges
+            .uid_taken("binance", "fictional-uid-1")
+            .expect("reads")
+    );
+    assert!(
+        !exchanges
+            .uid_taken("binance", "fictional-uid-2")
+            .expect("reads")
+    );
+    assert!(
+        !exchanges
+            .uid_taken("okx", "fictional-uid-1")
+            .expect("reads")
+    );
+}
+
+#[test]
+fn an_account_takes_a_new_vault_record_and_gives_back_the_old_one() {
+    let db = memory_database();
+    let exchanges = Exchanges::new(db.clone());
+    let id = main_account(&db, "bybit");
+    let (_, old) = exchanges
+        .signing_account(&id)
+        .expect("reads")
+        .expect("exists");
+    let new = add_secret(&db);
+    assert_eq!(exchanges.set_secret(&id, new).expect("swaps"), old);
+    let (_, now) = exchanges
+        .signing_account(&id)
+        .expect("reads")
+        .expect("exists");
+    assert_eq!(now, Some(new));
+    assert_eq!(
+        exchanges.set_secret("no-such-account", new),
+        Err(DbError::NotFound)
+    );
+}
+
+#[test]
+fn a_main_account_with_sub_accounts_is_not_deleted() {
+    let db = memory_database();
+    let exchanges = Exchanges::new(db.clone());
+    let main = main_account(&db, "binance");
+    sub_account(&db, &main, "fictional-uid-1", "Farm");
+    assert!(exchanges.delete_account(&main).is_err());
+    assert_eq!(exchanges.accounts_of("binance").expect("reads").len(), 2);
 }

@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { fakeExchanges, openExchanges } from "./testing";
 
@@ -56,5 +56,21 @@ describe("the exchanges screen (E02)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));
     expect(await screen.findByText("Binance")).toBeInTheDocument();
     expect(service.list).toHaveBeenCalledTimes(2);
+  });
+
+  it("opens the card of an exchange from its name, «Open» and «Change keys» (E03)", async () => {
+    const { router } = openExchanges({ exchanges: fakeExchanges() });
+    fireEvent.click(await screen.findByRole("button", { name: "Bybit" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/exchanges/bybit"));
+    await router.navigate("/exchanges");
+    const binance = (await screen.findByRole("button", { name: "Binance" })).closest(
+      "tr",
+    ) as HTMLElement;
+    fireEvent.keyDown(within(binance).getByRole("button", { name: "More actions" }), {
+      key: "Enter",
+    });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Change keys" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/exchanges/binance"));
+    expect(router.state.location.state).toEqual({ edit: "main" });
   });
 });
