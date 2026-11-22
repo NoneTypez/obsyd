@@ -40,9 +40,11 @@ fn the_test_command_is_in_the_bindings_with_a_typed_result() {
 const BANNED: [&str; 5] = ["private", "seed", "mnemonic", "secret", "password"];
 
 /// The explicit exceptions (K01, ADR 0023 item 4 and 0024; K03 adds two error names, ADR 0027; T00f adds one, ADR 0028). four commands return a secret (`reveal_secret`, `reveal_wallet_key`, `create_vault`, `recover_vault`: ADR 0030, 0031 and 0046); the master password goes in as a parameter of three commands and the backup password (which becomes the master password) of a fourth, `restoreBackup` (ADR 0032), and the master password again of a fifth, `exportData`, with the word (ADR 0033), and of a sixth, `revealWalletKey` (ADR 0046); the new one after a recovery is `newPassword` (and in the call objects); the error
-/// names tell what went wrong.
+/// names tell what went wrong. The API secret of an exchange goes in once, as `apiSecret` of the request of
+/// `connectExchange` (E02, ADR 0060; the test below keeps it there).
 /// Everything else that carries a banned word is a failure.
-const ALLOWED: [&str; 16] = [
+const ALLOWED: [&str; 17] = [
+    "apiSecret: string",
     "revealSecret",
     "reveal_secret",
     "RevealedSecret",
@@ -383,4 +385,38 @@ fn the_dashboard_reads_take_a_period_and_return_exact_amounts() {
             .any(|line| line.contains("portfolioQuotes: (options?: InvokeOptions)")),
         "portfolioQuotes() takes nothing: {quotes:?}"
     );
+}
+
+/// The API secret and the passphrase of an exchange (E02, ADR 0060) are fields of one type only, the request of
+/// `connectExchange`, and that request is an input of that one command: no result and no event carries them.
+#[test]
+fn the_api_secret_and_the_passphrase_go_into_connect_exchange_only() {
+    let code = generated_code("exchanges.ts");
+    for block in code.split("export type ").skip(1) {
+        let name = block.split([' ', '=']).next().unwrap_or_default();
+        let body = block.split("\nexport ").next().unwrap_or_default();
+        if body.contains("apiSecret") || body.to_lowercase().contains("passphrase") {
+            assert!(
+                name.starts_with("ConnectExchangeRequest"),
+                "{name} carries an exchange credential"
+            );
+        }
+    }
+    let users: Vec<&str> = code
+        .lines()
+        .filter(|l| l.contains("ConnectExchangeRequest") && !l.starts_with("export type"))
+        .collect();
+    assert_eq!(users.len(), 1, "{users:?}");
+    assert!(
+        users[0].contains("connectExchange: (request: ConnectExchangeRequest_Deserialize")
+            && users[0].contains("__TAURI_INVOKE<ConnectedExchange_Serialize>"),
+        "{users:?}"
+    );
+    for command in [
+        "listExchanges: (options",
+        "forgetExchangeAccount: (id: string",
+        "disconnectExchange: (exchange: string",
+    ] {
+        assert!(code.contains(command), "no {command}");
+    }
 }

@@ -221,3 +221,27 @@ fn a_record_of_the_first_format_signs_but_has_no_api_key() {
     );
     assert_eq!(vault.exchange_api_key(id), Err(VaultError::Corrupt));
 }
+
+#[test]
+fn the_vault_tells_whether_a_record_holds_an_api_key_without_giving_it_out() {
+    let mut vault = open_vault();
+    let id = store_credentials(&mut vault, false);
+    assert_eq!(vault.exchange_api_key_matches(id, API_KEY), Ok(true));
+    assert_eq!(
+        vault.exchange_api_key_matches(id, " fictional-api-key-0001"),
+        Ok(false)
+    );
+    assert_eq!(
+        vault.exchange_api_key_matches(id, "fictional-api-key-0002"),
+        Ok(false)
+    );
+    assert_eq!(
+        vault.exchange_api_key_matches(id, "fictional-api-key-000"),
+        Ok(false)
+    );
+    vault.lock();
+    assert_eq!(
+        vault.exchange_api_key_matches(id, API_KEY),
+        Err(VaultError::Locked)
+    );
+}

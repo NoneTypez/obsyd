@@ -55,6 +55,23 @@ impl<S: SecretStore, C: Clock> Vault<S, C> {
         String::from_utf8(key.expose().to_vec()).map_err(|_| VaultError::Corrupt)
     }
 
+    /// Whether the record holds this API key (E02, Q73: one key is connected once). The comparison runs here, so
+    /// the stored key does not leave the vault for it; it looks at every byte whatever the first difference.
+    pub fn exchange_api_key_matches(
+        &mut self,
+        id: SecretId,
+        api_key: &str,
+    ) -> Result<bool, VaultError> {
+        let credentials = self.exchange_credentials(id)?;
+        let stored = credentials.api_key.ok_or(VaultError::Corrupt)?;
+        let (stored, given) = (stored.expose(), api_key.as_bytes());
+        let differ = stored
+            .iter()
+            .zip(given)
+            .fold(0u8, |acc, (a, b)| acc | (a ^ b));
+        Ok(stored.len() == given.len() && differ == 0)
+    }
+
     /// The passphrase of the exchange account, for the signer to put into the signed request (ADR 0028, "A+").
     pub fn exchange_passphrase(&mut self, id: SecretId) -> Result<Option<SecretBytes>, VaultError> {
         Ok(self.exchange_credentials(id)?.passphrase)

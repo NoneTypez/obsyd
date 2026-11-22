@@ -13,11 +13,11 @@ use crate::vault::{SecretBytes, VaultError, VaultEvent, VaultState};
 
 type Events = Vec<VaultEvent>;
 
-fn from_db(_: DbError) -> ExchangeError {
+pub(super) fn from_db(_: DbError) -> ExchangeError {
     ExchangeError::Refused
 }
 
-fn from_vault(error: VaultError) -> ExchangeError {
+pub(super) fn from_vault(error: VaultError) -> ExchangeError {
     match error {
         VaultError::Locked => ExchangeError::Locked,
         _ => ExchangeError::Refused,
@@ -86,6 +86,7 @@ fn store(
     database: &Database,
     checked: Checked,
 ) -> Result<String, ExchangeError> {
+    refuse_a_repeated_key(vault, database, &checked)?;
     let batch = database.begin_batch().map_err(from_db)?;
     let secret = vault
         .put_exchange_credentials(&checked.api_key, checked.secret, checked.passphrase)
@@ -107,6 +108,27 @@ fn store(
         .map_err(from_db)?;
     batch.commit().map_err(from_db)?;
     Ok(id)
+}
+
+/// One API key is connected once on an exchange (Q73): the vault compares it with the record of every account of
+/// that exchange, so no stored key leaves the vault for this.
+fn refuse_a_repeated_key(
+    vault: &mut crate::commands::AppVault,
+    database: &Database,
+    checked: &Checked,
+) -> Result<(), ExchangeError> {
+    let accounts = Exchanges::new(database.clone())
+        .accounts_of(checked.exchange.as_str())
+        .map_err(from_db)?;
+    for secret in accounts.into_iter().filter_map(|account| account.secret_id) {
+        if vault
+            .exchange_api_key_matches(secret, &checked.api_key)
+            .map_err(from_vault)?
+        {
+            return Err(ExchangeError::Duplicate);
+        }
+    }
+    Ok(())
 }
 
 /// The database of an unlocked vault and the exchange of a stored account.

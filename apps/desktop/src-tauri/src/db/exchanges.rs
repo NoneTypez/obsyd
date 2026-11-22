@@ -51,6 +51,13 @@ pub struct DepositAddress {
     pub memo: Option<String>,
 }
 
+/// An account of one exchange with its vault record, for removing or comparing keys (E02).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StoredAccount {
+    pub id: String,
+    pub secret_id: Option<SecretId>,
+}
+
 #[derive(Debug, Clone)]
 pub struct Exchanges(Database);
 
@@ -94,6 +101,56 @@ impl Exchanges {
                 Err(rusqlite::Error::QueryReturnedNoRows) => Ok(None),
                 Err(error) => Err(error.into()),
             }
+        })
+    }
+
+    /// The accounts of one exchange, sub-accounts first: a main account goes only after its sub-accounts.
+    pub fn accounts_of(&self, exchange: &str) -> Result<Vec<StoredAccount>, DbError> {
+        self.0.with(|conn| {
+            let mut query = conn.prepare(
+                "SELECT id, secret_id FROM exchange_accounts WHERE exchange = ?1 \
+                 ORDER BY kind = 'main', created_at, rowid",
+            )?;
+            let rows = query.query_map([exchange], |row| {
+                Ok(StoredAccount {
+                    id: row.get(0)?,
+                    secret_id: row.get::<_, Option<u32>>(1)?.map(SecretId),
+                })
+            })?;
+            Ok(rows.collect::<Result<_, _>>()?)
+        })
+    }
+
+    /// The rights the last key check found (E02): words `read`, `spot`, `withdraw`, a `?` after one the exchange
+    /// does not report.
+    pub fn set_permissions(&self, id: &str, permissions: &str) -> Result<(), DbError> {
+        self.0.with(|conn| {
+            let changed = conn.execute(
+                "UPDATE exchange_accounts SET permissions = ?2 WHERE id = ?1",
+                [id, permissions],
+            )?;
+            if changed == 0 {
+                return Err(DbError::NotFound);
+            }
+            Ok(())
+        })
+    }
+
+    /// Deletes one account (its deposit addresses go with it) and returns its vault record for the caller to
+    /// delete in the same transaction.
+    pub fn delete_account(&self, id: &str) -> Result<Option<SecretId>, DbError> {
+        self.0.with(|conn| {
+            let secret = match conn.query_row(
+                "SELECT secret_id FROM exchange_accounts WHERE id = ?1",
+                [id],
+                |row| row.get::<_, Option<u32>>(0),
+            ) {
+                Ok(secret) => secret.map(SecretId),
+                Err(rusqlite::Error::QueryReturnedNoRows) => return Err(DbError::NotFound),
+                Err(error) => return Err(error.into()),
+            };
+            conn.execute("DELETE FROM exchange_accounts WHERE id = ?1", [id])?;
+            Ok(secret)
         })
     }
 

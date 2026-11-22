@@ -7,6 +7,7 @@ mod connection;
 pub mod decimal;
 mod error;
 mod evm_chains;
+mod exchange_overview;
 mod exchanges;
 mod export;
 mod handle;
@@ -32,8 +33,9 @@ pub use balances::{Balance, BalanceUpdate, Balances};
 pub use chain_sources::ChainSources;
 pub use error::{DbError, Violation};
 pub use evm_chains::{EvmChain, EvmChains, NewEvmChain};
+pub use exchange_overview::{ExchangeCounts, ExchangeOverview, ExchangeSummary};
 pub use exchanges::{
-    DepositAddress, ExchangeKind, Exchanges, NewDepositAddress, NewExchangeAccount,
+    DepositAddress, ExchangeKind, Exchanges, NewDepositAddress, NewExchangeAccount, StoredAccount,
 };
 pub use export::{
     ALL_SETS, ColumnDef, ExportRow, ExportSet, Exports, Format, Gate, RawCell, Reading, SetDef,
@@ -68,6 +70,8 @@ mod chain_sources_tests;
 mod decimal_tests;
 #[cfg(test)]
 mod evm_chains_tests;
+#[cfg(test)]
+mod exchanges_tests;
 #[cfg(test)]
 mod migrate_fee_tests;
 #[cfg(test)]
