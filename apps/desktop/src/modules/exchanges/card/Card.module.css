@@ -106,6 +106,10 @@
   justify-items: end;
 }
 
+.roomStart {
+  justify-items: start;
+}
+
 .room::after {
   grid-area: 1 / 1;
   height: 0;
@@ -126,6 +130,11 @@
   flex-direction: column;
   min-height: 0;
   padding-bottom: calc(var(--space-12) - var(--space-4));
+}
+
+/* The balances table runs to the bottom of the card (the reference keeps no bottom room on this tab). */
+.flush {
+  padding-bottom: 0;
 }
 
 .skeletons {

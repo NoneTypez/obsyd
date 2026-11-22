@@ -114,7 +114,7 @@ export function BalancesBody(props: {
     );
   }
   return (
-    <div className={cls(styles.table)}>
+    <div className={cls(styles.table, styles.flush)}>
       <BalancesTable items={findBalances(balanceItems(load.rows), props.query)} sort={props.sort} />
     </div>
   );

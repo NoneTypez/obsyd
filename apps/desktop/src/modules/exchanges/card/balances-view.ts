@@ -43,3 +43,25 @@ const LOGOS: Record<string, LogoName> = {
 export function assetLogo(asset: string): LogoName | null {
   return LOGOS[asset] ?? null;
 }
+
+let canvas: CanvasRenderingContext2D | null | undefined;
+
+/** How wide a text is drawn in the font of the page (once its fonts are loaded); its length where nothing can draw
+ * (tests). */
+function drawnWidth(text: string): number {
+  if (canvas === undefined) {
+    canvas =
+      typeof document === "undefined" ? null : document.createElement("canvas").getContext("2d");
+  }
+  if (!canvas) return text.length;
+  // The size of the text of a row (the --text-base token) in the family of the page.
+  const size = getComputedStyle(document.documentElement).getPropertyValue("--text-base").trim();
+  canvas.font = `${size} ${getComputedStyle(document.body).fontFamily}`;
+  return canvas.measureText(text).width;
+}
+
+/** The widest of the texts as drawn: the table draws a window of rows, the reference sizes its columns by all of
+ * them (as P01), so every row keeps room for this one. */
+export function widestText(texts: string[], width: (text: string) => number = drawnWidth): string {
+  return texts.reduce((wide, next) => (width(next) > width(wide) ? next : wide), "");
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { BalanceRow } from "../../../core/exchanges-service";
-import { amountSortKey, assetLogo, balanceItems, findBalances } from "./balances-view";
+import { amountSortKey, assetLogo, balanceItems, findBalances, widestText } from "./balances-view";
 
 const row = (asset: string, free: string, decimals = 0): BalanceRow => ({
   asset,
@@ -37,5 +37,11 @@ describe("the balances tab (E04)", () => {
     expect(assetLogo("USDC")).toBe("usdc");
     expect(assetLogo("ATOM")).toBe("cosmos");
     expect(assetLogo("PYTH")).toBeNull();
+  });
+
+  it("keeps room for the widest text as drawn, not the longest", () => {
+    const width = (text: string) => [...text].reduce((sum, c) => sum + (c === "1" ? 1 : 3), 0);
+    expect(widestText(["11,111", "4,120", "15,4"], width)).toBe("4,120");
+    expect(widestText(["ab", "abc"])).toBe("abc");
   });
 });
