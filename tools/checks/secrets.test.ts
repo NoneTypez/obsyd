@@ -50,6 +50,15 @@ describe("scanSecrets", () => {
     expect(scan(`const h = "${hash}";`)).toEqual([]);
   });
 
+  it("flags a cosmos: key line of 64 hex digits, with or without 0x (N06)", () => {
+    const digits = "7".repeat(64);
+    expect(scan(`const k = "cosmos:${digits}";`)).toMatchObject([{ rule: "key-literal" }]);
+    expect(scan(`const k = "cosmos:0x${digits.toUpperCase()}";`)).toMatchObject([
+      { rule: "key-literal" },
+    ]);
+    expect(scan(`const a = "cosmos1${"q".repeat(38)}";`)).toEqual([]);
+  });
+
   it("does not flag a bech32 address or a shorter base58 word", () => {
     expect(scan(`const a = "bc1q${"w".repeat(38)}";`)).toEqual([]);
     expect(scan(`const s = "K${"w".repeat(43)}";`)).toEqual([]);
