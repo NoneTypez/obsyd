@@ -9,6 +9,7 @@ use zeroize::Zeroizing;
 
 use super::*;
 use crate::commands::test_fixture::{Fixture, opened};
+use crate::db::test_support::{count_rows, text_of};
 use crate::db::{ActivityLog, Database, ExchangeKind, Exchanges, NewExchangeAccount};
 use crate::signer::exchange::ExchangeId;
 
@@ -70,18 +71,12 @@ fn database(fixture: &Fixture) -> Database {
         .expect("database")
 }
 
-fn count(fixture: &Fixture, sql: &str) -> u32 {
-    database(fixture)
-        .with(|conn| Ok(conn.query_row(sql, [], |row| row.get(0))?))
-        .expect("counts")
+fn secrets(fixture: &Fixture) -> i64 {
+    count_rows(&database(fixture), "secrets")
 }
 
-fn secrets(fixture: &Fixture) -> u32 {
-    count(fixture, "SELECT COUNT(*) FROM secrets")
-}
-
-fn accounts(fixture: &Fixture) -> u32 {
-    count(fixture, "SELECT COUNT(*) FROM exchange_accounts")
+fn accounts(fixture: &Fixture) -> i64 {
+    count_rows(&database(fixture), "exchange_accounts")
 }
 
 fn audit(fixture: &Fixture) -> Vec<(String, String)> {
@@ -104,15 +99,7 @@ fn connect(
 }
 
 fn permissions(fixture: &Fixture, id: &str) -> String {
-    database(fixture)
-        .with(|conn| {
-            Ok(conn.query_row(
-                "SELECT permissions FROM exchange_accounts WHERE id = ?1",
-                [id],
-                |r| r.get(0),
-            )?)
-        })
-        .expect("reads")
+    text_of(&database(fixture), "exchange_accounts", "permissions", id)
 }
 
 #[test]

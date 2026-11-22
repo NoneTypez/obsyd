@@ -35,9 +35,13 @@ function NoExchanges(props: { onConnect: (id: string) => void }) {
   const buttons = (
     <div className={cls(styles.choices)}>
       {EXCHANGES.map((exchange) => (
-        <Button key={exchange.id} size="sm" onClick={() => props.onConnect(exchange.id)}>
-          <Logo name={exchange.id} />
-          <span>{exchange.name}</span>
+        <Button
+          key={exchange.id}
+          size="sm"
+          lead={<Logo name={exchange.id} />}
+          onClick={() => props.onConnect(exchange.id)}
+        >
+          {exchange.name}
         </Button>
       ))}
     </div>

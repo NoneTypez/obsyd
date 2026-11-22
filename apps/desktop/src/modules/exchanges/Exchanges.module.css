@@ -20,9 +20,11 @@
   overflow: auto;
 }
 
+/* prototype `.ex__list .empty--page`: 48 px above and below the empty or error state, inside the list's own
+   bottom padding. */
 .page {
   padding-top: var(--space-12);
-  padding-bottom: var(--space-12);
+  padding-bottom: calc(var(--space-12) + var(--space-4));
 }
 
 .table {

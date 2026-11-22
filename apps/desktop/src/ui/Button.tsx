@@ -12,12 +12,19 @@ interface CommonProps {
   loading?: boolean;
 }
 
-type TextButton = CommonProps & { iconOnly?: false; icon?: IconName; children: ReactNode };
+type TextButton = CommonProps & {
+  iconOnly?: false;
+  icon?: IconName;
+  /** A picture in place of the icon, for example an exchange logo (prototype `.btn > .logo`). */
+  lead?: ReactNode;
+  children: ReactNode;
+};
 // An icon-only button has no text, so the types demand its accessible name.
 type IconButton = CommonProps & {
   iconOnly: true;
   icon: IconName;
   "aria-label": string;
+  lead?: never;
   children?: never;
 };
 
@@ -34,6 +41,7 @@ export function Button(props: ButtonProps) {
     loading,
     icon,
     iconOnly,
+    lead,
     children,
     type = "button",
     ...native
@@ -53,7 +61,7 @@ export function Button(props: ButtonProps) {
         iconOnly && styles.iconOnly,
       )}
     >
-      {loading ? <Spinner /> : icon ? <Icon name={icon} size={iconOnly ? "md" : "sm"} /> : null}
+      {loading ? <Spinner /> : icon ? <Icon name={icon} size={iconOnly ? "md" : "sm"} /> : lead}
       {children ? <span>{children}</span> : null}
     </button>
   );

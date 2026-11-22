@@ -30,18 +30,21 @@ export function useKeepInWindow(edge: number) {
     (node: HTMLElement | null) => {
       const wrapper = node?.parentElement;
       if (!node || !wrapper) return;
-      const fit = () => {
+      const fit = (again = true) => {
         // Until it has placed the content, Radix parks the wrapper above the window.
         if (wrapper.style.transform.includes("-200%")) {
-          requestAnimationFrame(fit);
+          requestAnimationFrame(() => fit());
           return;
         }
         const box = wrapper.getBoundingClientRect();
         const dx = shiftInto(box.left, box.right, window.innerWidth, edge);
         const dy = shiftInto(box.top, box.bottom, window.innerHeight, edge);
         node.style.translate = `${dx}px ${dy}px`;
+        // The layout can still show the parked wrapper under its new style (a menu open on mount, E02): a shift
+        // is measured once more a frame later; a real one stays the same.
+        if (again && (dx !== 0 || dy !== 0)) requestAnimationFrame(() => fit(false));
       };
-      const watcher = new MutationObserver(fit);
+      const watcher = new MutationObserver(() => fit());
       watcher.observe(wrapper, { attributes: true, attributeFilter: ["style"] });
       fit();
       return () => watcher.disconnect();

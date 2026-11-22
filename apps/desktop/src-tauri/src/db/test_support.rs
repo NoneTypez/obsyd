@@ -87,3 +87,15 @@ pub fn count_rows(database: &super::Database, table: &str) -> i64 {
         })
         .expect("counts")
 }
+
+/// One column of one row by id, as text, for the same tests.
+pub fn text_of(database: &super::Database, table: &str, column: &str, id: &str) -> String {
+    let name = |text: &str| text.chars().all(|c| c.is_ascii_lowercase() || c == '_');
+    assert!(name(table) && name(column), "plain names");
+    database
+        .with(|conn| {
+            let sql = format!("SELECT {column} FROM {table} WHERE id = ?1");
+            Ok(conn.query_row(&sql, [id], |row| row.get(0))?)
+        })
+        .expect("reads")
+}
