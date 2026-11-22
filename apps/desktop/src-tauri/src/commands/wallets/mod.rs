@@ -28,18 +28,19 @@ use specta::Type;
 
 use crate::vault::VaultError;
 
-/// The networks a wallet can belong to. N01 brings EVM, N03 Bitcoin, N04 Solana; N05–N07 add the others.
+/// The networks a wallet can belong to. N01 brings EVM, N03 Bitcoin, N04 Solana, N05 TON; N06–N07 add the others.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub enum ChainKey {
     Evm,
     Bitcoin,
     Solana,
+    Ton,
 }
 
 impl ChainKey {
     /// Every network the core holds keys for, in the order of the reference.
-    pub const ALL: [Self; 3] = [Self::Evm, Self::Bitcoin, Self::Solana];
+    pub const ALL: [Self; 4] = [Self::Evm, Self::Bitcoin, Self::Solana, Self::Ton];
 
     /// `wallets.chain_key` of the network.
     pub fn stored(self) -> &'static str {
@@ -47,6 +48,7 @@ impl ChainKey {
             Self::Evm => crate::signer::evm::CHAIN_KEY,
             Self::Bitcoin => crate::signer::bitcoin::CHAIN_KEY,
             Self::Solana => crate::signer::solana::CHAIN_KEY,
+            Self::Ton => crate::signer::ton::CHAIN_KEY,
         }
     }
 }
@@ -83,7 +85,7 @@ pub enum LineRefusal {
     Duplicate,
     /// A line in the form of a key that fits no network's form.
     Network,
-    /// A key of a network the core holds no keys for yet (Solana, Sui, TON until N04–N07), or of the Bitcoin test
+    /// A key of a network the core holds no keys for yet (Cosmos, Sui until N06–N07), or of the Bitcoin test
     /// network.
     Unsupported,
 }

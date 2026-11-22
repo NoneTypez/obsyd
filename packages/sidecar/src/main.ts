@@ -9,6 +9,7 @@ import { pricesHandlers } from "./prices.ts";
 import { LineSplitter, Peer, PROTOCOL_VERSION } from "./rpc.ts";
 import { solDataHandlers } from "./sol-data.ts";
 import { spikeHandlers } from "./spike.ts";
+import { tonDataHandlers } from "./ton-data.ts";
 
 const toStderr = (...parts: unknown[]) => {
   process.stderr.write(`${parts.map(String).join(" ")}\n`);
@@ -29,6 +30,7 @@ const peer: Peer = new Peer((line) => process.stdout.write(line), {
   ...evmDataHandlers(),
   ...btcDataHandlers(),
   ...solDataHandlers(),
+  ...tonDataHandlers(),
   ...evmSendHandlers(toCore),
   ...pricesHandlers(),
 });

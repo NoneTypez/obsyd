@@ -10,7 +10,8 @@ use crate::db::{ActivityLog, Database, DbError, NewWallet, WalletOrigin, Wallets
 use crate::signer::bitcoin::BitcoinAddress;
 use crate::signer::evm::EvmAddress;
 use crate::signer::solana::SolanaAddress;
-use crate::vault::{BitcoinKey, EvmKey, SecretId, SolanaKey, VaultError, VaultState};
+use crate::signer::ton::TonAddress;
+use crate::vault::{BitcoinKey, EvmKey, SecretId, SolanaKey, TonKey, VaultError, VaultState};
 
 /// The most wallets one generation makes (ADR 0036 item 5).
 pub const MAX_COUNT: u32 = 1000;
@@ -96,6 +97,18 @@ pub(super) fn store_solana(
     store(database, secret_id, ChainKey::Solana, address, origin)
 }
 
+/// Stores a TON key and its wallet (the non-bounceable address of its W5R1 contract) in the pool.
+pub(super) fn store_ton(
+    vault: &mut AppVault,
+    database: &Database,
+    key: TonKey,
+    origin: WalletOrigin,
+) -> Result<CreatedWallet, WalletError> {
+    let address = TonAddress::of_wallet(&key.public_key()).to_string();
+    let secret_id = vault.put_ton_key(key).map_err(from_vault)?;
+    store(database, secret_id, ChainKey::Ton, address, origin)
+}
+
 /// One new key of the network, stored with its wallet in the pool (inside the caller's transaction).
 pub(super) fn generate_one(
     vault: &mut AppVault,
@@ -117,6 +130,10 @@ pub(super) fn generate_one(
         ChainKey::Solana => {
             let key = SolanaKey::generate().map_err(from_vault)?;
             store_solana(vault, database, key, origin)
+        }
+        ChainKey::Ton => {
+            let key = TonKey::generate().map_err(from_vault)?;
+            store_ton(vault, database, key, origin)
         }
     }
 }
@@ -150,8 +167,8 @@ pub fn generate_with(
     Ok(created)
 }
 
-/// Imports key lines (EVM, Bitcoin WIF since N03, Solana keypairs since N04) without progress or cancel (N01, ADR 0036); the file import
-/// of W04 runs the same code.
+/// Imports key lines (EVM, Bitcoin WIF since N03, Solana keypairs since N04, TON secret keys since N05) without
+/// progress or cancel (N01, ADR 0036); the file import of W04 runs the same code.
 pub fn import_evm_lines_with(
     vault: &mut AppVault,
     lines: &[&str],

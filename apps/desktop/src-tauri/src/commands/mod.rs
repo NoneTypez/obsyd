@@ -25,6 +25,7 @@ mod tests_access;
 mod tests_recovery;
 #[cfg(test)]
 mod tests_restore;
+mod ton_data;
 mod transfer;
 mod vault;
 mod wallets;

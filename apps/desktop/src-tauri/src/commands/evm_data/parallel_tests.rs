@@ -150,3 +150,5 @@ fn the_sources_of_one_refresh_are_asked_at_the_same_time() {
     // Ethereum: the coin and the one held token; the own network has no token list: the coin.
     assert_eq!(report.written, 3);
 }
+
+crate::commands::ton_data::silent_ton_node!(Meeting);

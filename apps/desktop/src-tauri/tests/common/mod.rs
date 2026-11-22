@@ -10,6 +10,7 @@ pub mod machine;
 pub mod node;
 pub mod rlp;
 pub mod sol_data;
+pub mod ton_data;
 
 use std::fs;
 use std::path::{Path, PathBuf};

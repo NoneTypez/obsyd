@@ -1,0 +1,37 @@
+{
+  "about": "TON keys and W5R1 wallet addresses (N05, ADR 0056). rfc8032: the secret and public keys of RFC 8032 section 7.1 (TEST 1, 2, 3, 1024); secretKey is secret ‖ public in hex (the @ton/crypto form «Show key» gives), account the hash of the wallet's StateInit (W5R1, mainnet, workchain 0, subwallet 0), address its non-bounceable form, bounceable the bounceable one. Written once by unmodified @ton/ton 16.3.0 (WalletContractV5R1) and @ton/crypto 3.3.0; checked by tools/checks/ton-vectors.test.ts with node:crypto. Test keys of the RFC, nobody's wallets.",
+  "rfc8032": [
+    {
+      "secret": "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60",
+      "public": "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a",
+      "secretKey": "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a",
+      "account": "94a7ae12249e74e5d21d7201c31b5a03f0928c2d7a50ceee56ea52c57501ad03",
+      "address": "UQCUp64SJJ505dIdcgHDG1oD8JKMLXpQzu5W6lLFdQGtA8kY",
+      "bounceable": "EQCUp64SJJ505dIdcgHDG1oD8JKMLXpQzu5W6lLFdQGtA5Td"
+    },
+    {
+      "secret": "4ccd089b28ff96da9db6c346ec114e0f5b8a319f35aba624da8cf6ed4fb8a6fb",
+      "public": "3d4017c3e843895a92b70aa74d1b7ebc9c982ccf2ec4968cc0cd55f12af4660c",
+      "secretKey": "4ccd089b28ff96da9db6c346ec114e0f5b8a319f35aba624da8cf6ed4fb8a6fb3d4017c3e843895a92b70aa74d1b7ebc9c982ccf2ec4968cc0cd55f12af4660c",
+      "account": "71d98cfa2ba8ede7e2c797c9cf5878c08651cdb1de357813cb9ab49209abab15",
+      "address": "UQBx2Yz6K6jt5-LHl8nPWHjAhlHNsd41eBPLmrSSCaurFR02",
+      "bounceable": "EQBx2Yz6K6jt5-LHl8nPWHjAhlHNsd41eBPLmrSSCaurFUDz"
+    },
+    {
+      "secret": "c5aa8df43f9f837bedb7442f31dcb7b166d38535076f094b85ce3a2e0b4458f7",
+      "public": "fc51cd8e6218a1a38da47ed00230f0580816ed13ba3303ac5deb911548908025",
+      "secretKey": "c5aa8df43f9f837bedb7442f31dcb7b166d38535076f094b85ce3a2e0b4458f7fc51cd8e6218a1a38da47ed00230f0580816ed13ba3303ac5deb911548908025",
+      "account": "6c77d097c44b6131760de21d0033e9df849dc745806fe44b0f886a3568e33b97",
+      "address": "UQBsd9CXxEthMXYN4h0AM-nfhJ3HRYBv5EsPiGo1aOM7l-wW",
+      "bounceable": "EQBsd9CXxEthMXYN4h0AM-nfhJ3HRYBv5EsPiGo1aOM7l7HT"
+    },
+    {
+      "secret": "f5e5767cf153319517630f226876b86c8160cc583bc013744c6bf255f5cc0ee5",
+      "public": "278117fc144c72340f67d0f2316e8386ceffbf2b2428c9c51fef7c597f1d426e",
+      "secretKey": "f5e5767cf153319517630f226876b86c8160cc583bc013744c6bf255f5cc0ee5278117fc144c72340f67d0f2316e8386ceffbf2b2428c9c51fef7c597f1d426e",
+      "account": "f2656f44920f8168ac54ba555e57df8c525dcb21d9064779e87426d765a9cb55",
+      "address": "UQDyZW9Ekg-BaKxUulVeV9-MUl3LIdkGR3nodCbXZanLVYmT",
+      "bounceable": "EQDyZW9Ekg-BaKxUulVeV9-MUl3LIdkGR3nodCbXZanLVdRW"
+    }
+  ]
+}

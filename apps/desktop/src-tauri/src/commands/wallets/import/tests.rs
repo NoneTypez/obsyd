@@ -21,7 +21,8 @@ fn evm_key(index: usize) -> String {
 }
 
 /// One line of each form, blank lines between them, then text, an address and a key that is already in. The
-/// Solana array counts 1 to 64, so its public half is not the key of its secret half.
+/// Solana array counts 1 to 64 and the TON line is the number 5, so neither public half is the key of its secret
+/// half.
 fn sample_lines() -> Vec<String> {
     let solana: Vec<String> = (1..=64).map(|n: u8| n.to_string()).collect();
     vec![
@@ -88,7 +89,7 @@ fn every_line_is_judged_by_its_form_and_reported_by_number_and_reason() {
         [
             refused(5, LineRefusal::Format),
             refused(6, LineRefusal::Unsupported),
-            refused(7, LineRefusal::Unsupported),
+            refused(7, LineRefusal::Format),
             refused(8, LineRefusal::Format),
             refused(9, LineRefusal::Network),
             refused(10, LineRefusal::Duplicate),
@@ -331,4 +332,50 @@ fn nothing_the_window_or_the_log_sees_carries_a_line_of_the_file() {
         let body = line.trim().trim_start_matches("0x");
         assert!(!seen_by_window.contains(body), "leaks a line: {body:.12}…");
     }
+}
+
+fn ton_vector(index: usize, name: &str) -> String {
+    let vectors: Value =
+        serde_json::from_str(include_str!("../../../signer/ton/vectors.json")).expect("parse");
+    vectors["rfc8032"][index][name]
+        .as_str()
+        .expect(name)
+        .to_owned()
+}
+
+#[test]
+fn a_ton_secret_key_line_becomes_a_wallet_with_its_w5r1_address() {
+    let fixture = opened();
+    let mixed = format!("{}{}", ton_vector(0, "secret"), ton_vector(1, "public"));
+    let text = [
+        ton_vector(0, "secretKey"),
+        ton_vector(0, "secretKey").to_uppercase(),
+        mixed,
+        ton_vector(1, "secretKey"),
+    ]
+    .join("\n");
+    let (summary, _) = import(&fixture, &text);
+    let summary = summary.expect("imports");
+    assert_eq!(summary.accepted, 2);
+    assert_eq!(
+        summary.refused,
+        [
+            refused(2, LineRefusal::Duplicate),
+            refused(3, LineRefusal::Format)
+        ]
+    );
+    let (rows, _) = fixture.call(|v| Ok(Wallets::new(v.store_mut().database()).list()));
+    let mut wallets: Vec<(String, String)> = rows
+        .expect("runs")
+        .expect("lists")
+        .into_iter()
+        .map(|w| (w.chain_key, w.address))
+        .collect();
+    wallets.sort();
+    let mut expected = vec![
+        ("ton".to_owned(), ton_vector(0, "address")),
+        ("ton".to_owned(), ton_vector(1, "address")),
+    ];
+    expected.sort();
+    assert_eq!(wallets, expected);
 }

@@ -1,5 +1,5 @@
 {
-  "about": "Networks whose assets have a USD price (D01, ADR 0039; N08, ADR 0040): the DefiLlama chain name for token contracts and the coin id of the native coin. One asset has one price: the coin of its first listing here (USDC on every network is priced as Ethereum USDC). Bitcoin (N03, ADR 0054) has its coin only; Solana (N04, ADR 0055) its coin and its SPL list (solana:<mint>). A network not listed here (own networks, test networks) has no price, even if its coin is called ETH.",
+  "about": "Networks whose assets have a USD price (D01, ADR 0039; N08, ADR 0040): the DefiLlama chain name for token contracts and the coin id of the native coin. One asset has one price: the coin of its first listing here (USDC on every network is priced as Ethereum USDC). Bitcoin (N03, ADR 0054) has its coin only; Solana (N04, ADR 0055) its coin and its SPL list (solana:<mint>); TON (N05, ADR 0056) its coin and its jetton list (ton:<master>). A network not listed here (own networks, test networks) has no price, even if its coin is called ETH.",
   "networks": [
     { "network": "evm:1", "chain": "ethereum", "symbol": "ETH", "native": "coingecko:ethereum" },
     { "network": "evm:56", "chain": "bsc", "symbol": "BNB", "native": "coingecko:binancecoin" },
@@ -12,6 +12,7 @@
     { "network": "evm:10", "chain": "optimism", "symbol": "ETH", "native": "coingecko:ethereum" },
     { "network": "evm:8453", "chain": "base", "symbol": "ETH", "native": "coingecko:ethereum" },
     { "network": "bitcoin", "chain": "bitcoin", "symbol": "BTC", "native": "coingecko:bitcoin" },
-    { "network": "solana", "chain": "solana", "symbol": "SOL", "native": "coingecko:solana" }
+    { "network": "solana", "chain": "solana", "symbol": "SOL", "native": "coingecko:solana" },
+    { "network": "ton", "chain": "ton", "symbol": "TON", "native": "coingecko:the-open-network" }
   ]
 }

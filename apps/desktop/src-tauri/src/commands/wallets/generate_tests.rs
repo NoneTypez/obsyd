@@ -26,7 +26,12 @@ fn stored(fixture: &Fixture) -> Vec<String> {
 fn the_core_offers_the_networks_it_can_make_keys_for() {
     assert_eq!(
         generation_networks(),
-        vec![ChainKey::Evm, ChainKey::Bitcoin, ChainKey::Solana]
+        vec![
+            ChainKey::Evm,
+            ChainKey::Bitcoin,
+            ChainKey::Solana,
+            ChainKey::Ton
+        ]
     );
 }
 
@@ -192,5 +197,39 @@ fn solana_wallets_get_base58_addresses_of_their_own_keys() {
     for address in &solana {
         let parsed = crate::signer::solana::SolanaAddress::parse(address).expect("an address");
         assert_eq!(&parsed.to_string(), address);
+    }
+}
+
+#[test]
+fn ton_wallets_get_the_non_bounceable_addresses_of_their_w5r1_contracts() {
+    let fixture = opened();
+    let cancel = AtomicBool::new(false);
+    let request = GenerateBatch {
+        chains: vec![ChainKey::Ton],
+        count: 3,
+    };
+    let (report, _) =
+        fixture.call(|v| Ok(generate_batch_with(v, &request, &cancel, &mut |_, _| ())));
+    let report = report.expect("runs").expect("generates");
+    assert_eq!(
+        report.created,
+        vec![GeneratedCount {
+            chain: ChainKey::Ton,
+            count: 3
+        }]
+    );
+    let (list, _) = fixture.call(|v| Ok(Wallets::new(v.store_mut().database()).list()));
+    let ton: Vec<String> = list
+        .expect("runs")
+        .expect("lists")
+        .into_iter()
+        .filter(|w| w.chain_key == "ton")
+        .map(|w| w.address)
+        .collect();
+    assert_eq!(ton.iter().collect::<HashSet<_>>().len(), 3);
+    for address in &ton {
+        let parsed = crate::signer::ton::TonAddress::parse(address).expect("an address");
+        assert_eq!(&parsed.to_string(), address);
+        assert!(address.starts_with("UQ"), "{address}");
     }
 }

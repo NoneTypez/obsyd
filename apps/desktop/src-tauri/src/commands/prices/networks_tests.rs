@@ -113,8 +113,8 @@ fn an_asset_held_on_several_networks_has_the_price_of_its_first_listing() {
     let coins: HashSet<&str> = assets.iter().map(|a| a.coin.as_str()).collect();
     let names: HashSet<&str> = assets.iter().map(|a| a.asset.as_str()).collect();
     assert_eq!(coins.len(), names.len(), "one coin per asset");
-    assert_eq!(names.len(), 21);
-    assert_eq!(assets.len(), 46, "every (network, asset) pair is valued");
+    assert_eq!(names.len(), 22);
+    assert_eq!(assets.len(), 48, "every (network, asset) pair is valued");
 }
 
 #[test]
@@ -133,4 +133,15 @@ fn solana_prices_its_coin_and_its_spl_list_by_their_first_listing() {
 fn bitcoin_is_priced_as_the_bitcoin_coin_and_has_no_tokens() {
     assert_eq!(coin_of("bitcoin", "BTC"), "coingecko:bitcoin");
     assert!(tokens_of("bitcoin").is_empty());
+}
+
+#[test]
+fn ton_prices_its_coin_and_its_jetton_list_by_their_first_listing() {
+    assert_eq!(coin_of("ton", "TON"), "coingecko:the-open-network");
+    assert_eq!(symbols("ton"), ["USDT"]);
+    assert_eq!(coin_of("ton", "USDT"), coin_of("evm:1", "USDT"));
+    for token in tokens_of("ton") {
+        let master = crate::signer::ton::TonAddress::parse(&token.address).expect("a master");
+        assert_eq!(master.bounceable(), token.address, "written bounceable");
+    }
 }

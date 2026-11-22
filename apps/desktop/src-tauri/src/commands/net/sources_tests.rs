@@ -68,7 +68,8 @@ fn five_networks_are_read_without_settings_in_the_order_of_the_reference() {
             "evm:10",
             "evm:8453",
             "bitcoin",
-            "solana"
+            "solana",
+            "ton"
         ]
     );
     assert!(
@@ -103,8 +104,8 @@ fn an_own_network_with_a_default_chain_id_lends_its_rpc_and_adds_no_second_sourc
     let database = memory_database();
     own_arbitrum(&database, "http://127.0.0.1:8547");
     let sources = resolve_sources(Some(&database));
-    // The five EVM defaults, Bitcoin and Solana; the lending own network is no source of its own.
-    assert_eq!(sources.len(), DEFAULT_SOURCES.len() + 2);
+    // The five EVM defaults, Bitcoin, Solana and TON; the lending own network is no source of its own.
+    assert_eq!(sources.len(), DEFAULT_SOURCES.len() + 3);
     let arbitrum = &sources[2];
     assert_eq!(
         (
@@ -124,8 +125,8 @@ fn the_own_rpc_of_a_network_wins_over_an_own_network_with_its_chain_id() {
         .insert("evm:42161", "http://127.0.0.1:8545/arbitrum")
         .expect("adds");
     let sources = resolve_sources(Some(&database));
-    // The five EVM defaults, Bitcoin and Solana; the lending own network is no source of its own.
-    assert_eq!(sources.len(), DEFAULT_SOURCES.len() + 2);
+    // The five EVM defaults, Bitcoin, Solana and TON; the lending own network is no source of its own.
+    assert_eq!(sources.len(), DEFAULT_SOURCES.len() + 3);
     assert_eq!(
         rpc_of(&sources, "Arbitrum"),
         "http://127.0.0.1:8545/arbitrum"

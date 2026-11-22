@@ -4,3 +4,4 @@ pub mod bitcoin;
 pub mod evm;
 pub mod exchange;
 pub mod solana;
+pub mod ton;

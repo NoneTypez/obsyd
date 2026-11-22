@@ -20,6 +20,8 @@ mod secret;
 mod session;
 mod solana;
 mod store;
+mod ton;
+mod ton_cell;
 mod wipe;
 
 use std::fmt;
@@ -44,6 +46,7 @@ pub use session::{
 };
 pub use solana::{SolanaKey, SolanaKeyRefusal, SolanaPublicKey};
 pub use store::{EncryptedRecord, MemoryStore, OpenMode, SecretStore};
+pub use ton::{TonKey, TonKeyRefusal, TonPublicKey};
 
 use envelope::Slot;
 use session::{ActiveReveal, Session};
@@ -379,6 +382,8 @@ mod tests_restore_steps;
 mod tests_solana;
 #[cfg(test)]
 mod tests_store;
+#[cfg(test)]
+mod tests_ton;
 #[cfg(test)]
 mod tests_wallet_keys;
 #[cfg(test)]

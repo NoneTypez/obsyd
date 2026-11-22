@@ -11,15 +11,17 @@ use super::{Connection, NetStatus, Source, SourceKind, SourceStatus};
 use crate::commands::btc_data::BitcoinNode;
 use crate::commands::prices::PRICE_SOURCE;
 use crate::commands::sol_data::{MAINNET_GENESIS, SolanaNode};
+use crate::commands::ton_data::{MAINNET_GLOBAL_ID, TonNode};
 use crate::commands::{EvmNode, RefreshReport};
 
 /// A node that can ask a source of any kind (the sidecar does all), from several threads at once.
-pub trait SourceNode: EvmNode + BitcoinNode + SolanaNode + Sync {}
+pub trait SourceNode: EvmNode + BitcoinNode + SolanaNode + TonNode + Sync {}
 
-impl<T: EvmNode + BitcoinNode + SolanaNode + Sync> SourceNode for T {}
+impl<T: EvmNode + BitcoinNode + SolanaNode + TonNode + Sync> SourceNode for T {}
 
 /// An EVM source answers when it reports the chain id it must; an Esplora when it gives the newest block (N03); a
-/// Solana node when it reports the genesis of mainnet (N04).
+/// Solana node when it reports the genesis of mainnet (N04); a toncenter API when it reports the global id of
+/// mainnet (N05).
 fn answers(node: &dyn SourceNode, source: &Source) -> bool {
     match source.kind {
         SourceKind::Evm => node.chain_id(&source.rpc_url) == Ok(source.chain_id),
@@ -27,6 +29,7 @@ fn answers(node: &dyn SourceNode, source: &Source) -> bool {
         SourceKind::Solana => node
             .genesis(&source.rpc_url)
             .is_ok_and(|hash| hash == MAINNET_GENESIS),
+        SourceKind::Ton => node.network(&source.rpc_url) == Ok(MAINNET_GLOBAL_ID),
     }
 }
 
