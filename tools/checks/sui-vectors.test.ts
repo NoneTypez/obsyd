@@ -39,7 +39,9 @@ function publicOf(secret: Buffer): Buffer {
 describe("the BLAKE2b of the check", () => {
   it("gives the RFC 7693 digest of abc and Node's blake2b512 at full length", () => {
     const abc = Buffer.from("abc");
-    expect(blake2b(abc, 64).toString("hex")).toBe(createHash("blake2b512").update(abc).digest("hex"));
+    expect(blake2b(abc, 64).toString("hex")).toBe(
+      createHash("blake2b512").update(abc).digest("hex"),
+    );
     const long = Buffer.alloc(300, 7);
     expect(blake2b(long, 64).toString("hex")).toBe(
       createHash("blake2b512").update(long).digest("hex"),
