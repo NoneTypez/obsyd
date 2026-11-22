@@ -79,3 +79,13 @@ export function Logo(props: {
   const [, src] = PICTURES[props.name as keyof typeof PICTURES];
   return <img className={className} src={src} alt={props.label ?? ""} />;
 }
+
+/** A tile of the first two letters of a name without a logo (an exchange asset, prototype `tokLogo`); decorative,
+ * the name stands next to it. */
+export function Monogram(props: { text: string }) {
+  return (
+    <span className={cls(styles.logo, styles.mono)} aria-hidden="true">
+      {props.text.slice(0, 2)}
+    </span>
+  );
+}

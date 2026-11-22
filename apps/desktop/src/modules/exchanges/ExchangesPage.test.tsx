@@ -73,4 +73,19 @@ describe("the exchanges screen (E02)", () => {
     await waitFor(() => expect(router.state.location.pathname).toBe("/exchanges/binance"));
     expect(router.state.location.state).toEqual({ edit: "main" });
   });
+
+  it("refreshes every exchange from the head and one from its menu, then reads the list (E04)", async () => {
+    const service = fakeExchanges();
+    openExchanges({ exchanges: service });
+    await screen.findByText("Binance");
+    fireEvent.click(screen.getByRole("button", { name: "Refresh balances" }));
+    await waitFor(() => expect(service.list).toHaveBeenCalledTimes(2));
+    expect(service.refresh).toHaveBeenCalledWith(null);
+    fireEvent.keyDown(within(rowOf("Gate")).getByRole("button", { name: "More actions" }), {
+      key: "Enter",
+    });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Refresh balances" }));
+    await waitFor(() => expect(service.list).toHaveBeenCalledTimes(3));
+    expect(service.refresh).toHaveBeenLastCalledWith("gate");
+  });
 });

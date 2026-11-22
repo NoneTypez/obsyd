@@ -6,9 +6,13 @@ import { demoAccounts } from "./exchange-accounts-demo";
 export type CardOverlay = "account-add" | "acc-menu" | "acc-remove" | "perm-info";
 const OVERLAYS: readonly CardOverlay[] = ["account-add", "acc-menu", "acc-remove", "perm-info"];
 
-/** How the reference opens an exchange card: the exchange, an overlay on an account, the sort of the table. */
+/** The tabs a reference state opens (E04: balances); without one, the accounts tab. */
+export type CardTabPreset = "balances";
+
+/** How the reference opens an exchange card: the exchange, its tab, an overlay on an account, the sort of the table. */
 export interface CardPreset {
   exchange: string;
+  tab?: CardTabPreset;
   overlay?: CardOverlay;
   /** The account of the overlay (`a0` is the main account of the reference). */
   target?: string;
@@ -28,12 +32,14 @@ const REFERENCE_FORM = {
   apiSecret: "secret-demo-value",
 };
 
-// The reference names its sort columns `label`, `wallets` and `usd`; the table calls them so.
-const COLUMNS = new Set(["label", "wallets", "usd"]);
+// The reference names its sort columns `label`, `wallets` and `usd` (accounts) and `sym`, `free` and `usd`
+// (balances, E04); the tables call them so.
+const COLUMNS = new Set(["label", "wallets", "usd", "sym", "free"]);
 
 export function cardPreset(dev: ScreenSelection): CardPreset | undefined {
   if (dev.screen !== "exchange") return undefined;
   const preset: CardPreset = { exchange: dev.extra.ex ?? "binance" };
+  if (dev.extra.tab === "balances") preset.tab = "balances";
   const overlay = OVERLAYS.find((name) => name === dev.overlay);
   if (overlay) preset.overlay = overlay;
   if (overlay === "account-add") preset.form = REFERENCE_FORM;
@@ -63,13 +69,15 @@ export function stubCard(dev: ScreenSelection, rows: () => ExchangeRow[]) {
   const of = (exchange: string): AccountRow[] => {
     const known = accounts.get(exchange);
     if (known) return known;
-    const fresh = startAccounts(dev.state);
+    const fresh = startAccounts(state);
     accounts.set(exchange, fresh);
     return fresh;
   };
+  // The state of a reference card is that of its tab: on another tab the accounts answer (E04).
+  const state = (dev.extra.tab ?? "accounts") === "accounts" ? dev.state : "normal";
   const card: ExchangesService["card"] = (exchange) => {
-    if (dev.state === "loading") return new Promise(() => undefined);
-    if (dev.state === "error") return Promise.reject("Refused");
+    if (state === "loading") return new Promise(() => undefined);
+    if (state === "error") return Promise.reject("Refused");
     if (!rows().some((row) => row.exchange === exchange)) return Promise.reject("UnknownAccount");
     return Promise.resolve([...of(exchange)]);
   };

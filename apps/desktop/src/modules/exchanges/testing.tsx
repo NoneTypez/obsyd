@@ -10,6 +10,7 @@ import { I18nProvider } from "../../core/i18n/I18nProvider";
 import type { Lang } from "../../core/i18n/lang";
 import { type CoreServices, ServicesProvider } from "../../core/services";
 import { demoAccounts } from "../../core/stub/exchange-accounts-demo";
+import { demoBalances } from "../../core/stub/exchange-balances-demo";
 import { DEMO_WALLET_COUNT, demoExchanges } from "../../core/stub/exchanges-demo";
 import { PageActionsSlot } from "../../ui/PageHead";
 import { ExchangePage } from "./card/ExchangePage";
@@ -36,6 +37,8 @@ export function fakeExchanges(
     card: vi.fn(() => Promise.resolve(demoAccounts("normal"))),
     addSub: vi.fn(() => Promise.resolve({ ...GOOD, id: "a9" })),
     replaceKeys: vi.fn(() => Promise.resolve(GOOD.rights)),
+    balances: vi.fn(() => Promise.resolve({ rows: demoBalances("normal"), updatedAt: null })),
+    refresh: vi.fn(() => Promise.resolve({ written: 1, failed: [] })),
   };
 }
 

@@ -30,10 +30,12 @@ function Loading() {
   );
 }
 
-/** Search, «Refresh balances» (E04) and «Add subaccount keys». */
+/** Search, «Refresh balances» (E04, busy while the core reads the exchange) and «Add subaccount keys». */
 export function AccountsToolbar(props: {
   query: string;
   onQuery: (query: string) => void;
+  refreshing: boolean;
+  onRefresh: () => void;
   onAdd: () => void;
 }) {
   const { t } = useT();
@@ -41,7 +43,15 @@ export function AccountsToolbar(props: {
     <div className={cls(styles.toolbar)}>
       <SearchField label={t("ex.acc.search")} value={props.query} onChange={props.onQuery} />
       <span className={cls(styles.spacer)} />
-      <Button kind="ghost" size="sm" iconOnly icon="refresh" aria-label={t("ex.action.refresh")} />
+      <Button
+        kind="ghost"
+        size="sm"
+        iconOnly
+        icon="refresh"
+        aria-label={t("ex.action.refresh")}
+        loading={props.refreshing}
+        onClick={props.onRefresh}
+      />
       <Button size="sm" icon="plus" onClick={props.onAdd}>
         {t("ex.acc.add")}
       </Button>

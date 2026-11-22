@@ -71,6 +71,54 @@
   flex: 1;
 }
 
+/* prototype `.ex__select` with `.input--sm`: the account of the balances tab, a small field with a chevron. */
+.choice {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+  min-width: var(--field-width);
+  height: var(--target-min);
+  /* The reference's chevron stands at --space-4 from the outer edge of the field (`.select-wrap .icon`). */
+  padding: 0 calc(var(--space-4) - var(--border-width)) 0 var(--space-4);
+  background: var(--surface-sunken);
+  border: var(--border-width) solid var(--control-border);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.choice > svg {
+  color: var(--text-secondary);
+}
+
+/* The asset of a balance row sits in the middle of the row whether it starts with a picture or a monogram (an
+   inline box would sit on the picture's bottom edge). */
+.asset {
+  vertical-align: middle;
+}
+
+/* A number with room for the widest of its column: the copy in ::after takes the same cell and is never seen. */
+.room {
+  display: inline-grid;
+  justify-items: end;
+}
+
+.room::after {
+  grid-area: 1 / 1;
+  height: 0;
+  content: attr(data-room);
+  visibility: hidden;
+}
+
+.choice:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 var(--focus-ring-width) var(--accent-soft);
+}
+
 /* The table keeps its own padding; the card adds the bottom room of the reference (`.ex__table`). */
 .table {
   display: flex;

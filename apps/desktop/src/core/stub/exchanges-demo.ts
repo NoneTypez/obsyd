@@ -4,6 +4,8 @@ import type { ExchangeRow } from "../exchanges-service";
 // connected; values in cents of whole dollars. Times carry no zone, so they read as local time and show 21:42 on
 // any machine, as the reference does.
 const NOW = "2026-11-13T21:42:00";
+/** The time of the reference data, 21:42 local (E04: the read of the balances tab). */
+export const DEMO_UPDATED = NOW;
 const EARLIER = "2026-11-13T20:58:00";
 
 /** The wallets of the reference vault, the «of 112» of the coverage column. */

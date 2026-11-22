@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { LOGO_FILES, LOGO_NAMES, Logo } from "./Logo";
+import { LOGO_FILES, LOGO_NAMES, Logo, Monogram } from "./Logo";
 
 const PROTOTYPE_LOGOS = join(
   import.meta.dirname,
@@ -83,5 +83,18 @@ describe("Logo", () => {
     );
     const [md, lg] = [...container.querySelectorAll("img")];
     expect(lg?.classList.length).toBe((md?.classList.length ?? 0) + 1);
+  });
+
+  it("draws an asset without a logo as its first two letters on the monogram tile (E04)", () => {
+    const { container } = render(
+      <>
+        <Monogram text="PYTH" />
+        <Logo name="mexc" />
+      </>,
+    );
+    const [asset, exchange] = [...container.querySelectorAll("span")];
+    expect(asset).toHaveTextContent(/^PY$/);
+    expect(asset).toHaveAttribute("aria-hidden", "true");
+    expect(asset?.className).toBe(exchange?.className);
   });
 });

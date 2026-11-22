@@ -124,6 +124,10 @@ function isAccessScreen(screen: string | undefined): screen is (typeof ACCESS_SC
 export function initialRoute(dev: ScreenSelection | undefined): string {
   if (dev && isAccessScreen(dev.screen)) return `/access/${dev.screen}`;
   if (STUB && dev?.screen === "brand") return "/dev/brand";
-  if (dev?.screen === "exchange") return `/exchanges/${dev.extra.ex ?? "binance"}`;
+  if (dev?.screen === "exchange") {
+    const tab =
+      dev.extra.tab === undefined || dev.extra.tab === "accounts" ? "" : `/${dev.extra.tab}`;
+    return `/exchanges/${dev.extra.ex ?? "binance"}${tab}`;
+  }
   return dev && isSectionId(dev.screen) ? sectionPath(dev.screen) : HOME;
 }

@@ -97,7 +97,7 @@ function netCore(): NetService {
   };
 }
 
-/** The exchanges of the core (E02, E03): the API secret goes in with `connect`, `addSub` and `replaceKeys`. */
+/** The exchanges of the core (E02–E04): the API secret goes in with `connect`, `addSub` and `replaceKeys`. */
 function exchangesCore(): ExchangesService {
   return {
     list: () => commands.listExchanges(),
@@ -107,6 +107,8 @@ function exchangesCore(): ExchangesService {
     card: (exchange) => commands.listExchangeAccounts(exchange),
     addSub: (request) => commands.addExchangeSubaccount(request),
     replaceKeys: (request) => commands.replaceExchangeKeys(request),
+    balances: (accountId) => commands.exchangeBalances(accountId),
+    refresh: (exchange) => commands.refreshExchangeBalances(exchange),
   };
 }
 

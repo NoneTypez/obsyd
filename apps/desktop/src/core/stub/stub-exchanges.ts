@@ -7,6 +7,7 @@ import type {
 } from "../exchanges-service";
 import type { ScreenSelection } from "./dev-params";
 import { DEMO_FORM, DEMO_WALLET_COUNT, demoExchanges } from "./exchanges-demo";
+import { stubBalances } from "./stub-exchange-balances";
 import { stubCard } from "./stub-exchange-card";
 
 /** The step the reference connect dialog stands at. `ok` and `withdraw` show the result of a good key. */
@@ -122,5 +123,6 @@ export function createStubExchanges(dev: ScreenSelection): ExchangesService {
       return Promise.resolve({ id, rights: DEMO_RIGHTS });
     },
     replaceKeys: () => Promise.resolve(DEMO_RIGHTS),
+    ...stubBalances(dev),
   };
 }
