@@ -31,7 +31,8 @@ fn the_core_offers_the_networks_it_can_make_keys_for() {
             ChainKey::Bitcoin,
             ChainKey::Solana,
             ChainKey::Cosmos,
-            ChainKey::Ton
+            ChainKey::Ton,
+            ChainKey::Sui
         ]
     );
 }
@@ -264,6 +265,39 @@ fn cosmos_wallets_get_account_addresses_of_their_own_keys() {
     assert_eq!(cosmos.iter().collect::<HashSet<_>>().len(), 3);
     for address in &cosmos {
         let parsed = crate::signer::cosmos::CosmosAddress::parse(address).expect("an address");
+        assert_eq!(&parsed.to_string(), address);
+    }
+}
+
+#[test]
+fn sui_wallets_get_addresses_of_their_own_keys() {
+    let fixture = opened();
+    let cancel = AtomicBool::new(false);
+    let request = GenerateBatch {
+        chains: vec![ChainKey::Sui],
+        count: 3,
+    };
+    let (report, _) =
+        fixture.call(|v| Ok(generate_batch_with(v, &request, &cancel, &mut |_, _| ())));
+    let report = report.expect("runs").expect("generates");
+    assert_eq!(
+        report.created,
+        vec![GeneratedCount {
+            chain: ChainKey::Sui,
+            count: 3
+        }]
+    );
+    let (list, _) = fixture.call(|v| Ok(Wallets::new(v.store_mut().database()).list()));
+    let sui: Vec<String> = list
+        .expect("runs")
+        .expect("lists")
+        .into_iter()
+        .filter(|w| w.chain_key == "sui")
+        .map(|w| w.address)
+        .collect();
+    assert_eq!(sui.iter().collect::<HashSet<_>>().len(), 3);
+    for address in &sui {
+        let parsed = crate::signer::sui::SuiAddress::parse(address).expect("an address");
         assert_eq!(&parsed.to_string(), address);
     }
 }

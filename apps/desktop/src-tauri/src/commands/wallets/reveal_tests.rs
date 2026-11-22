@@ -170,3 +170,24 @@ fn a_cosmos_key_is_shown_as_its_64_hex_digits_without_the_prefix() {
     );
     assert!(!log(&fixture).iter().any(|e| e.contains(&wallet.address)));
 }
+
+#[test]
+fn a_sui_key_is_shown_as_its_suiprivkey_line() {
+    let fixture = opened();
+    let vectors: serde_json::Value =
+        serde_json::from_str(include_str!("../../signer/sui/vectors.json")).expect("parse");
+    let vector = &vectors["rfc8032"][1];
+    let line = vector["base64"].as_str().expect("base64");
+    let (report, _) = fixture.call(|v| Ok(super::import_evm_lines_with(v, &[line])));
+    let wallet = report.expect("runs").expect("imports").accepted.remove(0);
+    assert_eq!(wallet.address, vector["address"]);
+    let shown = reveal(&fixture, &wallet.id, PASSWORD).expect("shows");
+    assert_eq!(shown.value, vector["suiprivkey"]);
+    assert_eq!(shown.hide_after_ms, 30_000);
+    assert!(
+        log(&fixture)
+            .iter()
+            .any(|e| e.contains("reveal_key") && e.contains("chain=sui"))
+    );
+    assert!(!log(&fixture).iter().any(|e| e.contains(&wallet.address)));
+}

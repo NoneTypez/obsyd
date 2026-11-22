@@ -11,9 +11,10 @@ use crate::signer::bitcoin::BitcoinAddress;
 use crate::signer::cosmos::CosmosAddress;
 use crate::signer::evm::EvmAddress;
 use crate::signer::solana::SolanaAddress;
+use crate::signer::sui::SuiAddress;
 use crate::signer::ton::TonAddress;
 use crate::vault::{
-    BitcoinKey, CosmosKey, EvmKey, SecretId, SolanaKey, TonKey, VaultError, VaultState,
+    BitcoinKey, CosmosKey, EvmKey, SecretId, SolanaKey, SuiKey, TonKey, VaultError, VaultState,
 };
 
 /// The most wallets one generation makes (ADR 0036 item 5).
@@ -124,6 +125,18 @@ pub(super) fn store_ton(
     store(database, secret_id, ChainKey::Ton, address, origin)
 }
 
+/// Stores a Sui key and its wallet (the address of its Ed25519 account) in the pool.
+pub(super) fn store_sui(
+    vault: &mut AppVault,
+    database: &Database,
+    key: SuiKey,
+    origin: WalletOrigin,
+) -> Result<CreatedWallet, WalletError> {
+    let address = SuiAddress::from_public_key(&key.public_key()).to_string();
+    let secret_id = vault.put_sui_key(key).map_err(from_vault)?;
+    store(database, secret_id, ChainKey::Sui, address, origin)
+}
+
 /// One new key of the network, stored with its wallet in the pool (inside the caller's transaction).
 pub(super) fn generate_one(
     vault: &mut AppVault,
@@ -153,6 +166,10 @@ pub(super) fn generate_one(
         ChainKey::Ton => {
             let key = TonKey::generate().map_err(from_vault)?;
             store_ton(vault, database, key, origin)
+        }
+        ChainKey::Sui => {
+            let key = SuiKey::generate().map_err(from_vault)?;
+            store_sui(vault, database, key, origin)
         }
     }
 }
@@ -187,7 +204,7 @@ pub fn generate_with(
 }
 
 /// Imports key lines (EVM, Bitcoin WIF since N03, Solana keypairs since N04, TON secret keys since N05, `cosmos:`
-/// lines since N06) without progress or cancel (N01, ADR 0036); the file import of W04 runs the same code.
+/// lines since N06, Sui keys since N07) without progress or cancel (N01, ADR 0036); the file import of W04 runs the same code.
 pub fn import_evm_lines_with(
     vault: &mut AppVault,
     lines: &[&str],
