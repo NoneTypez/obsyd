@@ -45,14 +45,14 @@ function DownBanner(props: { info: ExchangeInfo; row: ExchangeRow; onRetry: () =
   return <Banner action={retry}>{t("ex.down.banner", { name: props.info.name, time })}</Banner>;
 }
 
-/** The tab the route names; «Spot» (E07) and anything else open the accounts. */
+/** The tab the route names; anything else opens the accounts. */
 function tabOf(name: string | undefined): CardTab {
-  return name === "balances" || name === "addresses" ? name : "accounts";
+  return name === "balances" || name === "addresses" || name === "spot" ? name : "accounts";
 }
 
-/** The card of one exchange (EX-03, E03, E04): the summary, the tabs (the route names one; «Accounts»,
- * «Balances» and «Deposit addresses» work, «Spot» comes with E07), the accounts with their keys and rights, the balances of an account. An
- * unknown exchange, or one without accounts, goes back to the list. */
+/** The card of one exchange (EX-03, E03–E05, E07): the summary and the four tabs (the route names one): the
+ * accounts with their keys and rights, the balances of an account, the deposit addresses, the spot assets with
+ * orders and sales. An unknown exchange, or one without accounts, goes back to the list. */
 export function ExchangePage() {
   const info = exchangeInfo(useParams().exchange ?? "");
   if (!info) return <Navigate to="/exchanges" replace />;

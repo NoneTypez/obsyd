@@ -8,6 +8,7 @@ import type { NetService } from "../net-service";
 import type { PortfolioService } from "../portfolio-service";
 import type { ProfilesService } from "../profiles-service";
 import type { VaultService } from "../services";
+import type { SpotService } from "../spot-service";
 import type { TransferService } from "../transfer-service";
 import { asChainKeys, type WalletsService } from "../wallets-service";
 
@@ -20,6 +21,7 @@ export function createTauriCore(): {
   net: NetService;
   portfolio: PortfolioService;
   profiles: ProfilesService;
+  spot: SpotService;
   transfer: TransferService;
   vault: VaultService;
   wallets: WalletsService;
@@ -47,6 +49,7 @@ export function createTauriCore(): {
       renameGroup: (id, name) => commands.renameProfileGroup(id, name),
       deleteGroup: (id) => commands.deleteProfileGroup(id),
     },
+    spot: spotCore(),
     transfer: {
       quote: (request) => commands.quoteTransfer(request),
       send: (request) => commands.sendTransfer(request),
@@ -128,6 +131,27 @@ function depositsCore(): DepositsService {
     pull: (exchange) => commands.pullDepositAddresses(exchange),
     onImportProgress: (listener) => counts(events.addressImportProgress, listener),
     onPullProgress: (listener) => counts(events.pullProgress, listener),
+  };
+}
+
+/** The spot tab of the core (E07): every order is signed in the core inside its run. */
+function spotCore(): SpotService {
+  return {
+    assets: (exchange) => commands.spotAssets(exchange),
+    quote: (request) => commands.quoteOrder(request),
+    place: (request) => commands.placeOrder(request),
+    preview: (request) => commands.previewSale(request),
+    sell: (request, typed) => commands.runSale(request, typed),
+    retry: (typed) => commands.retrySale(typed),
+    stop: () => commands.stopSale().then(() => undefined),
+    onProgress: (listener) => {
+      const listening = events.saleProgress.listen((event) =>
+        listener(event.payload.asset, event.payload.status),
+      );
+      return () => {
+        void listening.then((stop) => stop());
+      };
+    },
   };
 }
 

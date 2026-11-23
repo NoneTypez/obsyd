@@ -9,11 +9,12 @@ import { AddressesPanel } from "./addresses/AddressesPanel";
 import styles from "./Card.module.css";
 import { AccountsPanel, BalancesPanel, type CardRefresh } from "./CardPanels";
 import { CARD_TABS, type CardTab, cardPath } from "./card-route";
+import { SpotPanel } from "./spot/SpotPanel";
 import type { CardOverlay } from "./use-card-overlays";
 import type { AccountsLoad } from "./use-exchange-card";
 
-// The tabs that work: «Accounts» (E03), «Balances» (E04) and «Deposit addresses» (E05); «Spot» comes with E07.
-const WORKING: readonly CardTab[] = ["accounts", "balances", "addresses"];
+// Every tab works: «Accounts» (E03), «Balances» (E04), «Deposit addresses» (E05) and «Spot» (E07).
+const WORKING: readonly CardTab[] = ["accounts", "balances", "addresses", "spot"];
 
 /** The tabs of the card; the route names the open one, and choosing a working tab changes the route. */
 export function CardTabs(props: {
@@ -53,6 +54,7 @@ export function CardTabs(props: {
       />
     ),
     addresses: <AddressesPanel info={info} preset={preset} onChanged={props.onChanged} />,
+    spot: <SpotPanel info={info} accounts={props.accounts} preset={preset} />,
   };
   const tabs = CARD_TABS.map((value) => ({
     value,
