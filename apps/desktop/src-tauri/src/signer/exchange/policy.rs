@@ -28,7 +28,7 @@ const PRODUCTION: [(ExchangeId, &str); 8] = [
 ];
 
 /// The reads of v1: method and path, `{id}` standing for one segment of digits.
-const READS: [(ExchangeId, &str, &str); 22] = [
+const READS: [(ExchangeId, &str, &str); 35] = [
     (ExchangeId::Binance, "GET", "/api/v3/account"),
     (
         ExchangeId::Binance,
@@ -68,6 +68,32 @@ const READS: [(ExchangeId, &str, &str); 22] = [
         "/openApi/wallets/v1/capital/deposit/address",
     ),
     (ExchangeId::Htx, "GET", "/v2/account/deposit/address"),
+    // The terms of a withdrawal and the withdrawal history of a batch (B01, ADR 0067); KuCoin's terms are public.
+    (ExchangeId::Binance, "GET", "/sapi/v1/capital/config/getall"),
+    (
+        ExchangeId::Binance,
+        "GET",
+        "/sapi/v1/capital/withdraw/history",
+    ),
+    (ExchangeId::Bybit, "GET", "/v5/asset/coin/query-info"),
+    (ExchangeId::Bybit, "GET", "/v5/asset/withdraw/query-record"),
+    (ExchangeId::Okx, "GET", "/api/v5/asset/currencies"),
+    (ExchangeId::Okx, "GET", "/api/v5/asset/withdrawal-history"),
+    (ExchangeId::Kucoin, "GET", "/api/v1/withdrawals"),
+    (ExchangeId::Gate, "GET", "/api/v4/wallet/withdraw_status"),
+    (ExchangeId::Gate, "GET", "/api/v4/wallet/withdrawals"),
+    (ExchangeId::Mexc, "GET", "/api/v3/capital/config/getall"),
+    (ExchangeId::Mexc, "GET", "/api/v3/capital/withdraw/history"),
+    (
+        ExchangeId::Bingx,
+        "GET",
+        "/openApi/wallets/v1/capital/config/getall",
+    ),
+    (
+        ExchangeId::Bingx,
+        "GET",
+        "/openApi/api/v3/capital/withdraw/history",
+    ),
 ];
 
 /// What a request the policy lets through does.

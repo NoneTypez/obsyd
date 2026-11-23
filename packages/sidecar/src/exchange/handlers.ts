@@ -14,13 +14,13 @@ import { type OrderInput, placeOrder } from "./order.ts";
 import { caller, readBalances, readDepositAddress, readPermissions } from "./read.ts";
 import { parseWithdrawal, submitWithdrawal, type WithdrawInput } from "./withdraw.ts";
 
-interface Params {
+export interface Params {
   exchange: ExchangeId;
   account: string;
   baseUrl?: string;
 }
 
-const KEYS = new Set(["exchange", "account", "baseUrl"]);
+export const KEYS = new Set(["exchange", "account", "baseUrl"]);
 const DEPOSIT_KEYS = new Set([...KEYS, "coin", "network"]);
 
 interface DepositParams extends Params {
@@ -29,7 +29,7 @@ interface DepositParams extends Params {
 }
 
 /** The parameters of `exchange.depositAddress`: those of an account and a coin and a network code of the core. */
-function parseDeposit(raw: unknown): DepositParams {
+export function parseDeposit(raw: unknown): DepositParams {
   if (typeof raw !== "object" || raw === null) throw new RpcFailure(ErrorCode.InvalidParams);
   const { coin, network, ...rest } = raw as Record<string, unknown>;
   const known = Object.keys(raw).every((key) => DEPOSIT_KEYS.has(key));
@@ -39,7 +39,7 @@ function parseDeposit(raw: unknown): DepositParams {
   return { ...parseParams(rest), coin: coin as string, network: network as string };
 }
 
-function parseParams(params: unknown): Params {
+export function parseParams(params: unknown): Params {
   if (typeof params !== "object" || params === null) throw new RpcFailure(ErrorCode.InvalidParams);
   const record = params as Record<string, unknown>;
   const { exchange, account, baseUrl } = record;
@@ -53,7 +53,7 @@ function parseParams(params: unknown): Params {
   return { exchange, account, ...(baseUrl === undefined ? {} : { baseUrl: baseUrl as string }) };
 }
 
-function signedExchange(params: Params, sign: CoreSign, run?: string) {
+export function signedExchange(params: Params, sign: CoreSign, run?: string) {
   const exchange = createExchange(params.exchange, params.baseUrl);
   const delegation = { exchange: params.exchange, account: params.account, sign };
   delegateSigning(exchange, run === undefined ? delegation : { ...delegation, run });
@@ -61,7 +61,7 @@ function signedExchange(params: Params, sign: CoreSign, run?: string) {
 }
 
 const ORDER_KEYS = new Set([...KEYS, "run", "order"]);
-const AMOUNT = /^\d{1,40}(\.\d{1,40})?$/;
+export const AMOUNT = /^\d{1,40}(\.\d{1,40})?$/;
 
 /** The order of `exchange.order`, checked field by field: nothing else reaches ccxt. */
 function parseOrder(raw: unknown): OrderInput {

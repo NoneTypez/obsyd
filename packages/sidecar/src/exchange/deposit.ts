@@ -64,13 +64,14 @@ function namesOf(chain: string, coin: string): string[] {
   return names.map(normal);
 }
 
-interface Query {
+export interface Query {
   coin: string;
   network: string;
   id: string;
 }
 
-function matches(query: Query, chain: unknown): boolean {
+/** Whether `chain` (a field of an answer) names the network of `query`: ccxt's id of it or a known name. */
+export function matches(query: Query, chain: unknown): boolean {
   const name = optional(chain);
   if (name === null) return false;
   const wanted = new Set([normal(query.id), ...(ALIASES[query.network] ?? [])]);
@@ -153,7 +154,7 @@ const READERS: Record<ExchangeId, Reader> = {
 };
 
 /** ccxt's id of the network on the exchange; without one, the code itself. */
-function networkId(exchange: CcxtExchange, network: string): string {
+export function networkId(exchange: CcxtExchange, network: string): string {
   const toId = exchange.networkCodeToId as (code: string) => unknown;
   const id = toId.call(exchange, network);
   return typeof id === "string" && id !== "" ? id : network;

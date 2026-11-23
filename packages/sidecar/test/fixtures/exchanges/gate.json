@@ -1,5 +1,5 @@
 {
-  "about": "Gate API v4 (spot accounts), in the shape of the Gate API documentation; values are fictional. Gate does not report the permissions of a key: a read that works proves read. Withdrawal answers (E06): the shape of the documentation; the refusal codes are not confirmed against the live exchange.",
+  "about": "Gate API v4 (spot accounts), in the shape of the Gate API documentation; values are fictional. Gate does not report the permissions of a key: a read that works proves read. Withdrawal answers (E06): the shape of the documentation; the refusal codes are not confirmed against the live exchange. B01: withdrawal terms of ETH on Arbitrum and the withdrawal history (ADR 0067).",
   "answers": {
     "GET /api/v4/spot/accounts": [
       {
@@ -71,7 +71,51 @@
       "chain": "ARBEVM",
       "status": "REQUEST",
       "withdraw_order_id": ""
-    }
+    },
+    "GET /api/v4/wallet/withdraw_status": [
+      {
+        "currency": "ETH",
+        "name": "Ethereum",
+        "deposit": "0",
+        "withdraw_percent": "0%",
+        "withdraw_fix": "0.0015",
+        "withdraw_day_limit": "500",
+        "withdraw_amount_mini": "0.002",
+        "withdraw_eachtime_limit": "500",
+        "withdraw_fix_on_chains": {
+          "ETH": "0.0015",
+          "ARBEVM": "0.0002"
+        }
+      }
+    ],
+    "GET /api/v4/wallet/withdrawals": [
+      {
+        "id": "w01other",
+        "timestamp": "1795000100",
+        "withdraw_order_id": "wother0001",
+        "currency": "ETH",
+        "address": "0x00000000000000000000000000000000000E0602",
+        "txid": "",
+        "amount": "0.5",
+        "fee": "0.0002",
+        "memo": "",
+        "status": "PEND",
+        "chain": "ARBEVM"
+      },
+      {
+        "id": "w01target",
+        "timestamp": "1795000200",
+        "withdraw_order_id": "wb01lookup01",
+        "currency": "ETH",
+        "address": "0x00000000000000000000000000000000000E0601",
+        "txid": "0xabc",
+        "amount": "0.25",
+        "fee": "0.0002",
+        "memo": "",
+        "status": "DONE",
+        "chain": "ARBEVM"
+      }
+    ]
   },
   "invalidKey": {
     "status": 401,
@@ -125,6 +169,31 @@
     },
     "withdrawal": {
       "id": "w1879219868"
+    },
+    "withdrawTerms": {
+      "coin": "ETH",
+      "network": "ARBONE",
+      "terms": {
+        "fee": "0.0002",
+        "min": "0.002",
+        "step": null,
+        "enabled": true
+      }
+    },
+    "lookup": {
+      "query": {
+        "coin": "ETH",
+        "clientId": "wb01lookup01",
+        "address": "0x00000000000000000000000000000000000E0601",
+        "amount": "0.25",
+        "since": 1795000000000
+      },
+      "found": {
+        "found": true,
+        "id": "w01target",
+        "status": "confirmed"
+      },
+      "otherId": "w01other"
     }
   },
   "orderRejected": {

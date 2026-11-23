@@ -1,5 +1,5 @@
 {
-  "about": "KuCoin spot API v1 (trade account), in the shape of the KuCoin API documentation; values are fictional. Withdrawal answers (E06): the shape of the documentation; the refusal codes are not confirmed against the live exchange.",
+  "about": "KuCoin spot API v1 (trade account), in the shape of the KuCoin API documentation; values are fictional. Withdrawal answers (E06): the shape of the documentation; the refusal codes are not confirmed against the live exchange. B01: withdrawal terms of ETH on Arbitrum and the withdrawal history (ADR 0067).",
   "answers": {
     "GET /api/v1/accounts": {
       "code": "200000",
@@ -69,6 +69,45 @@
       "data": {
         "withdrawalId": "670deec84d64da0007d7c946"
       }
+    },
+    "GET /api/v1/withdrawals": {
+      "code": "200000",
+      "data": {
+        "currentPage": 1,
+        "pageSize": 10,
+        "totalNum": 2,
+        "totalPage": 1,
+        "items": [
+          {
+            "id": "k01other",
+            "address": "0x00000000000000000000000000000000000E0602",
+            "memo": "",
+            "currency": "ETH",
+            "chain": "arbitrum",
+            "amount": "0.5",
+            "fee": "0.0001",
+            "walletTxId": "",
+            "isInner": false,
+            "status": "PROCESSING",
+            "createdAt": 1795000100000,
+            "updatedAt": 1795000100000
+          },
+          {
+            "id": "k01target",
+            "address": "0x00000000000000000000000000000000000E0601",
+            "memo": "",
+            "currency": "ETH",
+            "chain": "arbitrum",
+            "amount": "0.25",
+            "fee": "0.0001",
+            "walletTxId": "0xabc",
+            "isInner": false,
+            "status": "SUCCESS",
+            "createdAt": 1795000200000,
+            "updatedAt": 1795000300000
+          }
+        ]
+      }
     }
   },
   "invalidKey": {
@@ -124,6 +163,31 @@
     },
     "withdrawal": {
       "id": "670deec84d64da0007d7c946"
+    },
+    "withdrawTerms": {
+      "coin": "ETH",
+      "network": "ARBONE",
+      "terms": {
+        "fee": "0.0001",
+        "min": "0.001",
+        "step": "0.00000001",
+        "enabled": true
+      }
+    },
+    "lookup": {
+      "query": {
+        "coin": "ETH",
+        "clientId": "wb01lookup01",
+        "address": "0x00000000000000000000000000000000000E0601",
+        "amount": "0.25",
+        "since": 1795000000000
+      },
+      "found": {
+        "found": true,
+        "id": "k01target",
+        "status": "confirmed"
+      },
+      "otherId": "k01other"
     }
   },
   "orderRejected": {

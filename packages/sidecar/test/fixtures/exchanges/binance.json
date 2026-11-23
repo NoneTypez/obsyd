@@ -1,5 +1,5 @@
 {
-  "about": "Binance spot API v3 and SAPI, in the shape of the Binance API documentation; values are fictional. Withdrawal answers (E06): the shape of the documentation; the refusal codes are not confirmed against the live exchange.",
+  "about": "Binance spot API v3 and SAPI, in the shape of the Binance API documentation; values are fictional. Withdrawal answers (E06): the shape of the documentation; the refusal codes are not confirmed against the live exchange. B01: withdrawal terms of ETH on Arbitrum and the withdrawal history (ADR 0067).",
   "answers": {
     "GET /api/v3/account": {
       "makerCommission": 10,
@@ -64,7 +64,61 @@
     },
     "POST /sapi/v1/capital/withdraw/apply": {
       "id": "7213fea8e94b4a5593d507237e5a555b"
-    }
+    },
+    "GET /sapi/v1/capital/config/getall": [
+      {
+        "coin": "ETH",
+        "withdrawAllEnable": true,
+        "networkList": [
+          {
+            "network": "ETH",
+            "coin": "ETH",
+            "withdrawEnable": true,
+            "withdrawFee": "0.0012",
+            "withdrawMin": "0.0024",
+            "withdrawMax": "10000",
+            "withdrawIntegerMultiple": "0.00000001"
+          },
+          {
+            "network": "ARBITRUM",
+            "coin": "ETH",
+            "withdrawEnable": true,
+            "withdrawFee": "0.0001",
+            "withdrawMin": "0.0008",
+            "withdrawMax": "10000",
+            "withdrawIntegerMultiple": "0.00000001"
+          }
+        ]
+      }
+    ],
+    "GET /sapi/v1/capital/withdraw/history": [
+      {
+        "id": "b01other",
+        "withdrawOrderId": "wother0001",
+        "amount": "0.5",
+        "transactionFee": "0.0001",
+        "coin": "ETH",
+        "status": 4,
+        "address": "0x00000000000000000000000000000000000E0602",
+        "txId": "",
+        "applyTime": "2026-11-23 10:00:00",
+        "network": "ARBITRUM",
+        "transferType": 0
+      },
+      {
+        "id": "b01target",
+        "withdrawOrderId": "wb01lookup01",
+        "amount": "0.25",
+        "transactionFee": "0.0001",
+        "coin": "ETH",
+        "status": 6,
+        "address": "0x00000000000000000000000000000000000E0601",
+        "txId": "0xabc",
+        "applyTime": "2026-11-23 10:01:00",
+        "network": "ARBITRUM",
+        "transferType": 0
+      }
+    ]
   },
   "invalidKey": {
     "status": 401,
@@ -114,6 +168,31 @@
     },
     "withdrawal": {
       "id": "7213fea8e94b4a5593d507237e5a555b"
+    },
+    "withdrawTerms": {
+      "coin": "ETH",
+      "network": "ARBONE",
+      "terms": {
+        "fee": "0.0001",
+        "min": "0.0008",
+        "step": "0.00000001",
+        "enabled": true
+      }
+    },
+    "lookup": {
+      "query": {
+        "coin": "ETH",
+        "clientId": "wb01lookup01",
+        "address": "0x00000000000000000000000000000000000E0601",
+        "amount": "0.25",
+        "since": 1795000000000
+      },
+      "found": {
+        "found": true,
+        "id": "b01target",
+        "status": "confirmed"
+      },
+      "otherId": "b01other"
     }
   },
   "orderRejected": {

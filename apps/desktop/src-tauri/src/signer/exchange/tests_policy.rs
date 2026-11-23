@@ -69,6 +69,29 @@ fn the_balance_reads_of_every_exchange_are_signed_now() {
     }
 }
 
+/// The reads of a batch (B01, ADR 0067): the terms of a withdrawal on six exchanges (KuCoin's are public) and the
+/// withdrawal history on seven.
+#[test]
+fn the_withdrawal_terms_and_history_reads_of_a_batch_are_signed() {
+    let of = |suffix: &str| -> Vec<String> {
+        vectors()
+            .cases
+            .into_iter()
+            .map(|c| c.name)
+            .filter(|name| name.ends_with(suffix))
+            .collect()
+    };
+    let (terms, history) = (of("-terms"), of("-history"));
+    assert_eq!((terms.len(), history.len()), (6, 7));
+    for name in terms.into_iter().chain(history) {
+        assert_eq!(
+            try_sign(&open_policy(), NOW, &name, |_| ()),
+            Ok(()),
+            "{name}"
+        );
+    }
+}
+
 #[test]
 fn orders_and_other_writes_are_refused_outside_a_run() {
     for name in names("-post") {
