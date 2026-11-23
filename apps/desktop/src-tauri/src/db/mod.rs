@@ -5,6 +5,7 @@ mod balances;
 mod chain_sources;
 mod connection;
 pub mod decimal;
+mod deposit_addresses;
 mod error;
 mod evm_chains;
 mod exchange_accounts_view;
@@ -33,6 +34,9 @@ mod wallets;
 
 pub use balances::{Balance, BalanceUpdate, Balances};
 pub use chain_sources::ChainSources;
+pub use deposit_addresses::{
+    AddressSource, Binding, DepositAddresses, DepositRow, NewAddress, Waiting,
+};
 pub use error::{DbError, Violation};
 pub use evm_chains::{EvmChain, EvmChains, NewEvmChain};
 pub use exchange_accounts_view::{AccountView, ExchangeAccountsView};
@@ -73,11 +77,15 @@ mod chain_sources_tests;
 #[cfg(test)]
 mod decimal_tests;
 #[cfg(test)]
+mod deposit_addresses_tests;
+#[cfg(test)]
 mod evm_chains_tests;
 #[cfg(test)]
 mod exchange_balances_tests;
 #[cfg(test)]
 mod exchanges_tests;
+#[cfg(test)]
+mod migrate_deposit_tests;
 #[cfg(test)]
 mod migrate_fee_tests;
 #[cfg(test)]

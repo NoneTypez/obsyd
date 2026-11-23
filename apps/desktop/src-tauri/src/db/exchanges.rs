@@ -216,8 +216,8 @@ impl Exchanges {
         self.0.with(|conn| {
             conn.execute(
                 "INSERT INTO wallet_exchange_addresses \
-                     (id, wallet_id, exchange_account_id, network, address, memo) \
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+                     (id, wallet_id, exchange_account_id, network, address, memo, source) \
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'manual')",
                 (
                     &id,
                     &deposit.wallet_id,
@@ -236,7 +236,7 @@ impl Exchanges {
         self.0.with(|conn| {
             let mut query = conn.prepare(
                 "SELECT id, exchange_account_id, network, address, memo \
-                 FROM wallet_exchange_addresses WHERE wallet_id = ?1 ORDER BY created_at, rowid",
+                 FROM wallet_exchange_addresses WHERE wallet_id = ?1 AND address IS NOT NULL ORDER BY created_at, rowid",
             )?;
             let rows = query.query_map([wallet_id], |row| {
                 Ok(DepositAddress {

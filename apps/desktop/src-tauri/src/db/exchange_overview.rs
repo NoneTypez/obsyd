@@ -44,7 +44,7 @@ impl ExchangeOverview {
         self.0.with(|conn| {
             let mut values = values_by_exchange(conn)?;
             let mut query = conn.prepare(&format!(
-                "SELECT a.exchange, COUNT(DISTINCT a.id), COUNT(DISTINCT d.wallet_id), MIN(r.read_at), \
+                "SELECT a.exchange, COUNT(DISTINCT a.id), COUNT(DISTINCT CASE WHEN d.address IS NOT NULL THEN d.wallet_id END), MIN(r.read_at), \
                  COALESCE(MAX({DOWN}), 0) \
                  FROM exchange_accounts a \
                  LEFT JOIN wallet_exchange_addresses d ON d.exchange_account_id = a.id \

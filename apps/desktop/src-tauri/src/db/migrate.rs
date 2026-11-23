@@ -59,6 +59,12 @@ pub const MIGRATIONS: &[Migration] = &[
         sql: include_str!("migrations/0007_exchange_balances.sql"),
         foreign_keys_off: false,
     },
+    Migration {
+        version: 8,
+        name: "deposit_address_source",
+        sql: include_str!("migrations/0008_deposit_address_source.sql"),
+        foreign_keys_off: true,
+    },
 ];
 
 pub fn latest_version(migrations: &[Migration]) -> u32 {

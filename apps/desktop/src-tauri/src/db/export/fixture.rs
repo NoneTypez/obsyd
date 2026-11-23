@@ -64,11 +64,11 @@ INSERT INTO exchange_balances (id, account_id, asset, free_raw, free_decimals, l
 INSERT INTO exchange_reads (account_id, read_at, failed_at) VALUES
     ('00000000-0000-0000-0000-000000000050', '2026-11-22T10:00:00Z', NULL),
     ('00000000-0000-0000-0000-000000000051', '2026-11-22T09:00:00Z', '2026-11-22T10:00:00Z');
-INSERT INTO wallet_exchange_addresses (id, wallet_id, exchange_account_id, network, address, memo) VALUES
+INSERT INTO wallet_exchange_addresses (id, wallet_id, exchange_account_id, network, address, memo, source) VALUES
     ('00000000-0000-0000-0000-000000000052', '00000000-0000-0000-0000-000000000010',
-     '00000000-0000-0000-0000-000000000050', 'ETH', '0xdep1', NULL),
+     '00000000-0000-0000-0000-000000000050', 'ETH', '0xdep1', NULL, 'api'),
     ('00000000-0000-0000-0000-000000000053', '00000000-0000-0000-0000-000000000012',
-     '00000000-0000-0000-0000-000000000051', 'SOL', 'Dep2', 'memo 7');
+     '00000000-0000-0000-0000-000000000051', 'SOL', 'Dep2', 'memo 7', 'csv');
 ";
 
 const PROJECTS: &str = "
