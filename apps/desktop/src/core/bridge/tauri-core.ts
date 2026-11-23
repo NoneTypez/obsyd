@@ -10,6 +10,7 @@ import type { ProfilesService } from "../profiles-service";
 import type { VaultService } from "../services";
 import type { SpotService } from "../spot-service";
 import type { TransferService } from "../transfer-service";
+import type { TransfersService } from "../transfers-service";
 import { asChainKeys, type WalletsService } from "../wallets-service";
 
 /** The services of the Rust core, over the generated commands. The other contracts come with their tasks. */
@@ -23,6 +24,7 @@ export function createTauriCore(): {
   profiles: ProfilesService;
   spot: SpotService;
   transfer: TransferService;
+  transfers: TransfersService;
   vault: VaultService;
   wallets: WalletsService;
 } {
@@ -53,6 +55,10 @@ export function createTauriCore(): {
     transfer: {
       quote: (request) => commands.quoteTransfer(request),
       send: (request) => commands.sendTransfer(request),
+    },
+    transfers: {
+      options: (scope) => commands.transferOptions(scope),
+      plan: (request) => commands.planTransfer(request),
     },
     vault: {
       status: () => commands.vaultStatus(),

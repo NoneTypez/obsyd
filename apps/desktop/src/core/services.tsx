@@ -18,6 +18,7 @@ import type { ProfilesService } from "./profiles-service";
 import type { SpotService } from "./spot-service";
 import type { ScreenSelection } from "./stub/dev-params";
 import type { TransferService } from "./transfer-service";
+import type { TransfersService } from "./transfers-service";
 import type { WalletsService } from "./wallets-service";
 
 /**
@@ -36,6 +37,7 @@ export interface CoreServices {
   shell: ShellStatus;
   spot: SpotService;
   transfer: TransferService;
+  transfers: TransfersService;
   vault: VaultService;
   wallets: WalletsService;
 }

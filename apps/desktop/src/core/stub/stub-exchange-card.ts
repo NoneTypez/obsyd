@@ -10,9 +10,9 @@ import {
   salePreset,
 } from "./spot-presets";
 
-/** The overlays of the reference exchange card: accounts (E03) and deposit addresses (E05). */
+/** The overlays of the reference exchange card: accounts (E03), deposit addresses (E05) and the transfer (E06). */
 const OVERLAYS = [
-  ...["account-add", "acc-menu", "acc-remove", "perm-info"],
+  ...["account-add", "acc-menu", "acc-remove", "perm-info", "transfer"],
   ...["addr-edit", "addr-edit-dup", "addr-menu", "addr-clear", "skipped", "skipped-empty"],
   ...["csv-pick", "csv-selected", "csv-loading", "csv-report", "csv-allrejected"],
   ...["pull-loading", "pull-partial", "pull-unsupported"],
@@ -30,6 +30,8 @@ export interface CardPreset {
   overlay?: CardOverlay;
   /** The account of the overlay (`a0` is the main account of the reference). */
   target?: string;
+  /** The direction of the reference transfer dialog (`dir=`; E06). */
+  direction?: "deposit" | "withdraw";
   /** A column the reference sorts by, instead of the default (balance, descending). */
   sort?: { id: string; desc: boolean };
   /** The addresses tab shows the wallets without an address only (reference state `missing`, E05). */
@@ -100,6 +102,9 @@ export function cardPreset(dev: ScreenSelection): CardPreset | undefined {
   }
   const overlay = OVERLAYS.find((name) => name === dev.overlay);
   if (overlay) preset.overlay = overlay;
+  if (overlay === "transfer") {
+    preset.direction = dev.extra.dir === "withdraw" ? "withdraw" : "deposit";
+  }
   if (overlay === "account-add") preset.form = REFERENCE_FORM;
   if (overlay === "addr-edit") preset.addressForm = ADDRESS_FORM;
   if (overlay === "addr-edit-dup") preset.addressForm = ADDRESS_DUP;

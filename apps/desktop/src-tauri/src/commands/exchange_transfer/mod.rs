@@ -48,6 +48,14 @@ pub struct TransferScope {
     pub account_id: Option<String>,
 }
 
+/// A connected exchange: its ccxt id and its name on the screen.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct TransferExchange {
+    pub id: String,
+    pub name: String,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct TransferAccount {
@@ -78,8 +86,8 @@ pub struct TransferOptions {
     pub wallets: u32,
     /// The label of the only wallet.
     pub wallet_label: Option<String>,
-    /// The connected exchanges a transfer of this direction can use (ccxt ids).
-    pub exchanges: Vec<String>,
+    /// The connected exchanges a transfer of this direction can use.
+    pub exchanges: Vec<TransferExchange>,
     pub accounts: Vec<TransferAccount>,
     pub account_id: Option<String>,
     /// Whether the key of the paying account may withdraw: `false` is known before anything is sent, `null`

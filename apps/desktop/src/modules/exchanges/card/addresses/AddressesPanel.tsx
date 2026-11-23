@@ -7,7 +7,7 @@ import cardStyles from "../Card.module.css";
 import { AddressesEmpty, AddressesError, AddressesLoading, AddressesToolbar } from "./AddressesTab";
 import { AddressesTable } from "./AddressesTable";
 import { AddressOverlays } from "./AddressOverlays";
-import { waitingCount } from "./addresses-view";
+import { waitingCount, walletsOf } from "./addresses-view";
 import { useAddressesTab } from "./use-addresses-tab";
 
 /**
@@ -19,6 +19,8 @@ export function AddressesPanel(props: {
   info: ExchangeInfo;
   preset: CardPreset | undefined;
   onChanged: () => void;
+  /** «Deposit to exchange» of the selection: the wallets of the chosen rows (E06). */
+  onDeposit: (walletIds: string[]) => void;
 }) {
   const preset = props.preset?.tab === "addresses" ? props.preset : undefined;
   const service = useService("deposits");
@@ -51,7 +53,11 @@ export function AddressesPanel(props: {
           <AddressesTable
             rows={tab.rows}
             selection={tab.selection}
-            actions={{ edit: (row) => tab.setOpen({ kind: "edit", row }), clear: tab.clear }}
+            actions={{
+              edit: (row) => tab.setOpen({ kind: "edit", row }),
+              clear: tab.clear,
+              deposit: (ids) => props.onDeposit(walletsOf(list.rows, ids)),
+            }}
             sort={preset?.sort}
             menuOpen={preset?.overlay === "addr-menu" ? preset.target : undefined}
           />

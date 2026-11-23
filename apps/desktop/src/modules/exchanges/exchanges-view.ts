@@ -6,6 +6,8 @@ export interface ExchangeInfo {
   id: LogoName;
   name: string;
   passphrase: boolean;
+  /** `false`: the core has no withdrawals on this exchange (HTX does not sign the body of one, ADR 0065). */
+  withdrawals?: false;
 }
 
 /** The exchanges in the order of the reference (EX-01). Names are proper names, the same in every language. */
@@ -17,7 +19,7 @@ export const EXCHANGES: readonly ExchangeInfo[] = [
   { id: "mexc", name: "MEXC", passphrase: false },
   { id: "okx", name: "OKX", passphrase: true },
   { id: "bingx", name: "BingX", passphrase: false },
-  { id: "htx", name: "HTX", passphrase: false },
+  { id: "htx", name: "HTX", passphrase: false, withdrawals: false },
 ];
 
 export function exchangeInfo(id: string): ExchangeInfo | undefined {

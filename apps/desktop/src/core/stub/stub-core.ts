@@ -11,6 +11,7 @@ import { createStubPortfolio } from "./stub-portfolio";
 import { createStubProfiles, profilesPreset } from "./stub-profiles";
 import { createStubSpot } from "./stub-spot";
 import { createStubTransfer } from "./stub-transfer";
+import { createStubTransfers } from "./stub-transfers";
 import { createStubVault } from "./stub-vault";
 import { createStubWallets, walletsPreset } from "./stub-wallets";
 
@@ -41,6 +42,7 @@ export function createStubCore(search: string): CoreServices {
     },
     spot: createStubSpot(selection),
     transfer: createStubTransfer(selection.overlay),
+    transfers: createStubTransfers(),
     vault: createStubVault(...stubVaultStart(selection.screen, selection.state)),
     wallets: createStubWallets(selection),
   };

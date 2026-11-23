@@ -1349,14 +1349,20 @@ export type TransferError = "Locked" | "UnknownWallet" |
 /**  The core refused to sign: the transaction did not match its claim or its run. */
 "Refused" | "NetworkUnavailable" | "SidecarUnavailable" | "Storage";
 
+/**  A connected exchange: its ccxt id and its name on the screen. */
+export type TransferExchange = {
+	id: string,
+	name: string,
+};
+
 export type TransferOptions = TransferOptions_Serialize | TransferOptions_Deserialize;
 
 export type TransferOptions_Deserialize = {
 	wallets: number,
 	/**  The label of the only wallet. */
 	walletLabel?: string | null,
-	/**  The connected exchanges a transfer of this direction can use (ccxt ids). */
-	exchanges: string[],
+	/**  The connected exchanges a transfer of this direction can use. */
+	exchanges: TransferExchange[],
 	accounts: TransferAccount[],
 	accountId?: string | null,
 	/**
@@ -1373,8 +1379,8 @@ export type TransferOptions_Serialize = {
 	wallets: number,
 	/**  The label of the only wallet. */
 	walletLabel: string | null,
-	/**  The connected exchanges a transfer of this direction can use (ccxt ids). */
-	exchanges: string[],
+	/**  The connected exchanges a transfer of this direction can use. */
+	exchanges: TransferExchange[],
 	accounts: TransferAccount[],
 	accountId: string | null,
 	/**

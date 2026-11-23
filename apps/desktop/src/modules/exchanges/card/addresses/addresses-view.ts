@@ -17,6 +17,12 @@ export function waitingCount(rows: readonly DepositRow[]): number {
   return rows.filter(isWaiting).length;
 }
 
+/** The wallets of the rows `ids`, once each, in the order of the rows: what a deposit of the selection acts on. */
+export function walletsOf(rows: readonly DepositRow[], ids: readonly string[]): string[] {
+  const chosen = rows.filter((row) => ids.includes(row.id)).map((row) => row.walletId);
+  return [...new Set(chosen)];
+}
+
 /** The rows the tab shows: the chosen part, then the search over the wallet's name and address. */
 export function findAddresses(
   rows: readonly DepositRow[],

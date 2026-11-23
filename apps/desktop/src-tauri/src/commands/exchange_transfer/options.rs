@@ -9,11 +9,11 @@ use std::cmp::Ordering;
 
 use super::scope::{Events, Network, Scope, TokenOption, from_db, networks, open, read};
 use super::{
-    ExchangeTransferError as Error, TransferAccount, TransferDirection, TransferOptions,
-    TransferScope, TransferToken,
+    ExchangeTransferError as Error, TransferAccount, TransferDirection, TransferExchange,
+    TransferOptions, TransferScope, TransferToken,
 };
 use crate::commands::VaultHandle;
-use crate::commands::exchanges::rights_of;
+use crate::commands::exchanges::{exchange_name, rights_of};
 use crate::commands::spot::math::{Amount, is_zero};
 use crate::commands::wallets::TokenAmount;
 use crate::db::decimal::{DecimalSum, compare_decimals};
@@ -127,8 +127,9 @@ pub(super) fn tokens(scope: &Scope) -> Result<Vec<TokenOption>, Error> {
     Ok(found.into_iter().map(|valued| valued.token).collect())
 }
 
-/// The connected exchanges in the order of the core; one that does not answer cannot pay out.
-fn exchanges(scope: &Scope) -> Result<Vec<String>, Error> {
+/// The connected exchanges in the order of the core; one that does not answer, or has no withdrawals in the
+/// core, cannot pay out.
+fn exchanges(scope: &Scope) -> Result<Vec<TransferExchange>, Error> {
     let connected = ExchangeOverview::new(scope.database.clone())
         .read()
         .map_err(from_db)?
@@ -136,13 +137,16 @@ fn exchanges(scope: &Scope) -> Result<Vec<String>, Error> {
     let withdraw = scope.direction == TransferDirection::Withdraw;
     Ok(ExchangeId::ALL
         .into_iter()
-        .map(ExchangeId::as_str)
+        .filter(|id| !withdraw || has_withdrawals(*id))
         .filter(|id| {
             connected
                 .iter()
-                .any(|summary| summary.exchange == *id && !(withdraw && summary.down))
+                .any(|summary| summary.exchange == id.as_str() && !(withdraw && summary.down))
         })
-        .map(str::to_owned)
+        .map(|id| TransferExchange {
+            id: id.as_str().to_owned(),
+            name: exchange_name(id).to_owned(),
+        })
         .collect())
 }
 

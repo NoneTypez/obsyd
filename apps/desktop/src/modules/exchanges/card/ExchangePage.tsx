@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type MouseEvent, useState } from "react";
 import { Navigate, useParams } from "react-router";
 import type { ExchangeRow } from "../../../core/exchanges-service";
 import { formatTime } from "../../../core/format";
@@ -16,17 +16,27 @@ import { CardSummary } from "./CardSummary";
 import { CardTabs } from "./CardTabs";
 import type { CardTab } from "./card-route";
 import { useExchangeRefresh } from "./use-balances";
-import { useCardOverlays } from "./use-card-overlays";
+import { type CardOverlay, useCardOverlays } from "./use-card-overlays";
 import { useExchangeCard } from "./use-exchange-card";
 
-/** Export (with the exchange export task), withdrawal and deposit (E06) have no action yet. */
-function HeadActions() {
+/** «Withdraw to wallet» and «Deposit to exchange» open the transfer dialog (E06) for every wallet with its own
+ * deposit address here; an exchange without withdrawals in the core has the first off. The export waits for the
+ * exchange export task. */
+function HeadActions(props: { info: ExchangeInfo; onOpen: (overlay: CardOverlay) => void }) {
   const { t } = useT();
+  const transfer = (direction: "withdraw" | "deposit") => (event: MouseEvent<HTMLElement>) =>
+    props.onOpen({ kind: "transfer", direction, opener: event.currentTarget });
   return (
     <PageActions>
       <Button icon="download">{t("ex2.btn")}</Button>
-      <Button icon="download">{t("ex.action.withdraw")}</Button>
-      <Button kind="primary" icon="send">
+      <Button
+        icon="download"
+        disabled={props.info.withdrawals === false}
+        onClick={transfer("withdraw")}
+      >
+        {t("ex.action.withdraw")}
+      </Button>
+      <Button kind="primary" icon="send" onClick={transfer("deposit")}>
         {t("ex.action.deposit")}
       </Button>
     </PageActions>
@@ -77,7 +87,7 @@ function Card(props: { info: ExchangeInfo }) {
   if (accounts.kind === "gone") return <Navigate to="/exchanges" replace />;
   return (
     <div className={cls(styles.page)}>
-      <HeadActions />
+      <HeadActions info={info} onOpen={overlays.setOpen} />
       {summary?.row.status === "down" ? (
         <DownBanner info={info} row={summary.row} onRetry={refresh.run} />
       ) : null}

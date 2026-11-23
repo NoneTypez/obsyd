@@ -21,7 +21,12 @@ fn a_deposit_from_the_card_acts_on_every_wallet_with_its_own_address_there() {
         "two EVM wallets and the Solana one; the third EVM wallet has none"
     );
     assert_eq!(options.wallet_label, None);
-    assert_eq!(options.exchanges, vec!["binance".to_owned()]);
+    let exchanges: Vec<(&str, &str)> = options
+        .exchanges
+        .iter()
+        .map(|e| (e.id.as_str(), e.name.as_str()))
+        .collect();
+    assert_eq!(exchanges, vec![("binance", "Binance")]);
     assert_eq!(options.withdraw_right, None);
     assert!(options.supported);
     // What the wallets hold in networks the core can send in: ETH in two networks, USDC in one.
@@ -156,4 +161,35 @@ fn what_the_core_does_not_know_is_refused() {
         )),
         ExchangeTransferError::UnknownWallet
     );
+}
+
+#[test]
+fn an_exchange_without_withdrawals_is_not_offered_for_one_and_says_so_when_asked() {
+    let bench = Bench::new();
+    let htx = crate::db::Exchanges::new(bench.database.clone())
+        .add_account(crate::db::NewExchangeAccount {
+            exchange: "htx".to_owned(),
+            kind: crate::db::ExchangeKind::Main,
+            parent_id: None,
+            label: "Main account".to_owned(),
+            external_id: None,
+            secret_id: Some(crate::db::test_support::add_secret(&bench.database)),
+            permissions: "read,spot?,withdraw?".to_owned(),
+        })
+        .expect("adds");
+    let ids = |direction| {
+        let options = options(&bench, &bench.scope(direction, None));
+        options
+            .exchanges
+            .into_iter()
+            .map(|e| e.id)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(ids(TransferDirection::Deposit), vec!["binance", "htx"]);
+    assert_eq!(ids(TransferDirection::Withdraw), vec!["binance"]);
+    let mut scope = bench.scope(TransferDirection::Withdraw, None);
+    scope.exchange = "htx".to_owned();
+    let on_htx = options(&bench, &scope);
+    assert!(!on_htx.supported);
+    assert_eq!(on_htx.account_id.as_deref(), Some(htx.as_str()));
 }
