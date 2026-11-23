@@ -18,6 +18,8 @@ export interface TableColumn<Row extends RowData> {
   title?: (row: Row) => string;
   /** The column that takes the spare width; its cell is cut instead of pushing the others. */
   grow?: boolean;
+  /** Its share of the table's width (`"22%"`) in a table with `layout="fixed"` (prototype .tbl--fixed). */
+  width?: string;
 }
 
 export interface TableLabels<Row extends RowData> {
@@ -53,6 +55,8 @@ export type TableProps<Row extends RowData> = TableName & {
   after?: ReactNode;
   /** The id of a row whose menu stands open when the table first shows (a reference state). Read once. */
   menuOpen?: string;
+  /** `fixed`: the columns keep the widths they name, a cell is cut instead of widening its column (E05). */
+  layout?: "fixed";
   /** The sort the table opens in (a sortable column id); the header clicks go on from it. Read once. */
   initialSort?: { id: string; desc: boolean };
 };

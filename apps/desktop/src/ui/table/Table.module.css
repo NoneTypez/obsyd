@@ -34,6 +34,15 @@
   border-collapse: collapse;
 }
 
+/* Columns keep the widths they name; a cell is cut, never widens its column (prototype exchanges.css .tbl--fixed). */
+.fixed {
+  table-layout: fixed;
+}
+
+.fixed .cell {
+  overflow: hidden;
+}
+
 .head {
   position: sticky;
   top: 0;

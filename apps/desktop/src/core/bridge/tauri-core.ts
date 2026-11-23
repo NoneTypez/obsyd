@@ -1,4 +1,5 @@
 import { commands, events } from "../bindings";
+import type { DepositsService } from "../deposits-service";
 import type { EvmService } from "../evm-service";
 import type { ExchangesService } from "../exchanges-service";
 import type { ExportService } from "../export-service";
@@ -12,6 +13,7 @@ import { asChainKeys, type WalletsService } from "../wallets-service";
 
 /** The services of the Rust core, over the generated commands. The other contracts come with their tasks. */
 export function createTauriCore(): {
+  deposits: DepositsService;
   evm: EvmService;
   exchanges: ExchangesService;
   export: ExportService;
@@ -23,6 +25,7 @@ export function createTauriCore(): {
   wallets: WalletsService;
 } {
   return {
+    deposits: depositsCore(),
     evm: { add: (network) => commands.addEvmChain(network) },
     exchanges: exchangesCore(),
     export: {
@@ -109,6 +112,22 @@ function exchangesCore(): ExchangesService {
     replaceKeys: (request) => commands.replaceExchangeKeys(request),
     balances: (accountId) => commands.exchangeBalances(accountId),
     refresh: (exchange) => commands.refreshExchangeBalances(exchange),
+  };
+}
+
+/** The deposit addresses of the core (E05): the CSV file is chosen and read by the core. */
+function depositsCore(): DepositsService {
+  return {
+    list: (exchange) => commands.listDepositAddresses(exchange),
+    set: (exchange, request) => commands.setDepositAddress(exchange, request),
+    clear: (exchange, ids) => commands.clearDepositAddresses(exchange, ids),
+    pickFile: () => commands.pickAddressFile(),
+    importFile: (exchange) => commands.importAddressFile(exchange),
+    cancelImport: () => commands.cancelAddressImport().then(() => undefined),
+    forgetFile: () => commands.forgetAddressFile().then(() => undefined),
+    pull: (exchange) => commands.pullDepositAddresses(exchange),
+    onImportProgress: (listener) => counts(events.addressImportProgress, listener),
+    onPullProgress: (listener) => counts(events.pullProgress, listener),
   };
 }
 

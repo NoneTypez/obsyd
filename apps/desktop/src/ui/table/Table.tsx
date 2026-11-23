@@ -41,7 +41,8 @@ export function Table<Row extends RowData>(props: TableProps<Row>) {
           aria-label={props["aria-label"]}
           aria-labelledby={props["aria-labelledby"]}
           aria-rowcount={model.sorted.length + 1}
-          className={cls(styles.table)}
+          data-layout={props.layout}
+          className={cls(styles.table, props.layout === "fixed" && styles.fixed)}
         >
           <TableHead
             columns={columns}
