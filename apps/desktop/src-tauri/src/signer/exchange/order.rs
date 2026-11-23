@@ -4,10 +4,8 @@
 //! field it does not know, a field twice and order fields outside the signed part. HTX signs only its query, not
 //! the body of an order, so it has no orders in v1 (Q79).
 
-use serde::de::{Deserializer as _, MapAccess, Visitor};
-use serde_json::Value;
-
-use super::schemes::{percent_decode, query, split_url};
+use super::fields::{Carrier, Fields, Numbers, signed_fields};
+use super::schemes::split_url;
 use super::{ExchangeId, SignError, WireRequest};
 use crate::db::decimal::{format_decimal, is_digits, parse_decimal_text};
 
@@ -72,14 +70,6 @@ pub struct OrderSpec {
     pub amount: OrderAmount,
     /// The price of a limit order; none at market.
     pub price: Option<Decimal>,
-}
-
-/// Where the fields of an order are, and which are signed.
-#[derive(Clone, Copy)]
-enum Carrier {
-    FormBody,
-    UrlQuery,
-    JsonBody,
 }
 
 /// The fields of an order on one exchange.
@@ -235,84 +225,8 @@ pub fn parse_order(exchange: ExchangeId, request: &WireRequest) -> Result<OrderS
     let form = form(exchange)
         .filter(|_| is_order(exchange, &request.method, path))
         .ok_or(SignError::OperationNotAllowed)?;
-    let fields = signed_fields(form.carrier, request)?;
-    read_order(&form, Fields(fields))
-}
-
-fn signed_fields(
-    carrier: Carrier,
-    request: &WireRequest,
-) -> Result<Vec<(String, String)>, SignError> {
-    let in_url = query(&request.url);
-    let body = request.body.as_deref().unwrap_or("");
-    match carrier {
-        Carrier::UrlQuery if body.is_empty() => form_fields(in_url),
-        Carrier::FormBody if in_url.is_empty() => form_fields(body),
-        Carrier::JsonBody if in_url.is_empty() => json_fields(body),
-        _ => Err(SignError::MalformedRequest),
-    }
-}
-
-fn form_fields(text: &str) -> Result<Vec<(String, String)>, SignError> {
-    text.split('&')
-        .map(|pair| {
-            let (name, value) = pair.split_once('=').ok_or(SignError::MalformedRequest)?;
-            Ok((percent_decode(name)?, percent_decode(value)?))
-        })
-        .collect()
-}
-
-/// The fields of a flat JSON object of strings, in order and with repeats (`serde_json::Map` would drop them).
-fn json_fields(text: &str) -> Result<Vec<(String, String)>, SignError> {
-    struct Pairs;
-    impl<'de> Visitor<'de> for Pairs {
-        type Value = Vec<(String, Value)>;
-        fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-            f.write_str("an object")
-        }
-        fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Self::Value, A::Error> {
-            let mut pairs = Vec::new();
-            while let Some(pair) = map.next_entry::<String, Value>()? {
-                pairs.push(pair);
-            }
-            Ok(pairs)
-        }
-    }
-    let mut reader = serde_json::Deserializer::from_str(text);
-    let pairs = (&mut reader)
-        .deserialize_map(Pairs)
-        .map_err(|_| SignError::MalformedRequest)?;
-    reader.end().map_err(|_| SignError::MalformedRequest)?;
-    pairs
-        .into_iter()
-        .map(|(name, value)| match value {
-            Value::String(text) => Ok((name, text)),
-            _ => Err(SignError::MalformedRequest),
-        })
-        .collect()
-}
-
-struct Fields(Vec<(String, String)>);
-
-impl Fields {
-    /// The value of `name`, required once.
-    fn one(&self, name: &str) -> Result<&str, SignError> {
-        self.optional(name)?.ok_or(SignError::MalformedRequest)
-    }
-
-    /// The value of `name` if present; twice is `MalformedRequest`.
-    fn optional(&self, name: &str) -> Result<Option<&str>, SignError> {
-        let mut found = self.0.iter().filter(|(field, _)| field == name);
-        let first = found.next().map(|(_, value)| value.as_str());
-        if found.next().is_some() {
-            return Err(SignError::MalformedRequest);
-        }
-        Ok(first)
-    }
-
-    fn names(&self) -> impl Iterator<Item = &str> {
-        self.0.iter().map(|(name, _)| name.as_str())
-    }
+    let fields = signed_fields(form.carrier, request, Numbers::Refused)?;
+    read_order(&form, &fields)
 }
 
 fn choose<T>(value: &str, (first, second): (&str, &str), options: (T, T)) -> Result<T, SignError> {
@@ -360,8 +274,8 @@ fn check_unit(form: &Form, fields: &Fields, kind: OrderKind) -> Result<(), SignE
     Ok(())
 }
 
-fn read_order(form: &Form, fields: Fields) -> Result<OrderSpec, SignError> {
-    check_names(form, &fields)?;
+fn read_order(form: &Form, fields: &Fields) -> Result<OrderSpec, SignError> {
+    check_names(form, fields)?;
     let side = choose(
         fields.one(form.side.0)?,
         (form.side.1, form.side.2),
@@ -381,7 +295,7 @@ fn read_order(form: &Form, fields: Fields) -> Result<OrderSpec, SignError> {
     if price.is_some() != (kind == OrderKind::Limit) {
         return Err(SignError::MalformedRequest);
     }
-    check_unit(form, &fields, kind)?;
+    check_unit(form, fields, kind)?;
     let in_quote = form.market_buy_in_quote && kind == OrderKind::Market && side == Side::Buy;
     Ok(OrderSpec {
         symbol: fields.one(form.symbol)?.to_owned(),

@@ -5,7 +5,9 @@
 // account of scenario `noPermission` its "no permission" answer. The fictional accounts come from `STUB_ACCOUNTS`
 // (JSON); the sidecar never sees them. Public requests (no key: the rules and price of a pair, E07) are answered
 // from `fixtures/exchanges/public.json`; an order of the pair TIA gets the exchange's "insufficient balance"
-// answer, so that a sale has a failed order. It prints `listening <port>` when ready.
+// answer, so that a sale has a failed order. A withdrawal (E06) of exactly 666 gets the exchange's refusal, and
+// `GET /__seen` lists the paths of the signed requests the stub answered, so a test can tell that the exchange
+// never saw a request. It prints `listening <port>` when ready.
 import { readFileSync } from "node:fs";
 import { createServer, type IncomingMessage } from "node:http";
 import {
@@ -26,7 +28,13 @@ interface Fixture {
   invalidKey: Answer;
   noPermission: Record<string, Answer>;
   orderRejected?: Answer;
+  withdrawRoute?: string;
+  withdrawRejected?: Answer;
 }
+
+/** The routes of the signed requests answered so far. */
+const SEEN: string[] = [];
+const REFUSED_AMOUNT = /(?:amount|amt)(?:=|":")666(?:&|"|$)/;
 
 const PUBLIC = JSON.parse(
   readFileSync(new URL("./fixtures/exchanges/public.json", import.meta.url), "utf8"),
@@ -57,13 +65,23 @@ function publicAnswer(incoming: Incoming, route: string): Answer {
 function answer(incoming: Incoming): Answer {
   const target = exchangeOf(incoming);
   const route = `${incoming.method} ${incoming.url.pathname}`;
+  if (target === undefined && route === "GET /__seen") return { status: 200, body: SEEN };
   if (target === undefined && route in PUBLIC.answers) return publicAnswer(incoming, route);
   if (target === undefined) return { status: 401, body: { error: "no API key" } };
   const recorded = fixture(target.id);
   const account = signer(incoming, ACCOUNTS);
   if (account === undefined) return recorded.invalidKey;
+  SEEN.push(route);
   const denied = recorded.noPermission[route];
-  const order = incoming.method === "POST" && (incoming.body + incoming.url.search).includes("TIA");
+  const withdrawal = route === recorded.withdrawRoute;
+  const refused = REFUSED_AMOUNT.test(incoming.body + incoming.url.search);
+  if (withdrawal && refused && recorded.withdrawRejected !== undefined) {
+    return recorded.withdrawRejected;
+  }
+  const order =
+    !withdrawal &&
+    incoming.method === "POST" &&
+    (incoming.body + incoming.url.search).includes("TIA");
   if (order && recorded.orderRejected !== undefined) return recorded.orderRejected;
   if (account.scenario === "noPermission" && denied !== undefined) return denied;
   if (!(route in recorded.answers)) return { status: 404, body: { error: "no such path" } };

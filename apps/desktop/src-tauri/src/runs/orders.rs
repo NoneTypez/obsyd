@@ -7,10 +7,11 @@
 use std::sync::{Arc, Mutex};
 
 use super::book::{Change, guard, reason};
+use super::withdrawals::PermittedWithdrawal;
 use super::{RunBook, RunError};
 use crate::db::{ActivityLog, Database, NewRun, RunEnd, RunStatus, RunStop, Runs, iso_utc, new_id};
 use crate::limits::{LimitHit, LimitInput, RunLimits, Tally, Usd, check};
-use crate::signer::exchange::{ExchangeId, OrderGate, OrderSpec, SignError};
+use crate::signer::exchange::{ExchangeId, OrderSpec, RunGate, SignError, WithdrawSpec};
 
 /// The smallest spend limit: a run whose orders have no estimated fee (an unpriced asset) still needs one.
 const LEAST_FEE_LIMIT: &str = "0.01";
@@ -27,11 +28,25 @@ pub struct PermittedOrder {
     pub fee_usd: Usd,
 }
 
+/// A run of exchange writes: orders (E07) or withdrawals (E06), never both.
 pub(super) struct ActiveOrders {
-    limits: RunLimits,
+    pub(super) limits: RunLimits,
     pub(super) tally: Tally,
     /// The permitted orders and whether each was signed.
     orders: Vec<(PermittedOrder, bool)>,
+    /// The permitted withdrawals and whether each was signed.
+    pub(super) withdrawals: Vec<(PermittedWithdrawal, bool)>,
+}
+
+impl ActiveOrders {
+    pub(super) fn of_withdrawals(limits: RunLimits, withdrawals: Vec<PermittedWithdrawal>) -> Self {
+        Self {
+            limits,
+            tally: Tally::default(),
+            orders: Vec::new(),
+            withdrawals: withdrawals.into_iter().map(|w| (w, false)).collect(),
+        }
+    }
 }
 
 /// How an order run ended.
@@ -45,16 +60,22 @@ pub enum OrderEnd {
     Stopped,
 }
 
-fn limits_of(orders: &[PermittedOrder], now_ms: u64) -> Result<RunLimits, RunError> {
+/// The limits of a run of `count` writes with these estimated fees: as many actions, an hour, the fees as the
+/// spend limit (a cent at least).
+pub(super) fn limits_of(
+    count: usize,
+    fee_estimates: &[&Usd],
+    now_ms: u64,
+) -> Result<RunLimits, RunError> {
     let mut fees = Usd::parse("0").ok_or(RunError::Malformed)?;
-    for permitted in orders {
-        fees = fees.plus(&permitted.fee_usd);
+    for fee in fee_estimates {
+        fees = fees.plus(fee);
     }
     let least = Usd::parse(LEAST_FEE_LIMIT).ok_or(RunError::Malformed)?;
     let max = if least.exceeds(&fees) { least } else { fees };
     let input = LimitInput {
         max_usd: Some(max.to_text()),
-        max_actions: Some(u32::try_from(orders.len()).map_err(|_| RunError::Malformed)?),
+        max_actions: Some(u32::try_from(count).map_err(|_| RunError::Malformed)?),
         hours: Some(ORDER_HOURS),
     };
     Ok(RunLimits::new(&input, now_ms)?)
@@ -71,7 +92,8 @@ impl RunBook {
         if orders.is_empty() {
             return Err(RunError::NoOrders);
         }
-        let limits = limits_of(&orders, now_ms)?;
+        let fees: Vec<&Usd> = orders.iter().map(|order| &order.fee_usd).collect();
+        let limits = limits_of(orders.len(), &fees, now_ms)?;
         let id = new_id();
         let (raw, decimals) = limits.max_usd().raw();
         Runs::new(database.clone()).create(&NewRun {
@@ -95,12 +117,13 @@ impl RunBook {
             limits,
             tally: Tally::default(),
             orders: orders.into_iter().map(|order| (order, false)).collect(),
+            withdrawals: Vec::new(),
         };
         guard(&self.orders).insert(id.clone(), Arc::new(Mutex::new(run)));
         Ok(id)
     }
 
-    fn order_run(&self, id: &str) -> Result<Arc<Mutex<ActiveOrders>>, SignError> {
+    pub(super) fn order_run(&self, id: &str) -> Result<Arc<Mutex<ActiveOrders>>, SignError> {
         if let Some(run) = guard(&self.orders).get(id) {
             return Ok(Arc::clone(run));
         }
@@ -150,7 +173,7 @@ impl RunBook {
         Ok(())
     }
 
-    fn stop_orders(
+    pub(super) fn stop_orders(
         &self,
         database: &Database,
         id: &str,
@@ -192,6 +215,7 @@ impl RunBook {
             run: id.to_owned(),
             ts: iso_utc(now_ms),
             level: if ok { "info" } else { "error" },
+            step: "order",
             message: message.to_owned(),
         };
         self.record(database, change);
@@ -238,7 +262,19 @@ pub struct BookGate<'a> {
     pub database: &'a Database,
 }
 
-impl OrderGate for BookGate<'_> {
+impl RunGate for BookGate<'_> {
+    fn admit_withdrawal(
+        &self,
+        run: &str,
+        account: &str,
+        exchange: ExchangeId,
+        withdrawal: &WithdrawSpec,
+        now_ms: u64,
+    ) -> Result<(), SignError> {
+        self.book
+            .admit_withdrawal(self.database, run, account, exchange, withdrawal, now_ms)
+    }
+
     fn admit(
         &self,
         run: &str,

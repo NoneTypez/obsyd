@@ -1,5 +1,5 @@
 {
-  "about": "Binance spot API v3 and SAPI, in the shape of the Binance API documentation; values are fictional.",
+  "about": "Binance spot API v3 and SAPI, in the shape of the Binance API documentation; values are fictional. Withdrawal answers (E06): the shape of the documentation; the refusal codes are not confirmed against the live exchange.",
   "answers": {
     "GET /api/v3/account": {
       "makerCommission": 10,
@@ -61,6 +61,9 @@
       "timeInForce": "GTC",
       "type": "MARKET",
       "side": "SELL"
+    },
+    "POST /sapi/v1/capital/withdraw/apply": {
+      "id": "7213fea8e94b4a5593d507237e5a555b"
     }
   },
   "invalidKey": {
@@ -108,6 +111,9 @@
     },
     "order": {
       "status": "filled"
+    },
+    "withdrawal": {
+      "id": "7213fea8e94b4a5593d507237e5a555b"
     }
   },
   "orderRejected": {
@@ -115,6 +121,14 @@
     "body": {
       "code": -2010,
       "msg": "Account has insufficient balance for requested action."
+    }
+  },
+  "withdrawRoute": "POST /sapi/v1/capital/withdraw/apply",
+  "withdrawRejected": {
+    "status": 400,
+    "body": {
+      "code": -4026,
+      "msg": "User has insufficient balance."
     }
   }
 }

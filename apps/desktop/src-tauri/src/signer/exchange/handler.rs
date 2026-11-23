@@ -52,7 +52,7 @@ fn code(error: SignError) -> ErrorCode {
         SignError::OperationNotAllowed => ErrorCode::OperationNotAllowed,
         SignError::RunNotAllowed => ErrorCode::RunNotAllowed,
         SignError::RunStopped => ErrorCode::RunStopped,
-        SignError::OrderMismatch => ErrorCode::ClaimMismatch,
+        SignError::OrderMismatch | SignError::WithdrawalMismatch => ErrorCode::ClaimMismatch,
     }
 }
 

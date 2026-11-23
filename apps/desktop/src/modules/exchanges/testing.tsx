@@ -12,6 +12,7 @@ import { type CoreServices, ServicesProvider } from "../../core/services";
 import { demoAccounts } from "../../core/stub/exchange-accounts-demo";
 import { demoBalances } from "../../core/stub/exchange-balances-demo";
 import { DEMO_WALLET_COUNT, demoExchanges } from "../../core/stub/exchanges-demo";
+import type { TransferScope, TransfersService } from "../../core/transfers-service";
 import { PageActionsSlot } from "../../ui/PageHead";
 import { ExchangePage } from "./card/ExchangePage";
 import { ExchangesPage } from "./ExchangesPage";
@@ -40,6 +41,22 @@ export function fakeExchanges(
     balances: vi.fn(() => Promise.resolve({ rows: demoBalances("normal"), updatedAt: null })),
     refresh: vi.fn(() => Promise.resolve({ written: 1, failed: [] })),
   };
+}
+
+/** A transfers service that offers one exchange and one token for any scope, and records what it was asked. */
+export function fakeTransfers() {
+  const options = vi.fn(async (scope: TransferScope) => ({
+    wallets: scope.walletIds?.length ?? 7,
+    walletLabel: null,
+    exchanges: [{ id: scope.exchange, name: "Binance" }],
+    accounts: [{ id: "a0", label: "Main account", main: true }],
+    accountId: scope.direction === "withdraw" ? "a0" : null,
+    withdrawRight: scope.direction === "withdraw" ? true : null,
+    supported: true,
+    tokens: [],
+  }));
+  const plan = vi.fn(() => Promise.reject("UnknownToken"));
+  return { options, plan } satisfies TransfersService;
 }
 
 /** The exchanges page with the slot of the shell head, a language and services; a card is one step away. */

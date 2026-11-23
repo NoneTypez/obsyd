@@ -9,6 +9,13 @@
   animation: float-in var(--dur-base) var(--ease-out) both;
 }
 
+/* A menu opened from a dialog or a drawer stands over it: on the layer of the modal, where it comes later in the
+   document. Without this it opens under the dialog (the popover layer is below the modal one) and cannot be seen
+   or clicked. While a modal is open nothing outside it can open a menu, so the rule touches no other menu. */
+:global(body):has([role="dialog"]) .surface {
+  z-index: var(--z-modal);
+}
+
 .menu {
   min-width: var(--menu-width);
   padding: var(--space-1);

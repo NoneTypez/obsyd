@@ -43,11 +43,12 @@ pub(super) enum Change {
         ts: String,
         message: String,
     },
-    /// What became of one order of an exchange run (E07).
+    /// What became of one order (E07) or one withdrawal (E06) of an exchange run.
     Order {
         run: String,
         ts: String,
         level: &'static str,
+        step: &'static str,
         message: String,
     },
     Finish {
@@ -311,8 +312,9 @@ fn write(database: &Database, change: &Change) -> Result<(), DbError> {
             run,
             ts,
             level,
+            step,
             message,
-        } => runs.event(run, ts, level, "order", message),
+        } => runs.event(run, ts, level, step, message),
         Change::Finish { run, end } => runs.finish(run, end),
     }
 }

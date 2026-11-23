@@ -1,0 +1,49 @@
+/* The transfer dialog (prototype profiles.css `.form`, `.form--2`; transfer.css `.tx__lines`). Tokens only. */
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* Two fields side by side (prototype .form--2). */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+/* The reference draws the selects natively (prototype .select-wrap .icon): the chevron over the border, secondary. */
+.select svg {
+  margin-right: calc(var(--border-width) * -1);
+  color: var(--text-secondary);
+}
+
+/* How the typed amount is understood, live: the room of one control stays even while nothing is typed. */
+.lines {
+  display: grid;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.line svg {
+  flex: none;
+  margin-top: var(--space-1);
+}
+
+.line[data-tone="warn"] {
+  color: var(--caution);
+}
+
+.line[data-tone="bad"] {
+  color: var(--negative-text);
+}

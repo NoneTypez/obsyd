@@ -53,7 +53,16 @@ export function CardTabs(props: {
         version={props.version}
       />
     ),
-    addresses: <AddressesPanel info={info} preset={preset} onChanged={props.onChanged} />,
+    addresses: (
+      <AddressesPanel
+        info={info}
+        preset={preset}
+        onChanged={props.onChanged}
+        onDeposit={(walletIds) =>
+          props.onOpen({ kind: "transfer", direction: "deposit", walletIds })
+        }
+      />
+    ),
     spot: <SpotPanel info={info} accounts={props.accounts} preset={preset} />,
   };
   const tabs = CARD_TABS.map((value) => ({

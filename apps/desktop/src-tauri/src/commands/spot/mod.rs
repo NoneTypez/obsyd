@@ -6,7 +6,7 @@
 
 mod assets;
 mod commands;
-mod math;
+pub(in crate::commands) mod math;
 mod node;
 mod order;
 mod sale;

@@ -8,6 +8,7 @@ import {
   selectedIds,
   waitingCount,
   walletName,
+  walletsOf,
 } from "./addresses-view";
 
 const row = (
@@ -53,6 +54,12 @@ describe("the deposit addresses tab (E05)", () => {
     expect(findAddresses(ROWS, "farm 043", "all").map((r) => r.id)).toEqual(["d2"]);
     expect(findAddresses(ROWS, "FICTIONALD1", "all").map((r) => r.id)).toEqual(["d1"]);
     expect(findAddresses(ROWS, " ", "missing").map((r) => r.id)).toEqual(["d1", "d2"]);
+  });
+
+  it("names the wallets of the chosen rows once each, in the order of the rows", () => {
+    const twice = { ...(ROWS[2] as DepositRow), id: "d3" };
+    const wallets = walletsOf([...ROWS, twice], ["d3", "d2", "d0", "gone"]);
+    expect(wallets).toEqual([ROWS[0]?.walletId, ROWS[2]?.walletId]);
   });
 
   it("clears only the selected rows that still have an address", () => {

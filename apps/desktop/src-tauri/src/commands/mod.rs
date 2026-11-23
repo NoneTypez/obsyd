@@ -6,6 +6,7 @@ mod btc_data;
 mod cosmos_data;
 mod evm_chains;
 mod evm_data;
+mod exchange_transfer;
 mod exchanges;
 mod export;
 pub(crate) mod net;
@@ -45,6 +46,12 @@ pub use evm_data::{
     RawTransfer, RefreshGate, RefreshReport, Token, refresh_balances, refresh_balances_with,
     refresh_exchange_balances, refresh_history, refresh_history_with, refresh_portfolio_with,
     spawn_auto_refresh, tokens_of,
+};
+pub use exchange_transfer::{
+    DepositRequest, ExchangeTransferError, SidecarWithdraw, TransferOptions, TransferPlan,
+    TransferPlanRequest, TransferScope, WITHDRAW_CALL_TIMEOUT, WithdrawCall, WithdrawNode,
+    WithdrawRequest, WithdrawRequested, deposit_with, options_with as transfer_options_with,
+    plan_transfer, plan_with as plan_transfer_with, transfer_options, withdraw_with,
 };
 pub use exchanges::{
     AccountBalances, BalanceRow, SidecarExchanges, SpotBalance,

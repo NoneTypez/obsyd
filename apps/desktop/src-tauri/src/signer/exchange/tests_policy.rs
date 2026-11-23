@@ -78,14 +78,21 @@ fn orders_and_other_writes_are_refused_outside_a_run() {
 }
 
 #[test]
-fn a_withdrawal_or_an_unlisted_read_is_refused() {
+fn a_malformed_withdrawal_a_transfer_or_an_unlisted_read_is_refused() {
+    // A withdrawal path with anything but the fields of a withdrawal (here: none, and a query the form body
+    // does not cover) is not read as one.
     let withdraw = try_sign(&open_policy(), NOW, "binance-get", |r| {
         r.method = "POST".into();
         r.url = r
             .url
             .replace("/api/v3/account", "/sapi/v1/capital/withdraw/apply");
     });
-    assert_eq!(withdraw, Err(SignError::OperationNotAllowed));
+    assert_eq!(withdraw, Err(SignError::MalformedRequest));
+    let transfer = try_sign(&open_policy(), NOW, "binance-get", |r| {
+        r.method = "POST".into();
+        r.url = r.url.replace("/api/v3/account", "/sapi/v1/asset/transfer");
+    });
+    assert_eq!(transfer, Err(SignError::OperationNotAllowed));
     let trades = try_sign(&open_policy(), NOW, "binance-get", |r| {
         r.url = r.url.replace("/api/v3/account", "/api/v3/myTrades");
     });
@@ -196,4 +203,50 @@ fn a_request_without_a_readable_time_is_malformed() {
         r.headers.insert("Timestamp".into(), "-1".into());
     });
     assert_eq!(gate, Err(SignError::MalformedRequest));
+}
+
+fn withdrawals() -> Vec<String> {
+    let names: Vec<String> = vectors()
+        .cases
+        .into_iter()
+        .map(|c| c.name)
+        .filter(|name| name.contains("-withdraw-"))
+        .collect();
+    assert_eq!(names.len(), 21);
+    names
+}
+
+#[test]
+fn a_withdrawal_is_never_signed_outside_a_run() {
+    for name in withdrawals() {
+        assert_eq!(
+            try_sign(&open_policy(), NOW, &name, |_| ()),
+            Err(SignError::OperationNotAllowed),
+            "{name}"
+        );
+    }
+}
+
+#[test]
+fn the_policy_reads_a_withdrawal_from_the_request() {
+    for name in withdrawals() {
+        let (_, input) = case(&name);
+        let operation = open_policy().check(exchange_of(&name), &input, NOW);
+        assert!(
+            matches!(operation, Ok(Operation::Withdraw(_))),
+            "{name}: {operation:?}"
+        );
+    }
+}
+
+#[test]
+fn a_withdrawal_of_htx_is_not_an_operation_the_core_signs() {
+    let (_, mut input) = case("htx-post");
+    let path = "/v1/order/orders/59378/submitcancel";
+    assert!(input.url.contains(path));
+    input.url = input.url.replace(path, "/v1/dw/withdraw/api/create");
+    assert_eq!(
+        open_policy().check(ExchangeId::Htx, &input, NOW),
+        Err(SignError::OperationNotAllowed)
+    );
 }

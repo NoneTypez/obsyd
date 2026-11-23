@@ -2,11 +2,20 @@ import { useEffect, useState } from "react";
 import { useLocation } from "react-router";
 import type { AccountRow } from "../../../core/exchanges-service";
 import type { CardPreset } from "../../../core/stub/stub-exchange-card";
+import type { TransferDirection } from "../../../core/transfers-service";
 import type { SubForm } from "./sub-state";
 import type { AccountsLoad } from "./use-exchange-card";
 
-/** What stands over the card: a dialog on an account, «Add subaccount keys» or «Disconnect». */
+/** What stands over the card: a dialog on an account, «Add subaccount keys», «Disconnect» or a transfer (E06:
+ * of the chosen wallets, or of every wallet with its own deposit address here). */
 export type CardOverlay =
+  | {
+      kind: "transfer";
+      direction: TransferDirection;
+      walletIds?: string[] | undefined;
+      /** The button that opened the dialog: the focus returns to it. */
+      opener?: HTMLElement | undefined;
+    }
   | { kind: "add"; start?: Partial<SubForm> | undefined }
   | { kind: "keys" | "rights" | "remove"; row: AccountRow }
   | { kind: "disconnect" };
@@ -22,9 +31,12 @@ export interface CardEntry {
  */
 export function useCardOverlays(accounts: AccountsLoad, preset: CardPreset | undefined) {
   const entry = useLocation().state as CardEntry | null;
-  const [open, setOpen] = useState<CardOverlay | null>(() =>
-    preset?.overlay === "account-add" ? { kind: "add", start: preset.form } : null,
-  );
+  const [open, setOpen] = useState<CardOverlay | null>(() => {
+    if (preset?.overlay === "transfer") {
+      return { kind: "transfer", direction: preset.direction ?? "deposit" };
+    }
+    return preset?.overlay === "account-add" ? { kind: "add", start: preset.form } : null;
+  });
   const [pending, setPending] = useState(() => {
     if (preset?.overlay === "perm-info" || preset?.overlay === "acc-remove") {
       return { kind: preset.overlay === "perm-info" ? "rights" : "remove", target: preset.target };

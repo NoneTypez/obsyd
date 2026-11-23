@@ -68,6 +68,55 @@ describe("exchange.depositAddress", () => {
   });
 });
 
+describe("exchange.withdraw", () => {
+  const withdrawal = {
+    coin: "ETH",
+    network: "ARBONE",
+    address: "0x00000000000000000000000000000000000E0601",
+    amount: "0.25",
+    clientId: "w0000000000000001",
+  };
+  const base = { exchange: "okx", account: "a", run: "run-1", withdrawal };
+  const call = (params: unknown, sign = neverSign) => {
+    const handler = exchangeHandlers(sign)["exchange.withdraw"];
+    return () => handler?.(params) ?? Promise.resolve();
+  };
+
+  it("takes a withdrawal of exactly five plain fields inside a run", async () => {
+    expect(exchangeHandlers(neverSign)["exchange.withdraw"]).toBeDefined();
+    const bad = async (change: object) =>
+      failureCode(call({ ...base, withdrawal: { ...withdrawal, ...change } }));
+    expect(await bad({ memo: "7" })).toBe(ErrorCode.InvalidParams);
+    expect(await bad({ address: "0x00000000000000000000000000000000000E0601:7" })).toBe(
+      ErrorCode.InvalidParams,
+    );
+    expect(await bad({ address: "" })).toBe(ErrorCode.InvalidParams);
+    expect(await bad({ amount: "1e3" })).toBe(ErrorCode.InvalidParams);
+    expect(await bad({ amount: 0.25 })).toBe(ErrorCode.InvalidParams);
+    expect(await bad({ network: "TRC20" })).toBe(ErrorCode.InvalidParams);
+    expect(await bad({ coin: "eth" })).toBe(ErrorCode.InvalidParams);
+    expect(await bad({ clientId: "W-1" })).toBe(ErrorCode.InvalidParams);
+    expect(await failureCode(call({ exchange: "okx", account: "a", withdrawal }))).toBe(
+      ErrorCode.InvalidParams,
+    );
+    expect(await failureCode(call({ ...base, tag: "x" }))).toBe(ErrorCode.InvalidParams);
+  });
+
+  it("refuses HTX before the core is asked", async () => {
+    expect(await failureCode(call({ ...base, exchange: "htx" }))).toBe(
+      ErrorCode.OperationNotAllowed,
+    );
+  });
+
+  it("passes the refusal of the core through with its code", async () => {
+    const refusing = coreSign(async () => {
+      throw new RpcFailure(ErrorCode.ClaimMismatch, "the withdrawal is not one the run permits");
+    });
+    const params = { ...base, baseUrl: "http://127.0.0.1:1" };
+    expect(await failureCode(call(params, refusing))).toBe(ErrorCode.ClaimMismatch);
+  });
+});
+
 describe("coreSign", () => {
   it("accepts only a signed request of the right shape", async () => {
     const good = coreSign(async () => ({

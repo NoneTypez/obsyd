@@ -11,15 +11,19 @@ import { copyDeposit, useAddressColumns } from "./address-columns";
 export interface AddressActions {
   edit: (row: DepositRow) => void;
   clear: (ids: string[]) => void;
+  /** «Deposit to exchange» from the wallets of these rows (E06). */
+  deposit: (ids: string[]) => void;
 }
 
-/** The selection bar of the reference: «Deposit to exchange» (E06) and «Clear addresses». */
+/** The selection bar of the reference: «Deposit to exchange» (the transfer dialog, E06) and «Clear addresses». */
 function SelectionActions(props: { selection: SelectionStore; actions: AddressActions }) {
   const { t } = useT();
   const ids = [...useSelection(props.selection)];
   return (
     <>
-      <Button icon="send">{t("ex.bar.deposit")}</Button>
+      <Button icon="send" onClick={() => props.actions.deposit(ids)}>
+        {t("ex.bar.deposit")}
+      </Button>
       <Button kind="danger" icon="trash" onClick={() => props.actions.clear(ids)}>
         {t("ex.bar.clear")}
       </Button>

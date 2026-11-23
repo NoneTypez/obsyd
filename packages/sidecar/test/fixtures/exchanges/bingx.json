@@ -1,5 +1,5 @@
 {
-  "about": "BingX spot API v1 and API key permissions, in the shape of the BingX API documentation; values are fictional. Permission codes: 1 spot trading, 2 read, 5 withdraw.",
+  "about": "BingX spot API v1 and API key permissions, in the shape of the BingX API documentation; values are fictional. Permission codes: 1 spot trading, 2 read, 5 withdraw. Withdrawal answers (E06): the shape of the documentation; the refusal codes are not confirmed against the live exchange.",
   "answers": {
     "GET /openApi/spot/v1/account/balance": {
       "code": 0,
@@ -75,6 +75,13 @@
         "type": "MARKET",
         "side": "SELL"
       }
+    },
+    "POST /openApi/wallets/v1/capital/withdraw/apply": {
+      "code": 0,
+      "timestamp": 1700000000000,
+      "data": {
+        "id": "1040702698827661312"
+      }
     }
   },
   "invalidKey": {
@@ -121,6 +128,9 @@
     },
     "order": {
       "status": "filled"
+    },
+    "withdrawal": {
+      "id": "1040702698827661312"
     }
   },
   "orderRejected": {
@@ -129,6 +139,15 @@
       "code": 100490,
       "msg": "Insufficient balance",
       "data": {}
+    }
+  },
+  "withdrawRoute": "POST /openApi/wallets/v1/capital/withdraw/apply",
+  "withdrawRejected": {
+    "status": 200,
+    "body": {
+      "code": 100437,
+      "msg": "Insufficient balance",
+      "timestamp": 1700000000000
     }
   }
 }

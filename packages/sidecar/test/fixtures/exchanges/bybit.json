@@ -1,5 +1,5 @@
 {
-  "about": "Bybit API v5 (unified trading account), in the shape of the Bybit API documentation; values are fictional.",
+  "about": "Bybit API v5 (unified trading account), in the shape of the Bybit API documentation; values are fictional. Withdrawal answers (E06): the shape of the documentation; the refusal codes are not confirmed against the live exchange.",
   "answers": {
     "GET /v5/account/wallet-balance": {
       "retCode": 0,
@@ -98,6 +98,15 @@
       },
       "retExtInfo": {},
       "time": 1700000000000
+    },
+    "POST /v5/asset/withdraw/create": {
+      "retCode": 0,
+      "retMsg": "success",
+      "result": {
+        "id": "10195"
+      },
+      "retExtInfo": {},
+      "time": 1700000000000
     }
   },
   "invalidKey": {
@@ -148,6 +157,9 @@
     },
     "order": {
       "status": "placed"
+    },
+    "withdrawal": {
+      "id": "10195"
     }
   },
   "orderRejected": {
@@ -155,6 +167,17 @@
     "body": {
       "retCode": 170131,
       "retMsg": "Insufficient balance.",
+      "result": {},
+      "retExtInfo": {},
+      "time": 1700000000000
+    }
+  },
+  "withdrawRoute": "POST /v5/asset/withdraw/create",
+  "withdrawRejected": {
+    "status": 200,
+    "body": {
+      "retCode": 131212,
+      "retMsg": "Insufficient balance",
       "result": {},
       "retExtInfo": {},
       "time": 1700000000000

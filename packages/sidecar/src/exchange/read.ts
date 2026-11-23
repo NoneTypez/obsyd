@@ -19,7 +19,7 @@ export interface SpotBalance {
 }
 
 /** Calls an implicit API method of ccxt by name. */
-export type Call = (name: string, params?: Record<string, string>) => Promise<unknown>;
+export type Call = (name: string, params?: Record<string, string | number>) => Promise<unknown>;
 
 export interface Reader {
   permissions(call: Call): Promise<Permissions>;

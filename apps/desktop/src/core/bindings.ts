@@ -179,6 +179,10 @@ export const commands = {
 	retrySale: (typed: number, options?: InvokeOptions) => __TAURI_INVOKE<SaleReport>("retry_sale", { typed }, options),
 	/**  «Stop»: the sale ends before its next order. */
 	stopSale: (options?: InvokeOptions) => __TAURI_INVOKE<void>("stop_sale", undefined, options),
+	/**  What the transfer dialog offers: the wallets, the accounts and the right of the paying key, the tokens. */
+	transferOptions: (request: TransferScope_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<TransferOptions_Serialize>("transfer_options", { request }, options),
+	/**  How the typed amount is understood and what it comes to; a key without the withdrawal right is an error. */
+	planTransfer: (request: TransferPlanRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<TransferPlan_Serialize>("plan_transfer", { request }, options),
 };
 
 /** Events */
@@ -312,6 +316,8 @@ export type AddressRefusal_Serialize = {
 };
 
 export type AddressSource = "manual" | "csv" | "api";
+
+export type AmountKind = "exact" | "percent" | "range" | "rangePercent" | "all";
 
 /**  An asset held in wallets with its cached price, the 24-hour change in basis points and when it was fetched. */
 export type AssetQuote = AssetQuote_Serialize | AssetQuote_Deserialize;
@@ -660,6 +666,23 @@ export type ExchangeRow_Serialize = {
 
 /**  How an exchange answers. `Down` comes with the balance refresh of exchanges (E04, Q72). */
 export type ExchangeStatus = "ok" | "down";
+
+export type ExchangeTransferError = "Locked" | "UnknownExchange" | "UnknownAccount" | "UnknownWallet" | "UnknownToken" | 
+/**  No withdrawals on this exchange, or a wallet, network or asset the core cannot send yet. */
+"Unsupported" | 
+/**
+ *  The key of the account has no withdrawal right: known from the stored rights before anything is sent,
+ *  or said by the exchange.
+ */
+"NoWithdrawRight" | 
+/**  The wallet has no deposit address of its own on the exchange in this network. */
+"NoAddress" | "NotEnough" | "BadAmount" | "AmountEmpty" | "AmountSyntax" | "AmountMixed" | "AmountOrder" | "AmountPercent" | "AmountZero" | "AmountDecimals" | 
+/**  The fee of a deposit has no fresh USD price. */
+"NoPrice" | 
+/**  The exchange refused the request. */
+"Rejected" | 
+/**  The core refused to sign. */
+"Refused" | "Unreachable" | "SidecarUnavailable" | "Storage";
 
 /**  Why an export did not happen. No variant carries a value, a path or a column of data. */
 export type ExportError = 
@@ -1306,6 +1329,18 @@ export type TokenAmount = {
 	decimals: number,
 };
 
+export type TransferAccount = {
+	id: string,
+	label: string,
+	main: boolean,
+};
+
+export type TransferDirection = 
+/**  From wallets to their own deposit addresses on the exchange. */
+"deposit" | 
+/**  From an account of the exchange to the wallets' own addresses. */
+"withdraw";
+
 export type TransferError = "Locked" | "UnknownWallet" | 
 /**  A wallet, network or asset the core cannot send yet. */
 "Unsupported" | "BadAddress" | "BadAmount" | 
@@ -1313,6 +1348,127 @@ export type TransferError = "Locked" | "UnknownWallet" |
 "NoPrice" | 
 /**  The core refused to sign: the transaction did not match its claim or its run. */
 "Refused" | "NetworkUnavailable" | "SidecarUnavailable" | "Storage";
+
+/**  A connected exchange: its ccxt id and its name on the screen. */
+export type TransferExchange = {
+	id: string,
+	name: string,
+};
+
+export type TransferOptions = TransferOptions_Serialize | TransferOptions_Deserialize;
+
+export type TransferOptions_Deserialize = {
+	wallets: number,
+	/**  The label of the only wallet. */
+	walletLabel?: string | null,
+	/**  The connected exchanges a transfer of this direction can use. */
+	exchanges: TransferExchange[],
+	accounts: TransferAccount[],
+	accountId?: string | null,
+	/**
+	 *  Whether the key of the paying account may withdraw: `false` is known before anything is sent, `null`
+	 *  when the exchange does not say (or for a deposit).
+	 */
+	withdrawRight?: boolean | null,
+	/**  `false`: the core has no withdrawals on this exchange (HTX). */
+	supported: boolean,
+	tokens: TransferToken_Deserialize[],
+};
+
+export type TransferOptions_Serialize = {
+	wallets: number,
+	/**  The label of the only wallet. */
+	walletLabel: string | null,
+	/**  The connected exchanges a transfer of this direction can use. */
+	exchanges: TransferExchange[],
+	accounts: TransferAccount[],
+	accountId: string | null,
+	/**
+	 *  Whether the key of the paying account may withdraw: `false` is known before anything is sent, `null`
+	 *  when the exchange does not say (or for a deposit).
+	 */
+	withdrawRight: boolean | null,
+	/**  `false`: the core has no withdrawals on this exchange (HTX). */
+	supported: boolean,
+	tokens: TransferToken_Serialize[],
+};
+
+/**  How the amount is understood and what it comes to. `from` and `to` are amounts of the token, or percents. */
+export type TransferPlan = TransferPlan_Serialize | TransferPlan_Deserialize;
+
+export type TransferPlanRequest = TransferPlanRequest_Serialize | TransferPlanRequest_Deserialize;
+
+export type TransferPlanRequest_Deserialize = {
+	direction: TransferDirection,
+	exchange: string,
+	walletIds?: string[] | null,
+	accountId?: string | null,
+	/**  The `key` of a token of `transfer_options`. */
+	token: string,
+	/**  The amount as typed (`0.5`, `25%`, `0.002 - 0.15`, `all`). */
+	amount: string,
+	/**  Which roll of the random amounts this is: the same number gives the same amounts, another one others. */
+	roll: number,
+};
+
+export type TransferPlanRequest_Serialize = {
+	direction: TransferDirection,
+	exchange: string,
+	walletIds: string[] | null,
+	accountId: string | null,
+	/**  The `key` of a token of `transfer_options`. */
+	token: string,
+	/**  The amount as typed (`0.5`, `25%`, `0.002 - 0.15`, `all`). */
+	amount: string,
+	/**  Which roll of the random amounts this is: the same number gives the same amounts, another one others. */
+	roll: number,
+};
+
+/**  How the amount is understood and what it comes to. `from` and `to` are amounts of the token, or percents. */
+export type TransferPlan_Deserialize = {
+	kind: AmountKind,
+	from?: TokenAmount | null,
+	to?: TokenAmount | null,
+	/**  What every wallet keeps of a native coin when its whole balance goes. */
+	reserve?: TokenAmount | null,
+	/**  The sum over the wallets that take part. */
+	total: TokenAmount,
+	/**  Wallets that take part. */
+	ready: number,
+	/**  Wallets that do not hold the amount (a deposit). */
+	short: number,
+	/**  Wallets without their own deposit address on the exchange (a deposit). */
+	noAddress: number,
+	/**  Wallets of another network than the token's (a withdrawal). */
+	otherNetwork: number,
+	/**  The total is more than the account has (a withdrawal). */
+	over: boolean,
+	available?: TokenAmount | null,
+	valid: boolean,
+};
+
+/**  How the amount is understood and what it comes to. `from` and `to` are amounts of the token, or percents. */
+export type TransferPlan_Serialize = {
+	kind: AmountKind,
+	from: TokenAmount | null,
+	to: TokenAmount | null,
+	/**  What every wallet keeps of a native coin when its whole balance goes. */
+	reserve: TokenAmount | null,
+	/**  The sum over the wallets that take part. */
+	total: TokenAmount,
+	/**  Wallets that take part. */
+	ready: number,
+	/**  Wallets that do not hold the amount (a deposit). */
+	short: number,
+	/**  Wallets without their own deposit address on the exchange (a deposit). */
+	noAddress: number,
+	/**  Wallets of another network than the token's (a withdrawal). */
+	otherNetwork: number,
+	/**  The total is more than the account has (a withdrawal). */
+	over: boolean,
+	available: TokenAmount | null,
+	valid: boolean,
+};
 
 /**  The worst-case fee (`gas × maxFeePerGas`) in the native coin and in USD, and the total of a native transfer. */
 export type TransferQuote = TransferQuote_Serialize | TransferQuote_Deserialize;
@@ -1349,8 +1505,67 @@ export type TransferRequest = {
 	amount: string,
 };
 
+/**
+ *  What a transfer acts on: the exchange, the chosen wallets (`null`: every wallet with its own deposit address
+ *  on the exchange) and, for a withdrawal, the account that pays (`null`: the main one).
+ */
+export type TransferScope = TransferScope_Serialize | TransferScope_Deserialize;
+
+/**
+ *  What a transfer acts on: the exchange, the chosen wallets (`null`: every wallet with its own deposit address
+ *  on the exchange) and, for a withdrawal, the account that pays (`null`: the main one).
+ */
+export type TransferScope_Deserialize = {
+	direction: TransferDirection,
+	exchange: string,
+	walletIds?: string[] | null,
+	accountId?: string | null,
+};
+
+/**
+ *  What a transfer acts on: the exchange, the chosen wallets (`null`: every wallet with its own deposit address
+ *  on the exchange) and, for a withdrawal, the account that pays (`null`: the main one).
+ */
+export type TransferScope_Serialize = {
+	direction: TransferDirection,
+	exchange: string,
+	walletIds: string[] | null,
+	accountId: string | null,
+};
+
 export type TransferSent = {
 	hash: string,
+};
+
+/**  A token of the dialog: an asset in one network. `key` names it in `plan_transfer`. */
+export type TransferToken = TransferToken_Serialize | TransferToken_Deserialize;
+
+/**  A token of the dialog: an asset in one network. `key` names it in `plan_transfer`. */
+export type TransferToken_Deserialize = {
+	key: string,
+	asset: string,
+	/**  The name of the network; the screen shows it when `shows_network`. */
+	network: string,
+	/**  The asset is offered in several networks. */
+	showsNetwork: boolean,
+	/**  The most decimals an amount of it may have. */
+	decimals: number,
+	/**  What the source holds: the account (a withdrawal) or the only wallet (a deposit from one wallet). */
+	available?: TokenAmount | null,
+};
+
+/**  A token of the dialog: an asset in one network. `key` names it in `plan_transfer`. */
+export type TransferToken_Serialize = {
+	key: string,
+	asset: string,
+	/**  The name of the network; the screen shows it when `shows_network`. */
+	network: string,
+	/**  The asset is offered in several networks. */
+	showsNetwork: boolean,
+	/**  The most decimals an amount of it may have. */
+	decimals: number,
+	/**  What the source holds: the account (a withdrawal) or the only wallet (a deposit from one wallet). */
+	available: TokenAmount | null,
 };
 
 export type TxDirection = "in" | "out" | "self";

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { DepositsService } from "../../../../core/deposits-service";
 import { parseDevParams } from "../../../../core/stub/dev-params";
 import { createStubDeposits } from "../../../../core/stub/stub-deposits";
-import { fakeExchanges, openCard } from "../../testing";
+import { fakeExchanges, fakeTransfers, openCard } from "../../testing";
 
 /** The stub deposits of the reference (any exchange of it) with every call recorded. */
 function deposits(search = ""): DepositsService {
@@ -75,6 +75,22 @@ describe("the deposit addresses tab of an exchange card (E05)", () => {
     await waitFor(() =>
       expect(within(rowOf("Farm 014 · EVM")).getByText("No address")).toBeInTheDocument(),
     );
+  });
+
+  it("deposits from the wallets of the selected rows", async () => {
+    const transfers = fakeTransfers();
+    const exchanges = fakeExchanges();
+    openCard({ exchanges, deposits: deposits(), transfers }, "/exchanges/binance/addresses");
+    await screen.findByText("Farm 014 · EVM");
+    fireEvent.click(within(rowOf("Farm 014 · EVM")).getByRole("checkbox"));
+    fireEvent.click(within(rowOf("Farm 031 · TON")).getByRole("checkbox"));
+    // The head of the card has a button of the same name; this is the one of the selection bar.
+    const bar = screen.getByRole("toolbar", { name: "Selection actions" });
+    fireEvent.click(within(bar).getByRole("button", { name: "Deposit to exchange" }));
+    expect(await screen.findByRole("dialog", { name: "Deposit to Binance" })).toBeInTheDocument();
+    const scope = transfers.options.mock.calls[0]?.[0];
+    expect(scope).toMatchObject({ direction: "deposit", exchange: "binance" });
+    expect(scope?.walletIds).toHaveLength(2);
   });
 
   it("imports a CSV file the core reads and reports refused rows by line", async () => {
