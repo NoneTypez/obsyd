@@ -1,6 +1,7 @@
 import type {
   AmountKind,
   ExchangeTransferError,
+  TargetState,
   TransferAccount,
   TransferDirection,
   TransferExchange,
@@ -8,6 +9,8 @@ import type {
   TransferPlan_Serialize,
   TransferPlanRequest_Deserialize,
   TransferScope_Deserialize,
+  TransferTarget,
+  TransferTargets,
   TransferToken_Serialize,
 } from "./bindings";
 
@@ -24,9 +27,15 @@ export type TransferPlan = TransferPlan_Serialize;
 export type {
   AmountKind,
   ExchangeTransferError,
+  /** Whether an exchange can take part in a transfer of the chosen wallets, and why not. */
+  TargetState,
   TransferAccount,
   TransferDirection,
   TransferExchange,
+  /** A row of an exchange submenu: the exchange, its state and the wallets without their own address there. */
+  TransferTarget,
+  /** The exchanges of both submenus of a row menu. */
+  TransferTargets,
 };
 
 /**
@@ -34,9 +43,11 @@ export type {
  * deposit addresses, a withdrawal from an exchange account to wallets. The window names wallets by id, never an
  * address, and the core decides every amount. Both calls read stored data only; `plan` rejects with
  * `NoWithdrawRight` for a key that may not withdraw, before anything is sent, and with an `Amount…` error for a
- * text that is not an amount. The transfers themselves run from the batch (B01).
+ * text that is not an amount. The transfers themselves run from the batch (B01). `targets` is what the exchange
+ * submenus of a row menu show for the chosen wallets (W09): every exchange of the core, for each direction.
  */
 export interface TransfersService {
   options: (scope: TransferScope) => Promise<TransferOptions>;
   plan: (request: TransferPlanRequest) => Promise<TransferPlan>;
+  targets: (walletIds: string[]) => Promise<TransferTargets>;
 }

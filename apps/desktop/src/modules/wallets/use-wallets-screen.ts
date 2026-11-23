@@ -2,14 +2,17 @@ import { useEffect, useMemo, useState } from "react";
 import { useService } from "../../core/services";
 import { createSelectionStore } from "../../ui/table/selection";
 import { useManage } from "./manage/ManageOverlays";
+import type { WalletActions } from "./menu/use-wallet-menu";
+import { useWalletTransfer } from "./menu/WalletTransfer";
 import { useWallets } from "./use-wallets";
 import { useWalletsOverlays } from "./WalletsOverlays";
-import type { WalletActions } from "./WalletsTable";
+
 import { ALL_NETWORKS, filterWallets, type Owner } from "./wallets-view";
 
 /**
  * The state of the wallets screen: the list, the filters (owner, search, network), the selection the table, the
- * bar and the dialogs share, and the dialogs. A reference state picks the filter, the rows and the dialog.
+ * bar, the menus and the dialogs share, and the dialogs. A reference state picks the filter, the rows, a menu and
+ * the dialog.
  */
 export function useWalletsScreen() {
   const service = useService("wallets");
@@ -26,6 +29,7 @@ export function useWalletsScreen() {
   }, [selection, selected]);
   const overlays = useWalletsOverlays(preset);
   const manage = useManage(preset, selected);
+  const transfer = useWalletTransfer(preset?.transfer);
   const { load } = list;
   const all = load.kind === "ready" ? load.rows : [];
   const rows = useMemo(
@@ -38,6 +42,8 @@ export function useWalletsScreen() {
     onDelete: manage.remove,
     onKey: manage.showKey,
     onExport: overlays.openExport,
+    onSend: overlays.openSend,
+    onTransfer: transfer.open,
   };
   const changed = () => {
     selection.getState().clear();
@@ -54,6 +60,7 @@ export function useWalletsScreen() {
     selection,
     overlays,
     manage,
+    transfer,
     actions,
     changed,
     filters,

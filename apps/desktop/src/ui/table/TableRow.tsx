@@ -26,6 +26,7 @@ interface RowProps<Row extends RowData> {
   menu?: (row: Row) => MenuEntry[];
   /** The menu of this row stands open when it first shows. */
   menuOpen?: boolean;
+  onMenuOpen?: (row: Row) => void;
   measure: Ref<HTMLTableRowElement>;
 }
 
@@ -42,6 +43,12 @@ function cellClass<Row extends RowData>(column: TableColumn<Row>) {
 export function TableRow<Row extends RowData>(props: RowProps<Row>) {
   const { item, index, columns, labels, selection, menu, measure } = props;
   const row = item.original;
+  // An unselected row becomes the only selected one first, so the page reads the selection the menu acts on.
+  const opened = (open: boolean) => {
+    if (!open) return;
+    selection?.ensure();
+    props.onMenuOpen?.(row);
+  };
   const tr = (
     <tr
       ref={measure}
@@ -78,7 +85,7 @@ export function TableRow<Row extends RowData>(props: RowProps<Row>) {
         <td className={cls(styles.cell, styles.menuCol, styles.end)}>
           <DropdownMenu
             items={menu(row)}
-            onOpenChange={(open) => open && selection?.ensure()}
+            onOpenChange={opened}
             {...(props.menuOpen ? { defaultOpen: true } : {})}
             trigger={
               <Button iconOnly kind="ghost" size="sm" icon="more" aria-label={labels.menu} />
@@ -90,7 +97,7 @@ export function TableRow<Row extends RowData>(props: RowProps<Row>) {
   );
   if (!menu) return tr;
   return (
-    <ContextMenu items={menu(row)} onOpenChange={(open) => open && selection?.ensure()}>
+    <ContextMenu items={menu(row)} onOpenChange={opened}>
       {tr}
     </ContextMenu>
   );

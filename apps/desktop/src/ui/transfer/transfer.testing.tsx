@@ -70,6 +70,7 @@ export function open(
       answers.options ? answers.options(scope) : direction === "deposit" ? DEPOSIT : WITHDRAW,
     ),
     plan: vi.fn(answers.plan ?? (async () => PLAN)),
+    targets: vi.fn(async () => ({ deposit: [], withdraw: [] })),
   };
   const onClose = vi.fn();
   renderUi(

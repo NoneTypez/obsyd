@@ -13,6 +13,15 @@ import type { TransferService } from "../transfer-service";
 import type { TransfersService } from "../transfers-service";
 import { asChainKeys, type WalletsService } from "../wallets-service";
 
+/** The transfers with exchanges (E06, W09): three commands that only read. */
+function transfersCore(): TransfersService {
+  return {
+    options: (scope) => commands.transferOptions(scope),
+    plan: (request) => commands.planTransfer(request),
+    targets: (walletIds) => commands.transferTargets(walletIds),
+  };
+}
+
 /** The services of the Rust core, over the generated commands. The other contracts come with their tasks. */
 export function createTauriCore(): {
   deposits: DepositsService;
@@ -56,10 +65,7 @@ export function createTauriCore(): {
       quote: (request) => commands.quoteTransfer(request),
       send: (request) => commands.sendTransfer(request),
     },
-    transfers: {
-      options: (scope) => commands.transferOptions(scope),
-      plan: (request) => commands.planTransfer(request),
-    },
+    transfers: transfersCore(),
     vault: {
       status: () => commands.vaultStatus(),
       createVault: (password) => commands.createVault(password),

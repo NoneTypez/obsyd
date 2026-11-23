@@ -45,7 +45,14 @@ export const COLUMNS: TableColumn<Item>[] = [
 type Options = Partial<
   Pick<
     TableProps<Item>,
-    "rows" | "selection" | "menu" | "selectionBar" | "initialSort" | "menuOpen" | "after"
+    | "rows"
+    | "selection"
+    | "menu"
+    | "selectionBar"
+    | "initialSort"
+    | "menuOpen"
+    | "onMenuOpen"
+    | "after"
   >
 >;
 

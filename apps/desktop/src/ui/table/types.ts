@@ -55,6 +55,8 @@ export type TableProps<Row extends RowData> = TableName & {
   after?: ReactNode;
   /** The id of a row whose menu stands open when the table first shows (a reference state). Read once. */
   menuOpen?: string;
+  /** Called when the menu of a row opens, after the row has selected itself: the page reads what the menu needs. */
+  onMenuOpen?: (row: Row) => void;
   /** `fixed`: the columns keep the widths they name, a cell is cut instead of widening its column (E05). */
   layout?: "fixed";
   /** The sort the table opens in (a sortable column id); the header clicks go on from it. Read once. */

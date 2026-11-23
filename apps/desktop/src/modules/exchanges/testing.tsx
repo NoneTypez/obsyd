@@ -56,7 +56,8 @@ export function fakeTransfers() {
     tokens: [],
   }));
   const plan = vi.fn(() => Promise.reject("UnknownToken"));
-  return { options, plan } satisfies TransfersService;
+  const targets = vi.fn(() => Promise.resolve({ deposit: [], withdraw: [] }));
+  return { options, plan, targets } satisfies TransfersService;
 }
 
 /** The exchanges page with the slot of the shell head, a language and services; a card is one step away. */

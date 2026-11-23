@@ -21,3 +21,12 @@ export function openRowMenuOnKey(event: KeyboardEvent<HTMLElement>): void {
     }),
   );
 }
+
+/** The «⋯» button of a drawn row: where the focus returns when a dialog opened from the row's menu closes. */
+export function rowMenuButton(rowId: string): HTMLElement | null {
+  for (const row of document.querySelectorAll<HTMLElement>("tr[data-id]")) {
+    if (row.dataset.id === rowId)
+      return row.querySelector<HTMLElement>('button[aria-haspopup="menu"]');
+  }
+  return null;
+}

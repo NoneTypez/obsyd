@@ -1,4 +1,5 @@
 import { useT } from "../../core/i18n/I18nProvider";
+import type { WalletMenuPreset } from "../../core/stub/wallet-menu-presets";
 import type { WalletRow } from "../../core/wallets-service";
 import { Button } from "../../ui/Button";
 import { cls } from "../../ui/cls";
@@ -6,9 +7,10 @@ import { EmptyState } from "../../ui/EmptyState";
 import { ErrorState } from "../../ui/ErrorState";
 import { Skeleton } from "../../ui/Skeleton";
 import type { SelectionStore } from "../../ui/table/selection";
+import type { WalletActions } from "./menu/use-wallet-menu";
 import type { WalletsLoad } from "./use-wallets";
 import styles from "./Wallets.module.css";
-import { type WalletActions, WalletsTable } from "./WalletsTable";
+import { WalletsTable } from "./WalletsTable";
 
 // The placeholder rows of the reference: ten rows, five lines in the columns of the table.
 const SKELETON_ROWS = 10;
@@ -61,6 +63,7 @@ export function WalletsBody(props: {
   onGenerate: () => void;
   onImport: () => void;
   sort?: { id: string; desc: boolean } | undefined;
+  menu?: WalletMenuPreset | undefined;
 }) {
   const { t } = useT();
   const { load } = props;
@@ -96,6 +99,7 @@ export function WalletsBody(props: {
       selection={props.selection}
       actions={props.actions}
       sort={props.sort}
+      menu={props.menu}
     />
   );
 }
