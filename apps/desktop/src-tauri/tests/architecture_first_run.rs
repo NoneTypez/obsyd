@@ -25,8 +25,10 @@ fn rust_files(dir: &Path) -> Vec<PathBuf> {
 #[test]
 fn the_dialog_crate_is_used_by_the_dialog_commands_and_the_plugin_registration_only() {
     // The recovery key file (A01, ADR 0030), the backup file (A03, ADR 0032), the export place (O01, ADR 0033),
-    // the key file of an import (W04, ADR 0045) and the registration.
+    // the key file of an import (W04, ADR 0045), the CSV file of deposit addresses (E05, ADR 0063) and the
+    // registration.
     let allowed = [
+        manifest().join("src/commands/exchanges/address_commands.rs"),
         manifest().join("src/commands/export/mod.rs"),
         manifest().join("src/commands/recovery.rs"),
         manifest().join("src/commands/restore.rs"),
