@@ -4,12 +4,12 @@
   gap: var(--space-4);
 }
 
-/* Two fields side by side; their bottoms line up as the reference's grid does (`align-items: end`). */
+/* Two fields side by side (prototype .form--2): both stretch to the taller one and the rows of a field share the
+   room left, so a price beside an amount with an error moves down as the reference's does. */
 .pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-4);
-  align-items: start;
 }
 
 /* The reference draws the selects natively (prototype .select-wrap .icon): the chevron over the border, secondary. */
@@ -87,12 +87,11 @@
 
 .mode {
   width: 100%;
-  min-width: 0;
 }
 
 /* The quantity of a part, typed in the row: a small field in the mono figures of the column. */
 .qty {
-  width: calc(var(--control-height) * 3);
+  width: calc(var(--space-4) * 3);
   height: var(--target-min);
   padding: 0 var(--space-2);
   border: var(--border-width) solid var(--control-border);

@@ -63,7 +63,7 @@ export function useSpotColumns(rows: SpotRow[]): TableColumn<SpotRow>[] {
       {
         id: "accounts",
         header: t("ex.spot.col.accounts"),
-        cell: (r) => <Room text={formatNumber(lang, r.accounts)} room="" muted />,
+        cell: (r) => <span className={cls(styles.muted)}>{formatNumber(lang, r.accounts)}</span>,
         sort: { kind: "number", value: (r) => r.accounts },
         align: "end",
       },
