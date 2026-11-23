@@ -48,15 +48,17 @@ pub use evm_data::{
     spawn_auto_refresh, tokens_of,
 };
 pub use exchange_transfer::batch::{
-    BatchBook, BatchNode, BatchProgress, BatchRequest, Checked as BatchChecked,
-    Lookup as BatchLookup, Outcome as BatchOutcome, Runner as BatchRunner, SidecarBatch,
-    Terms as WithdrawTerms, batch_state, cancel_batch, dry_run_batch, preview_batch, resume_batch,
-    start_batch,
+    BatchBook, BatchLimits, BatchNode, BatchOpStatus, BatchPhase, BatchProgress, BatchRequest,
+    BatchSkipReason, BatchState, Checked as BatchChecked, Lookup as BatchLookup,
+    Outcome as BatchOutcome, Runner as BatchRunner, SidecarBatch, Terms as WithdrawTerms,
+    batch_state, cancel_batch, cancel_with as cancel_batch_with, dry_run_batch, preview_batch,
+    preview_with as preview_batch_with, resume_batch, resume_with as resume_batch_with,
+    start_batch, start_with as start_batch_with, timeout_of as batch_timeout,
 };
 pub use exchange_transfer::{
-    DepositRequest, ExchangeTransferError, SidecarWithdraw, TransferOptions, TransferPlan,
-    TransferPlanRequest, TransferScope, TransferTargets, WITHDRAW_CALL_TIMEOUT, WithdrawCall,
-    WithdrawNode, WithdrawRequest, WithdrawRequested, deposit_with,
+    DepositRequest, ExchangeTransferError, SidecarWithdraw, TransferDirection, TransferOptions,
+    TransferPlan, TransferPlanRequest, TransferScope, TransferTargets, WITHDRAW_CALL_TIMEOUT,
+    WithdrawCall, WithdrawNode, WithdrawRequest, WithdrawRequested, deposit_with,
     options_with as transfer_options_with, plan_transfer, plan_with as plan_transfer_with,
     targets_with as transfer_targets_with, transfer_options, transfer_targets, withdraw_with,
 };

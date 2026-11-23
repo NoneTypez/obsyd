@@ -17,7 +17,7 @@ pub use commands::{
     BatchProgress, batch_state, cancel_batch, dry_run_batch, preview_batch, resume_batch,
     start_batch,
 };
-pub use node::{BatchNode, Checked, Lookup, Outcome, SidecarBatch, Terms};
+pub use node::{BatchNode, Checked, Lookup, Outcome, SidecarBatch, Terms, timeout_of};
 pub use queue::{
     BatchBook, Runner, cancel_with, dry_run_with, preview_with, resume_with, start_with,
 };

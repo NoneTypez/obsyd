@@ -192,6 +192,14 @@ fn answer(state: &mut ChainState, request: &Value, chain_id: u64) -> Result<Valu
                 NATIVE_GAS
             }))
         }
+        "eth_getTransactionReceipt" => {
+            let hash = param(request, 0);
+            if state.taken.iter().any(|taken| taken.hash == hash) {
+                Ok(json!({ "transactionHash": hash, "status": "0x1", "blockNumber": "0x11" }))
+            } else {
+                Ok(Value::Null)
+            }
+        }
         "eth_sendRawTransaction" => {
             take(state, &param(request, 0), chain_id).map(|hash| json!(hash))
         }
