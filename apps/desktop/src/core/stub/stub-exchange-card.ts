@@ -1,6 +1,7 @@
 import type { AccountRow, ExchangeRow, ExchangesService } from "../exchanges-service";
 import type { ScreenSelection } from "./dev-params";
 import { demoAccounts } from "./exchange-accounts-demo";
+import { DEMO_SHARED_WITH } from "./exchange-addresses-demo";
 
 /** The overlays of the reference exchange card: accounts (E03) and deposit addresses (E05). */
 const OVERLAYS = [
@@ -25,10 +26,37 @@ export interface CardPreset {
   sort?: { id: string; desc: boolean };
   /** The addresses tab shows the wallets without an address only (reference state `missing`, E05). */
   missing?: boolean;
+  /** The first three rows of the addresses tab are selected (reference state `selected`, E05). */
+  selected?: boolean;
+  /** The fields of the reference `addr-edit` dialog; `takenBy` names the owner in `addr-edit-dup` (E05). */
+  addressForm?: ReferenceAddressForm;
   /** The fields of the reference `account-add` dialog. */
   // check:secrets-allow: the type of the reference demo form, fictional values
   form?: { label: string; uid: string; apiKey: string; apiSecret: string };
 }
+
+/** The reference address dialog: the wallet by its label, cut addresses as the prototype draws them. */
+export interface ReferenceAddressForm {
+  wallet: string;
+  accountId: string;
+  network: string;
+  address: string;
+  memo: string;
+  takenBy?: string;
+}
+
+const ADDRESS_FORM: ReferenceAddressForm = {
+  wallet: "Farm 040 · EVM",
+  accountId: "a6",
+  network: "evm:42161",
+  address: "0x2e77…a9d1",
+  memo: "",
+};
+const ADDRESS_DUP: ReferenceAddressForm = {
+  ...ADDRESS_FORM,
+  address: "0x9a03…f5c8",
+  takenBy: DEMO_SHARED_WITH,
+};
 
 /** What the reference `account-add` dialog shows: fictional, the key cut as the prototype draws it. */
 const REFERENCE_FORM = {
@@ -48,9 +76,12 @@ export function cardPreset(dev: ScreenSelection): CardPreset | undefined {
   const preset: CardPreset = { exchange: dev.extra.ex ?? "binance" };
   if (dev.extra.tab === "balances" || dev.extra.tab === "addresses") preset.tab = dev.extra.tab;
   if (preset.tab === "addresses" && dev.state === "missing") preset.missing = true;
+  if (preset.tab === "addresses" && dev.state === "selected") preset.selected = true;
   const overlay = OVERLAYS.find((name) => name === dev.overlay);
   if (overlay) preset.overlay = overlay;
   if (overlay === "account-add") preset.form = REFERENCE_FORM;
+  if (overlay === "addr-edit") preset.addressForm = ADDRESS_FORM;
+  if (overlay === "addr-edit-dup") preset.addressForm = ADDRESS_DUP;
   if (dev.extra.target) preset.target = dev.extra.target;
   const by = dev.extra.by ?? "";
   if (COLUMNS.has(by) && (dev.extra.sort === "asc" || dev.extra.sort === "desc")) {

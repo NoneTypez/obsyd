@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
 import type { ExchangesService } from "../../../core/exchanges-service";
 import { useService } from "../../../core/services";
 import type { CardPreset } from "../../../core/stub/stub-exchange-card";
@@ -6,6 +7,7 @@ import { useReadyHold } from "../../../ui/ReadySignal";
 import type { ExchangeInfo } from "../exchanges-view";
 import { AccountsBody, AccountsToolbar } from "./AccountsTab";
 import { BalancesBody, BalancesToolbar } from "./BalancesTab";
+import { cardPath } from "./card-route";
 import { useAccountBalances } from "./use-balances";
 import type { CardOverlay } from "./use-card-overlays";
 import type { AccountsLoad } from "./use-exchange-card";
@@ -26,6 +28,7 @@ export function AccountsPanel(props: {
   onOpen: (overlay: CardOverlay) => void;
 }) {
   const [query, setQuery] = useState("");
+  const navigate = useNavigate();
   const { preset, onOpen } = props;
   return (
     <>
@@ -48,6 +51,7 @@ export function AccountsPanel(props: {
           keys: (row) => onOpen({ kind: "keys", row }),
           remove: (row) =>
             onOpen(row.kind === "main" ? { kind: "disconnect" } : { kind: "remove", row }),
+          addresses: () => navigate(cardPath(props.info.id, "addresses")),
         }}
       />
     </>

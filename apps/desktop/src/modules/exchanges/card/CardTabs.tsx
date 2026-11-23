@@ -5,14 +5,15 @@ import { useT } from "../../../core/i18n/I18nProvider";
 import type { CardPreset } from "../../../core/stub/stub-exchange-card";
 import { Tabs } from "../../../ui/Tabs";
 import type { ExchangeInfo } from "../exchanges-view";
+import { AddressesPanel } from "./addresses/AddressesPanel";
 import styles from "./Card.module.css";
 import { AccountsPanel, BalancesPanel, type CardRefresh } from "./CardPanels";
 import { CARD_TABS, type CardTab, cardPath } from "./card-route";
 import type { CardOverlay } from "./use-card-overlays";
 import type { AccountsLoad } from "./use-exchange-card";
 
-// The tabs that work: «Accounts» (E03) and «Balances» (E04); «Deposit addresses» and «Spot» come with E05 and E07.
-const WORKING: readonly CardTab[] = ["accounts", "balances"];
+// The tabs that work: «Accounts» (E03), «Balances» (E04) and «Deposit addresses» (E05); «Spot» comes with E07.
+const WORKING: readonly CardTab[] = ["accounts", "balances", "addresses"];
 
 /** The tabs of the card; the route names the open one, and choosing a working tab changes the route. */
 export function CardTabs(props: {
@@ -25,6 +26,8 @@ export function CardTabs(props: {
   version: number;
   onRetry: () => void;
   onOpen: (overlay: CardOverlay) => void;
+  /** A change of the addresses: the summary reads its counts again. */
+  onChanged: () => void;
 }) {
   const { t } = useT();
   const navigate = useNavigate();
@@ -49,6 +52,7 @@ export function CardTabs(props: {
         version={props.version}
       />
     ),
+    addresses: <AddressesPanel info={info} preset={preset} onChanged={props.onChanged} />,
   };
   const tabs = CARD_TABS.map((value) => ({
     value,
