@@ -7,3 +7,9 @@ use sha2::{Digest, Sha512};
 pub fn sha512(data: &[u8]) -> [u8; 64] {
     Sha512::digest(data).into()
 }
+
+/// SHA-256 of SHA-256 of `data`: the checksum of a base58check text (a Bitcoin deposit address, E05).
+pub fn sha256d(data: &[u8]) -> [u8; 32] {
+    use sha2::Sha256;
+    Sha256::digest(Sha256::digest(data)).into()
+}
