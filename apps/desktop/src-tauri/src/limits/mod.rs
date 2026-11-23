@@ -40,6 +40,13 @@ impl Usd {
         Some(Self { raw, decimals })
     }
 
+    pub fn zero() -> Self {
+        Self {
+            raw: "0".to_owned(),
+            decimals: 0,
+        }
+    }
+
     pub fn is_zero(&self) -> bool {
         self.raw.bytes().all(|byte| byte == b'0')
     }

@@ -47,6 +47,12 @@ pub use evm_data::{
     refresh_exchange_balances, refresh_history, refresh_history_with, refresh_portfolio_with,
     spawn_auto_refresh, tokens_of,
 };
+pub use exchange_transfer::batch::{
+    BatchBook, BatchNode, BatchProgress, BatchRequest, Checked as BatchChecked,
+    Lookup as BatchLookup, Outcome as BatchOutcome, Runner as BatchRunner, SidecarBatch,
+    Terms as WithdrawTerms, batch_state, cancel_batch, dry_run_batch, preview_batch, resume_batch,
+    start_batch,
+};
 pub use exchange_transfer::{
     DepositRequest, ExchangeTransferError, SidecarWithdraw, TransferOptions, TransferPlan,
     TransferPlanRequest, TransferScope, TransferTargets, WITHDRAW_CALL_TIMEOUT, WithdrawCall,

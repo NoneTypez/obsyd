@@ -61,17 +61,19 @@ impl RunBook {
             .keys
             .sign_prehash(checked.secret, &checked.tx.signing_hash())
             .map_err(|_| RunError::SigningFailed)?;
+        let raw = checked.tx.signed(&signature);
+        let hash = hex(&keccak(&raw));
         if let (Some((at, _)), Some(exact)) = (slot, run.exact.as_mut()) {
             exact[at].1 = true;
+            self.remember_hash(id, &request.wallet_id, &hash);
         }
         run.tally.record(&cost);
         self.record_tally(database, id, &run.tally);
         if let Some(hit) = run.limits.exhausted(&run.tally) {
             self.stop(database, id, &run, hit, now_ms);
         }
-        let raw = checked.tx.signed(&signature);
         Ok(SignedTx {
-            hash: hex(&keccak(&raw)),
+            hash,
             raw: hex(&raw),
         })
     }

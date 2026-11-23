@@ -67,6 +67,8 @@ pub struct RunBook {
     /// Runs that ended in this process: at a limit, or finished (`None`, W07).
     pub(super) stopped: Mutex<HashMap<String, Option<LimitHit>>>,
     waiting: Mutex<Vec<Change>>,
+    /// The hash each wallet of a batch had signed, by run (B01): kept after the run ends.
+    pub(super) signed: Mutex<HashMap<String, Vec<(String, String)>>>,
 }
 
 pub(super) fn guard<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {

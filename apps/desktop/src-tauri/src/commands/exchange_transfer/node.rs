@@ -56,7 +56,7 @@ impl<F: Fn(&str, Value) -> Result<Value, SidecarError>> SidecarWithdraw<F> {
     }
 }
 
-fn from_sidecar(error: SidecarError) -> Error {
+pub(super) fn from_sidecar(error: SidecarError) -> Error {
     let is = |code: ErrorCode, rpc: &crate::sidecar::rpc::RpcError| rpc.code == code.code();
     match error {
         SidecarError::Rpc(rpc) if is(ErrorCode::ExchangePermission, &rpc) => Error::NoWithdrawRight,

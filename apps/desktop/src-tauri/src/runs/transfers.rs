@@ -142,6 +142,33 @@ impl RunBook {
         Ok(id)
     }
 
+    /// Ends a batch's run of this process when its queue is through: `done` when every operation went, `failed`
+    /// otherwise. Its keys go and it signs nothing more. An unknown run writes nothing.
+    pub fn finish_batch(&self, database: &Database, id: &str, ok: bool, now_ms: u64) {
+        if !self.retire(id) {
+            return;
+        }
+        let (status, level, message) = if ok {
+            (RunStatus::Done, "info", "done")
+        } else {
+            (RunStatus::Failed, "error", "failed; reason=operations")
+        };
+        let end = RunEnd {
+            status,
+            at: iso_utc(now_ms),
+            step: "batch",
+            level,
+            message: message.to_owned(),
+        };
+        self.record(
+            database,
+            Change::Finish {
+                run: id.to_owned(),
+                end,
+            },
+        );
+    }
+
     /// Ends a run that still goes because the person cancelled it: its keys go and it signs nothing more. Returns
     /// whether such a run was here.
     pub fn cancel(&self, database: &Database, id: &str, now_ms: u64) -> bool {
@@ -163,6 +190,25 @@ impl RunBook {
             },
         );
         true
+    }
+}
+
+impl RunBook {
+    pub(super) fn remember_hash(&self, run: &str, wallet: &str, hash: &str) {
+        guard(&self.signed)
+            .entry(run.to_owned())
+            .or_default()
+            .push((wallet.to_owned(), hash.to_owned()));
+    }
+
+    /// The hash of the transaction `wallet` had signed in the batch `run`, if it had one signed. A batch asks this
+    /// before it sends a transfer again whose sending failed: the signed one may have reached the network.
+    pub fn signed_hash(&self, run: &str, wallet: &str) -> Option<String> {
+        guard(&self.signed)
+            .get(run)?
+            .iter()
+            .find(|(signed, _)| signed == wallet)
+            .map(|(_, hash)| hash.clone())
     }
 }
 

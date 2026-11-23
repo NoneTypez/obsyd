@@ -36,6 +36,10 @@ use crate::commands::{
     unlock, vault_status, wallet_panel, wipe_vault,
 };
 use crate::commands::{
+    BatchBook, BatchProgress, batch_state, cancel_batch, dry_run_batch, plan_transfer,
+    preview_batch, resume_batch, start_batch, transfer_options, transfer_targets,
+};
+use crate::commands::{
     SaleGate, SaleProgress, place_order, preview_sale, quote_order, retry_sale, run_sale,
     spot_assets, stop_sale,
 };
@@ -45,7 +49,6 @@ use crate::commands::{
     portfolio_chart, portfolio_quotes, quote_transfer, refresh_exchange_balances,
     replace_exchange_keys, reveal_wallet_key, send_transfer,
 };
-use crate::commands::{plan_transfer, transfer_options, transfer_targets};
 use crate::db::{Paths, SqliteStore};
 use crate::vault::{KdfPolicy, SystemClock, Vault};
 
@@ -78,6 +81,7 @@ fn builder() -> Builder<tauri::Wry> {
         pull_deposit_addresses,
         spot_assets, quote_order, place_order, preview_sale, run_sale, retry_sale, stop_sale,
         transfer_options, plan_transfer, transfer_targets,
+        preview_batch, dry_run_batch, start_batch, resume_batch, cancel_batch, batch_state,
     ]);
     with_events(builder)
 }
@@ -94,7 +98,8 @@ fn with_events(builder: Builder<tauri::Wry>) -> Builder<tauri::Wry> {
         BalancesRefresh,
         AddressImportProgress,
         PullProgress,
-        SaleProgress
+        SaleProgress,
+        BatchProgress
     ])
 }
 
@@ -154,6 +159,7 @@ pub fn run() {
             app.manage(AddressImportCancel::default());
             app.manage(PullGate::default());
             app.manage(SaleGate::default());
+            app.manage(BatchBook::default());
             app.manage(crate::runs::RunBook::default());
             builder.mount_events(app);
             commands::spawn_ticker(app.handle().clone());

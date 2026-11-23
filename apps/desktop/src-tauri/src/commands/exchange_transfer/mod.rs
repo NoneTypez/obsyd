@@ -9,6 +9,7 @@
 //! `transfer_targets` (W09) tells a row menu which exchanges the chosen wallets can deposit to or be paid from.
 
 pub mod amount;
+pub mod batch;
 mod commands;
 mod deposit;
 mod node;
@@ -214,6 +215,16 @@ pub enum ExchangeTransferError {
     Rejected,
     /// The core refused to sign.
     Refused,
+    /// Another batch is running (B01).
+    Busy,
+    /// No batch to cancel, resume or show (B01).
+    NoBatch,
+    /// The typed number is not the number of operations (B01).
+    TypedMismatch,
+    /// No operation to send (B01).
+    NothingToSend,
+    /// The limits of a batch are missing, zero or above the ceiling (B01).
+    BadLimits,
     Unreachable,
     SidecarUnavailable,
     Storage,

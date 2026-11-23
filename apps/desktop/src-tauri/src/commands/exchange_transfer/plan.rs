@@ -159,7 +159,16 @@ fn summary(scope: &Scope, terms: &Terms<'_>, rows: &[Row]) -> TransferPlan {
     }
 }
 
-fn plan_of(scope: &Scope, request: &TransferPlanRequest) -> Result<TransferPlan, Error> {
+/// The token, the amount as understood and what becomes of every wallet of the scope, in its order: the rows a
+/// plan sums up and a batch (B01) builds its operations from.
+pub(super) struct Planned {
+    pub token: TokenOption,
+    pub parsed: Parsed,
+    pub reserve: Amount,
+    pub rows: Vec<Row>,
+}
+
+pub(super) fn planned(scope: &Scope, request: &TransferPlanRequest) -> Result<Planned, Error> {
     let withdraw = scope.direction == TransferDirection::Withdraw;
     if withdraw && !has_withdrawals(scope.exchange) {
         return Err(Error::Unsupported);
@@ -167,24 +176,40 @@ fn plan_of(scope: &Scope, request: &TransferPlanRequest) -> Result<TransferPlan,
     if withdraw && rights_of(&scope.account.permissions).withdraw == Some(false) {
         return Err(Error::NoWithdrawRight);
     }
-    let tokens = tokens(scope)?;
-    let token = tokens
-        .iter()
+    let token = tokens(scope)?
+        .into_iter()
         .find(|token| token.key() == request.token)
         .ok_or(Error::UnknownToken)?;
     let parsed = parse(&request.amount, token.decimals).map_err(amount_error)?;
+    let reserve = if withdraw {
+        zero()
+    } else {
+        token.network.reserve_of(&token.asset)
+    };
     let terms = Terms {
-        token,
+        token: &token,
         parsed: &parsed,
         seed: request.roll,
-        reserve: if withdraw {
-            zero()
-        } else {
-            token.network.reserve_of(&token.asset)
-        },
+        reserve: reserve.clone(),
     };
     let rows = rows(scope, &terms)?;
-    Ok(summary(scope, &terms, &rows))
+    Ok(Planned {
+        token,
+        parsed,
+        reserve,
+        rows,
+    })
+}
+
+fn plan_of(scope: &Scope, request: &TransferPlanRequest) -> Result<TransferPlan, Error> {
+    let planned = planned(scope, request)?;
+    let terms = Terms {
+        token: &planned.token,
+        parsed: &planned.parsed,
+        seed: request.roll,
+        reserve: planned.reserve.clone(),
+    };
+    Ok(summary(scope, &terms, &planned.rows))
 }
 
 pub fn plan_with(

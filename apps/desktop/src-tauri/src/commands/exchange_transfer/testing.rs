@@ -41,7 +41,7 @@ pub struct Bench {
     pub sol: String,
 }
 
-fn account(database: &Database, exchange: &str, parent: Option<&str>, rights: &str) -> String {
+pub fn account(database: &Database, exchange: &str, parent: Option<&str>, rights: &str) -> String {
     Exchanges::new(database.clone())
         .add_account(NewExchangeAccount {
             exchange: exchange.to_owned(),

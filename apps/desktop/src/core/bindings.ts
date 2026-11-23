@@ -188,12 +188,25 @@ export const commands = {
 	 *  pay them, and why not.
 	 */
 	transferTargets: (walletIds: string[], options?: InvokeOptions) => __TAURI_INVOKE<TransferTargets>("transfer_targets", { walletIds }, options),
+	/**  «Preview»: the operations, the totals and fees in USD, the recipients, the wallets left out and why. */
+	previewBatch: (request: BatchRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<BatchPreview>("preview_batch", { request }, options),
+	/**  «Run dry run»: every operation checked without signing or sending anything. */
+	dryRunBatch: (request: BatchRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<BatchDryRun_Serialize>("dry_run_batch", { request }, options),
+	/**  «Send» of the confirmation: `typed` must be the number of operations; `BatchProgress` while they go. */
+	startBatch: (request: BatchRequest_Deserialize, typed: number, options?: InvokeOptions) => __TAURI_INVOKE<BatchState_Serialize>("start_batch", { request, typed }, options),
+	/**  «Resume» or «Retry failed»: what is left, confirmed by its number, under a new permit. */
+	resumeBatch: (typed: number, options?: InvokeOptions) => __TAURI_INVOKE<BatchState_Serialize>("resume_batch", { typed }, options),
+	/**  «Cancel batch»: the queue stops before its next operation and its run ends. */
+	cancelBatch: (options?: InvokeOptions) => __TAURI_INVOKE<null>("cancel_batch", undefined, options),
+	/**  The batch of this process as it stands (none before the first one). */
+	batchState: (options?: InvokeOptions) => __TAURI_INVOKE<BatchState_Serialize | null>("batch_state", undefined, options),
 };
 
 /** Events */
 export const events = {
 	addressImportProgress: makeEvent<AddressImportProgress, AddressImportProgress>("address-import-progress"),
 	balancesRefresh: makeEvent<BalancesRefresh, BalancesRefresh>("balances-refresh"),
+	batchProgress: makeEvent<BatchProgress_Serialize, BatchProgress_Deserialize>("batch-progress"),
 	generationProgress: makeEvent<GenerationProgress, GenerationProgress>("generation-progress"),
 	importProgress: makeEvent<ImportProgress, ImportProgress>("import-progress"),
 	netStatusChanged: makeEvent<NetStatusChanged_Serialize, NetStatusChanged_Deserialize>("net-status-changed"),
@@ -401,6 +414,174 @@ export type BalancesRefresh = {
 	running: boolean,
 };
 
+export type BatchDryRun = BatchDryRun_Serialize | BatchDryRun_Deserialize;
+
+export type BatchDryRun_Deserialize = {
+	preview: BatchPreview,
+	rows: DryRunRow_Deserialize[],
+};
+
+export type BatchDryRun_Serialize = {
+	preview: BatchPreview,
+	rows: DryRunRow_Serialize[],
+};
+
+/**  The limits of a batch: the most it may send in USD (amounts and fees) and the most operations. */
+export type BatchLimits = {
+	maxUsd: string,
+	maxOperations: number,
+};
+
+/**
+ *  One operation: from a wallet (a deposit) or an account (a withdrawal) to the address it pays, the amount, its value
+ *  and the fee in USD.
+ */
+export type BatchOp = {
+	walletId: string,
+	from: string,
+	to: string,
+	amount: TokenAmount,
+	usd: UsdAmount,
+	feeUsd: UsdAmount,
+};
+
+/**  Why an operation would fail (a dry run) or failed (the queue). */
+export type BatchOpError = "lowGas" | "lowBalance" | 
+/**  The node refuses the transfer. */
+"reverted" | 
+/**  The exchange does not pay out in this network now. */
+"disabled" | 
+/**  The exchange refused the request. */
+"rejected" | 
+/**  No answer: the network, the exchange or the sidecar. */
+"unreachable" | 
+/**  The core refused to sign. */
+"refused" | 
+/**  The vault was locked: the exchange cannot be signed for. */
+"locked" | 
+/**  A limit of the batch stopped it. */
+"limit";
+
+export type BatchOpState = BatchOpState_Serialize | BatchOpState_Deserialize;
+
+export type BatchOpState_Deserialize = {
+	walletId: string,
+	status: BatchOpStatus,
+	error?: BatchOpError | null,
+};
+
+export type BatchOpState_Serialize = {
+	walletId: string,
+	status: BatchOpStatus,
+	error: BatchOpError | null,
+};
+
+export type BatchOpStatus = "queued" | "signing" | "sent" | "confirmed" | "failed" | "cancelled";
+
+/**  Where the queue is: running; ended with every operation sent; ended with failures; cancelled; stopped at a limit. */
+export type BatchPhase = "running" | "done" | "partial" | "cancelled" | "stopped";
+
+export type BatchPreview = {
+	direction: TransferDirection,
+	exchange: string,
+	asset: string,
+	ops: BatchOp[],
+	skipped: BatchSkip[],
+	totalUsd: UsdAmount,
+	feesUsd: UsdAmount,
+	recipients: number,
+};
+
+/**  The batch as it goes: every operation's status, the phase, what it has spent. */
+export type BatchProgress = BatchProgress_Serialize | BatchProgress_Deserialize;
+
+/**  The batch as it goes: every operation's status, the phase, what it has spent. */
+export type BatchProgress_Deserialize = {
+	state: BatchState_Deserialize,
+};
+
+/**  The batch as it goes: every operation's status, the phase, what it has spent. */
+export type BatchProgress_Serialize = {
+	state: BatchState_Serialize,
+};
+
+/**
+ *  A batch as the transfer dialog describes it: the exchange, the direction, the chosen wallets (`null`: every wallet
+ *  with its own deposit address there), the paying account of a withdrawal, the token, the amount as typed and the
+ *  roll of its random amounts; and the limits.
+ */
+export type BatchRequest = BatchRequest_Serialize | BatchRequest_Deserialize;
+
+/**
+ *  A batch as the transfer dialog describes it: the exchange, the direction, the chosen wallets (`null`: every wallet
+ *  with its own deposit address there), the paying account of a withdrawal, the token, the amount as typed and the
+ *  roll of its random amounts; and the limits.
+ */
+export type BatchRequest_Deserialize = {
+	direction: TransferDirection,
+	exchange: string,
+	walletIds?: string[] | null,
+	accountId?: string | null,
+	token: string,
+	amount: string,
+	roll: number,
+	limits: BatchLimits,
+};
+
+/**
+ *  A batch as the transfer dialog describes it: the exchange, the direction, the chosen wallets (`null`: every wallet
+ *  with its own deposit address there), the paying account of a withdrawal, the token, the amount as typed and the
+ *  roll of its random amounts; and the limits.
+ */
+export type BatchRequest_Serialize = {
+	direction: TransferDirection,
+	exchange: string,
+	walletIds: string[] | null,
+	accountId: string | null,
+	token: string,
+	amount: string,
+	roll: number,
+	limits: BatchLimits,
+};
+
+export type BatchSkip = {
+	label: string,
+	reason: BatchSkipReason,
+};
+
+/**  Why a wallet is left out of a batch. */
+export type BatchSkipReason = 
+/**  No deposit address of its own on the exchange in the token's network (a deposit). */
+"noAddress" | 
+/**  It does not hold the amount. */
+"lowBalance" | 
+/**  It cannot pay the gas of the transfer. */
+"lowGas" | 
+/**  It lives in another network than the token's (a withdrawal). */
+"otherNetwork" | 
+/**  Its amount is below the exchange's minimum (a withdrawal). */
+"belowMinimum";
+
+export type BatchState = BatchState_Serialize | BatchState_Deserialize;
+
+export type BatchState_Deserialize = {
+	preview: BatchPreview,
+	ops: BatchOpState_Deserialize[],
+	phase: BatchPhase,
+	/**  What the queue has spent (amounts and fees in USD) and its limit. */
+	spentUsd: UsdAmount,
+	limitUsd: UsdAmount,
+};
+
+export type BatchState_Serialize = {
+	preview: BatchPreview,
+	ops: BatchOpState_Serialize[],
+	phase: BatchPhase,
+	/**  What the queue has spent (amounts and fees in USD) and its limit. */
+	spentUsd: UsdAmount,
+	limitUsd: UsdAmount,
+};
+
 export type ChainError = "Locked" | "InvalidLabel" | "InvalidChainId" | "InvalidRpcUrl" | "InvalidSymbol" | 
 /**  An own network with this chain id exists. */
 "ChainIdTaken" | 
@@ -591,6 +772,18 @@ export type DepositAddressRow_Serialize = {
 	source: AddressSource | null,
 };
 
+export type DryRunRow = DryRunRow_Serialize | DryRunRow_Deserialize;
+
+export type DryRunRow_Deserialize = {
+	walletId: string,
+	error?: BatchOpError | null,
+};
+
+export type DryRunRow_Serialize = {
+	walletId: string,
+	error: BatchOpError | null,
+};
+
 export type EvmNetwork = {
 	id: string,
 	label: string,
@@ -687,7 +880,17 @@ export type ExchangeTransferError = "Locked" | "UnknownExchange" | "UnknownAccou
 /**  The exchange refused the request. */
 "Rejected" | 
 /**  The core refused to sign. */
-"Refused" | "Unreachable" | "SidecarUnavailable" | "Storage";
+"Refused" | 
+/**  Another batch is running (B01). */
+"Busy" | 
+/**  No batch to cancel, resume or show (B01). */
+"NoBatch" | 
+/**  The typed number is not the number of operations (B01). */
+"TypedMismatch" | 
+/**  No operation to send (B01). */
+"NothingToSend" | 
+/**  The limits of a batch are missing, zero or above the ceiling (B01). */
+"BadLimits" | "Unreachable" | "SidecarUnavailable" | "Storage";
 
 /**  Why an export did not happen. No variant carries a value, a path or a column of data. */
 export type ExportError = 

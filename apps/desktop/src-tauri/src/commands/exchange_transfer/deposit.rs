@@ -29,7 +29,7 @@ pub struct DepositRequest {
     pub amount: String,
 }
 
-fn from_transfer(error: TransferError) -> Error {
+pub(super) fn from_transfer(error: TransferError) -> Error {
     match error {
         TransferError::Locked => Error::Locked,
         TransferError::UnknownWallet => Error::UnknownWallet,

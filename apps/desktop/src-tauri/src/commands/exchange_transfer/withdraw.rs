@@ -121,7 +121,7 @@ fn prepare(database: &Database, request: &WithdrawRequest) -> Result<Prepared, E
 }
 
 /// The core's id of a request: letters and digits, as every exchange takes it.
-fn client_id() -> String {
+pub(super) fn client_id() -> String {
     let id: String = new_id()
         .chars()
         .filter(char::is_ascii_alphanumeric)

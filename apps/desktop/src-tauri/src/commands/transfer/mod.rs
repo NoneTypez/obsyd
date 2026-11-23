@@ -9,9 +9,11 @@ mod node;
 mod resolve;
 
 pub use flow::{quote_with, send_with};
+pub(crate) use node::params as transfer_params;
 pub use node::{FeeEstimate, RunRef, SEND_CALL_TIMEOUT, SendError, TransferCall, TransferNode};
 #[cfg(test)]
 use resolve::base_units;
+pub(crate) use resolve::resolve;
 
 use serde::{Deserialize, Serialize};
 use specta::Type;

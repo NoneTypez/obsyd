@@ -103,6 +103,11 @@ fn every_permitted_transfer_is_signed_once_and_counts_its_amount_and_gas() {
         .sign(&request(&bench, &run, "token-transfer-arbitrum"))
         .expect("signs the token");
     assert_eq!(token.raw, vector("token-transfer-arbitrum").raw);
+    // The run has used its actions and stopped; the batch still knows what each wallet had signed.
+    assert!(!bench.book.is_active(&run));
+    let wallet = bench.wallet("native-ethereum");
+    assert_eq!(bench.book.signed_hash(&run, &wallet), Some(signed.hash));
+    assert_eq!(bench.book.signed_hash(&run, "another"), None);
 }
 
 #[test]
