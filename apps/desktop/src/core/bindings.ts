@@ -152,10 +152,19 @@ export const commands = {
 	setDepositAddress: (exchange: string, request: SetAddressRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<string>("set_deposit_address", { exchange, request }, options),
 	/**  «Clear addresses»: the rows keep their binding and wait for a new address. */
 	clearDepositAddresses: (exchange: string, ids: string[], options?: InvokeOptions) => __TAURI_INVOKE<number>("clear_deposit_addresses", { exchange, ids }, options),
+	/**  «Choose file…»: the system "Open" dialog for a CSV file; the window gets its name and rows, never the path. */
+	pickAddressFile: (options?: InvokeOptions) => __TAURI_INVOKE<AddressFileInfo | null>("pick_address_file", undefined, options),
+	/**  «Import»: reads the chosen file into the bindings of the exchange; `AddressImportProgress` meanwhile. */
+	importAddressFile: (exchange: string, options?: InvokeOptions) => __TAURI_INVOKE<CsvReport>("import_address_file", { exchange }, options),
+	/**  «Cancel» while the core reads: the import stops before its next row and writes nothing. */
+	cancelAddressImport: (options?: InvokeOptions) => __TAURI_INVOKE<void>("cancel_address_import", undefined, options),
+	/**  A closed dialog: the core forgets the chosen file. */
+	forgetAddressFile: (options?: InvokeOptions) => __TAURI_INVOKE<void>("forget_address_file", undefined, options),
 };
 
 /** Events */
 export const events = {
+	addressImportProgress: makeEvent<AddressImportProgress, AddressImportProgress>("address-import-progress"),
 	balancesRefresh: makeEvent<BalancesRefresh, BalancesRefresh>("balances-refresh"),
 	generationProgress: makeEvent<GenerationProgress, GenerationProgress>("generation-progress"),
 	importProgress: makeEvent<ImportProgress, ImportProgress>("import-progress"),
@@ -252,6 +261,19 @@ export type AddressError = "Locked" |
 "Memo" | 
 /**  Bound to another wallet; `wallet` names it. */
 "Taken" | "Refused";
+
+export type AddressFileInfo = {
+	/**  The file name with its extension. */
+	name: string,
+	/**  The rows to import: lines that are not blank, without a header. */
+	lines: number,
+};
+
+/**  How far a CSV import has got, in rows. */
+export type AddressImportProgress = {
+	done: number,
+	total: number,
+};
 
 /**  Why an address was not stored; `wallet` names the owner of a taken address (`ex.ae.dup`). */
 export type AddressRefusal = AddressRefusal_Serialize | AddressRefusal_Deserialize;
@@ -454,6 +476,26 @@ export type CoreInfo = {
 	version: string,
 };
 
+export type CsvReason = 
+/**  Columns, an unknown account or network, a network of another family, an address or memo of a wrong form. */
+"format" | 
+/**  The same wallet, account and network, or the same address, earlier in the file. */
+"duplicate" | 
+/**  No wallet, or more than one, by that address or label. */
+"unknownWallet" | 
+/**  The address is bound to another wallet. */
+"shared";
+
+export type CsvRefusal = {
+	line: number,
+	reason: CsvReason,
+};
+
+export type CsvReport = {
+	accepted: number,
+	refused: CsvRefusal[],
+};
+
 export type DataError = "Locked" | 
 /**  A named wallet is not a stored wallet of a network with data (EVM, Bitcoin, Solana, TON, Cosmos, Sui). */
 "UnknownWallet" | 
@@ -540,7 +582,15 @@ export type ExchangeError = "Locked" | "UnknownAccount" |
 /**  The exchange did not answer. */
 "Unreachable" | 
 /**  Any other refusal, of the exchange or of the core's signing policy. */
-"Refused" | "SidecarUnavailable";
+"Refused" | "SidecarUnavailable" | 
+/**  The chosen file is gone, unreadable or over 1 MiB (E05). */
+"FileUnreadable" | 
+/**  «Cancel» stopped the import before its end; nothing was written (E05). */
+"Cancelled" | 
+/**  Another pull of addresses runs (E05). */
+"Busy" | 
+/**  This exchange gives no deposit address through its API (E05). */
+"PullUnsupported";
 
 export type ExchangeList = ExchangeList_Serialize | ExchangeList_Deserialize;
 

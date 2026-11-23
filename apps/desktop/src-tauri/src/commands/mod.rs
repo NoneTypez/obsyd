@@ -58,8 +58,10 @@ pub use exchanges::{
     list_exchange_accounts, replace_exchange_keys, replace_keys_with,
 };
 pub use exchanges::{
-    AddressRefusal, DepositAddressList, SetAddressRequest, clear_deposit_addresses,
-    list_deposit_addresses, set_deposit_address,
+    AddressImportCancel, AddressImportProgress, AddressRefusal, DepositAddressList,
+    PickedAddressFile, SetAddressRequest, cancel_address_import, clear_deposit_addresses,
+    forget_address_file, import_address_file, list_deposit_addresses, pick_address_file,
+    set_deposit_address,
 };
 pub use exchanges::{
     ConnectExchange, ConnectExchangeRequest, ConnectedExchange, DbAccounts, EXCHANGE_CALL_TIMEOUT,

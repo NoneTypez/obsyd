@@ -17,6 +17,11 @@ use tauri::Manager;
 use tauri_specta::{Builder, collect_commands, collect_events};
 
 use crate::commands::{
+    AddressImportCancel, AddressImportProgress, PickedAddressFile, cancel_address_import,
+    clear_deposit_addresses, forget_address_file, import_address_file, list_deposit_addresses,
+    pick_address_file, set_deposit_address,
+};
+use crate::commands::{
     AppVault, AutoRefresh, BalancesRefresh, GenerationCancel, GenerationProgress, ImportCancel,
     ImportProgress, NetMonitor, NetStatusChanged, PickedBackup, PickedExport, PickedKeyFile,
     RefreshGate, RestoreProgress, RevealExpired, SidecarSlot, VaultHandle, VaultStateChanged,
@@ -36,7 +41,6 @@ use crate::commands::{
     portfolio_chart, portfolio_quotes, quote_transfer, refresh_exchange_balances,
     replace_exchange_keys, reveal_wallet_key, send_transfer,
 };
-use crate::commands::{clear_deposit_addresses, list_deposit_addresses, set_deposit_address};
 use crate::db::{Paths, SqliteStore};
 use crate::vault::{KdfPolicy, SystemClock, Vault};
 
@@ -65,6 +69,7 @@ fn builder() -> Builder<tauri::Wry> {
         list_exchange_accounts, add_exchange_subaccount, replace_exchange_keys,
         exchange_balances, refresh_exchange_balances,
         list_deposit_addresses, set_deposit_address, clear_deposit_addresses,
+        pick_address_file, import_address_file, cancel_address_import, forget_address_file,
     ]);
     with_events(builder)
 }
@@ -78,7 +83,8 @@ fn with_events(builder: Builder<tauri::Wry>) -> Builder<tauri::Wry> {
         GenerationProgress,
         ImportProgress,
         NetStatusChanged,
-        BalancesRefresh
+        BalancesRefresh,
+        AddressImportProgress
     ])
 }
 
@@ -134,6 +140,8 @@ pub fn run() {
             app.manage(GenerationCancel::default());
             app.manage(PickedKeyFile::default());
             app.manage(ImportCancel::default());
+            app.manage(PickedAddressFile::default());
+            app.manage(AddressImportCancel::default());
             app.manage(crate::runs::RunBook::default());
             builder.mount_events(app);
             commands::spawn_ticker(app.handle().clone());

@@ -5,6 +5,8 @@
 
 mod accounts;
 mod address_commands;
+mod address_csv;
+mod address_file;
 mod addresses;
 mod balances;
 mod card;
@@ -17,7 +19,12 @@ mod node;
 mod sub;
 
 pub use accounts::DbAccounts;
-pub use address_commands::{clear_deposit_addresses, list_deposit_addresses, set_deposit_address};
+pub use address_commands::{
+    AddressImportCancel, AddressImportProgress, cancel_address_import, clear_deposit_addresses,
+    forget_address_file, import_address_file, list_deposit_addresses, pick_address_file,
+    set_deposit_address,
+};
+pub use address_file::PickedAddressFile;
 pub use addresses::{AddressRefusal, DepositAddressList, SetAddressRequest};
 pub use balances::{ExchangeReport, exchange_name, refresh_exchanges_with};
 pub use card::{AccountKind, AccountRow, card_with};
@@ -94,6 +101,14 @@ pub enum ExchangeError {
     /// Any other refusal, of the exchange or of the core's signing policy.
     Refused,
     SidecarUnavailable,
+    /// The chosen file is gone, unreadable or over 1 MiB (E05).
+    FileUnreadable,
+    /// «Cancel» stopped the import before its end; nothing was written (E05).
+    Cancelled,
+    /// Another pull of addresses runs (E05).
+    Busy,
+    /// This exchange gives no deposit address through its API (E05).
+    PullUnsupported,
 }
 
 impl ExchangeError {
@@ -110,10 +125,18 @@ impl ExchangeError {
             Self::Unreachable => "unreachable",
             Self::Refused => "refused",
             Self::SidecarUnavailable => "no_sidecar",
+            Self::FileUnreadable => "file_unreadable",
+            Self::Cancelled => "cancelled",
+            Self::Busy => "busy",
+            Self::PullUnsupported => "pull_unsupported",
         }
     }
 }
 
+#[cfg(test)]
+mod address_csv_tests;
+#[cfg(test)]
+mod address_file_tests;
 #[cfg(test)]
 mod addresses_tests;
 #[cfg(test)]

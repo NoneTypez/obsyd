@@ -1,8 +1,16 @@
 //! The window commands of the deposit addresses tab (E05, ADR 0063).
 
+use std::sync::atomic::{AtomicBool, Ordering};
+
+use serde::Serialize;
+use specta::Type;
 use tauri::{AppHandle, State};
+use tauri_plugin_dialog::DialogExt;
+use tauri_specta::Event;
 
 use super::ExchangeError;
+use super::address_csv::{CsvReport, import_csv_with};
+use super::address_file::{AddressFileInfo, PickedAddressFile, pick_with, read_picked};
 use super::addresses::{
     AddressRefusal, DepositAddressList, SetAddressRequest, clear_addresses_with,
     list_addresses_with, set_address_with,
@@ -49,4 +57,73 @@ pub async fn clear_deposit_addresses(
     let (result, events) = clear_addresses_with(&vault, &exchange, ids);
     emit_events(&app, events);
     result
+}
+
+/// The label of the file type in the system dialog: a name for the operating system, not interface text.
+const DIALOG_FILTER: &str = "CSV";
+const CSV_EXTENSION: &str = "csv";
+
+/// The flag of «Cancel» of a CSV import, read between two rows.
+#[derive(Debug, Default)]
+pub struct AddressImportCancel(pub AtomicBool);
+
+/// How far a CSV import has got, in rows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type, Event)]
+#[serde(rename_all = "camelCase")]
+pub struct AddressImportProgress {
+    pub done: u32,
+    pub total: u32,
+}
+
+/// «Choose file…»: the system "Open" dialog for a CSV file; the window gets its name and rows, never the path.
+#[tauri::command]
+#[specta::specta]
+pub async fn pick_address_file(
+    app: AppHandle,
+    picked: State<'_, PickedAddressFile>,
+) -> Result<Option<AddressFileInfo>, ExchangeError> {
+    let chosen = app
+        .dialog()
+        .file()
+        .add_filter(DIALOG_FILTER, &[CSV_EXTENSION])
+        .blocking_pick_file()
+        .and_then(|file| file.into_path().ok());
+    pick_with(&picked, chosen)
+}
+
+/// «Import»: reads the chosen file into the bindings of the exchange; `AddressImportProgress` meanwhile.
+#[tauri::command]
+#[specta::specta]
+pub async fn import_address_file(
+    app: AppHandle,
+    vault: State<'_, VaultHandle>,
+    picked: State<'_, PickedAddressFile>,
+    cancel: State<'_, AddressImportCancel>,
+    exchange: String,
+) -> Result<CsvReport, ExchangeError> {
+    cancel.0.store(false, Ordering::SeqCst);
+    let text = read_picked(&picked)?;
+    let (result, events) =
+        import_csv_with(&vault, &exchange, &text, &cancel.0, &mut |done, total| {
+            let _ = AddressImportProgress { done, total }.emit(&app);
+        });
+    emit_events(&app, events);
+    if result.is_ok() {
+        picked.forget();
+    }
+    result
+}
+
+/// «Cancel» while the core reads: the import stops before its next row and writes nothing.
+#[tauri::command]
+#[specta::specta]
+pub fn cancel_address_import(cancel: State<'_, AddressImportCancel>) {
+    cancel.0.store(true, Ordering::SeqCst);
+}
+
+/// A closed dialog: the core forgets the chosen file.
+#[tauri::command]
+#[specta::specta]
+pub fn forget_address_file(picked: State<'_, PickedAddressFile>) {
+    picked.forget();
 }

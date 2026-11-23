@@ -232,13 +232,18 @@ pub(super) fn memo_of(memo: Option<&str>) -> Result<Option<String>, AddressError
     }
 }
 
+/// An exchange takes deposits in `network`, and it is a network of wallets of `chain`.
+pub(super) fn network_fits(network: &str, chain: &str) -> bool {
+    deposit_network(network).is_some() && family_of(network) == Some(chain)
+}
+
 /// The address in the stored form of `network`, when the network fits a wallet of `chain`.
 pub(super) fn checked_address(
     network: &str,
     chain: &str,
     text: &str,
 ) -> Result<String, AddressError> {
-    if deposit_network(network).is_none() || family_of(network) != Some(chain) {
+    if !network_fits(network, chain) {
         return Err(AddressError::Network);
     }
     deposit_address(network, text).map_err(|_| AddressError::Format)
