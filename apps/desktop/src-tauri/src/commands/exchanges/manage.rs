@@ -35,9 +35,9 @@ pub struct ExchangeRow {
     /// Wallets with their own deposit address on this exchange.
     pub with_address: u32,
     pub status: ExchangeStatus,
-    /// The spot value of its accounts; `null` until exchange balances are read (E04).
+    /// The spot value of its accounts; `null` before a valued read (E04).
     pub usd: Option<UsdAmount>,
-    /// ISO 8601 UTC of the last balance; `null` until E04.
+    /// ISO 8601 UTC of the oldest last read of its accounts; `null` before any read.
     pub updated_at: Option<String>,
 }
 
@@ -87,9 +87,16 @@ pub fn list_with(vault: &VaultHandle) -> (Result<ExchangeList, ExchangeError>, E
                 exchange: summary.exchange,
                 accounts: summary.accounts,
                 with_address: summary.with_address,
-                status: ExchangeStatus::Ok,
-                usd: None,
-                updated_at: None,
+                status: if summary.down {
+                    ExchangeStatus::Down
+                } else {
+                    ExchangeStatus::Ok
+                },
+                usd: summary.usd.map(|usd| UsdAmount {
+                    raw: usd.raw,
+                    decimals: usd.decimals,
+                }),
+                updated_at: summary.updated_at,
             })
             .collect();
         Ok(ExchangeList {

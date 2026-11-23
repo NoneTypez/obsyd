@@ -7,11 +7,13 @@ import { DropdownMenu } from "../../ui/Menu";
 import { PageActions } from "../../ui/PageHead";
 import { useReadyHold } from "../../ui/ReadySignal";
 import { ConnectDialog } from "./ConnectDialog";
+import { useExchangeRefresh } from "./card/use-balances";
 import { startOf } from "./connect-start";
 import { DisconnectDialog } from "./DisconnectDialog";
 import styles from "./Exchanges.module.css";
 import { ExchangesBody } from "./ExchangesBody";
 import { EXCHANGES, exchangeInfo } from "./exchanges-view";
+import { ListRefresh } from "./RowMenu";
 import type { ConnectStart } from "./use-connect";
 import { useExchanges } from "./use-exchanges";
 
@@ -19,15 +21,21 @@ type Open =
   | { kind: "connect"; exchange: string; start?: ConnectStart; still?: boolean }
   | { kind: "disconnect"; exchange: string; still?: boolean };
 
-/** Export (with the exchange export task) and «Refresh balances» (E04) have no action yet (Q74); «Connect
- * exchange» asks which of the eight. */
-function HeadActions(props: { onConnect: (id: string) => void }) {
+/** Export (with the exchange export task) has no action yet (Q74); «Refresh balances» reads every exchange (E04);
+ * «Connect exchange» asks which of the eight. */
+function HeadActions(props: {
+  refreshing: boolean;
+  onRefresh: () => void;
+  onConnect: (id: string) => void;
+}) {
   const { t } = useT();
   const items = EXCHANGES.map((e) => ({ label: e.name, onSelect: () => props.onConnect(e.id) }));
   return (
     <PageActions>
       <Button icon="download">{t("ex2.btn")}</Button>
-      <Button icon="refresh">{t("ex.action.refresh")}</Button>
+      <Button icon="refresh" loading={props.refreshing} onClick={props.onRefresh}>
+        {t("ex.action.refresh")}
+      </Button>
       <DropdownMenu
         trigger={
           <Button kind="primary" icon="plus">
@@ -59,6 +67,10 @@ export function ExchangesPage() {
       ? { kind: "disconnect", exchange: preset.disconnect, still: true }
       : null;
   });
+  const all = useExchangeRefresh(service, null, reload);
+  const one = (exchange: string | null) => {
+    if (service) void service.refresh(exchange).then(reload, () => undefined);
+  };
   useReadyHold(load.kind === "loading" && service !== undefined && dev?.state !== "loading");
   const connect = (exchange: string) => setOpen({ kind: "connect", exchange });
   const close = () => {
@@ -68,15 +80,17 @@ export function ExchangesPage() {
   const info = open ? exchangeInfo(open.exchange) : undefined;
   return (
     <>
-      <HeadActions onConnect={connect} />
+      <HeadActions refreshing={all.busy} onRefresh={all.run} onConnect={connect} />
       <section className={cls(styles.main)}>
-        <ExchangesBody
-          load={load}
-          onRetry={retry}
-          onConnect={connect}
-          onDisconnect={(exchange) => setOpen({ kind: "disconnect", exchange })}
-          menuOpen={preset?.menu}
-        />
+        <ListRefresh.Provider value={one}>
+          <ExchangesBody
+            load={load}
+            onRetry={retry}
+            onConnect={connect}
+            onDisconnect={(exchange) => setOpen({ kind: "disconnect", exchange })}
+            menuOpen={preset?.menu}
+          />
+        </ListRefresh.Provider>
       </section>
       {open?.kind === "connect" && info ? (
         <ConnectDialog

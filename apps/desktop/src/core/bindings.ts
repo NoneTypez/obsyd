@@ -139,6 +139,13 @@ export const commands = {
 	addExchangeSubaccount: (request: AddSubaccountRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<ConnectedExchange_Serialize>("add_exchange_subaccount", { request }, options),
 	/**  «Change keys»: the new keys replace the old ones only once the exchange accepts them (E03). */
 	replaceExchangeKeys: (request: ReplaceKeysRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<KeyPermissions_Serialize>("replace_exchange_keys", { request }, options),
+	/**  The balances tab of one account (E04). */
+	exchangeBalances: (accountId: string, options?: InvokeOptions) => __TAURI_INVOKE<AccountBalances_Serialize>("exchange_balances", { accountId }, options),
+	/**
+	 *  Reads the spot balances of the accounts of one exchange (every exchange without `exchange`), then the USD prices,
+	 *  and values them (E04, ADR 0062). An exchange whose accounts did not all answer is named in `failed`.
+	 */
+	refreshExchangeBalances: (exchange: string | null, options?: InvokeOptions) => __TAURI_INVOKE<RefreshReport>("refresh_exchange_balances", { exchange }, options),
 };
 
 /** Events */
@@ -153,6 +160,20 @@ export const events = {
 };
 
 /* Types */
+export type AccountBalances = AccountBalances_Serialize | AccountBalances_Deserialize;
+
+export type AccountBalances_Deserialize = {
+	rows: BalanceRow_Deserialize[],
+	/**  ISO 8601 UTC of the last read; `null` before one. */
+	updatedAt?: string | null,
+};
+
+export type AccountBalances_Serialize = {
+	rows: BalanceRow_Serialize[],
+	/**  ISO 8601 UTC of the last read; `null` before one. */
+	updatedAt: string | null,
+};
+
 export type AccountKind = "main" | "sub";
 
 export type AccountRow = AccountRow_Serialize | AccountRow_Deserialize;
@@ -166,7 +187,7 @@ export type AccountRow_Deserialize = {
 	rights: KeyPermissions_Deserialize,
 	/**  Wallets with their own deposit address on this account. */
 	wallets: number,
-	/**  The spot value of the account; `null` until E04. */
+	/**  The spot value of the account; `null` before a valued read (E04). */
 	usd?: UsdAmount | null,
 };
 
@@ -179,7 +200,7 @@ export type AccountRow_Serialize = {
 	rights: KeyPermissions_Serialize,
 	/**  Wallets with their own deposit address on this account. */
 	wallets: number,
-	/**  The spot value of the account; `null` until E04. */
+	/**  The spot value of the account; `null` before a valued read (E04). */
 	usd: UsdAmount | null,
 };
 
@@ -252,6 +273,27 @@ export type BackupFileInfo = {
 export type BalanceRequest = {
 	chainId: number,
 	walletId: string,
+};
+
+/**  One asset of the account: exact amounts, the price and the value only when the asset is priced. */
+export type BalanceRow = BalanceRow_Serialize | BalanceRow_Deserialize;
+
+/**  One asset of the account: exact amounts, the price and the value only when the asset is priced. */
+export type BalanceRow_Deserialize = {
+	asset: string,
+	free: TokenAmount,
+	locked: TokenAmount,
+	price?: UsdAmount | null,
+	usd?: UsdAmount | null,
+};
+
+/**  One asset of the account: exact amounts, the price and the value only when the asset is priced. */
+export type BalanceRow_Serialize = {
+	asset: string,
+	free: TokenAmount,
+	locked: TokenAmount,
+	price: UsdAmount | null,
+	usd: UsdAmount | null,
 };
 
 /**
@@ -425,9 +467,9 @@ export type ExchangeRow_Deserialize = {
 	/**  Wallets with their own deposit address on this exchange. */
 	withAddress: number,
 	status: ExchangeStatus,
-	/**  The spot value of its accounts; `null` until exchange balances are read (E04). */
+	/**  The spot value of its accounts; `null` before a valued read (E04). */
 	usd?: UsdAmount | null,
-	/**  ISO 8601 UTC of the last balance; `null` until E04. */
+	/**  ISO 8601 UTC of the oldest last read of its accounts; `null` before any read. */
 	updatedAt?: string | null,
 };
 
@@ -439,9 +481,9 @@ export type ExchangeRow_Serialize = {
 	/**  Wallets with their own deposit address on this exchange. */
 	withAddress: number,
 	status: ExchangeStatus,
-	/**  The spot value of its accounts; `null` until exchange balances are read (E04). */
+	/**  The spot value of its accounts; `null` before a valued read (E04). */
 	usd: UsdAmount | null,
-	/**  ISO 8601 UTC of the last balance; `null` until E04. */
+	/**  ISO 8601 UTC of the oldest last read of its accounts; `null` before any read. */
 	updatedAt: string | null,
 };
 

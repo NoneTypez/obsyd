@@ -48,4 +48,13 @@ describe("initialRoute of an exchange card", () => {
     expect(initialRoute(dev("exchange"))).toBe("/exchanges/binance");
     expect(initialRoute({ ...dev("exchange"), extra: { ex: "kucoin" } })).toBe("/exchanges/kucoin");
   });
+
+  it("opens the tab the reference names (E04)", () => {
+    expect(initialRoute({ ...dev("exchange"), extra: { tab: "balances" } })).toBe(
+      "/exchanges/binance/balances",
+    );
+    expect(initialRoute({ ...dev("exchange"), extra: { tab: "accounts" } })).toBe(
+      "/exchanges/binance",
+    );
+  });
 });

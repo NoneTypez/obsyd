@@ -10,15 +10,26 @@ fn exchange_accounts_name_a_sub_account_after_its_main_one_and_point_every_gated
     assert_eq!(
         all_rows(ExportSet::Exchanges),
         [
-            "binance|Main|main|100|read trade|||#6|#6|#6",
-            "binance|Main / Sub 1|sub|101|read|||||"
+            "binance|Main|main|100|read trade|ok|58462|#6|#6|#6",
+            "binance|Main / Sub 1|sub|101|read|down||||"
+        ]
+    );
+}
+
+#[test]
+fn exchange_balances_list_every_asset_of_every_account_with_its_value() {
+    assert_eq!(
+        all_rows(ExportSet::ExchangeBalances),
+        [
+            "binance|Main|BTC|0.5|0.1|58452",
+            "binance|Main|USDT|10|0|10",
+            "binance|Main / Sub 1|PEPE|1000|0|"
         ]
     );
 }
 
 #[test]
 fn the_sets_without_a_table_yet_have_no_rows() {
-    assert!(all_rows(ExportSet::ExchangeBalances).is_empty());
     assert!(all_rows(ExportSet::ProjectVolume).is_empty());
 }
 

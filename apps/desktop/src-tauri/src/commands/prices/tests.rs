@@ -148,8 +148,8 @@ fn a_fetch_stores_each_price_exactly_with_its_change_in_basis_points() {
     assert_eq!(asked[0].0, PRICE_API);
     assert_eq!(
         asked[0].1.len(),
-        24,
-        "each coin once, whatever networks hold it"
+        44,
+        "each coin once, whatever networks hold it, and the 20 coins of exchange symbols (E04)"
     );
 }
 

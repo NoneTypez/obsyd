@@ -87,12 +87,18 @@ fn the_overview_counts_accounts_and_wallets_with_their_own_address_per_exchange(
             ExchangeSummary {
                 exchange: "binance".to_owned(),
                 accounts: 2,
-                with_address: 2
+                with_address: 2,
+                usd: None,
+                updated_at: None,
+                down: false
             },
             ExchangeSummary {
                 exchange: "okx".to_owned(),
                 accounts: 1,
-                with_address: 0
+                with_address: 0,
+                usd: None,
+                updated_at: None,
+                down: false
             },
         ]
     );

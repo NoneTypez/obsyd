@@ -1,4 +1,5 @@
 import type {
+  AccountBalances_Serialize,
   AccountKind,
   AccountRow_Serialize,
   ConnectedExchange_Serialize,
@@ -7,6 +8,7 @@ import type {
   ExchangeRow_Serialize,
   ExchangeStatus,
   KeyPermissions_Serialize,
+  RefreshReport,
 } from "./bindings";
 
 /** The connected exchanges with their counts and the number of wallets (E02, ADR 0060): no label, key or record. */
@@ -17,6 +19,10 @@ export type KeyRights = KeyPermissions_Serialize;
 export type ConnectedExchange = ConnectedExchange_Serialize;
 /** An account of an exchange card (E03, ADR 0061); the card lists the main one first. */
 export type AccountRow = AccountRow_Serialize;
+/** The stored spot assets of one account as of its last read (E04, ADR 0062): exact amounts, a price and a value
+ * only for a priced asset. */
+export type AccountBalances = AccountBalances_Serialize;
+export type BalanceRow = AccountBalances["rows"][number];
 export type { AccountKind, ExchangeError, ExchangeStatus };
 
 /** What the connect dialog sends. `passphrase` only for OKX and KuCoin, otherwise `null`. */
@@ -60,4 +66,9 @@ export interface ExchangesService {
   addSub: (request: SubaccountRequest) => Promise<ConnectedExchange>;
   /** The new keys replace the old ones only once the exchange accepts them. */
   replaceKeys: (request: ReplaceKeysRequest) => Promise<KeyRights>;
+  /** The stored balances of one account; rejects with `UnknownAccount` for an id that is not one. */
+  balances: (accountId: string) => Promise<AccountBalances>;
+  /** «Refresh balances»: the accounts of one exchange (every exchange with `null`), then prices and values. An
+   * exchange that did not answer is named in `failed`; another refresh running rejects with `Busy`. */
+  refresh: (exchange: string | null) => Promise<RefreshReport>;
 }

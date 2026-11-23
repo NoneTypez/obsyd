@@ -2,10 +2,12 @@
 //! `prices` with their time; balances are valued exactly with the stored prices, so without a network the last
 //! prices keep valuing them.
 
+mod exchange;
 mod networks;
 mod node;
 mod refresh;
 
+pub use exchange::{exchange_priced, exchange_symbols};
 pub use networks::{PricedAsset, priced_assets};
 pub use refresh::{refresh_prices, value_portfolio};
 
@@ -32,6 +34,8 @@ pub trait PriceNode {
     fn prices(&self, api_url: &str, coins: &[String]) -> Result<Vec<(String, Quote)>, NodeError>;
 }
 
+#[cfg(test)]
+mod exchange_tests;
 #[cfg(test)]
 mod networks_tests;
 #[cfg(test)]

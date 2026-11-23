@@ -6,39 +6,11 @@ import { Button } from "../../ui/Button";
 import { Logo } from "../../ui/brand/Logo";
 import { cls } from "../../ui/cls";
 import { Icon } from "../../ui/Icon";
-import { DropdownMenu } from "../../ui/Menu";
 import { cardPath } from "./card/card-route";
-import type { CardEntry } from "./card/use-card-overlays";
 import { Status } from "./ExchangeStatus";
 import styles from "./Exchanges.module.css";
 import { type ExchangeView, exchangeViews } from "./exchanges-view";
-
-/** «⋯» of a connected exchange: open and change keys lead to its card (E03); refresh comes with E04 (Q74). */
-function RowMenu(props: { view: ExchangeView; open: boolean; onDisconnect: () => void }) {
-  const { t } = useT();
-  const navigate = useNavigate();
-  const card = cardPath(props.view.info.id);
-  const items = [
-    { label: t("ex.menu.open"), icon: "exchanges" as const, onSelect: () => navigate(card) },
-    { label: t("ex.menu.refresh"), icon: "refresh" as const },
-    {
-      label: t("ex.menu.edit"),
-      icon: "key" as const,
-      onSelect: () => navigate(card, { state: { edit: "main" } satisfies CardEntry }),
-    },
-    "separator" as const,
-    {
-      label: t("ex.menu.disconnect"),
-      icon: "trash" as const,
-      danger: true,
-      onSelect: props.onDisconnect,
-    },
-  ];
-  const trigger = (
-    <Button kind="ghost" size="sm" iconOnly icon="more" aria-label={t("common.button.more")} />
-  );
-  return <DropdownMenu trigger={trigger} items={items} defaultOpen={props.open} />;
-}
+import { RowMenu } from "./RowMenu";
 
 function Row(props: {
   view: ExchangeView;

@@ -5,11 +5,11 @@ use super::coverage::{schema_columns, stale_names, uncovered};
 use crate::db::test_support::memory_database;
 
 #[test]
-fn the_schema_has_the_25_tables_of_the_data_model() {
+fn the_schema_has_the_27_tables_of_the_data_model() {
     let columns = schema_columns(&memory_database()).expect("reads the schema");
     let tables: std::collections::BTreeSet<&str> =
         columns.iter().map(|(t, _)| t.as_str()).collect();
-    assert_eq!(tables.len(), 25, "{tables:?}");
+    assert_eq!(tables.len(), 27, "{tables:?}");
 }
 
 #[test]

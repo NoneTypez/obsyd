@@ -51,6 +51,22 @@ describe("the exchanges of the real core (E02)", () => {
     ]);
   });
 
+  it("reads the balances of an account and refreshes one exchange or all (E04)", async () => {
+    const balances = { rows: [], updatedAt: null };
+    const calls = recorded((command) =>
+      command === "exchange_balances" ? balances : { written: 1, failed: [] },
+    );
+    const core = createTauriCore().exchanges;
+    expect(await core.balances("a1")).toEqual(balances);
+    await core.refresh("binance");
+    await core.refresh(null);
+    expect(calls).toEqual([
+      { command: "exchange_balances", args: { accountId: "a1" } },
+      { command: "refresh_exchange_balances", args: { exchange: "binance" } },
+      { command: "refresh_exchange_balances", args: { exchange: null } },
+    ]);
+  });
+
   it("refuses with the error of the core", async () => {
     mockIPC(() => {
       throw "Duplicate";
