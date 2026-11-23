@@ -14,13 +14,15 @@ use crate::signer::evm::tx::WireTx;
 use crate::vault::{Clock, SystemClock};
 
 /// The sidecar's part: build an EIP-1559 transaction for the call (or a tampered one) and have the core sign it.
-struct SigningNode<'a> {
+pub struct SigningNode<'a> {
     book: &'a RunBook,
     database: Database,
     /// Adds one wei to the value the sidecar puts into the transaction.
-    tamper: bool,
-    silent: bool,
-    runs: RefCell<Vec<RunRef>>,
+    pub tamper: bool,
+    pub silent: bool,
+    pub runs: RefCell<Vec<RunRef>>,
+    /// What the node was asked to send.
+    pub calls: RefCell<Vec<TransferCall>>,
 }
 
 fn transfer_data(recipient: &str, amount: &str) -> String {
@@ -60,6 +62,7 @@ impl TransferNode for SigningNode<'_> {
 
     fn send(&self, call: &TransferCall, run: &RunRef) -> Result<String, SendError> {
         self.runs.borrow_mut().push(run.clone());
+        self.calls.borrow_mut().push(call.clone());
         if self.silent {
             return Err(SendError::Network);
         }
@@ -89,13 +92,14 @@ impl TransferNode for SigningNode<'_> {
     }
 }
 
-fn node<'a>(book: &'a RunBook, database: &Database) -> SigningNode<'a> {
+pub fn node<'a>(book: &'a RunBook, database: &Database) -> SigningNode<'a> {
     SigningNode {
         book,
         database: database.clone(),
         tamper: false,
         silent: false,
         runs: RefCell::new(Vec::new()),
+        calls: RefCell::new(Vec::new()),
     }
 }
 

@@ -7,10 +7,7 @@
 /// `(network key, the names of the network in lower-case letters and digits)`.
 const NAMES: [(&str, &[&str]); 10] = [
     ("evm:1", &["erc20", "eth", "ethereum"]),
-    (
-        "evm:56",
-        &["bep20", "bsc", "bnbsmartchain", "bep20bsc"],
-    ),
+    ("evm:56", &["bep20", "bsc", "bnbsmartchain", "bep20bsc"]),
     (
         "evm:42161",
         &[
@@ -23,10 +20,7 @@ const NAMES: [(&str, &[&str]); 10] = [
             "arbieth",
         ],
     ),
-    (
-        "evm:10",
-        &["optimism", "op", "opeth", "optimismeth", "opt"],
-    ),
+    ("evm:10", &["optimism", "op", "opeth", "optimismeth", "opt"]),
     ("evm:8453", &["base", "baseevm", "baseeth"]),
     ("bitcoin", &["btc", "bitcoin"]),
     ("solana", &["sol", "solana"]),

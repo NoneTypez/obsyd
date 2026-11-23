@@ -6,8 +6,8 @@ mod book;
 mod finish;
 mod handler;
 mod orders;
-mod withdrawals;
 mod sign;
+mod withdrawals;
 
 use serde::Deserialize;
 
@@ -143,8 +143,8 @@ mod tests_lock;
 #[cfg(test)]
 mod tests_orders;
 #[cfg(test)]
-mod tests_withdrawals;
-#[cfg(test)]
 mod tests_permit;
 #[cfg(test)]
 mod tests_sign;
+#[cfg(test)]
+mod tests_withdrawals;

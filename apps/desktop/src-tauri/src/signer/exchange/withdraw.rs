@@ -122,9 +122,12 @@ fn form(exchange: ExchangeId) -> Option<Form> {
             "network",
             &[("walletType", "0")],
         ),
-        ExchangeId::Mexc => {
-            binance_like("/api/v3/capital/withdraw", Carrier::UrlQuery, "netWork", &[])
-        }
+        ExchangeId::Mexc => binance_like(
+            "/api/v3/capital/withdraw",
+            Carrier::UrlQuery,
+            "netWork",
+            &[],
+        ),
         ExchangeId::Bingx => binance_like(
             "/openApi/wallets/v1/capital/withdraw/apply",
             Carrier::UrlQuery,
@@ -142,6 +145,11 @@ fn form(exchange: ExchangeId) -> Option<Form> {
 /// Whether `method` and `path` ask `exchange` for a withdrawal.
 pub fn is_withdrawal(exchange: ExchangeId, method: &str, path: &str) -> bool {
     method == "POST" && form(exchange).is_some_and(|form| form.path == path)
+}
+
+/// Whether the core has withdrawals on `exchange` at all (not HTX).
+pub fn has_withdrawals(exchange: ExchangeId) -> bool {
+    form(exchange).is_some()
 }
 
 /// Whether a withdrawal of `exchange` carries an id of the request.
@@ -181,10 +189,7 @@ fn check_names(form: &Form, fields: &Fields) -> Result<(), SignError> {
     if !fields.names().all(known) {
         return Err(SignError::MalformedRequest);
     }
-    if fields
-        .numbers()
-        .any(|name| !form.whole.contains(&name))
-    {
+    if fields.numbers().any(|name| !form.whole.contains(&name)) {
         return Err(SignError::MalformedRequest);
     }
     for (name, value) in form.fixed {

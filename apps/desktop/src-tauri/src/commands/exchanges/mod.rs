@@ -12,7 +12,7 @@ mod addresses;
 mod balances;
 mod card;
 mod commands;
-mod deposit_networks;
+pub(in crate::commands) mod deposit_networks;
 mod flow;
 mod holdings;
 mod manage;
@@ -29,6 +29,7 @@ pub use address_file::PickedAddressFile;
 pub use address_pull::{PullGate, PullReport, pull_with};
 pub use addresses::{AddressRefusal, DepositAddressList, SetAddressRequest, list_addresses_with};
 pub use balances::{ExchangeReport, exchange_name, refresh_exchanges_with};
+pub(in crate::commands) use card::rights_of;
 pub use card::{AccountKind, AccountRow, card_with};
 pub use commands::{
     AddSubaccountRequest, ConnectExchangeRequest, ReplaceKeysRequest, add_exchange_subaccount,

@@ -224,6 +224,34 @@ fn withdraw_vectors() -> Vec<String> {
         .collect()
 }
 
+/// The coin, the amount, the address, the id of the request and the network of the withdrawal the vector
+/// `name` asks for.
+fn withdrawal_of(name: &str) -> [&'static str; 5] {
+    match name.rsplit_once("-withdraw-").expect("kind").1 {
+        "eth" => [
+            "ETH",
+            "0.25",
+            "0x00000000000000000000000000000000000E0601",
+            "w0000000000000001",
+            "evm:42161",
+        ],
+        "usdc" => [
+            "USDC",
+            "150",
+            "0x00000000000000000000000000000000000E0602",
+            "w0000000000000002",
+            "evm:1",
+        ],
+        _ => [
+            "SOL",
+            "1.5",
+            "E0603FictionaLSoLanaAddressXXXXXXXXXXXXXXXXX",
+            "w0000000000000003",
+            "solana",
+        ],
+    }
+}
+
 #[test]
 fn every_withdrawal_the_sidecar_writes_is_read_and_signed_as_ccxt_signs_it() {
     let names = withdraw_vectors();
@@ -250,26 +278,7 @@ fn every_withdrawal_the_sidecar_writes_is_read_and_signed_as_ccxt_signs_it() {
             (run.as_str(), account.as_str()),
             ("run-1", exchange.as_str())
         );
-        let (coin, amount, address, id) = match name.rsplit_once("-withdraw-").expect("kind").1 {
-            "eth" => (
-                "ETH",
-                "0.25",
-                "0x00000000000000000000000000000000000E0601",
-                "w0000000000000001",
-            ),
-            "usdc" => (
-                "USDC",
-                "150",
-                "0x00000000000000000000000000000000000E0602",
-                "w0000000000000002",
-            ),
-            _ => (
-                "SOL",
-                "1.5",
-                "E0603FictionaLSoLanaAddressXXXXXXXXXXXXXXXXX",
-                "w0000000000000003",
-            ),
-        };
+        let [coin, amount, address, id, network] = withdrawal_of(&name);
         let id = (!name.starts_with("kucoin")).then(|| id.to_owned());
         assert_eq!(
             (
@@ -281,11 +290,6 @@ fn every_withdrawal_the_sidecar_writes_is_read_and_signed_as_ccxt_signs_it() {
             "{name}"
         );
         assert_eq!(withdrawal.client_id, id, "{name}");
-        let network = match coin {
-            "ETH" => "evm:42161",
-            "USDC" => "evm:1",
-            _ => "solana",
-        };
         assert!(
             names_network(network, coin, &withdrawal.chain),
             "{name}: {}",

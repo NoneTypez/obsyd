@@ -28,7 +28,13 @@ fn payout(account: &str, exchange: ExchangeId, amount: &str, id: Option<&str>) -
     }
 }
 
-fn permitted(bench: &Bench, account: &str, name: &str, amount: &str, id: &str) -> PermittedWithdrawal {
+fn permitted(
+    bench: &Bench,
+    account: &str,
+    name: &str,
+    amount: &str,
+    id: &str,
+) -> PermittedWithdrawal {
     let payout = payout(account, ExchangeId::Binance, amount, Some(id));
     PermittedWithdrawal::to_wallet(&wallet(bench, name), payout).expect("a wallet of the network")
 }
@@ -166,7 +172,10 @@ fn an_exchange_without_ids_permits_a_withdrawal_without_one() {
     };
     let with_id = spec(&bench, FIRST, "arbitrum", "0.25", Some("w1"));
     assert_eq!(admit(&with_id), Err(SignError::WithdrawalMismatch));
-    assert_eq!(admit(&spec(&bench, FIRST, "arbitrum", "0.25", None)), Ok(()));
+    assert_eq!(
+        admit(&spec(&bench, FIRST, "arbitrum", "0.25", None)),
+        Ok(())
+    );
 }
 
 #[test]

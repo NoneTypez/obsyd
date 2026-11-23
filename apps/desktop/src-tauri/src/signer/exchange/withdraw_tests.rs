@@ -98,7 +98,7 @@ fn refused(exchange: ExchangeId, path: &str, body: Option<&str>) {
 }
 
 #[test]
-fn a_memo_a_tag_or_any_unknown_field_is_refused() {
+fn a_memo_a_tag_or_any_unknown_field_in_a_form_is_refused() {
     for extra in [
         "addressTag=7",
         "transactionFeeFlag=true",
@@ -108,21 +108,39 @@ fn a_memo_a_tag_or_any_unknown_field_is_refused() {
         let body = BINANCE_BODY.replace("&walletType=0", &format!("&walletType=0&{extra}"));
         refused(ExchangeId::Binance, BINANCE, Some(&body));
     }
-    let with = |body: &str, extra: &str| body.replacen('{', &format!("{{{extra},"), 1);
-    refused(ExchangeId::Bybit, BYBIT, Some(&with(BYBIT_BODY, r#""tag":"7""#)));
-    refused(ExchangeId::Bybit, BYBIT, Some(&with(BYBIT_BODY, r#""feeType":1"#)));
-    refused(ExchangeId::Okx, OKX, Some(&with(OKX_BODY, r#""fee":"0.1""#)));
-    refused(ExchangeId::Okx, OKX, Some(&with(OKX_BODY, r#""areaCode":"7""#)));
-    refused(ExchangeId::Kucoin, KUCOIN, Some(&with(KUCOIN_BODY, r#""memo":"7""#)));
-    refused(ExchangeId::Kucoin, KUCOIN, Some(&with(KUCOIN_BODY, r#""isInner":true"#)));
     refused(
-        ExchangeId::Kucoin,
-        KUCOIN,
-        Some(&with(KUCOIN_BODY, r#""feeDeductType":"INTERNAL""#)),
+        ExchangeId::Mexc,
+        &MEXC.replace("&timestamp", "&memo=7&timestamp"),
+        None,
     );
-    refused(ExchangeId::Gate, GATE, Some(&with(GATE_BODY, r#""memo":"7""#)));
-    refused(ExchangeId::Mexc, &MEXC.replace("&timestamp", "&memo=7&timestamp"), None);
-    refused(ExchangeId::Bingx, &BINGX.replace("&coin", "&addressTag=7&coin"), None);
+    refused(
+        ExchangeId::Bingx,
+        &BINGX.replace("&coin", "&addressTag=7&coin"),
+        None,
+    );
+}
+
+#[test]
+fn a_memo_a_fee_switch_or_an_inner_transfer_in_a_json_body_is_refused() {
+    let cases = [
+        (ExchangeId::Bybit, BYBIT, BYBIT_BODY, r#""tag":"7""#),
+        (ExchangeId::Bybit, BYBIT, BYBIT_BODY, r#""feeType":1"#),
+        (ExchangeId::Okx, OKX, OKX_BODY, r#""fee":"0.1""#),
+        (ExchangeId::Okx, OKX, OKX_BODY, r#""areaCode":"7""#),
+        (ExchangeId::Kucoin, KUCOIN, KUCOIN_BODY, r#""memo":"7""#),
+        (ExchangeId::Kucoin, KUCOIN, KUCOIN_BODY, r#""isInner":true"#),
+        (
+            ExchangeId::Kucoin,
+            KUCOIN,
+            KUCOIN_BODY,
+            r#""feeDeductType":"INTERNAL""#,
+        ),
+        (ExchangeId::Gate, GATE, GATE_BODY, r#""memo":"7""#),
+    ];
+    for (exchange, path, body, extra) in cases {
+        let with = body.replacen('{', &format!("{{{extra},"), 1);
+        refused(exchange, path, Some(&with));
+    }
 }
 
 #[test]
@@ -137,14 +155,22 @@ fn a_payout_that_is_not_on_chain_from_the_read_account_is_refused() {
         BINANCE,
         Some(&BINANCE_BODY.replace("&walletType=0", "")),
     );
-    refused(ExchangeId::Bingx, &BINGX.replace("walletType=1", "walletType=3"), None);
+    refused(
+        ExchangeId::Bingx,
+        &BINGX.replace("walletType=1", "walletType=3"),
+        None,
+    );
     for change in [
         (r#""forceChain":1"#, r#""forceChain":2"#),
         (r#""forceChain":1"#, r#""forceChain":0"#),
         (r#""accountType":"UTA""#, r#""accountType":"FUND""#),
         (r#","forceChain":1"#, ""),
     ] {
-        refused(ExchangeId::Bybit, BYBIT, Some(&BYBIT_BODY.replace(change.0, change.1)));
+        refused(
+            ExchangeId::Bybit,
+            BYBIT,
+            Some(&BYBIT_BODY.replace(change.0, change.1)),
+        );
     }
     refused(
         ExchangeId::Okx,
@@ -194,8 +220,16 @@ fn a_field_twice_or_outside_the_signed_part_is_refused() {
     refused(ExchangeId::Binance, BINANCE, Some(&twice));
     let in_url = format!("{BINANCE}?address=0x00000000000000000000000000000000000E0699");
     refused(ExchangeId::Binance, &in_url, Some(BINANCE_BODY));
-    refused(ExchangeId::Mexc, MEXC, Some("address=0x00000000000000000000000000000000000E0699"));
-    let twice = OKX_BODY.replacen('{', r#"{"toAddr":"0x00000000000000000000000000000000000E0699","#, 1);
+    refused(
+        ExchangeId::Mexc,
+        MEXC,
+        Some("address=0x00000000000000000000000000000000000E0699"),
+    );
+    let twice = OKX_BODY.replacen(
+        '{',
+        r#"{"toAddr":"0x00000000000000000000000000000000000E0699","#,
+        1,
+    );
     refused(ExchangeId::Okx, OKX, Some(&twice));
     let in_url = format!("{GATE}?address=0x00000000000000000000000000000000000E0699");
     refused(ExchangeId::Gate, &in_url, Some(GATE_BODY));
@@ -249,7 +283,10 @@ fn only_the_withdrawal_path_of_an_exchange_with_withdrawals_is_one() {
         Err(SignError::OperationNotAllowed)
     );
     assert_eq!(
-        parse_withdrawal(ExchangeId::Okx, &post("/api/v5/asset/transfer", Some(OKX_BODY))),
+        parse_withdrawal(
+            ExchangeId::Okx,
+            &post("/api/v5/asset/transfer", Some(OKX_BODY))
+        ),
         Err(SignError::OperationNotAllowed)
     );
 }
@@ -257,7 +294,13 @@ fn only_the_withdrawal_path_of_an_exchange_with_withdrawals_is_one() {
 #[test]
 fn the_core_knows_each_network_by_the_names_exchanges_give_it() {
     let arbitrum = [
-        "ARBITRUM", "ARBI", "ETH-Arbitrum One", "arbitrum", "ARBEVM", "ARB", "ARBONE",
+        "ARBITRUM",
+        "ARBI",
+        "ETH-Arbitrum One",
+        "arbitrum",
+        "ARBEVM",
+        "ARB",
+        "ARBONE",
     ];
     for chain in arbitrum {
         assert!(names_network("evm:42161", "ETH", chain), "{chain}");

@@ -144,6 +144,6 @@ pub async fn send_transfer(
 }
 
 #[cfg(test)]
-mod tests;
+pub(in crate::commands) mod tests;
 #[cfg(test)]
-mod tests_send;
+pub(in crate::commands) mod tests_send;

@@ -22,7 +22,7 @@ pub use handler::{METHOD as SIGN_METHOD, SigningHandler};
 pub use networks::{knows_network, names_network};
 pub use order::{Decimal, OrderAmount, OrderKind, OrderSpec, Side, exchange_symbol};
 pub use policy::{Operation, SigningPolicy, WINDOW_MS as SIGNING_WINDOW_MS};
-pub use withdraw::{WithdrawSpec, takes_client_id};
+pub use withdraw::{WithdrawSpec, has_withdrawals, takes_client_id};
 
 /// Placeholders of protocol v1: the sidecar gives them to ccxt instead of the credentials.
 pub const PLACEHOLDER_API_KEY: &str = "OBSYD_API_KEY";
@@ -321,10 +321,10 @@ fn has_placeholder(request: &SignedRequest) -> bool {
 #[cfg(test)]
 mod order_tests;
 #[cfg(test)]
-mod withdraw_tests;
-#[cfg(test)]
 mod tests;
 #[cfg(test)]
 mod tests_policy;
 #[cfg(test)]
 mod tests_run;
+#[cfg(test)]
+mod withdraw_tests;
