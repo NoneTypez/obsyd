@@ -10,6 +10,7 @@ use super::*;
 struct Gate {
     answer: Result<(), SignError>,
     asked: Mutex<Vec<(String, String, ExchangeId, OrderSpec)>>,
+    withdrawals: Mutex<Vec<(String, String, ExchangeId, WithdrawSpec)>>,
 }
 
 impl Gate {
@@ -17,11 +18,30 @@ impl Gate {
         Self {
             answer,
             asked: Mutex::new(Vec::new()),
+            withdrawals: Mutex::new(Vec::new()),
         }
     }
 }
 
-impl OrderGate for Gate {
+impl RunGate for Gate {
+    fn admit_withdrawal(
+        &self,
+        run: &str,
+        account: &str,
+        exchange: ExchangeId,
+        withdrawal: &WithdrawSpec,
+        _now_ms: u64,
+    ) -> Result<(), SignError> {
+        let asked = (
+            run.to_owned(),
+            account.to_owned(),
+            exchange,
+            withdrawal.clone(),
+        );
+        self.withdrawals.lock().expect("gate").push(asked);
+        self.answer
+    }
+
     fn admit(
         &self,
         run: &str,
@@ -193,4 +213,118 @@ fn every_order_the_sidecar_writes_is_read_and_signed_as_ccxt_signs_it() {
         );
         assert!(order.symbol.starts_with("ARB"), "{name}");
     }
+}
+
+fn withdraw_vectors() -> Vec<String> {
+    vectors()
+        .cases
+        .into_iter()
+        .map(|c| c.name)
+        .filter(|name| name.contains("-withdraw-"))
+        .collect()
+}
+
+#[test]
+fn every_withdrawal_the_sidecar_writes_is_read_and_signed_as_ccxt_signs_it() {
+    let names = withdraw_vectors();
+    assert_eq!(names.len(), 21);
+    for name in names {
+        let gate = Gate::answering(Ok(()));
+        let signed = sign_in(&name, &gate).unwrap_or_else(|e| panic!("{name}: {e}"));
+        let expected = vectors()
+            .cases
+            .into_iter()
+            .find(|c| c.name == name)
+            .expect("case")
+            .expected;
+        assert_eq!(
+            (signed.url, signed.body),
+            (expected.url, expected.body),
+            "{name}"
+        );
+        assert!(gate.asked.lock().expect("gate").is_empty(), "{name}");
+        let asked = gate.withdrawals.lock().expect("gate");
+        assert_eq!(asked.len(), 1, "{name}");
+        let (run, account, exchange, withdrawal) = &asked[0];
+        assert_eq!(
+            (run.as_str(), account.as_str()),
+            ("run-1", exchange.as_str())
+        );
+        let (coin, amount, address, id) = match name.rsplit_once("-withdraw-").expect("kind").1 {
+            "eth" => (
+                "ETH",
+                "0.25",
+                "0x00000000000000000000000000000000000E0601",
+                "w0000000000000001",
+            ),
+            "usdc" => (
+                "USDC",
+                "150",
+                "0x00000000000000000000000000000000000E0602",
+                "w0000000000000002",
+            ),
+            _ => (
+                "SOL",
+                "1.5",
+                "E0603FictionaLSoLanaAddressXXXXXXXXXXXXXXXXX",
+                "w0000000000000003",
+            ),
+        };
+        let id = (!name.starts_with("kucoin")).then(|| id.to_owned());
+        assert_eq!(
+            (
+                withdrawal.coin.as_str(),
+                &withdrawal.amount,
+                withdrawal.address.as_str()
+            ),
+            (coin, &Decimal::parse(amount).expect("amount"), address),
+            "{name}"
+        );
+        assert_eq!(withdrawal.client_id, id, "{name}");
+        let network = match coin {
+            "ETH" => "evm:42161",
+            "USDC" => "evm:1",
+            _ => "solana",
+        };
+        assert!(
+            names_network(network, coin, &withdrawal.chain),
+            "{name}: {}",
+            withdrawal.chain
+        );
+    }
+}
+
+#[test]
+fn the_gate_refusal_of_a_withdrawal_is_the_answer_and_nothing_is_signed() {
+    for refusal in [
+        SignError::WithdrawalMismatch,
+        SignError::RunStopped,
+        SignError::RunNotAllowed,
+    ] {
+        let gate = Gate::answering(Err(refusal));
+        let result = sign_in("okx-withdraw-eth", &gate);
+        assert_eq!(result.map(|_| ()), Err(refusal));
+    }
+}
+
+#[test]
+fn a_stale_withdrawal_is_refused_before_the_gate_counts_it() {
+    let (vectors, input) = case("gate-withdraw-usdc");
+    let (mut vault, accounts): (TestVault, Accounts) = setup(&vectors.credentials);
+    let gate = Gate::answering(Ok(()));
+    let call = RunCall {
+        run: "run-1",
+        gate: &gate,
+    };
+    let result = sign_in_run(
+        &accounts,
+        &mut vault,
+        &open_policy(),
+        NOW + 60_000,
+        ("gate", ExchangeId::Gate),
+        input,
+        &call,
+    );
+    assert_eq!(result.map(|_| ()), Err(SignError::StaleTimestamp));
+    assert!(gate.withdrawals.lock().expect("gate").is_empty());
 }

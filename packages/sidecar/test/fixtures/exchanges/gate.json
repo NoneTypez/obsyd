@@ -1,5 +1,5 @@
 {
-  "about": "Gate API v4 (spot accounts), in the shape of the Gate API documentation; values are fictional. Gate does not report the permissions of a key: a read that works proves read.",
+  "about": "Gate API v4 (spot accounts), in the shape of the Gate API documentation; values are fictional. Gate does not report the permissions of a key: a read that works proves read. Withdrawal answers (E06): the shape of the documentation; the refusal codes are not confirmed against the live exchange.",
   "answers": {
     "GET /api/v4/spot/accounts": [
       {
@@ -62,6 +62,15 @@
       "left": "0",
       "filled_total": "820",
       "finish_as": "filled"
+    },
+    "POST /api/v4/withdrawals": {
+      "id": "w1879219868",
+      "currency": "ETH",
+      "amount": "0.1",
+      "address": "0x00000000000000000000000000000000000e0601",
+      "chain": "ARBEVM",
+      "status": "REQUEST",
+      "withdraw_order_id": ""
     }
   },
   "invalidKey": {
@@ -73,6 +82,13 @@
   },
   "noPermission": {
     "GET /api/v4/spot/accounts": {
+      "status": 403,
+      "body": {
+        "label": "FORBIDDEN",
+        "message": "Your API key is not allowed to access this endpoint"
+      }
+    },
+    "POST /api/v4/withdrawals": {
       "status": 403,
       "body": {
         "label": "FORBIDDEN",
@@ -106,9 +122,20 @@
     },
     "order": {
       "status": "filled"
+    },
+    "withdrawal": {
+      "id": "w1879219868"
     }
   },
   "orderRejected": {
+    "status": 400,
+    "body": {
+      "label": "BALANCE_NOT_ENOUGH",
+      "message": "Not enough balance"
+    }
+  },
+  "withdrawRoute": "POST /api/v4/withdrawals",
+  "withdrawRejected": {
     "status": 400,
     "body": {
       "label": "BALANCE_NOT_ENOUGH",

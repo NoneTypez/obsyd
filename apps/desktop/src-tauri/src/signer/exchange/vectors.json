@@ -1137,6 +1137,552 @@
         },
         "body": "{\"currency_pair\":\"ARB_USDT\",\"side\":\"sell\",\"type\":\"limit\",\"amount\":\"1000\",\"price\":\"0.83\",\"time_in_force\":\"gtc\",\"text\":\"t-o0000000000000003\"}"
       }
+    },
+    {
+      "name": "binance-withdraw-eth",
+      "exchange": "binance",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/sapi/v1/capital/withdraw/apply",
+        "headers": {
+          "X-MBX-APIKEY": "OBSYD_API_KEY",
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        "body": "timestamp=1700000000000&coin=ETH&network=ARBITRUM&address=0x00000000000000000000000000000000000E0601&amount=0.25&withdrawOrderId=w0000000000000001&walletType=0&recvWindow=10000&signature=OBSYD_SIGNATURE"
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/sapi/v1/capital/withdraw/apply",
+        "headers": {
+          "X-MBX-APIKEY": "fictional-api-key-0001",
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        "body": "timestamp=1700000000000&coin=ETH&network=ARBITRUM&address=0x00000000000000000000000000000000000E0601&amount=0.25&withdrawOrderId=w0000000000000001&walletType=0&recvWindow=10000&signature=a7fb2b19847555d54d3fa9114a2bd785b9682c6a26b1560a01f4737b3f011eb2"
+      }
+    },
+    {
+      "name": "binance-withdraw-usdc",
+      "exchange": "binance",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/sapi/v1/capital/withdraw/apply",
+        "headers": {
+          "X-MBX-APIKEY": "OBSYD_API_KEY",
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        "body": "timestamp=1700000000000&coin=USDC&network=ETH&address=0x00000000000000000000000000000000000E0602&amount=150&withdrawOrderId=w0000000000000002&walletType=0&recvWindow=10000&signature=OBSYD_SIGNATURE"
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/sapi/v1/capital/withdraw/apply",
+        "headers": {
+          "X-MBX-APIKEY": "fictional-api-key-0001",
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        "body": "timestamp=1700000000000&coin=USDC&network=ETH&address=0x00000000000000000000000000000000000E0602&amount=150&withdrawOrderId=w0000000000000002&walletType=0&recvWindow=10000&signature=ed3cde53c9b2950031f938273123c4d8e2aa5e18e23a287be4e8f2751a733dd1"
+      }
+    },
+    {
+      "name": "binance-withdraw-sol",
+      "exchange": "binance",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/sapi/v1/capital/withdraw/apply",
+        "headers": {
+          "X-MBX-APIKEY": "OBSYD_API_KEY",
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        "body": "timestamp=1700000000000&coin=SOL&network=SOL&address=E0603FictionaLSoLanaAddressXXXXXXXXXXXXXXXXX&amount=1.5&withdrawOrderId=w0000000000000003&walletType=0&recvWindow=10000&signature=OBSYD_SIGNATURE"
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/sapi/v1/capital/withdraw/apply",
+        "headers": {
+          "X-MBX-APIKEY": "fictional-api-key-0001",
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        "body": "timestamp=1700000000000&coin=SOL&network=SOL&address=E0603FictionaLSoLanaAddressXXXXXXXXXXXXXXXXX&amount=1.5&withdrawOrderId=w0000000000000003&walletType=0&recvWindow=10000&signature=2edeb86e00dfa8d09a40ebfcbeb93aa0a08cd8ca3dcef5aad24dfcd1c8f7f110"
+      }
+    },
+    {
+      "name": "bybit-withdraw-eth",
+      "exchange": "bybit",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/v5/asset/withdraw/create",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-BAPI-API-KEY": "OBSYD_API_KEY",
+          "X-BAPI-TIMESTAMP": "1700000000000",
+          "X-BAPI-RECV-WINDOW": "5000",
+          "X-BAPI-SIGN": "OBSYD_SIGNATURE",
+          "Referer": "CCXT"
+        },
+        "body": "{\"coin\":\"ETH\",\"chain\":\"ARBI\",\"address\":\"0x00000000000000000000000000000000000E0601\",\"amount\":\"0.25\",\"timestamp\":1700000000000,\"forceChain\":1,\"accountType\":\"UTA\",\"requestId\":\"w0000000000000001\"}"
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/v5/asset/withdraw/create",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-BAPI-API-KEY": "fictional-api-key-0001",
+          "X-BAPI-TIMESTAMP": "1700000000000",
+          "X-BAPI-RECV-WINDOW": "5000",
+          "X-BAPI-SIGN": "942fe0f685f38d1ba2545f23f27bdcf69923d3d766fc08c10ebae51a468f631c",
+          "Referer": "CCXT"
+        },
+        "body": "{\"coin\":\"ETH\",\"chain\":\"ARBI\",\"address\":\"0x00000000000000000000000000000000000E0601\",\"amount\":\"0.25\",\"timestamp\":1700000000000,\"forceChain\":1,\"accountType\":\"UTA\",\"requestId\":\"w0000000000000001\"}"
+      }
+    },
+    {
+      "name": "bybit-withdraw-usdc",
+      "exchange": "bybit",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/v5/asset/withdraw/create",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-BAPI-API-KEY": "OBSYD_API_KEY",
+          "X-BAPI-TIMESTAMP": "1700000000000",
+          "X-BAPI-RECV-WINDOW": "5000",
+          "X-BAPI-SIGN": "OBSYD_SIGNATURE",
+          "Referer": "CCXT"
+        },
+        "body": "{\"coin\":\"USDC\",\"chain\":\"ETH\",\"address\":\"0x00000000000000000000000000000000000E0602\",\"amount\":\"150\",\"timestamp\":1700000000000,\"forceChain\":1,\"accountType\":\"UTA\",\"requestId\":\"w0000000000000002\"}"
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/v5/asset/withdraw/create",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-BAPI-API-KEY": "fictional-api-key-0001",
+          "X-BAPI-TIMESTAMP": "1700000000000",
+          "X-BAPI-RECV-WINDOW": "5000",
+          "X-BAPI-SIGN": "4c8d7c5c3a87c762faee25adf5a2c4bb0d0738ff20a431d70b12b1fcb8929f56",
+          "Referer": "CCXT"
+        },
+        "body": "{\"coin\":\"USDC\",\"chain\":\"ETH\",\"address\":\"0x00000000000000000000000000000000000E0602\",\"amount\":\"150\",\"timestamp\":1700000000000,\"forceChain\":1,\"accountType\":\"UTA\",\"requestId\":\"w0000000000000002\"}"
+      }
+    },
+    {
+      "name": "bybit-withdraw-sol",
+      "exchange": "bybit",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/v5/asset/withdraw/create",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-BAPI-API-KEY": "OBSYD_API_KEY",
+          "X-BAPI-TIMESTAMP": "1700000000000",
+          "X-BAPI-RECV-WINDOW": "5000",
+          "X-BAPI-SIGN": "OBSYD_SIGNATURE",
+          "Referer": "CCXT"
+        },
+        "body": "{\"coin\":\"SOL\",\"chain\":\"SOL\",\"address\":\"E0603FictionaLSoLanaAddressXXXXXXXXXXXXXXXXX\",\"amount\":\"1.5\",\"timestamp\":1700000000000,\"forceChain\":1,\"accountType\":\"UTA\",\"requestId\":\"w0000000000000003\"}"
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/v5/asset/withdraw/create",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-BAPI-API-KEY": "fictional-api-key-0001",
+          "X-BAPI-TIMESTAMP": "1700000000000",
+          "X-BAPI-RECV-WINDOW": "5000",
+          "X-BAPI-SIGN": "83d7d16c89afbd85a90d5cda11d734b23c462b98c5145a4328f7d8c3968d0dae",
+          "Referer": "CCXT"
+        },
+        "body": "{\"coin\":\"SOL\",\"chain\":\"SOL\",\"address\":\"E0603FictionaLSoLanaAddressXXXXXXXXXXXXXXXXX\",\"amount\":\"1.5\",\"timestamp\":1700000000000,\"forceChain\":1,\"accountType\":\"UTA\",\"requestId\":\"w0000000000000003\"}"
+      }
+    },
+    {
+      "name": "okx-withdraw-eth",
+      "exchange": "okx",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v5/asset/withdrawal",
+        "headers": {
+          "OK-ACCESS-KEY": "OBSYD_API_KEY",
+          "OK-ACCESS-PASSPHRASE": "OBSYD_PASSPHRASE",
+          "OK-ACCESS-TIMESTAMP": "2023-11-14T22:13:20.000Z",
+          "Content-Type": "application/json",
+          "OK-ACCESS-SIGN": "OBSYD_SIGNATURE"
+        },
+        "body": "{\"ccy\":\"ETH\",\"amt\":\"0.25\",\"dest\":\"4\",\"toAddr\":\"0x00000000000000000000000000000000000E0601\",\"chain\":\"ETH-Arbitrum One\",\"clientId\":\"w0000000000000001\"}"
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v5/asset/withdrawal",
+        "headers": {
+          "OK-ACCESS-KEY": "fictional-api-key-0001",
+          "OK-ACCESS-PASSPHRASE": "fictional-passphrase-01",
+          "OK-ACCESS-TIMESTAMP": "2023-11-14T22:13:20.000Z",
+          "Content-Type": "application/json",
+          "OK-ACCESS-SIGN": "q9JB0Zf4wPNh25LQrogn8KOFYRXv8I893ZUAszICH/I="
+        },
+        "body": "{\"ccy\":\"ETH\",\"amt\":\"0.25\",\"dest\":\"4\",\"toAddr\":\"0x00000000000000000000000000000000000E0601\",\"chain\":\"ETH-Arbitrum One\",\"clientId\":\"w0000000000000001\"}"
+      }
+    },
+    {
+      "name": "okx-withdraw-usdc",
+      "exchange": "okx",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v5/asset/withdrawal",
+        "headers": {
+          "OK-ACCESS-KEY": "OBSYD_API_KEY",
+          "OK-ACCESS-PASSPHRASE": "OBSYD_PASSPHRASE",
+          "OK-ACCESS-TIMESTAMP": "2023-11-14T22:13:20.000Z",
+          "Content-Type": "application/json",
+          "OK-ACCESS-SIGN": "OBSYD_SIGNATURE"
+        },
+        "body": "{\"ccy\":\"USDC\",\"amt\":\"150\",\"dest\":\"4\",\"toAddr\":\"0x00000000000000000000000000000000000E0602\",\"chain\":\"USDC-ERC20\",\"clientId\":\"w0000000000000002\"}"
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v5/asset/withdrawal",
+        "headers": {
+          "OK-ACCESS-KEY": "fictional-api-key-0001",
+          "OK-ACCESS-PASSPHRASE": "fictional-passphrase-01",
+          "OK-ACCESS-TIMESTAMP": "2023-11-14T22:13:20.000Z",
+          "Content-Type": "application/json",
+          "OK-ACCESS-SIGN": "gxynRLP6ybRuCvVmce1rLHKT6GrEZLlzlah9otjXk/Y="
+        },
+        "body": "{\"ccy\":\"USDC\",\"amt\":\"150\",\"dest\":\"4\",\"toAddr\":\"0x00000000000000000000000000000000000E0602\",\"chain\":\"USDC-ERC20\",\"clientId\":\"w0000000000000002\"}"
+      }
+    },
+    {
+      "name": "okx-withdraw-sol",
+      "exchange": "okx",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v5/asset/withdrawal",
+        "headers": {
+          "OK-ACCESS-KEY": "OBSYD_API_KEY",
+          "OK-ACCESS-PASSPHRASE": "OBSYD_PASSPHRASE",
+          "OK-ACCESS-TIMESTAMP": "2023-11-14T22:13:20.000Z",
+          "Content-Type": "application/json",
+          "OK-ACCESS-SIGN": "OBSYD_SIGNATURE"
+        },
+        "body": "{\"ccy\":\"SOL\",\"amt\":\"1.5\",\"dest\":\"4\",\"toAddr\":\"E0603FictionaLSoLanaAddressXXXXXXXXXXXXXXXXX\",\"chain\":\"SOL-Solana\",\"clientId\":\"w0000000000000003\"}"
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v5/asset/withdrawal",
+        "headers": {
+          "OK-ACCESS-KEY": "fictional-api-key-0001",
+          "OK-ACCESS-PASSPHRASE": "fictional-passphrase-01",
+          "OK-ACCESS-TIMESTAMP": "2023-11-14T22:13:20.000Z",
+          "Content-Type": "application/json",
+          "OK-ACCESS-SIGN": "o5TKX0MV1YV/M9HZ7p7g1Z9hi17roZFkC6PrAVuOWQs="
+        },
+        "body": "{\"ccy\":\"SOL\",\"amt\":\"1.5\",\"dest\":\"4\",\"toAddr\":\"E0603FictionaLSoLanaAddressXXXXXXXXXXXXXXXXX\",\"chain\":\"SOL-Solana\",\"clientId\":\"w0000000000000003\"}"
+      }
+    },
+    {
+      "name": "kucoin-withdraw-eth",
+      "exchange": "kucoin",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v3/withdrawals",
+        "headers": {
+          "KC-API-KEY-VERSION": "2",
+          "KC-API-KEY": "OBSYD_API_KEY",
+          "KC-API-TIMESTAMP": "1700000000000",
+          "Content-Type": "application/json",
+          "KC-API-PASSPHRASE": "OBSYD_SIGNATURE",
+          "KC-API-SIGN": "OBSYD_SIGNATURE"
+        },
+        "body": "{\"currency\":\"ETH\",\"toAddress\":\"0x00000000000000000000000000000000000E0601\",\"amount\":\"0.25\",\"withdrawType\":\"ADDRESS\",\"chain\":\"arbitrum\"}"
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v3/withdrawals",
+        "headers": {
+          "KC-API-KEY-VERSION": "2",
+          "KC-API-KEY": "fictional-api-key-0001",
+          "KC-API-TIMESTAMP": "1700000000000",
+          "Content-Type": "application/json",
+          "KC-API-PASSPHRASE": "LPx/WfSfZ8nHVldfIJb5YWYOGRfatcYhhzma0UpCzkg=",
+          "KC-API-SIGN": "3pyrEGnWwyF9KaZsEIhTlcDhrafXC8+w8p3BMG5kxgY="
+        },
+        "body": "{\"currency\":\"ETH\",\"toAddress\":\"0x00000000000000000000000000000000000E0601\",\"amount\":\"0.25\",\"withdrawType\":\"ADDRESS\",\"chain\":\"arbitrum\"}"
+      }
+    },
+    {
+      "name": "kucoin-withdraw-usdc",
+      "exchange": "kucoin",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v3/withdrawals",
+        "headers": {
+          "KC-API-KEY-VERSION": "2",
+          "KC-API-KEY": "OBSYD_API_KEY",
+          "KC-API-TIMESTAMP": "1700000000000",
+          "Content-Type": "application/json",
+          "KC-API-PASSPHRASE": "OBSYD_SIGNATURE",
+          "KC-API-SIGN": "OBSYD_SIGNATURE"
+        },
+        "body": "{\"currency\":\"USDC\",\"toAddress\":\"0x00000000000000000000000000000000000E0602\",\"amount\":\"150\",\"withdrawType\":\"ADDRESS\",\"chain\":\"eth\"}"
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v3/withdrawals",
+        "headers": {
+          "KC-API-KEY-VERSION": "2",
+          "KC-API-KEY": "fictional-api-key-0001",
+          "KC-API-TIMESTAMP": "1700000000000",
+          "Content-Type": "application/json",
+          "KC-API-PASSPHRASE": "LPx/WfSfZ8nHVldfIJb5YWYOGRfatcYhhzma0UpCzkg=",
+          "KC-API-SIGN": "UekDystx6/2jErQba+lBqL58WU6zYVq0Dok7Zc1ieLw="
+        },
+        "body": "{\"currency\":\"USDC\",\"toAddress\":\"0x00000000000000000000000000000000000E0602\",\"amount\":\"150\",\"withdrawType\":\"ADDRESS\",\"chain\":\"eth\"}"
+      }
+    },
+    {
+      "name": "kucoin-withdraw-sol",
+      "exchange": "kucoin",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v3/withdrawals",
+        "headers": {
+          "KC-API-KEY-VERSION": "2",
+          "KC-API-KEY": "OBSYD_API_KEY",
+          "KC-API-TIMESTAMP": "1700000000000",
+          "Content-Type": "application/json",
+          "KC-API-PASSPHRASE": "OBSYD_SIGNATURE",
+          "KC-API-SIGN": "OBSYD_SIGNATURE"
+        },
+        "body": "{\"currency\":\"SOL\",\"toAddress\":\"E0603FictionaLSoLanaAddressXXXXXXXXXXXXXXXXX\",\"amount\":\"1.5\",\"withdrawType\":\"ADDRESS\",\"chain\":\"sol\"}"
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v3/withdrawals",
+        "headers": {
+          "KC-API-KEY-VERSION": "2",
+          "KC-API-KEY": "fictional-api-key-0001",
+          "KC-API-TIMESTAMP": "1700000000000",
+          "Content-Type": "application/json",
+          "KC-API-PASSPHRASE": "LPx/WfSfZ8nHVldfIJb5YWYOGRfatcYhhzma0UpCzkg=",
+          "KC-API-SIGN": "0VK1Up+HfDAK+sLJnorxUH372XXkIddrjlihajtm6sY="
+        },
+        "body": "{\"currency\":\"SOL\",\"toAddress\":\"E0603FictionaLSoLanaAddressXXXXXXXXXXXXXXXXX\",\"amount\":\"1.5\",\"withdrawType\":\"ADDRESS\",\"chain\":\"sol\"}"
+      }
+    },
+    {
+      "name": "gate-withdraw-eth",
+      "exchange": "gate",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v4/withdrawals",
+        "headers": {
+          "KEY": "OBSYD_API_KEY",
+          "Timestamp": "1700000000",
+          "SIGN": "OBSYD_SIGNATURE",
+          "Content-Type": "application/json"
+        },
+        "body": "{\"currency\":\"ETH\",\"address\":\"0x00000000000000000000000000000000000E0601\",\"amount\":\"0.25\",\"chain\":\"ARBEVM\",\"withdraw_order_id\":\"w0000000000000001\"}"
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v4/withdrawals",
+        "headers": {
+          "KEY": "fictional-api-key-0001",
+          "Timestamp": "1700000000",
+          "SIGN": "c13d24346c10ed43e0dbcc547c100fd8d4cd4995aaea33d33a11051fabd58bcc14db2c5ec8ae3123167ae2738577b8e74fec45b34ed30d17d95e7a54aa4e0a65",
+          "Content-Type": "application/json"
+        },
+        "body": "{\"currency\":\"ETH\",\"address\":\"0x00000000000000000000000000000000000E0601\",\"amount\":\"0.25\",\"chain\":\"ARBEVM\",\"withdraw_order_id\":\"w0000000000000001\"}"
+      }
+    },
+    {
+      "name": "gate-withdraw-usdc",
+      "exchange": "gate",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v4/withdrawals",
+        "headers": {
+          "KEY": "OBSYD_API_KEY",
+          "Timestamp": "1700000000",
+          "SIGN": "OBSYD_SIGNATURE",
+          "Content-Type": "application/json"
+        },
+        "body": "{\"currency\":\"USDC\",\"address\":\"0x00000000000000000000000000000000000E0602\",\"amount\":\"150\",\"chain\":\"ETH\",\"withdraw_order_id\":\"w0000000000000002\"}"
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v4/withdrawals",
+        "headers": {
+          "KEY": "fictional-api-key-0001",
+          "Timestamp": "1700000000",
+          "SIGN": "2d179d4346024bd037454c228712d3447a198ae39901d0109aaf2ba459c78350efb30b265d84430a42f791eac16c3141f476a1fd1c27de59b99fb07b5292dced",
+          "Content-Type": "application/json"
+        },
+        "body": "{\"currency\":\"USDC\",\"address\":\"0x00000000000000000000000000000000000E0602\",\"amount\":\"150\",\"chain\":\"ETH\",\"withdraw_order_id\":\"w0000000000000002\"}"
+      }
+    },
+    {
+      "name": "gate-withdraw-sol",
+      "exchange": "gate",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v4/withdrawals",
+        "headers": {
+          "KEY": "OBSYD_API_KEY",
+          "Timestamp": "1700000000",
+          "SIGN": "OBSYD_SIGNATURE",
+          "Content-Type": "application/json"
+        },
+        "body": "{\"currency\":\"SOL\",\"address\":\"E0603FictionaLSoLanaAddressXXXXXXXXXXXXXXXXX\",\"amount\":\"1.5\",\"chain\":\"SOL\",\"withdraw_order_id\":\"w0000000000000003\"}"
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v4/withdrawals",
+        "headers": {
+          "KEY": "fictional-api-key-0001",
+          "Timestamp": "1700000000",
+          "SIGN": "365ef9075e18cc7be11db5938d87483755dd7eec29daa46e11a72668590bb4b9aaed868c113888e1ad54e6cfce1d779d439ce9d2e339a794fdd21b276e131dbc",
+          "Content-Type": "application/json"
+        },
+        "body": "{\"currency\":\"SOL\",\"address\":\"E0603FictionaLSoLanaAddressXXXXXXXXXXXXXXXXX\",\"amount\":\"1.5\",\"chain\":\"SOL\",\"withdraw_order_id\":\"w0000000000000003\"}"
+      }
+    },
+    {
+      "name": "mexc-withdraw-eth",
+      "exchange": "mexc",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v3/capital/withdraw?coin=ETH&netWork=ARB&address=0x00000000000000000000000000000000000E0601&amount=0.25&withdrawOrderId=w0000000000000001&timestamp=1700000000000&recvWindow=5000&signature=OBSYD_SIGNATURE",
+        "headers": {
+          "X-MEXC-APIKEY": "OBSYD_API_KEY",
+          "source": "CCXT",
+          "Content-Type": "application/json"
+        },
+        "body": null
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v3/capital/withdraw?coin=ETH&netWork=ARB&address=0x00000000000000000000000000000000000E0601&amount=0.25&withdrawOrderId=w0000000000000001&timestamp=1700000000000&recvWindow=5000&signature=4ced8821c5bb400ccd4e3c76d26ec2071172f341ccd54e731c3d3c75871b97cd",
+        "headers": {
+          "X-MEXC-APIKEY": "fictional-api-key-0001",
+          "source": "CCXT",
+          "Content-Type": "application/json"
+        },
+        "body": null
+      }
+    },
+    {
+      "name": "mexc-withdraw-usdc",
+      "exchange": "mexc",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v3/capital/withdraw?coin=USDC&netWork=ETH&address=0x00000000000000000000000000000000000E0602&amount=150&withdrawOrderId=w0000000000000002&timestamp=1700000000000&recvWindow=5000&signature=OBSYD_SIGNATURE",
+        "headers": {
+          "X-MEXC-APIKEY": "OBSYD_API_KEY",
+          "source": "CCXT",
+          "Content-Type": "application/json"
+        },
+        "body": null
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v3/capital/withdraw?coin=USDC&netWork=ETH&address=0x00000000000000000000000000000000000E0602&amount=150&withdrawOrderId=w0000000000000002&timestamp=1700000000000&recvWindow=5000&signature=194ea0a360cb33857979398de7e02ffb2c3bbe6c4fc51c8ba03daffc52fd642c",
+        "headers": {
+          "X-MEXC-APIKEY": "fictional-api-key-0001",
+          "source": "CCXT",
+          "Content-Type": "application/json"
+        },
+        "body": null
+      }
+    },
+    {
+      "name": "mexc-withdraw-sol",
+      "exchange": "mexc",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v3/capital/withdraw?coin=SOL&netWork=SOL&address=E0603FictionaLSoLanaAddressXXXXXXXXXXXXXXXXX&amount=1.5&withdrawOrderId=w0000000000000003&timestamp=1700000000000&recvWindow=5000&signature=OBSYD_SIGNATURE",
+        "headers": {
+          "X-MEXC-APIKEY": "OBSYD_API_KEY",
+          "source": "CCXT",
+          "Content-Type": "application/json"
+        },
+        "body": null
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v3/capital/withdraw?coin=SOL&netWork=SOL&address=E0603FictionaLSoLanaAddressXXXXXXXXXXXXXXXXX&amount=1.5&withdrawOrderId=w0000000000000003&timestamp=1700000000000&recvWindow=5000&signature=c21c5029a1019fccbb9091fd6e04c6580b9dcc3af1c8843fe49b100dc7f23a2b",
+        "headers": {
+          "X-MEXC-APIKEY": "fictional-api-key-0001",
+          "source": "CCXT",
+          "Content-Type": "application/json"
+        },
+        "body": null
+      }
+    },
+    {
+      "name": "bingx-withdraw-eth",
+      "exchange": "bingx",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/openApi/wallets/v1/capital/withdraw/apply?address=0x00000000000000000000000000000000000E0601&amount=0.25&coin=ETH&network=ARB&timestamp=1700000000000&walletType=1&withdrawOrderId=w0000000000000001&signature=OBSYD_SIGNATURE",
+        "headers": {
+          "X-BX-APIKEY": "OBSYD_API_KEY",
+          "X-SOURCE-KEY": "CCXT"
+        },
+        "body": null
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/openApi/wallets/v1/capital/withdraw/apply?address=0x00000000000000000000000000000000000E0601&amount=0.25&coin=ETH&network=ARB&timestamp=1700000000000&walletType=1&withdrawOrderId=w0000000000000001&signature=26e99a0e91353cc448bee26ec2ecd5267f32eca954e07d192a06fd11b2927012",
+        "headers": {
+          "X-BX-APIKEY": "fictional-api-key-0001",
+          "X-SOURCE-KEY": "CCXT"
+        },
+        "body": null
+      }
+    },
+    {
+      "name": "bingx-withdraw-usdc",
+      "exchange": "bingx",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/openApi/wallets/v1/capital/withdraw/apply?address=0x00000000000000000000000000000000000E0602&amount=150&coin=USDC&network=ERC20&timestamp=1700000000000&walletType=1&withdrawOrderId=w0000000000000002&signature=OBSYD_SIGNATURE",
+        "headers": {
+          "X-BX-APIKEY": "OBSYD_API_KEY",
+          "X-SOURCE-KEY": "CCXT"
+        },
+        "body": null
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/openApi/wallets/v1/capital/withdraw/apply?address=0x00000000000000000000000000000000000E0602&amount=150&coin=USDC&network=ERC20&timestamp=1700000000000&walletType=1&withdrawOrderId=w0000000000000002&signature=af336f7924c3ed8f1442c9e1c430a7f3e6d0deace472f8451793d000c8e95e99",
+        "headers": {
+          "X-BX-APIKEY": "fictional-api-key-0001",
+          "X-SOURCE-KEY": "CCXT"
+        },
+        "body": null
+      }
+    },
+    {
+      "name": "bingx-withdraw-sol",
+      "exchange": "bingx",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/openApi/wallets/v1/capital/withdraw/apply?address=E0603FictionaLSoLanaAddressXXXXXXXXXXXXXXXXX&amount=1.5&coin=SOL&network=SOL&timestamp=1700000000000&walletType=1&withdrawOrderId=w0000000000000003&signature=OBSYD_SIGNATURE",
+        "headers": {
+          "X-BX-APIKEY": "OBSYD_API_KEY",
+          "X-SOURCE-KEY": "CCXT"
+        },
+        "body": null
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/openApi/wallets/v1/capital/withdraw/apply?address=E0603FictionaLSoLanaAddressXXXXXXXXXXXXXXXXX&amount=1.5&coin=SOL&network=SOL&timestamp=1700000000000&walletType=1&withdrawOrderId=w0000000000000003&signature=76c97ed826f2a23a8c092b127e93f40e2f71ec4ea5a38d79195cfc6e91f6d809",
+        "headers": {
+          "X-BX-APIKEY": "fictional-api-key-0001",
+          "X-SOURCE-KEY": "CCXT"
+        },
+        "body": null
+      }
     }
   ]
 }

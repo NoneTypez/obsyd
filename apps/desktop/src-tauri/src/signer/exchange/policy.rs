@@ -4,12 +4,13 @@
 //! - a request of now: its time within `WINDOW_MS` of the core's clock, and a receive window no longer;
 //! - a read of v1 (the balance of the spot account, the permissions of the key and, since E05, the deposit address
 //!   of the account in one network), or a spot order the core reads from the request itself (E07, `order.rs`):
-//!   the caller signs an order only inside a permitted run (ADR 0006, 0064). Withdrawals and transfers are
-//!   refused until E06.
+//!   the caller signs an order only inside a permitted run (ADR 0006, 0064). The same holds for a withdrawal to
+//!   a wallet (E06, `withdraw.rs`, ADR 0065). Transfers between accounts and anything else are refused.
 
 use super::order::{OrderSpec, parse_order};
 use super::schemes::split_url;
 use super::stamp::stamp;
+use super::withdraw::{WithdrawSpec, is_withdrawal, parse_withdrawal};
 use super::{ExchangeId, SignError, WireRequest};
 
 /// How far the time of a request may be from the core's clock, either way.
@@ -75,6 +76,8 @@ pub enum Operation {
     Read,
     /// A spot order: signed only when a run admits it.
     Order(OrderSpec),
+    /// A withdrawal to a wallet: signed only when a run admits it.
+    Withdraw(WithdrawSpec),
 }
 
 /// Where the core signs for each exchange.
@@ -122,6 +125,8 @@ impl SigningPolicy {
         let path = path_and_query.split('?').next().unwrap_or("");
         let operation = if is_read(exchange, &request.method, path) {
             Operation::Read
+        } else if is_withdrawal(exchange, &request.method, path) {
+            Operation::Withdraw(parse_withdrawal(exchange, request)?)
         } else {
             Operation::Order(parse_order(exchange, request)?)
         };

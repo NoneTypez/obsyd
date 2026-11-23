@@ -1,5 +1,5 @@
 {
-  "about": "MEXC spot API v3, in the shape of the MEXC API documentation; values are fictional.",
+  "about": "MEXC spot API v3, in the shape of the MEXC API documentation; values are fictional. Withdrawal answers (E06): the shape of the documentation; the refusal codes are not confirmed against the live exchange.",
   "answers": {
     "GET /api/v3/account": {
       "makerCommission": null,
@@ -26,7 +26,9 @@
           "locked": "0"
         }
       ],
-      "permissions": ["SPOT"]
+      "permissions": [
+        "SPOT"
+      ]
     },
     "GET /api/v3/capital/deposit/address": [
       {
@@ -45,6 +47,9 @@
       "type": "MARKET",
       "side": "SELL",
       "transactTime": 1700000000000
+    },
+    "POST /api/v3/capital/withdraw": {
+      "id": "7213fea8e94b4a5593d507237e5a555b"
     }
   },
   "invalidKey": {
@@ -89,6 +94,9 @@
     },
     "order": {
       "status": "placed"
+    },
+    "withdrawal": {
+      "id": "7213fea8e94b4a5593d507237e5a555b"
     }
   },
   "orderRejected": {
@@ -96,6 +104,14 @@
     "body": {
       "code": 30004,
       "msg": "Insufficient position"
+    }
+  },
+  "withdrawRoute": "POST /api/v3/capital/withdraw",
+  "withdrawRejected": {
+    "status": 400,
+    "body": {
+      "code": 10101,
+      "msg": "Insufficient balance"
     }
   }
 }
