@@ -19,7 +19,7 @@ use serde::{Deserialize, Serialize};
 use crate::vault::{Clock, SecretBytes, SecretId, SecretStore, Vault, VaultError};
 
 pub use handler::{METHOD as SIGN_METHOD, SigningHandler};
-pub use networks::names_network;
+pub use networks::{knows_network, names_network};
 pub use order::{Decimal, OrderAmount, OrderKind, OrderSpec, Side, exchange_symbol};
 pub use policy::{Operation, SigningPolicy, WINDOW_MS as SIGNING_WINDOW_MS};
 pub use withdraw::{WithdrawSpec, takes_client_id};

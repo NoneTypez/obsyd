@@ -56,3 +56,8 @@ pub fn names_network(network_key: &str, coin: &str, chain: &str) -> bool {
         .find(|(key, _)| *key == network_key)
         .is_some_and(|(_, names)| names.contains(&name.as_str()))
 }
+
+/// Whether the core knows any exchange name for `network_key`: only such a network can be withdrawn to.
+pub fn knows_network(network_key: &str) -> bool {
+    NAMES.iter().any(|(key, _)| *key == network_key)
+}
