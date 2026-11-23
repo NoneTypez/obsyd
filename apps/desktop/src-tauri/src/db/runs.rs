@@ -18,6 +18,8 @@ pub enum RunStatus {
     Done,
     /// A run of one action that could not do it (`rn.status.failed`, W07).
     Failed,
+    /// Stopped by the person: a cancelled batch (`rn.status.stopped`, B01).
+    Stopped,
 }
 
 impl RunStatus {
@@ -28,6 +30,7 @@ impl RunStatus {
             Self::Interrupted => "interrupted",
             Self::Done => "done",
             Self::Failed => "failed",
+            Self::Stopped => "stopped",
         }
     }
 
@@ -38,6 +41,7 @@ impl RunStatus {
             Self::Interrupted,
             Self::Done,
             Self::Failed,
+            Self::Stopped,
         ]
         .into_iter()
         .find(|status| status.as_str() == text)

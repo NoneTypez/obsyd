@@ -17,7 +17,7 @@ use crate::db::{
     ActivityLog, AllowKind, Allowed, Database, NewRun, RunEnd, RunStatus, Runs, Wallet, iso_utc,
     new_id,
 };
-use crate::limits::{Usd, check};
+use crate::limits::{LimitInput, RunLimits, Usd, check};
 use crate::signer::deposit::family_of;
 use crate::signer::exchange::{
     Decimal, ExchangeId, SignError, WithdrawSpec, knows_network, names_network,
@@ -41,6 +41,9 @@ pub struct PermittedWithdrawal {
     payout: Payout,
     wallet_id: String,
     address: String,
+    /// What it counts against the spend limit: nothing for one withdrawal (E06), the amount and the fee in USD in
+    /// a batch (B01).
+    cost: Usd,
 }
 
 impl PermittedWithdrawal {
@@ -48,11 +51,19 @@ impl PermittedWithdrawal {
     /// the names exchanges give the network. This is the only way to make one.
     pub fn to_wallet(wallet: &Wallet, payout: Payout) -> Option<Self> {
         let same_family = family_of(&payout.network) == Some(wallet.chain_key.as_str());
+        let cost = Usd::parse("0")?;
         (same_family && knows_network(&payout.network)).then(|| Self {
             payout,
             wallet_id: wallet.id.clone(),
             address: wallet.address.clone(),
+            cost,
         })
+    }
+
+    /// The same withdrawal counting `cost` (USD) against the spend limit of its run.
+    #[must_use]
+    pub fn with_cost(self, cost: Usd) -> Self {
+        Self { cost, ..self }
     }
 
     pub fn payout(&self) -> &Payout {
@@ -118,11 +129,36 @@ impl RunBook {
         withdrawals: Vec<PermittedWithdrawal>,
         now_ms: u64,
     ) -> Result<String, RunError> {
+        if withdrawals.is_empty() {
+            return Err(RunError::NoOrders);
+        }
+        let limits = limits_of(withdrawals.len(), &[], now_ms)?;
+        self.start_withdrawals(database, withdrawals, limits, now_ms)
+    }
+
+    /// Allows a batch of `withdrawals` under the batch's own `limits` (B01). Returns the id of the run.
+    pub fn approve_withdrawals_limited(
+        &self,
+        database: &Database,
+        withdrawals: Vec<PermittedWithdrawal>,
+        limits: &LimitInput,
+        now_ms: u64,
+    ) -> Result<String, RunError> {
+        let limits = RunLimits::new(limits, now_ms)?;
+        self.start_withdrawals(database, withdrawals, limits, now_ms)
+    }
+
+    fn start_withdrawals(
+        &self,
+        database: &Database,
+        withdrawals: Vec<PermittedWithdrawal>,
+        limits: RunLimits,
+        now_ms: u64,
+    ) -> Result<String, RunError> {
         let Some(first) = withdrawals.first() else {
             return Err(RunError::NoOrders);
         };
         let exchange = first.payout.exchange;
-        let limits = limits_of(withdrawals.len(), &[], now_ms)?;
         let count = withdrawals.len();
         let run = ActiveOrders::of_withdrawals(limits, withdrawals);
         let id = new_id();
@@ -160,13 +196,13 @@ impl RunBook {
             self.record_refusal(database, id, "withdrawal", now_ms);
             return Err(SignError::WithdrawalMismatch);
         };
-        let free = Usd::parse("0").ok_or(SignError::SigningFailed)?;
-        if let Err(hit) = check(&run.limits, &run.tally, &free, now_ms) {
+        let cost = run.withdrawals[at].0.cost.clone();
+        if let Err(hit) = check(&run.limits, &run.tally, &cost, now_ms) {
             self.stop_orders(database, id, &run, hit, now_ms);
             return Err(SignError::RunStopped);
         }
         run.withdrawals[at].1 = true;
-        run.tally.record(&free);
+        run.tally.record(&cost);
         let tally = run.tally.clone();
         self.record_tally(database, id, &tally);
         Ok(())

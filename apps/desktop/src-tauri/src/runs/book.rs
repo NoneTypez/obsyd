@@ -25,6 +25,8 @@ pub(super) struct ActiveRun {
     pub wallets: BTreeMap<String, SecretId>,
     pub allow: Vec<Allowed>,
     pub keys: HeldEvmKeys,
+    /// A batch (B01): the only transfers the run signs, each once; `None` for a run of a permit.
+    pub exact: Option<Vec<(super::transfers::PermittedTransfer, bool)>>,
 }
 
 /// A database change of a run.
@@ -138,6 +140,7 @@ impl RunBook {
             wallets,
             allow,
             keys,
+            exact: None,
         };
         guard(&self.runs).insert(id.clone(), Arc::new(Mutex::new(run)));
         Ok(id)
