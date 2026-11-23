@@ -20,7 +20,7 @@ const HEX = /^0x([0-9a-fA-F]{2})*$/;
 /** How long one node may take; the core waits a little longer. */
 const NODE_TIMEOUT_MS = 10_000;
 
-interface Transfer {
+export interface Transfer {
   rpcUrl: string;
   from: Hex;
   kind: "native" | "token";
@@ -44,7 +44,7 @@ function address(params: Record<string, unknown>, name: string): Hex {
   return value;
 }
 
-function readTransfer(params: unknown): Transfer {
+export function readTransfer(params: unknown): Transfer {
   if (typeof params !== "object" || params === null) throw invalid();
   const fields = params as Record<string, unknown>;
   const rpcUrl = text(fields, "rpcUrl");
@@ -63,7 +63,7 @@ function readTransfer(params: unknown): Transfer {
 }
 
 /** What the transaction calls: the recipient with the value, or the token contract with `transfer` data. */
-function callOf(transfer: Transfer): { to: Hex; value: bigint; data: Hex } {
+export function callOf(transfer: Transfer): { to: Hex; value: bigint; data: Hex } {
   if (transfer.kind === "native" || !transfer.contract) {
     return { to: transfer.recipient, value: BigInt(transfer.amount), data: "0x" };
   }
@@ -75,15 +75,15 @@ function callOf(transfer: Transfer): { to: Hex; value: bigint; data: Hex } {
   return { to: transfer.contract, value: 0n, data };
 }
 
-function client(rpcUrl: string) {
+export function client(rpcUrl: string) {
   return createPublicClient({
     transport: http(rpcUrl, { timeout: NODE_TIMEOUT_MS, retryCount: 0 }),
   });
 }
-type Node = ReturnType<typeof client>;
+export type Node = ReturnType<typeof client>;
 
 /** Any failure of the node itself (no answer, an error answer, a malformed answer) has one code. */
-async function fromNode<T>(read: () => Promise<T>): Promise<T> {
+export async function fromNode<T>(read: () => Promise<T>): Promise<T> {
   try {
     return await read();
   } catch {
