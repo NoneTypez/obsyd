@@ -10,9 +10,10 @@ use obsyd_core::commands::{
     ConnectExchange, DbAccounts, EXCHANGE_CALL_TIMEOUT, SidecarExchanges, VaultHandle,
     connect_exchange_with,
 };
+use obsyd_core::runs::{BookGate, RunBook};
 use obsyd_core::sidecar::{Sidecar, SidecarError, Tap};
 use obsyd_core::signer::exchange::{
-    ExchangeId, SignError, SigningHandler, SigningPolicy, sign_request,
+    ExchangeId, RunCall, SignError, SigningHandler, SigningPolicy, sign_in_run, sign_request,
 };
 use obsyd_core::vault::{Clock, SystemClock, VaultState};
 use serde_json::Value;
@@ -62,6 +63,8 @@ impl Drop for Stub {
 
 pub struct Bench {
     pub vault: Arc<VaultHandle>,
+    /// The runs of this bench: an order is signed only inside one of them (E07).
+    pub book: Arc<RunBook>,
     pub sidecar: Sidecar,
     pub tap: Tap,
     pub stub: Stub,
@@ -78,18 +81,39 @@ pub fn silent_origin() -> String {
 }
 
 /// What the application wires (`commands/sidecar.rs`), with a policy for the stub instead of production.
-pub fn signing(vault: Arc<VaultHandle>, policy: SigningPolicy) -> SigningHandler {
-    SigningHandler::new(move |account, exchange, _run, request| {
+pub fn signing(
+    vault: Arc<VaultHandle>,
+    book: Arc<RunBook>,
+    policy: SigningPolicy,
+) -> SigningHandler {
+    SigningHandler::new(move |account, exchange, run, request| {
         vault
             .call(|v| {
                 if v.status()? != VaultState::Unlocked {
                     return Ok(Err(SignError::Locked));
                 }
-                let accounts = DbAccounts::new(v.store_mut().database());
+                let database = v.store_mut().database();
+                let accounts = DbAccounts::new(database.clone());
                 let now = SystemClock.now_ms();
-                Ok(sign_request(
-                    &accounts, v, &policy, now, account, exchange, request,
-                ))
+                Ok(match run {
+                    None => sign_request(&accounts, v, &policy, now, account, exchange, request),
+                    Some(run) => {
+                        let gate = BookGate {
+                            book: &book,
+                            database: &database,
+                        };
+                        let call = RunCall { run, gate: &gate };
+                        sign_in_run(
+                            &accounts,
+                            v,
+                            &policy,
+                            now,
+                            (account, exchange),
+                            request,
+                            &call,
+                        )
+                    }
+                })
             })
             .0
             .unwrap_or(Err(SignError::Locked))
@@ -101,12 +125,18 @@ pub fn bench_with(policy: impl FnOnce(&str, &str) -> SigningPolicy) -> Bench {
     let vault = Arc::new(opened_vault(&scratch));
     let stub = Stub::start();
     let silent = silent_origin();
-    let handler = signing(Arc::clone(&vault), policy(&stub.origin, &silent));
+    let book = Arc::new(RunBook::default());
+    let handler = signing(
+        Arc::clone(&vault),
+        Arc::clone(&book),
+        policy(&stub.origin, &silent),
+    );
     let tap: Tap = Arc::default();
     let sidecar = Sidecar::start_tapped(dev_sidecar(), Arc::new(handler), Some(Arc::clone(&tap)))
         .expect("the sidecar starts");
     Bench {
         vault,
+        book,
         sidecar,
         tap,
         stub,

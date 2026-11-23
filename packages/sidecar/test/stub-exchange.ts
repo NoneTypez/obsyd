@@ -45,11 +45,19 @@ function headers(request: IncomingMessage): Record<string, string> {
   return flat;
 }
 
+/** The recorded public answer (about ARB), for the base asset the request names. */
+function publicAnswer(incoming: Incoming, route: string): Answer {
+  const params = incoming.url.searchParams;
+  const asked = params.get("symbol") ?? params.get("instId") ?? params.get("currency_pair");
+  const base = asked?.replace(/[-_]?USDT$/, "") ?? "ARB";
+  const text = JSON.stringify(PUBLIC.answers[route]).replaceAll("ARB", base);
+  return { status: 200, body: JSON.parse(text) as unknown };
+}
+
 function answer(incoming: Incoming): Answer {
   const target = exchangeOf(incoming);
   const route = `${incoming.method} ${incoming.url.pathname}`;
-  if (target === undefined && route in PUBLIC.answers)
-    return { status: 200, body: PUBLIC.answers[route] };
+  if (target === undefined && route in PUBLIC.answers) return publicAnswer(incoming, route);
   if (target === undefined) return { status: 401, body: { error: "no API key" } };
   const recorded = fixture(target.id);
   const account = signer(incoming, ACCOUNTS);
