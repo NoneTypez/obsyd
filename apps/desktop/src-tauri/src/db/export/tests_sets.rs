@@ -38,8 +38,8 @@ fn deposit_addresses_name_wallet_exchange_and_account() {
     assert_eq!(
         all_rows(ExportSet::ExchangeAddresses),
         [
-            "Main|binance|Main|ETH|0xdep1||",
-            "Pool|binance|Sub 1|SOL|Dep2|memo 7|"
+            "Main|binance|Main|ETH|0xdep1||api",
+            "Pool|binance|Sub 1|SOL|Dep2|memo 7|csv"
         ]
     );
 }

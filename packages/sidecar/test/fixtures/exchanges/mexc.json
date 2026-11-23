@@ -27,7 +27,15 @@
         }
       ],
       "permissions": ["SPOT"]
-    }
+    },
+    "GET /api/v3/capital/deposit/address": [
+      {
+        "coin": "ETH",
+        "network": "Arbitrum One(ARB)",
+        "address": "0x00000000000000000000000000000000000e0506",
+        "memo": null
+      }
+    ]
   },
   "invalidKey": {
     "status": 400,
@@ -62,6 +70,12 @@
         "free": "1500.123456789012345678",
         "locked": "0"
       }
-    ]
+    ],
+    "depositAddress": {
+      "coin": "ETH",
+      "network": "ARBONE",
+      "address": "0x00000000000000000000000000000000000e0506",
+      "memo": null
+    }
   }
 }

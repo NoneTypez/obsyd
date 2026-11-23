@@ -2,7 +2,8 @@
 //! request goes, when it was made and what it does; it signs only:
 //! - for an origin of the exchange (production: one `https` origin each; tests and test networks name theirs);
 //! - a request of now: its time within `WINDOW_MS` of the core's clock, and a receive window no longer;
-//! - a read of v1 (the balance of the spot account and the permissions of the key). Orders, withdrawals and
+//! - a read of v1 (the balance of the spot account, the permissions of the key and, since E05, the deposit address
+//!   of the account in one network). Orders, withdrawals and
 //!   transfers need a permitted run (ADR 0006), which E06/E07 bring; until then they are refused.
 
 use super::schemes::split_url;
@@ -24,7 +25,7 @@ const PRODUCTION: [(ExchangeId, &str); 8] = [
 ];
 
 /// The reads of v1: method and path, `{id}` standing for one segment of digits.
-const READS: [(ExchangeId, &str, &str); 14] = [
+const READS: [(ExchangeId, &str, &str); 22] = [
     (ExchangeId::Binance, "GET", "/api/v3/account"),
     (
         ExchangeId::Binance,
@@ -47,6 +48,23 @@ const READS: [(ExchangeId, &str, &str); 14] = [
     ),
     (ExchangeId::Htx, "GET", "/v1/account/accounts"),
     (ExchangeId::Htx, "GET", "/v1/account/accounts/{id}/balance"),
+    // The deposit address of the account in one network (E05, ADR 0063).
+    (
+        ExchangeId::Binance,
+        "GET",
+        "/sapi/v1/capital/deposit/address",
+    ),
+    (ExchangeId::Bybit, "GET", "/v5/asset/deposit/query-address"),
+    (ExchangeId::Okx, "GET", "/api/v5/asset/deposit-address"),
+    (ExchangeId::Kucoin, "GET", "/api/v3/deposit-addresses"),
+    (ExchangeId::Gate, "GET", "/api/v4/wallet/deposit_address"),
+    (ExchangeId::Mexc, "GET", "/api/v3/capital/deposit/address"),
+    (
+        ExchangeId::Bingx,
+        "GET",
+        "/openApi/wallets/v1/capital/deposit/address",
+    ),
+    (ExchangeId::Htx, "GET", "/v2/account/deposit/address"),
 ];
 
 /// Where the core signs for each exchange.

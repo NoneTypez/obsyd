@@ -7,8 +7,9 @@ import { ErrorCode, type Handler, RpcFailure } from "../rpc.ts";
 import { createExchange, type ExchangeId, isExchangeId } from "./create.ts";
 import type { CoreSign } from "./delegate.ts";
 import { delegateSigning } from "./delegate.ts";
+import { DEPOSIT_NETWORKS } from "./deposit.ts";
 import { classify } from "./errors.ts";
-import { readBalances, readPermissions } from "./read.ts";
+import { readBalances, readDepositAddress, readPermissions } from "./read.ts";
 
 interface Params {
   exchange: ExchangeId;
@@ -17,6 +18,23 @@ interface Params {
 }
 
 const KEYS = new Set(["exchange", "account", "baseUrl"]);
+const DEPOSIT_KEYS = new Set([...KEYS, "coin", "network"]);
+
+interface DepositParams extends Params {
+  coin: string;
+  network: string;
+}
+
+/** The parameters of `exchange.depositAddress`: those of an account and a coin and a network code of the core. */
+function parseDeposit(raw: unknown): DepositParams {
+  if (typeof raw !== "object" || raw === null) throw new RpcFailure(ErrorCode.InvalidParams);
+  const { coin, network, ...rest } = raw as Record<string, unknown>;
+  const known = Object.keys(raw).every((key) => DEPOSIT_KEYS.has(key));
+  const coinOk = typeof coin === "string" && /^[A-Z0-9]{1,12}$/.test(coin);
+  const networkOk = typeof network === "string" && DEPOSIT_NETWORKS.includes(network);
+  if (!known || !coinOk || !networkOk) throw new RpcFailure(ErrorCode.InvalidParams);
+  return { ...parseParams(rest), coin: coin as string, network: network as string };
+}
 
 function parseParams(params: unknown): Params {
   if (typeof params !== "object" || params === null) throw new RpcFailure(ErrorCode.InvalidParams);
@@ -46,6 +64,15 @@ export function exchangeHandlers(sign: CoreSign): Record<string, Handler> {
         return {
           permissions: await readPermissions(params.exchange, signedExchange(params, sign)),
         };
+      } catch (error) {
+        throw classify(error);
+      }
+    },
+    "exchange.depositAddress": async (raw) => {
+      const params = parseDeposit(raw);
+      try {
+        const exchange = signedExchange(params, sign);
+        return await readDepositAddress(params.exchange, exchange, params.coin, params.network);
       } catch (error) {
         throw classify(error);
       }

@@ -53,6 +53,30 @@
           "kycLv": "2"
         }
       ]
+    },
+    "GET /api/v5/asset/deposit-address": {
+      "code": "0",
+      "msg": "",
+      "data": [
+        {
+          "chain": "ETH-ERC20",
+          "ctAddr": "",
+          "ccy": "ETH",
+          "to": "6",
+          "addr": "0x00000000000000000000000000000000000e0530",
+          "verifiedName": "",
+          "selected": true
+        },
+        {
+          "chain": "ETH-Arbitrum One",
+          "ctAddr": "",
+          "ccy": "ETH",
+          "to": "6",
+          "addr": "0x00000000000000000000000000000000000e0503",
+          "verifiedName": "",
+          "selected": true
+        }
+      ]
     }
   },
   "invalidKey": {
@@ -95,6 +119,12 @@
         "free": "1500.123456789012345678",
         "locked": "0"
       }
-    ]
+    ],
+    "depositAddress": {
+      "coin": "ETH",
+      "network": "ARBONE",
+      "address": "0x00000000000000000000000000000000000e0503",
+      "memo": null
+    }
   }
 }

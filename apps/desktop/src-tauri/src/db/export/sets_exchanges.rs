@@ -113,10 +113,10 @@ pub(super) const EXCHANGE_ADDRESSES: SetDef = SetDef {
         text("network", &["wallet_exchange_addresses.network"]),
         text("address", &["wallet_exchange_addresses.address"]),
         text("memo", &["wallet_exchange_addresses.memo"]),
-        text("source", &[]),
+        text("source", &["wallet_exchange_addresses.source"]),
     ],
     query: "SELECT d.id, COALESCE(NULLIF(w.label, ''), w.address), a.exchange, a.label, d.network, d.address, \
-        d.memo, NULL \
+        d.memo, d.source \
         FROM wallet_exchange_addresses d JOIN wallets w ON w.id = d.wallet_id \
         JOIN exchange_accounts a ON a.id = d.exchange_account_id \
         WHERE (?1 IS NULL OR d.id IN (SELECT value FROM json_each(?1))) \

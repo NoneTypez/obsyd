@@ -1,0 +1,98 @@
+import type { DepositsService } from "../../../../core/deposits-service";
+import { useT } from "../../../../core/i18n/I18nProvider";
+import { Button } from "../../../../ui/Button";
+import { cls } from "../../../../ui/cls";
+import { Dialog } from "../../../../ui/Dialog";
+import { Columns, FileRow, Reading, Report } from "./CsvParts";
+import { allRejected, type CsvStart, type CsvStep } from "./csv-state";
+import styles from "./Files.module.css";
+import { useCsv } from "./use-csv";
+
+function Body(props: { step: CsvStep; onPick: () => void }) {
+  const { t } = useT();
+  const { step } = props;
+  if (step.kind === "report") return <Report report={step.report} />;
+  const failed =
+    "failed" in step && step.failed ? (
+      <p className={cls(styles.failed)}>{t("wl.error.text")}</p>
+    ) : null;
+  if (step.kind === "pick") {
+    return (
+      <>
+        <Button block size="lg" icon="folder" onClick={props.onPick}>
+          {t("wl.imp.choose")}
+        </Button>
+        <Columns />
+        {failed}
+      </>
+    );
+  }
+  return (
+    <>
+      <FileRow name={step.file.name} lines={step.file.lines} />
+      {step.kind === "loading" ? <Reading done={step.done} total={step.total} /> : <Columns />}
+      {failed}
+    </>
+  );
+}
+
+/** «Import CSV» (EX-05): the core reads the chosen file; the report lists refused rows by line, without addresses. */
+export function CsvDialog(props: {
+  service: DepositsService | undefined;
+  exchange: string;
+  start?: CsvStart | undefined;
+  still?: boolean;
+  onClose: () => void;
+  onImported: () => void;
+}) {
+  const { t } = useT();
+  const flow = useCsv(props);
+  const { step } = flow;
+  const close = () => {
+    flow.close();
+    props.onClose();
+  };
+  const report = step.kind === "report" ? step.report : null;
+  const none = report !== null && allRejected(report);
+  const footer =
+    step.kind === "report"
+      ? [
+          <Button key="close" kind="primary" onClick={close}>
+            {t("common.button.close")}
+          </Button>,
+        ]
+      : step.kind === "loading"
+        ? [
+            <Button key="cancel" kind="ghost" onClick={close}>
+              {t("common.button.cancel")}
+            </Button>,
+          ]
+        : [
+            <Button key="cancel" kind="ghost" onClick={close}>
+              {t("common.button.cancel")}
+            </Button>,
+            <Button
+              key="run"
+              kind="primary"
+              disabled={step.kind !== "selected"}
+              onClick={() => (step.kind === "selected" ? void flow.run(step.file) : undefined)}
+            >
+              {t("wl.imp.run")}
+            </Button>,
+          ];
+  return (
+    <Dialog
+      open
+      onOpenChange={(open) => (open ? undefined : close())}
+      autoFocus={props.still !== true}
+      size="md"
+      icon={report ? (none ? "alert" : "check") : "file"}
+      tone={none ? "danger" : "default"}
+      title={t(report ? "ex.csv.report" : "ex.csv.title")}
+      body={t(report ? (none ? "ex.csv.allrej" : "ex.csv.reportNote") : "ex.csv.lead")}
+      footer={footer}
+    >
+      <Body step={step} onPick={() => void flow.pick()} />
+    </Dialog>
+  );
+}

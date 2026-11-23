@@ -63,6 +63,25 @@
           }
         ]
       }
+    },
+    "GET /v2/account/deposit/address": {
+      "code": 200,
+      "data": [
+        {
+          "userId": 12345678,
+          "currency": "eth",
+          "address": "0x00000000000000000000000000000000000e0580",
+          "addressTag": "",
+          "chain": "eth"
+        },
+        {
+          "userId": 12345678,
+          "currency": "eth",
+          "address": "0x00000000000000000000000000000000000e0508",
+          "addressTag": "",
+          "chain": "arbieth"
+        }
+      ]
     }
   },
   "invalidKey": {
@@ -102,6 +121,12 @@
         "free": "1500.123456789012345678",
         "locked": "0"
       }
-    ]
+    ],
+    "depositAddress": {
+      "coin": "ETH",
+      "network": "ARBONE",
+      "address": "0x00000000000000000000000000000000000e0508",
+      "memo": null
+    }
   }
 }

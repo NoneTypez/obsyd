@@ -42,6 +42,21 @@
         "uid": 100000001,
         "isMaster": true
       }
+    },
+    "GET /api/v3/deposit-addresses": {
+      "code": "200000",
+      "data": [
+        {
+          "address": "0x00000000000000000000000000000000000e0504",
+          "memo": "",
+          "chainId": "arbitrum",
+          "to": "MAIN",
+          "expirationDate": 0,
+          "currency": "ETH",
+          "contractAddress": "",
+          "chainName": "ARBITRUM"
+        }
+      ]
     }
   },
   "invalidKey": {
@@ -85,6 +100,12 @@
         "free": "1500.123456789012345678",
         "locked": "0"
       }
-    ]
+    ],
+    "depositAddress": {
+      "coin": "ETH",
+      "network": "ARBONE",
+      "address": "0x00000000000000000000000000000000000e0504",
+      "memo": null
+    }
   }
 }

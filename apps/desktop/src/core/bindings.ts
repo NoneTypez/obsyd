@@ -146,14 +146,35 @@ export const commands = {
 	 *  and values them (E04, ADR 0062). An exchange whose accounts did not all answer is named in `failed`.
 	 */
 	refreshExchangeBalances: (exchange: string | null, options?: InvokeOptions) => __TAURI_INVOKE<RefreshReport>("refresh_exchange_balances", { exchange }, options),
+	/**  The rows of the tab and the choices of the address dialog. */
+	listDepositAddresses: (exchange: string, options?: InvokeOptions) => __TAURI_INVOKE<DepositAddressList_Serialize>("list_deposit_addresses", { exchange }, options),
+	/**  «Save» of the address dialog: an address of the binding's network, never one of another wallet. */
+	setDepositAddress: (exchange: string, request: SetAddressRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<string>("set_deposit_address", { exchange, request }, options),
+	/**  «Clear addresses»: the rows keep their binding and wait for a new address. */
+	clearDepositAddresses: (exchange: string, ids: string[], options?: InvokeOptions) => __TAURI_INVOKE<number>("clear_deposit_addresses", { exchange, ids }, options),
+	/**  «Choose file…»: the system "Open" dialog for a CSV file; the window gets its name and rows, never the path. */
+	pickAddressFile: (options?: InvokeOptions) => __TAURI_INVOKE<AddressFileInfo | null>("pick_address_file", undefined, options),
+	/**  «Import»: reads the chosen file into the bindings of the exchange; `AddressImportProgress` meanwhile. */
+	importAddressFile: (exchange: string, options?: InvokeOptions) => __TAURI_INVOKE<CsvReport>("import_address_file", { exchange }, options),
+	/**  «Cancel» while the core reads: the import stops before its next row and writes nothing. */
+	cancelAddressImport: (options?: InvokeOptions) => __TAURI_INVOKE<void>("cancel_address_import", undefined, options),
+	/**  A closed dialog: the core forgets the chosen file. */
+	forgetAddressFile: (options?: InvokeOptions) => __TAURI_INVOKE<void>("forget_address_file", undefined, options),
+	/**
+	 *  «Pull via API»: each account with wallets waiting asks the exchange for its deposit address; `PullProgress`
+	 *  meanwhile. A shared address is never used.
+	 */
+	pullDepositAddresses: (exchange: string, options?: InvokeOptions) => __TAURI_INVOKE<PullReport>("pull_deposit_addresses", { exchange }, options),
 };
 
 /** Events */
 export const events = {
+	addressImportProgress: makeEvent<AddressImportProgress, AddressImportProgress>("address-import-progress"),
 	balancesRefresh: makeEvent<BalancesRefresh, BalancesRefresh>("balances-refresh"),
 	generationProgress: makeEvent<GenerationProgress, GenerationProgress>("generation-progress"),
 	importProgress: makeEvent<ImportProgress, ImportProgress>("import-progress"),
 	netStatusChanged: makeEvent<NetStatusChanged_Serialize, NetStatusChanged_Deserialize>("net-status-changed"),
+	pullProgress: makeEvent<PullProgress, PullProgress>("pull-progress"),
 	restoreProgress: makeEvent<RestoreProgress, RestoreProgress>("restore-progress"),
 	revealExpired: makeEvent<RevealExpired, RevealExpired>("reveal-expired"),
 	vaultStateChanged: makeEvent<VaultStateChanged, VaultStateChanged>("vault-state-changed"),
@@ -172,6 +193,12 @@ export type AccountBalances_Serialize = {
 	rows: BalanceRow_Serialize[],
 	/**  ISO 8601 UTC of the last read; `null` before one. */
 	updatedAt: string | null,
+};
+
+export type AccountChoice = {
+	id: string,
+	label: string,
+	kind: AccountKind,
 };
 
 export type AccountKind = "main" | "sub";
@@ -226,6 +253,50 @@ export type AddSubaccountRequest_Serialize = {
 	apiSecret: string,
 	passphrase: string | null,
 };
+
+export type AddressError = "Locked" | 
+/**  Not an exchange of the core. */
+"Invalid" | "UnknownWallet" | 
+/**  Not an account of this exchange. */
+"UnknownAccount" | 
+/**  A network exchanges do not take, or not one of the wallet's family. */
+"Network" | 
+/**  Not an address of the network. */
+"Format" | 
+/**  A memo longer than 64 characters or with control characters. */
+"Memo" | 
+/**  Bound to another wallet; `wallet` names it. */
+"Taken" | "Refused";
+
+export type AddressFileInfo = {
+	/**  The file name with its extension. */
+	name: string,
+	/**  The rows to import: lines that are not blank, without a header. */
+	lines: number,
+};
+
+/**  How far a CSV import has got, in rows. */
+export type AddressImportProgress = {
+	done: number,
+	total: number,
+};
+
+/**  Why an address was not stored; `wallet` names the owner of a taken address (`ex.ae.dup`). */
+export type AddressRefusal = AddressRefusal_Serialize | AddressRefusal_Deserialize;
+
+/**  Why an address was not stored; `wallet` names the owner of a taken address (`ex.ae.dup`). */
+export type AddressRefusal_Deserialize = {
+	reason: AddressError,
+	wallet?: string | null,
+};
+
+/**  Why an address was not stored; `wallet` names the owner of a taken address (`ex.ae.dup`). */
+export type AddressRefusal_Serialize = {
+	reason: AddressError,
+	wallet: string | null,
+};
+
+export type AddressSource = "manual" | "csv" | "api";
 
 /**  An asset held in wallets with its cached price, the 24-hour change in basis points and when it was fetched. */
 export type AssetQuote = AssetQuote_Serialize | AssetQuote_Deserialize;
@@ -411,11 +482,88 @@ export type CoreInfo = {
 	version: string,
 };
 
+export type CsvReason = 
+/**  Columns, an unknown account or network, a network of another family, an address or memo of a wrong form. */
+"format" | 
+/**  The same wallet, account and network, or the same address, earlier in the file. */
+"duplicate" | 
+/**  No wallet, or more than one, by that address or label. */
+"unknownWallet" | 
+/**  The address is bound to another wallet. */
+"shared";
+
+export type CsvRefusal = {
+	line: number,
+	reason: CsvReason,
+};
+
+export type CsvReport = {
+	accepted: number,
+	refused: CsvRefusal[],
+};
+
 export type DataError = "Locked" | 
 /**  A named wallet is not a stored wallet of a network with data (EVM, Bitcoin, Solana, TON, Cosmos, Sui). */
 "UnknownWallet" | 
 /**  Another refresh is running. */
 "Busy" | "Storage";
+
+/**  The tab and the choices of the address dialog. */
+export type DepositAddressList = DepositAddressList_Serialize | DepositAddressList_Deserialize;
+
+/**  The tab and the choices of the address dialog. */
+export type DepositAddressList_Deserialize = {
+	rows: DepositAddressRow_Deserialize[],
+	wallets: WalletChoice[],
+	accounts: AccountChoice[],
+	networks: NetworkChoice[],
+};
+
+/**  The tab and the choices of the address dialog. */
+export type DepositAddressList_Serialize = {
+	rows: DepositAddressRow_Serialize[],
+	wallets: WalletChoice[],
+	accounts: AccountChoice[],
+	networks: NetworkChoice[],
+};
+
+export type DepositAddressRow = DepositAddressRow_Serialize | DepositAddressRow_Deserialize;
+
+export type DepositAddressRow_Deserialize = {
+	id: string,
+	walletId: string,
+	/**  The label of the wallet; empty when it has none (the window then shows its address). */
+	wallet: string,
+	walletAddress: string,
+	/**  The `wallets.chain_key` of the wallet. */
+	chain: string,
+	accountId: string,
+	account: string,
+	network: string,
+	networkName: string,
+	/**  `null`: the wallet waits for an address and is skipped in deposits. */
+	address?: string | null,
+	memo?: string | null,
+	source?: AddressSource | null,
+};
+
+export type DepositAddressRow_Serialize = {
+	id: string,
+	walletId: string,
+	/**  The label of the wallet; empty when it has none (the window then shows its address). */
+	wallet: string,
+	walletAddress: string,
+	/**  The `wallets.chain_key` of the wallet. */
+	chain: string,
+	accountId: string,
+	account: string,
+	network: string,
+	networkName: string,
+	/**  `null`: the wallet waits for an address and is skipped in deposits. */
+	address: string | null,
+	memo: string | null,
+	source: AddressSource | null,
+};
 
 export type EvmNetwork = {
 	id: string,
@@ -440,7 +588,15 @@ export type ExchangeError = "Locked" | "UnknownAccount" |
 /**  The exchange did not answer. */
 "Unreachable" | 
 /**  Any other refusal, of the exchange or of the core's signing policy. */
-"Refused" | "SidecarUnavailable";
+"Refused" | "SidecarUnavailable" | 
+/**  The chosen file is gone, unreadable or over 1 MiB (E05). */
+"FileUnreadable" | 
+/**  «Cancel» stopped the import before its end; nothing was written (E05). */
+"Cancelled" | 
+/**  Another pull of addresses runs (E05). */
+"Busy" | 
+/**  This exchange gives no deposit address through its API (E05). */
+"PullUnsupported";
 
 export type ExchangeList = ExchangeList_Serialize | ExchangeList_Deserialize;
 
@@ -661,6 +817,13 @@ export type NetStatus_Serialize = {
 	lastOk: string | null,
 };
 
+export type NetworkChoice = {
+	key: string,
+	name: string,
+	/**  The `wallets.chain_key` of the wallets this network takes. */
+	family: string,
+};
+
 /**
  *  A network to add. `chainId` is a whole number from 1 to 2^53 − 1: a `u64` in the core and on the wire, a plain
  *  `number` in the bindings (`#[specta(type = u32)]` only names the TypeScript type; `f64` would add `| null`).
@@ -805,6 +968,24 @@ export type ProfileRow_Serialize = {
 /**  The proxy of a profile as the list shows it. The core gives `none` or `unchecked` until the proxy check. */
 export type ProxyState = "none" | "unchecked" | "ok" | "fail";
 
+/**  How far «Pull via API» has got, in accounts. */
+export type PullProgress = {
+	done: number,
+	total: number,
+};
+
+/**
+ *  What a pull did: accounts asked of those with waiting wallets, addresses written, wallets still waiting and
+ *  accounts that did not answer.
+ */
+export type PullReport = {
+	checked: number,
+	total: number,
+	found: number,
+	stillMissing: number,
+	failed: number,
+};
+
 /**  What one refresh did: rows written and the sources that did not answer (their data stays as it was). */
 export type RefreshReport = {
 	written: number,
@@ -868,6 +1049,27 @@ export type RevealedSecret = {
 
 /**  What became of "Save to file": written, or the person closed the dialog (nothing is written then). */
 export type SaveOutcome = "Saved" | "Cancelled";
+
+/**  What the person entered in the address dialog. */
+export type SetAddressRequest = SetAddressRequest_Serialize | SetAddressRequest_Deserialize;
+
+/**  What the person entered in the address dialog. */
+export type SetAddressRequest_Deserialize = {
+	walletId: string,
+	accountId: string,
+	network: string,
+	address: string,
+	memo?: string | null,
+};
+
+/**  What the person entered in the address dialog. */
+export type SetAddressRequest_Serialize = {
+	walletId: string,
+	accountId: string,
+	network: string,
+	address: string,
+	memo: string | null,
+};
 
 /**  One data set to export: which rows (`None` = all) and which columns (`None` = all, gated ones included). */
 export type SetChoice = SetChoice_Serialize | SetChoice_Deserialize;
@@ -1029,6 +1231,13 @@ export type VaultStateChanged = {
 export type VaultStatus = {
 	state: VaultState,
 	autoLockMinutes: number,
+};
+
+export type WalletChoice = {
+	id: string,
+	label: string,
+	address: string,
+	chain: string,
 };
 
 export type WalletError = "Locked" | 

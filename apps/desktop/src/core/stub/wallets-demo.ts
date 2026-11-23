@@ -20,7 +20,8 @@ const CHAIN_LABEL: Record<Chain, string> = {
 const HEX = "0123456789abcdef";
 const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 
-function address(chain: string, r: () => number): string {
+/** A fictional address of the prototype generator (data.js `addr`), already cut as the prototype draws it. */
+export function demoAddress(chain: string, r: () => number): string {
   const pick = (alphabet: string, n: number) => {
     let out = "";
     for (let i = 0; i < n; i++) out += alphabet[Math.floor(r() * alphabet.length)];
@@ -68,7 +69,7 @@ const FIXED: [Chain, string, string | null, number][] = [
 function normal(): WalletRow[] {
   const r = rng(77);
   return FIXED.map(([chain, label, profile, cents], i) => {
-    const text = i === 0 ? "0x7a3e…f21c" : address(chain, r);
+    const text = i === 0 ? "0x7a3e…f21c" : demoAddress(chain, r);
     return row(`w${i}`, chain, label, profile, cents, text, i % 5 === 4 ? EARLIER : NOW);
   });
 }
@@ -110,7 +111,7 @@ function many(): WalletRow[] {
     const r = rng(900 + i);
     const chain = NETWORKS[i % 6] ?? "evm";
     const farm = `Farm ${String(Math.floor(i / 6) + 1).padStart(3, "0")}`;
-    const text = address(chain, r);
+    const text = demoAddress(chain, r);
     const cents = Math.round(1428000 * 0.996 ** i * (0.7 + r() * 0.6));
     const profile = i % 9 === 0 ? null : farm;
     const label = `${farm} · ${CHAIN_LABEL[chain]}`;

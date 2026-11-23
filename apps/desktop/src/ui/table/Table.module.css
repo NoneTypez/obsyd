@@ -55,6 +55,15 @@
   white-space: nowrap;
 }
 
+/* Columns keep the widths they name; a cell is cut, never widens its column (prototype exchanges.css .tbl--fixed). */
+.fixed {
+  table-layout: fixed;
+}
+
+.fixed .cell {
+  overflow: hidden;
+}
+
 .head:last-child,
 .cell:last-child {
   padding-right: 0;

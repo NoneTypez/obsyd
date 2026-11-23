@@ -105,7 +105,7 @@ pub async fn list_exchanges(
 }
 
 /// Runs `flow` on a blocking thread with the sidecar as the exchange node, outside the vault lock.
-async fn with_node<T: Send + 'static>(
+pub(super) async fn with_node<T: Send + 'static>(
     app: AppHandle,
     flow: impl FnOnce(&VaultHandle, &dyn ExchangeNode) -> (Result<T, ExchangeError>, Vec<VaultEvent>)
     + Send

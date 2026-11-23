@@ -39,8 +39,8 @@ fn a_sub_account_needs_a_main_parent_of_the_same_exchange() {
 
 fn deposit(n: u32, wallet: u32, account: u32, network: &str, address: &str, memo: &str) -> String {
     format!(
-        "INSERT INTO wallet_exchange_addresses (id, wallet_id, exchange_account_id, network, address, memo) \
-         VALUES ('{}', '{}', '{}', '{network}', '{address}', {memo})",
+        "INSERT INTO wallet_exchange_addresses (id, wallet_id, exchange_account_id, network, address, memo, source) \
+         VALUES ('{}', '{}', '{}', '{network}', '{address}', {memo}, 'manual')",
         id(n),
         id(wallet),
         id(account)

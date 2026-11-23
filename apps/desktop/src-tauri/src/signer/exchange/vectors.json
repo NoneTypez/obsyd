@@ -399,6 +399,198 @@
         },
         "body": "{\"symbol\":\"btcusdt\"}"
       }
+    },
+    {
+      "name": "binance-deposit",
+      "exchange": "binance",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.test/sapi/v1/capital/deposit/address?timestamp=1700000000000&coin=ETH&network=ARBITRUM&recvWindow=10000&signature=OBSYD_SIGNATURE",
+        "headers": {
+          "X-MBX-APIKEY": "OBSYD_API_KEY"
+        },
+        "body": null
+      },
+      "expected": {
+        "method": "GET",
+        "url": "https://api.example.test/sapi/v1/capital/deposit/address?timestamp=1700000000000&coin=ETH&network=ARBITRUM&recvWindow=10000&signature=e35c81873a926000117d90a08a325b55bcb465263b688b59c999eaf5f165f93c",
+        "headers": {
+          "X-MBX-APIKEY": "fictional-api-key-0001"
+        },
+        "body": null
+      }
+    },
+    {
+      "name": "bybit-deposit",
+      "exchange": "bybit",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.test/v5/asset/deposit/query-address?coin=ETH&chainType=ARBI",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-BAPI-API-KEY": "OBSYD_API_KEY",
+          "X-BAPI-TIMESTAMP": "1700000000000",
+          "X-BAPI-RECV-WINDOW": "5000",
+          "X-BAPI-SIGN": "OBSYD_SIGNATURE"
+        },
+        "body": null
+      },
+      "expected": {
+        "method": "GET",
+        "url": "https://api.example.test/v5/asset/deposit/query-address?coin=ETH&chainType=ARBI",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-BAPI-API-KEY": "fictional-api-key-0001",
+          "X-BAPI-TIMESTAMP": "1700000000000",
+          "X-BAPI-RECV-WINDOW": "5000",
+          "X-BAPI-SIGN": "1d8379b384a25573adeba6f9dbac5d5b7ea5901be9a2bc7c7783f4d39f5e58cd"
+        },
+        "body": null
+      }
+    },
+    {
+      "name": "okx-deposit",
+      "exchange": "okx",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.test/api/v5/asset/deposit-address?ccy=ETH",
+        "headers": {
+          "OK-ACCESS-KEY": "OBSYD_API_KEY",
+          "OK-ACCESS-PASSPHRASE": "OBSYD_PASSPHRASE",
+          "OK-ACCESS-TIMESTAMP": "2023-11-14T22:13:20.000Z",
+          "OK-ACCESS-SIGN": "OBSYD_SIGNATURE"
+        },
+        "body": null
+      },
+      "expected": {
+        "method": "GET",
+        "url": "https://api.example.test/api/v5/asset/deposit-address?ccy=ETH",
+        "headers": {
+          "OK-ACCESS-KEY": "fictional-api-key-0001",
+          "OK-ACCESS-PASSPHRASE": "fictional-passphrase-01",
+          "OK-ACCESS-TIMESTAMP": "2023-11-14T22:13:20.000Z",
+          "OK-ACCESS-SIGN": "VMF12yNQqonCpKqIKKIvCiaSjzzROXIfOJhTqqU9T/M="
+        },
+        "body": null
+      }
+    },
+    {
+      "name": "kucoin-deposit",
+      "exchange": "kucoin",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.test/api/v3/deposit-addresses?currency=ETH&chain=arbitrum",
+        "headers": {
+          "KC-API-KEY-VERSION": "2",
+          "KC-API-KEY": "OBSYD_API_KEY",
+          "KC-API-TIMESTAMP": "1700000000000",
+          "KC-API-PASSPHRASE": "OBSYD_SIGNATURE",
+          "KC-API-SIGN": "OBSYD_SIGNATURE"
+        },
+        "body": null
+      },
+      "expected": {
+        "method": "GET",
+        "url": "https://api.example.test/api/v3/deposit-addresses?currency=ETH&chain=arbitrum",
+        "headers": {
+          "KC-API-KEY-VERSION": "2",
+          "KC-API-KEY": "fictional-api-key-0001",
+          "KC-API-TIMESTAMP": "1700000000000",
+          "KC-API-PASSPHRASE": "LPx/WfSfZ8nHVldfIJb5YWYOGRfatcYhhzma0UpCzkg=",
+          "KC-API-SIGN": "hOYTx2Gy+uDWcbiyySdMaJ+0Qh3M5mj8ffw42HqX+EI="
+        },
+        "body": null
+      }
+    },
+    {
+      "name": "gate-deposit",
+      "exchange": "gate",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.test/api/v4/wallet/deposit_address?currency=ETH",
+        "headers": {
+          "KEY": "OBSYD_API_KEY",
+          "Timestamp": "1700000000",
+          "SIGN": "OBSYD_SIGNATURE",
+          "Content-Type": "application/json"
+        },
+        "body": null
+      },
+      "expected": {
+        "method": "GET",
+        "url": "https://api.example.test/api/v4/wallet/deposit_address?currency=ETH",
+        "headers": {
+          "KEY": "fictional-api-key-0001",
+          "Timestamp": "1700000000",
+          "SIGN": "3361121c14440bc3e1cd1a232494f9205aeae3ec74b612eaa5f39348a5adc0643375c7821941b9bcb33626d9565c233a5a5613b781d53e2bad02b62422b1a931",
+          "Content-Type": "application/json"
+        },
+        "body": null
+      }
+    },
+    {
+      "name": "mexc-deposit",
+      "exchange": "mexc",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.test/api/v3/capital/deposit/address?coin=ETH&network=ARB&timestamp=1700000000000&recvWindow=5000&signature=OBSYD_SIGNATURE",
+        "headers": {
+          "X-MEXC-APIKEY": "OBSYD_API_KEY",
+          "source": "CCXT"
+        },
+        "body": null
+      },
+      "expected": {
+        "method": "GET",
+        "url": "https://api.example.test/api/v3/capital/deposit/address?coin=ETH&network=ARB&timestamp=1700000000000&recvWindow=5000&signature=12f1e6a1aff02c37de61596c5024d3d9225ca6410aeb84b40b9df50c07958f39",
+        "headers": {
+          "X-MEXC-APIKEY": "fictional-api-key-0001",
+          "source": "CCXT"
+        },
+        "body": null
+      }
+    },
+    {
+      "name": "bingx-deposit",
+      "exchange": "bingx",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.test/openApi/wallets/v1/capital/deposit/address?coin=ETH&timestamp=1700000000000&signature=OBSYD_SIGNATURE",
+        "headers": {
+          "X-BX-APIKEY": "OBSYD_API_KEY",
+          "X-SOURCE-KEY": "CCXT"
+        },
+        "body": null
+      },
+      "expected": {
+        "method": "GET",
+        "url": "https://api.example.test/openApi/wallets/v1/capital/deposit/address?coin=ETH&timestamp=1700000000000&signature=254f6ffeb0e51a4b48b589bd9e8f5a569bbd9cfb3dc4852888db08510927ca46",
+        "headers": {
+          "X-BX-APIKEY": "fictional-api-key-0001",
+          "X-SOURCE-KEY": "CCXT"
+        },
+        "body": null
+      }
+    },
+    {
+      "name": "htx-deposit",
+      "exchange": "htx",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.test/v2/account/deposit/address?AccessKeyId=OBSYD_API_KEY&SignatureMethod=HmacSHA256&SignatureVersion=2&Timestamp=2023-11-14T22%3A13%3A20&currency=eth&Signature=OBSYD_SIGNATURE",
+        "headers": {
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        "body": null
+      },
+      "expected": {
+        "method": "GET",
+        "url": "https://api.example.test/v2/account/deposit/address?AccessKeyId=fictional-api-key-0001&SignatureMethod=HmacSHA256&SignatureVersion=2&Timestamp=2023-11-14T22%3A13%3A20&currency=eth&Signature=lROLfHwWmsb4eyoPbqEsUhYR8LXjSYS5w19T%2BsJ5uug%3D",
+        "headers": {
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        "body": null
+      }
     }
   ]
 }

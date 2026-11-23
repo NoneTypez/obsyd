@@ -4,9 +4,15 @@
 //! (E02); these are the core functions they wrap.
 
 mod accounts;
+mod address_commands;
+mod address_csv;
+mod address_file;
+mod address_pull;
+mod addresses;
 mod balances;
 mod card;
 mod commands;
+mod deposit_networks;
 mod flow;
 mod holdings;
 mod manage;
@@ -14,6 +20,14 @@ mod node;
 mod sub;
 
 pub use accounts::DbAccounts;
+pub use address_commands::{
+    AddressImportCancel, AddressImportProgress, PullProgress, cancel_address_import,
+    clear_deposit_addresses, forget_address_file, import_address_file, list_deposit_addresses,
+    pick_address_file, pull_deposit_addresses, set_deposit_address,
+};
+pub use address_file::PickedAddressFile;
+pub use address_pull::{PullGate, PullReport, pull_with};
+pub use addresses::{AddressRefusal, DepositAddressList, SetAddressRequest, list_addresses_with};
 pub use balances::{ExchangeReport, exchange_name, refresh_exchanges_with};
 pub use card::{AccountKind, AccountRow, card_with};
 pub use commands::{
@@ -27,7 +41,7 @@ pub use manage::{
     ConnectedExchange, ExchangeList, ExchangeRow, ExchangeStatus, connect_checked_with,
     disconnect_with, forget_with, list_with,
 };
-pub use node::{EXCHANGE_CALL_TIMEOUT, ExchangeNode, SidecarExchanges};
+pub use node::{EXCHANGE_CALL_TIMEOUT, ExchangeNode, FoundAddress, SidecarExchanges};
 pub use sub::{NewSubaccount, add_subaccount_with, replace_keys_with};
 
 use serde::Serialize;
@@ -89,6 +103,14 @@ pub enum ExchangeError {
     /// Any other refusal, of the exchange or of the core's signing policy.
     Refused,
     SidecarUnavailable,
+    /// The chosen file is gone, unreadable or over 1 MiB (E05).
+    FileUnreadable,
+    /// «Cancel» stopped the import before its end; nothing was written (E05).
+    Cancelled,
+    /// Another pull of addresses runs (E05).
+    Busy,
+    /// This exchange gives no deposit address through its API (E05).
+    PullUnsupported,
 }
 
 impl ExchangeError {
@@ -105,10 +127,22 @@ impl ExchangeError {
             Self::Unreachable => "unreachable",
             Self::Refused => "refused",
             Self::SidecarUnavailable => "no_sidecar",
+            Self::FileUnreadable => "file_unreadable",
+            Self::Cancelled => "cancelled",
+            Self::Busy => "busy",
+            Self::PullUnsupported => "pull_unsupported",
         }
     }
 }
 
+#[cfg(test)]
+mod address_csv_tests;
+#[cfg(test)]
+mod address_file_tests;
+#[cfg(test)]
+mod address_pull_tests;
+#[cfg(test)]
+mod addresses_tests;
 #[cfg(test)]
 mod balances_tests;
 #[cfg(test)]

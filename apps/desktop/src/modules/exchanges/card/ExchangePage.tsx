@@ -45,8 +45,13 @@ function DownBanner(props: { info: ExchangeInfo; row: ExchangeRow; onRetry: () =
   return <Banner action={retry}>{t("ex.down.banner", { name: props.info.name, time })}</Banner>;
 }
 
-/** The card of one exchange (EX-03, E03, E04): the summary, the tabs (the route names one; «Accounts» and
- * «Balances» work until E05 and E07), the accounts with their keys and rights, the balances of an account. An
+/** The tab the route names; «Spot» (E07) and anything else open the accounts. */
+function tabOf(name: string | undefined): CardTab {
+  return name === "balances" || name === "addresses" ? name : "accounts";
+}
+
+/** The card of one exchange (EX-03, E03, E04): the summary, the tabs (the route names one; «Accounts»,
+ * «Balances» and «Deposit addresses» work, «Spot» comes with E07), the accounts with their keys and rights, the balances of an account. An
  * unknown exchange, or one without accounts, goes back to the list. */
 export function ExchangePage() {
   const info = exchangeInfo(useParams().exchange ?? "");
@@ -56,7 +61,7 @@ export function ExchangePage() {
 
 function Card(props: { info: ExchangeInfo }) {
   const { info } = props;
-  const tab: CardTab = useParams().tab === "balances" ? "balances" : "accounts";
+  const tab = tabOf(useParams().tab);
   const service = useService("exchanges");
   const dev = useService("dev");
   const preset = dev?.exchangeCard?.exchange === info.id ? dev.exchangeCard : undefined;
@@ -88,6 +93,7 @@ function Card(props: { info: ExchangeInfo }) {
           version={version}
           onRetry={retry}
           onOpen={overlays.setOpen}
+          onChanged={reload}
         />
       </section>
       <CardOverlays

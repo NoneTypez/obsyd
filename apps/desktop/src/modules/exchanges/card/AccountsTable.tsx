@@ -12,10 +12,12 @@ export interface AccountActions {
   rights: (row: AccountRow) => void;
   keys: (row: AccountRow) => void;
   remove: (row: AccountRow) => void;
+  /** «Deposit addresses»: the addresses tab of the card (E05). */
+  addresses: () => void;
 }
 
-/** The accounts of the exchange: the largest balance first; «⋯» changes keys or removes («Deposit addresses»
- * comes with E05). */
+/** The accounts of the exchange: the largest balance first; «⋯» changes keys, opens the deposit addresses or
+ * removes. */
 export function AccountsTable(props: {
   rows: AccountRow[];
   actions: AccountActions;
@@ -28,7 +30,7 @@ export function AccountsTable(props: {
   const columns = useAccountColumns(actions.rights);
   const menu = (row: AccountRow): MenuEntry[] => [
     { label: t("ex.accmenu.edit"), icon: "key", onSelect: () => actions.keys(row) },
-    { label: t("ex.accmenu.addresses"), icon: "link" },
+    { label: t("ex.accmenu.addresses"), icon: "link", onSelect: actions.addresses },
     "separator",
     {
       label: t("ex.accmenu.remove"),

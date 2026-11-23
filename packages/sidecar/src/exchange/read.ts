@@ -1,6 +1,7 @@
 import { ErrorCode, RpcFailure } from "../rpc.ts";
 import type { CcxtExchange, ExchangeId } from "./create.ts";
 import { decimal } from "./decimal.ts";
+import { type DepositAddress, readDeposit } from "./deposit.ts";
 import { READERS } from "./readers.ts";
 
 /** What the key may do. `null`: the exchange does not say (Gate, HTX). */
@@ -54,4 +55,14 @@ export async function readBalances(id: ExchangeId, exchange: CcxtExchange): Prom
     }))
     .filter(({ free, locked }) => free !== "0" || locked !== "0")
     .sort((a, b) => (a.asset < b.asset ? -1 : a.asset > b.asset ? 1 : 0));
+}
+
+/** The deposit address of the account in one network (E05): `null` when the exchange holds none there. */
+export async function readDepositAddress(
+  id: ExchangeId,
+  exchange: CcxtExchange,
+  coin: string,
+  network: string,
+): Promise<DepositAddress> {
+  return readDeposit(id, exchange, caller(exchange), coin, network);
 }

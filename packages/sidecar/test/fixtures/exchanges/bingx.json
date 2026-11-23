@@ -34,6 +34,31 @@
         "note": "fictional",
         "permissions": [1, 2]
       }
+    },
+    "GET /openApi/wallets/v1/capital/deposit/address": {
+      "code": 0,
+      "timestamp": 1763800000000,
+      "data": {
+        "data": [
+          {
+            "coinId": 799,
+            "coin": "ETH",
+            "network": "ERC20",
+            "address": "0x00000000000000000000000000000000000e0570",
+            "addressWithPrefix": "0x00000000000000000000000000000000000e0570",
+            "tag": ""
+          },
+          {
+            "coinId": 799,
+            "coin": "ETH",
+            "network": "ARB",
+            "address": "0x00000000000000000000000000000000000e0507",
+            "addressWithPrefix": "0x00000000000000000000000000000000000e0507",
+            "tag": ""
+          }
+        ],
+        "total": 2
+      }
     }
   },
   "invalidKey": {
@@ -71,6 +96,12 @@
         "free": "1500.123456789012345678",
         "locked": "0"
       }
-    ]
+    ],
+    "depositAddress": {
+      "coin": "ETH",
+      "network": "ARBONE",
+      "address": "0x00000000000000000000000000000000000e0507",
+      "memo": null
+    }
   }
 }

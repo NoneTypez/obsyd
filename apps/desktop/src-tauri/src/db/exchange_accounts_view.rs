@@ -34,7 +34,7 @@ impl ExchangeAccountsView {
     pub fn read(&self, exchange: &str) -> Result<Vec<AccountView>, DbError> {
         self.0.with(|conn| {
             let mut query = conn.prepare(
-                "SELECT a.id, a.kind, a.label, a.external_id, a.permissions, COUNT(DISTINCT d.wallet_id) \
+                "SELECT a.id, a.kind, a.label, a.external_id, a.permissions, COUNT(DISTINCT CASE WHEN d.address IS NOT NULL THEN d.wallet_id END) \
                  FROM exchange_accounts a \
                  LEFT JOIN wallet_exchange_addresses d ON d.exchange_account_id = a.id \
                  WHERE a.exchange = ?1 \

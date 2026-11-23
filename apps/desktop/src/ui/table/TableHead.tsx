@@ -46,6 +46,7 @@ export function TableHead<Row extends RowData>(props: {
             key={column.id}
             scope="col"
             aria-sort={column.sort ? sortState(sorting, column.id) : undefined}
+            style={column.width ? { width: column.width } : undefined}
             className={cls(styles.head, column.align === "end" && styles.end)}
           >
             {column.sort ? (

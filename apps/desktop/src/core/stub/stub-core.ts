@@ -1,6 +1,7 @@
 import type { ActiveRun, CoreServices } from "../services";
 import { accessPreset, stubVaultStart } from "./access-presets";
 import { parseDevParams } from "./dev-params";
+import { createStubDeposits } from "./stub-deposits";
 import { createStubEvm } from "./stub-evm";
 import { cardPreset } from "./stub-exchange-card";
 import { createStubExchanges, exchangesPreset } from "./stub-exchanges";
@@ -24,6 +25,7 @@ export function createStubCore(search: string): CoreServices {
     wallets: walletsPreset(selection),
   };
   return {
+    deposits: createStubDeposits(selection),
     dev,
     evm: createStubEvm(),
     exchanges: createStubExchanges(selection),

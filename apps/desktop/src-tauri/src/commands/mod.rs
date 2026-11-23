@@ -58,6 +58,13 @@ pub use exchanges::{
     list_exchange_accounts, replace_exchange_keys, replace_keys_with,
 };
 pub use exchanges::{
+    AddressImportCancel, AddressImportProgress, AddressRefusal, DepositAddressList, FoundAddress,
+    PickedAddressFile, PullGate, PullProgress, PullReport, SetAddressRequest,
+    cancel_address_import, clear_deposit_addresses, forget_address_file, import_address_file,
+    list_addresses_with as list_deposit_addresses_with, list_deposit_addresses, pick_address_file,
+    pull_deposit_addresses, pull_with as pull_deposit_addresses_with, set_deposit_address,
+};
+pub use exchanges::{
     ConnectExchange, ConnectExchangeRequest, ConnectedExchange, DbAccounts, EXCHANGE_CALL_TIMEOUT,
     ExchangeError, ExchangeList, ExchangeNode, ExchangeReport, ExchangeRow, ExchangeStatus,
     KeyPermissions, exchange_name, refresh_exchanges_with,
