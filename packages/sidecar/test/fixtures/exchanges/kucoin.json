@@ -57,6 +57,12 @@
           "chainName": "ARBITRUM"
         }
       ]
+    },
+    "POST /api/v1/orders": {
+      "code": "200000",
+      "data": {
+        "orderId": "5bd6e9286d99522a52e458de"
+      }
     }
   },
   "invalidKey": {
@@ -106,6 +112,16 @@
       "network": "ARBONE",
       "address": "0x00000000000000000000000000000000000e0504",
       "memo": null
+    },
+    "order": {
+      "status": "placed"
+    }
+  },
+  "orderRejected": {
+    "status": 400,
+    "body": {
+      "code": "200004",
+      "msg": "Balance insufficient!"
     }
   }
 }

@@ -24,6 +24,7 @@ mod profiles;
 mod runs;
 mod settings;
 mod snapshot;
+mod spot;
 mod store;
 mod time;
 mod transactions;
@@ -60,6 +61,7 @@ pub use profile_overview::{GroupCounts, GroupSummary, ProfileOverview, ProfileSu
 pub use profiles::{NewProfile, Profile, ProfileGroup, Profiles};
 pub use runs::{AllowKind, Allowed, NewRun, RunEnd, RunEvent, RunRecord, RunStatus, RunStop, Runs};
 pub use settings::{ActivityEntry, ActivityLog, Settings};
+pub use spot::{SpotAsset, SpotHoldings, SpotLot};
 pub use store::{Paths, SqliteStore};
 pub use time::iso_utc;
 pub use transactions::{Fee, NewTransaction, Transaction, Transactions, TxDirection, TxStatus};
@@ -106,6 +108,8 @@ mod schema_rules_tests;
 mod schema_tests;
 #[cfg(test)]
 mod snapshot_compaction_tests;
+#[cfg(test)]
+mod spot_tests;
 #[cfg(test)]
 mod transactions_tests;
 #[cfg(test)]

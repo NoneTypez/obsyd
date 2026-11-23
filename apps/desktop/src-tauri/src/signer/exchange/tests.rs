@@ -29,7 +29,7 @@ pub(super) struct Case {
     pub(super) name: String,
     exchange: String,
     pub(super) input: WireRequest,
-    expected: WireRequest,
+    pub(super) expected: WireRequest,
 }
 
 pub(super) type TestVault = Vault<MemoryStore, ManualClock>;
@@ -118,7 +118,7 @@ fn as_map(headers: &BTreeMap<String, String>) -> BTreeMap<String, String> {
 fn the_core_signs_every_vector_exactly_like_ccxt() {
     let vectors = vectors();
     let (mut vault, accounts) = setup(&vectors.credentials);
-    assert_eq!(vectors.cases.len(), 24);
+    assert_eq!(vectors.cases.len(), 45);
     for case in vectors.cases {
         let exchange = ExchangeId::parse(&case.exchange).expect("known exchange");
         let account = accounts.keys(&case.exchange).expect("account");

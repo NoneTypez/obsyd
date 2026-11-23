@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { createExchange, type ExchangeId } from "../src/exchange/create.ts";
 import { type CoreSign, delegateSigning, type WireRequest } from "../src/exchange/delegate.ts";
 import { useKucoinV3 } from "../src/exchange/deposit.ts";
+import { orderCases } from "./order-vectors.ts";
 
 export const FICTIONAL = {
   apiKey: "fictional-api-key-0001",
@@ -201,6 +202,8 @@ const CASES: Case[] = [
     params: { currency: "eth" },
   },
 ];
+
+CASES.push(...orderCases());
 
 class Captured extends Error {
   readonly request: WireRequest;

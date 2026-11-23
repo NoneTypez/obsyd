@@ -43,6 +43,13 @@ pub(super) enum Change {
         ts: String,
         message: String,
     },
+    /// What became of one order of an exchange run (E07).
+    Order {
+        run: String,
+        ts: String,
+        level: &'static str,
+        message: String,
+    },
     Finish {
         run: String,
         end: RunEnd,
@@ -52,8 +59,10 @@ pub(super) enum Change {
 #[derive(Default)]
 pub struct RunBook {
     runs: Mutex<HashMap<String, Arc<Mutex<ActiveRun>>>>,
+    /// Runs of exchange orders (E07): they hold no keys, the vault signs each order while it is unlocked.
+    pub(super) orders: Mutex<HashMap<String, Arc<Mutex<super::orders::ActiveOrders>>>>,
     /// Runs that ended in this process: at a limit, or finished (`None`, W07).
-    stopped: Mutex<HashMap<String, Option<LimitHit>>>,
+    pub(super) stopped: Mutex<HashMap<String, Option<LimitHit>>>,
     waiting: Mutex<Vec<Change>>,
 }
 
@@ -146,15 +155,18 @@ impl RunBook {
     }
 
     pub fn is_active(&self, id: &str) -> bool {
-        guard(&self.runs).contains_key(id)
+        guard(&self.runs).contains_key(id) || guard(&self.orders).contains_key(id)
     }
 
     pub fn active_count(&self) -> usize {
-        guard(&self.runs).len()
+        guard(&self.runs).len() + guard(&self.orders).len()
     }
 
     /// What a running run has used.
     pub fn tally(&self, id: &str) -> Option<Tally> {
+        if let Some(run) = guard(&self.orders).get(id).cloned() {
+            return Some(guard(&run).tally.clone());
+        }
         let run = guard(&self.runs).get(id).cloned()?;
         let tally = guard(&run).tally.clone();
         Some(tally)
@@ -245,7 +257,8 @@ impl RunBook {
     /// Ends a run this process allowed: its keys go (if it still went) and it signs nothing more. Returns whether
     /// the run was known here.
     pub(super) fn retire(&self, id: &str) -> bool {
-        let held = guard(&self.runs).remove(id).is_some();
+        let held =
+            guard(&self.runs).remove(id).is_some() | guard(&self.orders).remove(id).is_some();
         let mut stopped = guard(&self.stopped);
         let known = held || stopped.contains_key(id);
         if known {
@@ -263,7 +276,8 @@ impl RunBook {
     /// this process does not hold (the keys of a run live only as long as the process). Returns how many.
     pub fn recover(&self, database: &Database, now_ms: u64) -> usize {
         self.flush(database);
-        let keep: Vec<String> = guard(&self.runs).keys().cloned().collect();
+        let mut keep: Vec<String> = guard(&self.runs).keys().cloned().collect();
+        keep.extend(guard(&self.orders).keys().cloned());
         Runs::new(database.clone())
             .interrupt_running(&iso_utc(now_ms), &keep)
             .unwrap_or(0)
@@ -293,6 +307,12 @@ fn write(database: &Database, change: &Change) -> Result<(), DbError> {
         } => runs.record_tally(run, (&spent.0, spent.1), *actions),
         Change::Stop { run, stop } => runs.stop(run, stop),
         Change::Event { run, ts, message } => runs.event(run, ts, "warn", "sign", message),
+        Change::Order {
+            run,
+            ts,
+            level,
+            message,
+        } => runs.event(run, ts, level, "order", message),
         Change::Finish { run, end } => runs.finish(run, end),
     }
 }
@@ -313,7 +333,7 @@ fn wallet_keys(
     Ok(keys)
 }
 
-fn reason(hit: LimitHit) -> &'static str {
+pub(super) fn reason(hit: LimitHit) -> &'static str {
     match hit {
         LimitHit::Spend => "spend",
         LimitHit::Actions => "actions",

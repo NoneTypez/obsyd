@@ -5,6 +5,7 @@
 mod book;
 mod finish;
 mod handler;
+mod orders;
 mod sign;
 
 use serde::Deserialize;
@@ -12,6 +13,7 @@ use serde::Deserialize;
 pub use book::RunBook;
 pub use finish::RunOutcome;
 pub use handler::{METHOD as SIGN_REQUEST_METHOD, RunSigningHandler};
+pub use orders::{BookGate, OrderEnd, PermittedOrder};
 
 use crate::db::{Allowed, DbError};
 use crate::limits::{LimitError, LimitHit, LimitInput, Usd};
@@ -79,6 +81,8 @@ pub enum RunError {
     Limit(LimitError),
     Locked,
     NoWallets,
+    /// A permit of exchange orders without an order (E07).
+    NoOrders,
     UnknownWallet,
     /// A wallet of a network the core cannot sign for yet.
     UnsupportedWallet,
@@ -134,6 +138,8 @@ mod tests_handler;
 mod tests_limits;
 #[cfg(test)]
 mod tests_lock;
+#[cfg(test)]
+mod tests_orders;
 #[cfg(test)]
 mod tests_permit;
 #[cfg(test)]

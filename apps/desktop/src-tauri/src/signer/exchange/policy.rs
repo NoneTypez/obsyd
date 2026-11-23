@@ -3,9 +3,11 @@
 //! - for an origin of the exchange (production: one `https` origin each; tests and test networks name theirs);
 //! - a request of now: its time within `WINDOW_MS` of the core's clock, and a receive window no longer;
 //! - a read of v1 (the balance of the spot account, the permissions of the key and, since E05, the deposit address
-//!   of the account in one network). Orders, withdrawals and
-//!   transfers need a permitted run (ADR 0006), which E06/E07 bring; until then they are refused.
+//!   of the account in one network), or a spot order the core reads from the request itself (E07, `order.rs`):
+//!   the caller signs an order only inside a permitted run (ADR 0006, 0064). Withdrawals and transfers are
+//!   refused until E06.
 
+use super::order::{OrderSpec, parse_order};
 use super::schemes::split_url;
 use super::stamp::stamp;
 use super::{ExchangeId, SignError, WireRequest};
@@ -67,6 +69,14 @@ const READS: [(ExchangeId, &str, &str); 22] = [
     (ExchangeId::Htx, "GET", "/v2/account/deposit/address"),
 ];
 
+/// What a request the policy lets through does.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Operation {
+    Read,
+    /// A spot order: signed only when a run admits it.
+    Order(OrderSpec),
+}
+
 /// Where the core signs for each exchange.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SigningPolicy {
@@ -97,29 +107,31 @@ impl SigningPolicy {
             .collect()
     }
 
-    /// `Ok` when the core may sign `request` for `exchange` at `now_ms`.
+    /// What `request` does when the core may sign it for `exchange` at `now_ms`.
     pub fn check(
         &self,
         exchange: ExchangeId,
         request: &WireRequest,
         now_ms: u64,
-    ) -> Result<(), SignError> {
+    ) -> Result<Operation, SignError> {
         let (scheme, authority, path_and_query) = split_url(&request.url)?;
         let origin = format!("{scheme}://{authority}");
         if !self.origins(exchange).contains(&origin.as_str()) {
             return Err(SignError::HostNotAllowed);
         }
         let path = path_and_query.split('?').next().unwrap_or("");
-        if !is_read(exchange, &request.method, path) {
-            return Err(SignError::OperationNotAllowed);
-        }
+        let operation = if is_read(exchange, &request.method, path) {
+            Operation::Read
+        } else {
+            Operation::Order(parse_order(exchange, request)?)
+        };
         let stamp = stamp(exchange, request)?;
         let fresh = stamp.at_ms.abs_diff(now_ms) <= WINDOW_MS;
         let short = stamp
             .receive_window_ms
             .is_none_or(|window| window <= WINDOW_MS);
         if fresh && short {
-            Ok(())
+            Ok(operation)
         } else {
             Err(SignError::StaleTimestamp)
         }

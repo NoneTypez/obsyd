@@ -3,6 +3,7 @@
 //! itself, has the vault compute the HMAC and fills the placeholders. The HMAC secret never leaves the vault.
 
 mod handler;
+mod order;
 mod policy;
 mod schemes;
 mod stamp;
@@ -15,7 +16,8 @@ use serde::{Deserialize, Serialize};
 use crate::vault::{Clock, SecretBytes, SecretId, SecretStore, Vault, VaultError};
 
 pub use handler::{METHOD as SIGN_METHOD, SigningHandler};
-pub use policy::{SigningPolicy, WINDOW_MS as SIGNING_WINDOW_MS};
+pub use order::{Decimal, OrderAmount, OrderKind, OrderSpec, Side, exchange_symbol};
+pub use policy::{Operation, SigningPolicy, WINDOW_MS as SIGNING_WINDOW_MS};
 
 /// Placeholders of protocol v1: the sidecar gives them to ccxt instead of the credentials.
 pub const PLACEHOLDER_API_KEY: &str = "OBSYD_API_KEY";
@@ -162,6 +164,12 @@ pub enum SignError {
     StaleTimestamp,
     /// Not a read of v1: orders, withdrawals and transfers need a permitted run (Q34, ADR 0006).
     OperationNotAllowed,
+    /// No such run goes on here, or the account is not one of its accounts (E07).
+    RunNotAllowed,
+    /// The run has stopped at a limit or ended.
+    RunStopped,
+    /// The order is not one the run permits, or it was signed already.
+    OrderMismatch,
 }
 
 impl fmt::Display for SignError {
@@ -175,6 +183,9 @@ impl fmt::Display for SignError {
             Self::HostNotAllowed => "the request does not go to a host of the exchange",
             Self::StaleTimestamp => "the time of the request is outside the signing window",
             Self::OperationNotAllowed => "the operation is not allowed outside a run",
+            Self::RunNotAllowed => "the run does not allow this account",
+            Self::RunStopped => "the run has stopped",
+            Self::OrderMismatch => "the order is not one the run permits",
         })
     }
 }
@@ -190,8 +201,27 @@ impl From<VaultError> for SignError {
     }
 }
 
+/// Who decides whether an order may be signed: the runs of the application (E07). `admit` counts the order when
+/// it lets it through, so an order is signed at most once.
+pub trait OrderGate {
+    fn admit(
+        &self,
+        run: &str,
+        account: &str,
+        exchange: ExchangeId,
+        order: &OrderSpec,
+        now_ms: u64,
+    ) -> Result<(), SignError>;
+}
+
+/// A request the sidecar sends inside a run: the run and its gate.
+pub struct RunCall<'a> {
+    pub run: &'a str,
+    pub gate: &'a dyn OrderGate,
+}
+
 /// Signs `request` for `account` on `exchange` and returns it with every placeholder filled, once `policy`
-/// allows it at `now_ms` (the core's clock).
+/// allows it at `now_ms` (the core's clock). Reads only: an order needs a run (`sign_in_run`).
 pub fn sign_request(
     accounts: &impl CredentialSource,
     vault: &mut impl ExchangeVault,
@@ -201,11 +231,50 @@ pub fn sign_request(
     exchange: ExchangeId,
     request: WireRequest,
 ) -> Result<SignedRequest, SignError> {
+    let keys = account_keys(accounts, account, exchange)?;
+    match policy.check(exchange, &request, now_ms)? {
+        Operation::Read => sign_with(vault, keys, exchange, request),
+        Operation::Order(_) => Err(SignError::OperationNotAllowed),
+    }
+}
+
+/// Signs a request of a run: a read as `sign_request` does, an order only once `call.gate` admits the order the
+/// core read from the request.
+pub fn sign_in_run(
+    accounts: &impl CredentialSource,
+    vault: &mut impl ExchangeVault,
+    policy: &SigningPolicy,
+    now_ms: u64,
+    (account, exchange): (&str, ExchangeId),
+    request: WireRequest,
+    call: &RunCall<'_>,
+) -> Result<SignedRequest, SignError> {
+    let keys = account_keys(accounts, account, exchange)?;
+    if let Operation::Order(order) = policy.check(exchange, &request, now_ms)? {
+        call.gate
+            .admit(call.run, account, exchange, &order, now_ms)?;
+    }
+    sign_with(vault, keys, exchange, request)
+}
+
+fn account_keys(
+    accounts: &impl CredentialSource,
+    account: &str,
+    exchange: ExchangeId,
+) -> Result<AccountKeys, SignError> {
     let keys = accounts.keys(account).ok_or(SignError::UnknownAccount)?;
     if keys.exchange != exchange {
         return Err(SignError::ExchangeMismatch);
     }
-    policy.check(exchange, &request, now_ms)?;
+    Ok(keys)
+}
+
+fn sign_with(
+    vault: &mut impl ExchangeVault,
+    keys: AccountKeys,
+    exchange: ExchangeId,
+    request: WireRequest,
+) -> Result<SignedRequest, SignError> {
     let keys = SigningKeys {
         api_key: vault.exchange_api_key(keys.secret)?,
         secret: keys.secret,
@@ -226,6 +295,10 @@ fn has_placeholder(request: &SignedRequest) -> bool {
 }
 
 #[cfg(test)]
+mod order_tests;
+#[cfg(test)]
 mod tests;
 #[cfg(test)]
 mod tests_policy;
+#[cfg(test)]
+mod tests_run;

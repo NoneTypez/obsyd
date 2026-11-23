@@ -36,6 +36,10 @@ use crate::commands::{
     unlock, vault_status, wallet_panel, wipe_vault,
 };
 use crate::commands::{
+    SaleGate, SaleProgress, place_order, preview_sale, quote_order, retry_sale, run_sale,
+    spot_assets, stop_sale,
+};
+use crate::commands::{
     add_exchange_subaccount, assign_wallets, connect_exchange, delete_wallets, disconnect_exchange,
     exchange_balances, forget_exchange_account, list_exchange_accounts, list_exchanges,
     portfolio_chart, portfolio_quotes, quote_transfer, refresh_exchange_balances,
@@ -71,6 +75,7 @@ fn builder() -> Builder<tauri::Wry> {
         list_deposit_addresses, set_deposit_address, clear_deposit_addresses,
         pick_address_file, import_address_file, cancel_address_import, forget_address_file,
         pull_deposit_addresses,
+        spot_assets, quote_order, place_order, preview_sale, run_sale, retry_sale, stop_sale,
     ]);
     with_events(builder)
 }
@@ -86,7 +91,8 @@ fn with_events(builder: Builder<tauri::Wry>) -> Builder<tauri::Wry> {
         NetStatusChanged,
         BalancesRefresh,
         AddressImportProgress,
-        PullProgress
+        PullProgress,
+        SaleProgress
     ])
 }
 
@@ -145,6 +151,7 @@ pub fn run() {
             app.manage(PickedAddressFile::default());
             app.manage(AddressImportCancel::default());
             app.manage(PullGate::default());
+            app.manage(SaleGate::default());
             app.manage(crate::runs::RunBook::default());
             builder.mount_events(app);
             commands::spawn_ticker(app.handle().clone());

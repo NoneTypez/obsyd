@@ -58,8 +58,12 @@ function lastParameter(text: string, name: string): [string, string] | undefined
   return at < 0 ? undefined : [text.slice(0, at), text.slice(at + name.length + 2)];
 }
 
+/** The parameters the exchange signs: the URL query, or (Binance POST) the form body. */
+const paramsOf = (incoming: Incoming) =>
+  incoming.method === "POST" && incoming.body !== "" ? incoming.body : query(incoming);
+
 function signedQuery(incoming: Incoming, account: StubAccount, decode: boolean): boolean {
-  const parts = lastParameter(query(incoming), "signature");
+  const parts = lastParameter(paramsOf(incoming), "signature");
   if (parts === undefined) return false;
   const signed = decode ? decodeURIComponent(parts[0]) : parts[0];
   return parts[1] === mac(account.secret, signed, "hex");
@@ -71,7 +75,7 @@ const VERIFY: Record<ExchangeId, (incoming: Incoming, account: StubAccount) => b
   bingx: (i, a) => signedQuery(i, a, true),
   bybit: (i, a) => {
     const text =
-      i.headers["x-bapi-timestamp"] + a.apiKey + i.headers["x-bapi-recv-window"] + query(i);
+      i.headers["x-bapi-timestamp"] + a.apiKey + i.headers["x-bapi-recv-window"] + paramsOf(i);
     return i.headers["x-bapi-sign"] === mac(a.secret, text, "hex");
   },
   okx: (i, a) => {

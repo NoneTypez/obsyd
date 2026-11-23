@@ -11,14 +11,16 @@ use crate::sidecar::rpc::{ErrorCode, RpcError};
 
 pub const METHOD: &str = "sign_exchange_request";
 
-type SignFn =
-    dyn Fn(&str, ExchangeId, WireRequest) -> Result<SignedRequest, SignError> + Send + Sync;
+/// Signs for an account and an exchange, inside a run when the sidecar names one (E07).
+type SignFn = dyn Fn(&str, ExchangeId, Option<&str>, WireRequest) -> Result<SignedRequest, SignError>
+    + Send
+    + Sync;
 
 pub struct SigningHandler(Box<SignFn>);
 
 impl SigningHandler {
     pub fn new(
-        sign: impl Fn(&str, ExchangeId, WireRequest) -> Result<SignedRequest, SignError>
+        sign: impl Fn(&str, ExchangeId, Option<&str>, WireRequest) -> Result<SignedRequest, SignError>
         + Send
         + Sync
         + 'static,
@@ -33,6 +35,9 @@ struct Params {
     account: String,
     exchange: String,
     request: WireRequest,
+    /// The run an order belongs to (E07); reads name none.
+    #[serde(default)]
+    run: Option<String>,
 }
 
 fn code(error: SignError) -> ErrorCode {
@@ -45,6 +50,9 @@ fn code(error: SignError) -> ErrorCode {
         SignError::HostNotAllowed => ErrorCode::HostNotAllowed,
         SignError::StaleTimestamp => ErrorCode::StaleTimestamp,
         SignError::OperationNotAllowed => ErrorCode::OperationNotAllowed,
+        SignError::RunNotAllowed => ErrorCode::RunNotAllowed,
+        SignError::RunStopped => ErrorCode::RunStopped,
+        SignError::OrderMismatch => ErrorCode::ClaimMismatch,
     }
 }
 
@@ -57,7 +65,8 @@ impl Handler for SigningHandler {
             serde_json::from_value(params).map_err(|_| RpcError::new(ErrorCode::InvalidParams))?;
         let exchange = ExchangeId::parse(&params.exchange)
             .ok_or_else(|| RpcError::new(ErrorCode::UnsupportedExchange))?;
-        let signed = (self.0)(&params.account, exchange, params.request)
+        let run = params.run.as_deref();
+        let signed = (self.0)(&params.account, exchange, run, params.request)
             .map_err(|error| RpcError::new(code(error)))?;
         serde_json::to_value(signed).map_err(|_| RpcError::new(ErrorCode::Internal))
     }
@@ -70,7 +79,10 @@ mod tests {
     use super::*;
 
     fn echo() -> SigningHandler {
-        SigningHandler::new(|account, _, request| {
+        SigningHandler::new(|account, _, run, request| {
+            if run == Some("stopped") {
+                return Err(SignError::RunStopped);
+            }
             if account == "locked" {
                 return Err(SignError::Locked);
             }
@@ -119,5 +131,8 @@ mod tests {
         );
         let locked = json!({"account": "locked", "exchange": "okx", "request": request()});
         assert_eq!(echo().handle(METHOD, locked), error(ErrorCode::Locked));
+        let stopped =
+            json!({"account": "a", "exchange": "okx", "request": request(), "run": "stopped"});
+        assert_eq!(echo().handle(METHOD, stopped), error(ErrorCode::RunStopped));
     }
 }

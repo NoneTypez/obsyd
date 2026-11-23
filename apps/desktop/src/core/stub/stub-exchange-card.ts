@@ -2,6 +2,13 @@ import type { AccountRow, ExchangeRow, ExchangesService } from "../exchanges-ser
 import type { ScreenSelection } from "./dev-params";
 import { demoAccounts } from "./exchange-accounts-demo";
 import { DEMO_SHARED_WITH } from "./exchange-addresses-demo";
+import {
+  type OrderPreset,
+  orderPreset,
+  type SalePreset,
+  SPOT_OVERLAYS,
+  salePreset,
+} from "./spot-presets";
 
 /** The overlays of the reference exchange card: accounts (E03) and deposit addresses (E05). */
 const OVERLAYS = [
@@ -9,11 +16,12 @@ const OVERLAYS = [
   ...["addr-edit", "addr-edit-dup", "addr-menu", "addr-clear", "skipped", "skipped-empty"],
   ...["csv-pick", "csv-selected", "csv-loading", "csv-report", "csv-allrejected"],
   ...["pull-loading", "pull-partial", "pull-unsupported"],
+  ...SPOT_OVERLAYS,
 ] as const;
 export type CardOverlay = (typeof OVERLAYS)[number];
 
-/** The tabs a reference state opens (E04: balances, E05: addresses); without one, the accounts tab. */
-export type CardTabPreset = "balances" | "addresses";
+/** The tabs a reference state opens (E04: balances, E05: addresses, E07: spot); without one, the accounts tab. */
+export type CardTabPreset = "balances" | "addresses" | "spot";
 
 /** How the reference opens an exchange card: the exchange, its tab, an overlay on an account, the sort of the table. */
 export interface CardPreset {
@@ -26,8 +34,15 @@ export interface CardPreset {
   sort?: { id: string; desc: boolean };
   /** The addresses tab shows the wallets without an address only (reference state `missing`, E05). */
   missing?: boolean;
-  /** The first three rows of the addresses tab are selected (reference state `selected`, E05). */
+  /** The first three rows of the addresses tab are selected (reference state `selected`, E05); on the spot tab,
+   * the five assets of the reference sale (E07). */
   selected?: boolean;
+  /** The assets the reference spot tab selects and sells (E07). */
+  chosen?: string[];
+  /** The reference order dialog (E07). */
+  order?: OrderPreset;
+  /** The reference step of the sale (E07). */
+  sale?: SalePreset;
   /** The fields of the reference `addr-edit` dialog; `takenBy` names the owner in `addr-edit-dup` (E05). */
   addressForm?: ReferenceAddressForm;
   /** The fields of the reference `account-add` dialog. */
@@ -69,19 +84,30 @@ const REFERENCE_FORM = {
 
 // The reference names its sort columns `label`, `wallets` and `usd` (accounts), `sym`, `free` and `usd`
 // (balances, E04) and `wallet` (addresses, E05); the tables call them so.
-const COLUMNS = new Set(["label", "wallets", "usd", "sym", "free", "wallet"]);
+const COLUMNS = new Set(["label", "wallets", "usd", "sym", "free", "wallet", "amount", "accounts"]);
+
+// The five assets of the reference sale (prototype `exSell.rows`).
+const SALE_ASSETS = ["ARB", "OP", "TIA", "JUP", "PYTH"];
 
 export function cardPreset(dev: ScreenSelection): CardPreset | undefined {
   if (dev.screen !== "exchange") return undefined;
   const preset: CardPreset = { exchange: dev.extra.ex ?? "binance" };
-  if (dev.extra.tab === "balances" || dev.extra.tab === "addresses") preset.tab = dev.extra.tab;
+  const tab = dev.extra.tab;
+  if (tab === "balances" || tab === "addresses" || tab === "spot") preset.tab = tab;
   if (preset.tab === "addresses" && dev.state === "missing") preset.missing = true;
-  if (preset.tab === "addresses" && dev.state === "selected") preset.selected = true;
+  if (preset.tab !== undefined && preset.tab !== "balances" && dev.state === "selected") {
+    preset.selected = true;
+  }
   const overlay = OVERLAYS.find((name) => name === dev.overlay);
   if (overlay) preset.overlay = overlay;
   if (overlay === "account-add") preset.form = REFERENCE_FORM;
   if (overlay === "addr-edit") preset.addressForm = ADDRESS_FORM;
   if (overlay === "addr-edit-dup") preset.addressForm = ADDRESS_DUP;
+  const order = orderPreset(overlay);
+  if (order) preset.order = order;
+  const sale = salePreset(overlay);
+  if (sale) preset.sale = sale;
+  if (preset.tab === "spot" && (preset.selected || sale)) preset.chosen = SALE_ASSETS;
   if (dev.extra.target) preset.target = dev.extra.target;
   const by = dev.extra.by ?? "";
   if (COLUMNS.has(by) && (dev.extra.sort === "asc" || dev.extra.sort === "desc")) {

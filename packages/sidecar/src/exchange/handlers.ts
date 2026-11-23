@@ -9,7 +9,9 @@ import type { CoreSign } from "./delegate.ts";
 import { delegateSigning } from "./delegate.ts";
 import { DEPOSIT_NETWORKS } from "./deposit.ts";
 import { classify } from "./errors.ts";
-import { readBalances, readDepositAddress, readPermissions } from "./read.ts";
+import { readMarket } from "./market.ts";
+import { type OrderInput, placeOrder } from "./order.ts";
+import { caller, readBalances, readDepositAddress, readPermissions } from "./read.ts";
 
 interface Params {
   exchange: ExchangeId;
@@ -50,10 +52,54 @@ function parseParams(params: unknown): Params {
   return { exchange, account, ...(baseUrl === undefined ? {} : { baseUrl: baseUrl as string }) };
 }
 
-function signedExchange(params: Params, sign: CoreSign) {
+function signedExchange(params: Params, sign: CoreSign, run?: string) {
   const exchange = createExchange(params.exchange, params.baseUrl);
-  delegateSigning(exchange, { exchange: params.exchange, account: params.account, sign });
+  const delegation = { exchange: params.exchange, account: params.account, sign };
+  delegateSigning(exchange, run === undefined ? delegation : { ...delegation, run });
   return exchange;
+}
+
+const ORDER_KEYS = new Set([...KEYS, "run", "order"]);
+const AMOUNT = /^\d{1,40}(\.\d{1,40})?$/;
+
+/** The order of `exchange.order`, checked field by field: nothing else reaches ccxt. */
+function parseOrder(raw: unknown): OrderInput {
+  if (typeof raw !== "object" || raw === null) throw new RpcFailure(ErrorCode.InvalidParams);
+  const { symbol, side, kind, amount, price, clientId, ...rest } = raw as Record<string, unknown>;
+  const ok =
+    Object.keys(rest).length === 0 &&
+    typeof symbol === "string" &&
+    /^[A-Z0-9]{1,20}[-_]?[A-Z0-9]{1,20}$/.test(symbol) &&
+    (side === "buy" || side === "sell") &&
+    (kind === "market" || kind === "limit") &&
+    typeof amount === "string" &&
+    AMOUNT.test(amount) &&
+    (kind === "market" ? price === undefined : typeof price === "string" && AMOUNT.test(price)) &&
+    typeof clientId === "string" &&
+    /^[a-z0-9]{8,24}$/.test(clientId);
+  if (!ok) throw new RpcFailure(ErrorCode.InvalidParams);
+  const order: OrderInput = { symbol, side, kind, amount, clientId };
+  return price === undefined ? order : { ...order, price: price as string };
+}
+
+function parseOrderParams(raw: unknown): Params & { run: string; order: OrderInput } {
+  if (typeof raw !== "object" || raw === null) throw new RpcFailure(ErrorCode.InvalidParams);
+  const { run, order, ...rest } = raw as Record<string, unknown>;
+  const known = Object.keys(raw).every((key) => ORDER_KEYS.has(key));
+  if (!known || typeof run !== "string" || run === "")
+    throw new RpcFailure(ErrorCode.InvalidParams);
+  return { ...parseParams(rest), run, order: parseOrder(order) };
+}
+
+/** `exchange.market`: no account (public data), a symbol in the exchange's form. */
+function parseMarket(raw: unknown): { exchange: ExchangeId; baseUrl?: string; symbol: string } {
+  if (typeof raw !== "object" || raw === null) throw new RpcFailure(ErrorCode.InvalidParams);
+  const { symbol, ...rest } = raw as Record<string, unknown>;
+  if (typeof symbol !== "string" || !/^[A-Z0-9]{1,20}[-_]?[A-Z0-9]{1,20}$/.test(symbol)) {
+    throw new RpcFailure(ErrorCode.InvalidParams);
+  }
+  const { exchange, baseUrl } = parseParams({ ...rest, account: "public" });
+  return { exchange, symbol, ...(baseUrl === undefined ? {} : { baseUrl }) };
 }
 
 export function exchangeHandlers(sign: CoreSign): Record<string, Handler> {
@@ -73,6 +119,24 @@ export function exchangeHandlers(sign: CoreSign): Record<string, Handler> {
       try {
         const exchange = signedExchange(params, sign);
         return await readDepositAddress(params.exchange, exchange, params.coin, params.network);
+      } catch (error) {
+        throw classify(error);
+      }
+    },
+    "exchange.order": async (raw) => {
+      const params = parseOrderParams(raw);
+      try {
+        const exchange = signedExchange(params, sign, params.run);
+        return await placeOrder(params.exchange, caller(exchange), params.order);
+      } catch (error) {
+        throw classify(error);
+      }
+    },
+    "exchange.market": async (raw) => {
+      const params = parseMarket(raw);
+      try {
+        const exchange = createExchange(params.exchange, params.baseUrl);
+        return await readMarket(params.exchange, caller(exchange), params.symbol);
       } catch (error) {
         throw classify(error);
       }

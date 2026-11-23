@@ -591,6 +591,552 @@
         },
         "body": null
       }
+    },
+    {
+      "name": "binance-order-market-sell",
+      "exchange": "binance",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v3/order",
+        "headers": {
+          "X-MBX-APIKEY": "OBSYD_API_KEY",
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        "body": "timestamp=1700000000000&symbol=ARBUSDT&side=SELL&type=MARKET&quantity=1000&newClientOrderId=o0000000000000001&recvWindow=10000&signature=OBSYD_SIGNATURE"
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v3/order",
+        "headers": {
+          "X-MBX-APIKEY": "fictional-api-key-0001",
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        "body": "timestamp=1700000000000&symbol=ARBUSDT&side=SELL&type=MARKET&quantity=1000&newClientOrderId=o0000000000000001&recvWindow=10000&signature=c79b80086b38a2164ad0963af2fe635678ee5b882e122834d2e78da4d4a3a9e8"
+      }
+    },
+    {
+      "name": "binance-order-market-buy",
+      "exchange": "binance",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v3/order",
+        "headers": {
+          "X-MBX-APIKEY": "OBSYD_API_KEY",
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        "body": "timestamp=1700000000000&symbol=ARBUSDT&side=BUY&type=MARKET&quantity=12.5&newClientOrderId=o0000000000000002&recvWindow=10000&signature=OBSYD_SIGNATURE"
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v3/order",
+        "headers": {
+          "X-MBX-APIKEY": "fictional-api-key-0001",
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        "body": "timestamp=1700000000000&symbol=ARBUSDT&side=BUY&type=MARKET&quantity=12.5&newClientOrderId=o0000000000000002&recvWindow=10000&signature=b0d6f49b3ade937841ae55bd148696b89c77d8946e1a1c481ab93e9a6f2b7a2f"
+      }
+    },
+    {
+      "name": "binance-order-limit-sell",
+      "exchange": "binance",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v3/order",
+        "headers": {
+          "X-MBX-APIKEY": "OBSYD_API_KEY",
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        "body": "timestamp=1700000000000&symbol=ARBUSDT&side=SELL&type=LIMIT&quantity=1000&price=0.83&timeInForce=GTC&newClientOrderId=o0000000000000003&recvWindow=10000&signature=OBSYD_SIGNATURE"
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v3/order",
+        "headers": {
+          "X-MBX-APIKEY": "fictional-api-key-0001",
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        "body": "timestamp=1700000000000&symbol=ARBUSDT&side=SELL&type=LIMIT&quantity=1000&price=0.83&timeInForce=GTC&newClientOrderId=o0000000000000003&recvWindow=10000&signature=06d36cfacebfeac09077da9eff69570fa44a53a65c25d83f0b7fa845d5990b85"
+      }
+    },
+    {
+      "name": "bybit-order-market-sell",
+      "exchange": "bybit",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/v5/order/create",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-BAPI-API-KEY": "OBSYD_API_KEY",
+          "X-BAPI-TIMESTAMP": "1700000000000",
+          "X-BAPI-RECV-WINDOW": "5000",
+          "X-BAPI-SIGN": "OBSYD_SIGNATURE",
+          "Referer": "CCXT"
+        },
+        "body": "{\"category\":\"spot\",\"symbol\":\"ARBUSDT\",\"side\":\"Sell\",\"orderType\":\"Market\",\"qty\":\"1000\",\"marketUnit\":\"baseCoin\",\"orderLinkId\":\"o0000000000000001\"}"
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/v5/order/create",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-BAPI-API-KEY": "fictional-api-key-0001",
+          "X-BAPI-TIMESTAMP": "1700000000000",
+          "X-BAPI-RECV-WINDOW": "5000",
+          "X-BAPI-SIGN": "f6de9469685aa8a96ed46aa35d2f49bad4ca16281d020e49d58b8d7a637e05bc",
+          "Referer": "CCXT"
+        },
+        "body": "{\"category\":\"spot\",\"symbol\":\"ARBUSDT\",\"side\":\"Sell\",\"orderType\":\"Market\",\"qty\":\"1000\",\"marketUnit\":\"baseCoin\",\"orderLinkId\":\"o0000000000000001\"}"
+      }
+    },
+    {
+      "name": "bybit-order-market-buy",
+      "exchange": "bybit",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/v5/order/create",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-BAPI-API-KEY": "OBSYD_API_KEY",
+          "X-BAPI-TIMESTAMP": "1700000000000",
+          "X-BAPI-RECV-WINDOW": "5000",
+          "X-BAPI-SIGN": "OBSYD_SIGNATURE",
+          "Referer": "CCXT"
+        },
+        "body": "{\"category\":\"spot\",\"symbol\":\"ARBUSDT\",\"side\":\"Buy\",\"orderType\":\"Market\",\"qty\":\"12.5\",\"marketUnit\":\"baseCoin\",\"orderLinkId\":\"o0000000000000002\"}"
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/v5/order/create",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-BAPI-API-KEY": "fictional-api-key-0001",
+          "X-BAPI-TIMESTAMP": "1700000000000",
+          "X-BAPI-RECV-WINDOW": "5000",
+          "X-BAPI-SIGN": "af1033b1bbd419e11129826726b2f0ae7052c4ea73bce0e69e0abc597ebcb744",
+          "Referer": "CCXT"
+        },
+        "body": "{\"category\":\"spot\",\"symbol\":\"ARBUSDT\",\"side\":\"Buy\",\"orderType\":\"Market\",\"qty\":\"12.5\",\"marketUnit\":\"baseCoin\",\"orderLinkId\":\"o0000000000000002\"}"
+      }
+    },
+    {
+      "name": "bybit-order-limit-sell",
+      "exchange": "bybit",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/v5/order/create",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-BAPI-API-KEY": "OBSYD_API_KEY",
+          "X-BAPI-TIMESTAMP": "1700000000000",
+          "X-BAPI-RECV-WINDOW": "5000",
+          "X-BAPI-SIGN": "OBSYD_SIGNATURE",
+          "Referer": "CCXT"
+        },
+        "body": "{\"category\":\"spot\",\"symbol\":\"ARBUSDT\",\"side\":\"Sell\",\"orderType\":\"Limit\",\"qty\":\"1000\",\"price\":\"0.83\",\"orderLinkId\":\"o0000000000000003\"}"
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/v5/order/create",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-BAPI-API-KEY": "fictional-api-key-0001",
+          "X-BAPI-TIMESTAMP": "1700000000000",
+          "X-BAPI-RECV-WINDOW": "5000",
+          "X-BAPI-SIGN": "cf69a019602d080da8c7b632f0d22630e438f9bdc1590f64e7543e7c012616b8",
+          "Referer": "CCXT"
+        },
+        "body": "{\"category\":\"spot\",\"symbol\":\"ARBUSDT\",\"side\":\"Sell\",\"orderType\":\"Limit\",\"qty\":\"1000\",\"price\":\"0.83\",\"orderLinkId\":\"o0000000000000003\"}"
+      }
+    },
+    {
+      "name": "mexc-order-market-sell",
+      "exchange": "mexc",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v3/order?symbol=ARBUSDT&side=SELL&type=MARKET&quantity=1000&newClientOrderId=o0000000000000001&timestamp=1700000000000&recvWindow=5000&signature=OBSYD_SIGNATURE",
+        "headers": {
+          "X-MEXC-APIKEY": "OBSYD_API_KEY",
+          "source": "CCXT",
+          "Content-Type": "application/json"
+        },
+        "body": null
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v3/order?symbol=ARBUSDT&side=SELL&type=MARKET&quantity=1000&newClientOrderId=o0000000000000001&timestamp=1700000000000&recvWindow=5000&signature=91408c9f076710fc56e795c371bf2f4359d6bfb87d4ac82e83b49fa97a61dc7d",
+        "headers": {
+          "X-MEXC-APIKEY": "fictional-api-key-0001",
+          "source": "CCXT",
+          "Content-Type": "application/json"
+        },
+        "body": null
+      }
+    },
+    {
+      "name": "mexc-order-market-buy",
+      "exchange": "mexc",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v3/order?symbol=ARBUSDT&side=BUY&type=MARKET&quantity=12.5&newClientOrderId=o0000000000000002&timestamp=1700000000000&recvWindow=5000&signature=OBSYD_SIGNATURE",
+        "headers": {
+          "X-MEXC-APIKEY": "OBSYD_API_KEY",
+          "source": "CCXT",
+          "Content-Type": "application/json"
+        },
+        "body": null
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v3/order?symbol=ARBUSDT&side=BUY&type=MARKET&quantity=12.5&newClientOrderId=o0000000000000002&timestamp=1700000000000&recvWindow=5000&signature=2e7718fe77cd5e9a17bf45751e066e5af8ef7d1da2a7fdd51a3ca5f6981dcbd8",
+        "headers": {
+          "X-MEXC-APIKEY": "fictional-api-key-0001",
+          "source": "CCXT",
+          "Content-Type": "application/json"
+        },
+        "body": null
+      }
+    },
+    {
+      "name": "mexc-order-limit-sell",
+      "exchange": "mexc",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v3/order?symbol=ARBUSDT&side=SELL&type=LIMIT&quantity=1000&price=0.83&newClientOrderId=o0000000000000003&timestamp=1700000000000&recvWindow=5000&signature=OBSYD_SIGNATURE",
+        "headers": {
+          "X-MEXC-APIKEY": "OBSYD_API_KEY",
+          "source": "CCXT",
+          "Content-Type": "application/json"
+        },
+        "body": null
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v3/order?symbol=ARBUSDT&side=SELL&type=LIMIT&quantity=1000&price=0.83&newClientOrderId=o0000000000000003&timestamp=1700000000000&recvWindow=5000&signature=c7d1c7ead4996f82137388468a3c48c6b7c80d72a3f9b5671e0068c0a6619115",
+        "headers": {
+          "X-MEXC-APIKEY": "fictional-api-key-0001",
+          "source": "CCXT",
+          "Content-Type": "application/json"
+        },
+        "body": null
+      }
+    },
+    {
+      "name": "okx-order-market-sell",
+      "exchange": "okx",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v5/trade/order",
+        "headers": {
+          "OK-ACCESS-KEY": "OBSYD_API_KEY",
+          "OK-ACCESS-PASSPHRASE": "OBSYD_PASSPHRASE",
+          "OK-ACCESS-TIMESTAMP": "2023-11-14T22:13:20.000Z",
+          "Content-Type": "application/json",
+          "OK-ACCESS-SIGN": "OBSYD_SIGNATURE"
+        },
+        "body": "{\"instId\":\"ARB-USDT\",\"tdMode\":\"cash\",\"side\":\"sell\",\"ordType\":\"market\",\"sz\":\"1000\",\"tgtCcy\":\"base_ccy\",\"clOrdId\":\"o0000000000000001\"}"
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v5/trade/order",
+        "headers": {
+          "OK-ACCESS-KEY": "fictional-api-key-0001",
+          "OK-ACCESS-PASSPHRASE": "fictional-passphrase-01",
+          "OK-ACCESS-TIMESTAMP": "2023-11-14T22:13:20.000Z",
+          "Content-Type": "application/json",
+          "OK-ACCESS-SIGN": "5vlHz9ZWw5uXjsW4I67o3zwa0Rb9bnOr9ciwfa1rqLE="
+        },
+        "body": "{\"instId\":\"ARB-USDT\",\"tdMode\":\"cash\",\"side\":\"sell\",\"ordType\":\"market\",\"sz\":\"1000\",\"tgtCcy\":\"base_ccy\",\"clOrdId\":\"o0000000000000001\"}"
+      }
+    },
+    {
+      "name": "okx-order-market-buy",
+      "exchange": "okx",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v5/trade/order",
+        "headers": {
+          "OK-ACCESS-KEY": "OBSYD_API_KEY",
+          "OK-ACCESS-PASSPHRASE": "OBSYD_PASSPHRASE",
+          "OK-ACCESS-TIMESTAMP": "2023-11-14T22:13:20.000Z",
+          "Content-Type": "application/json",
+          "OK-ACCESS-SIGN": "OBSYD_SIGNATURE"
+        },
+        "body": "{\"instId\":\"ARB-USDT\",\"tdMode\":\"cash\",\"side\":\"buy\",\"ordType\":\"market\",\"sz\":\"12.5\",\"tgtCcy\":\"base_ccy\",\"clOrdId\":\"o0000000000000002\"}"
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v5/trade/order",
+        "headers": {
+          "OK-ACCESS-KEY": "fictional-api-key-0001",
+          "OK-ACCESS-PASSPHRASE": "fictional-passphrase-01",
+          "OK-ACCESS-TIMESTAMP": "2023-11-14T22:13:20.000Z",
+          "Content-Type": "application/json",
+          "OK-ACCESS-SIGN": "wNDDiZwNttvrOZZswNnyoGAd5XAUw/SVzLqAg1QLm3U="
+        },
+        "body": "{\"instId\":\"ARB-USDT\",\"tdMode\":\"cash\",\"side\":\"buy\",\"ordType\":\"market\",\"sz\":\"12.5\",\"tgtCcy\":\"base_ccy\",\"clOrdId\":\"o0000000000000002\"}"
+      }
+    },
+    {
+      "name": "okx-order-limit-sell",
+      "exchange": "okx",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v5/trade/order",
+        "headers": {
+          "OK-ACCESS-KEY": "OBSYD_API_KEY",
+          "OK-ACCESS-PASSPHRASE": "OBSYD_PASSPHRASE",
+          "OK-ACCESS-TIMESTAMP": "2023-11-14T22:13:20.000Z",
+          "Content-Type": "application/json",
+          "OK-ACCESS-SIGN": "OBSYD_SIGNATURE"
+        },
+        "body": "{\"instId\":\"ARB-USDT\",\"tdMode\":\"cash\",\"side\":\"sell\",\"ordType\":\"limit\",\"sz\":\"1000\",\"px\":\"0.83\",\"clOrdId\":\"o0000000000000003\"}"
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v5/trade/order",
+        "headers": {
+          "OK-ACCESS-KEY": "fictional-api-key-0001",
+          "OK-ACCESS-PASSPHRASE": "fictional-passphrase-01",
+          "OK-ACCESS-TIMESTAMP": "2023-11-14T22:13:20.000Z",
+          "Content-Type": "application/json",
+          "OK-ACCESS-SIGN": "VaVzJc0zoReTKyu16c3nwEkMzceyrO8PaZukyl3Y5P4="
+        },
+        "body": "{\"instId\":\"ARB-USDT\",\"tdMode\":\"cash\",\"side\":\"sell\",\"ordType\":\"limit\",\"sz\":\"1000\",\"px\":\"0.83\",\"clOrdId\":\"o0000000000000003\"}"
+      }
+    },
+    {
+      "name": "kucoin-order-market-sell",
+      "exchange": "kucoin",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v1/orders",
+        "headers": {
+          "KC-API-KEY-VERSION": "2",
+          "KC-API-KEY": "OBSYD_API_KEY",
+          "KC-API-TIMESTAMP": "1700000000000",
+          "Content-Type": "application/json",
+          "KC-API-PASSPHRASE": "OBSYD_SIGNATURE",
+          "KC-API-SIGN": "OBSYD_SIGNATURE"
+        },
+        "body": "{\"clientOid\":\"o0000000000000001\",\"side\":\"sell\",\"symbol\":\"ARB-USDT\",\"type\":\"market\",\"size\":\"1000\"}"
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v1/orders",
+        "headers": {
+          "KC-API-KEY-VERSION": "2",
+          "KC-API-KEY": "fictional-api-key-0001",
+          "KC-API-TIMESTAMP": "1700000000000",
+          "Content-Type": "application/json",
+          "KC-API-PASSPHRASE": "LPx/WfSfZ8nHVldfIJb5YWYOGRfatcYhhzma0UpCzkg=",
+          "KC-API-SIGN": "Fv2It8yZm3+PAas8ZFEUx1nsWCBQLTWRxRaw+6g4eEE="
+        },
+        "body": "{\"clientOid\":\"o0000000000000001\",\"side\":\"sell\",\"symbol\":\"ARB-USDT\",\"type\":\"market\",\"size\":\"1000\"}"
+      }
+    },
+    {
+      "name": "kucoin-order-market-buy",
+      "exchange": "kucoin",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v1/orders",
+        "headers": {
+          "KC-API-KEY-VERSION": "2",
+          "KC-API-KEY": "OBSYD_API_KEY",
+          "KC-API-TIMESTAMP": "1700000000000",
+          "Content-Type": "application/json",
+          "KC-API-PASSPHRASE": "OBSYD_SIGNATURE",
+          "KC-API-SIGN": "OBSYD_SIGNATURE"
+        },
+        "body": "{\"clientOid\":\"o0000000000000002\",\"side\":\"buy\",\"symbol\":\"ARB-USDT\",\"type\":\"market\",\"size\":\"12.5\"}"
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v1/orders",
+        "headers": {
+          "KC-API-KEY-VERSION": "2",
+          "KC-API-KEY": "fictional-api-key-0001",
+          "KC-API-TIMESTAMP": "1700000000000",
+          "Content-Type": "application/json",
+          "KC-API-PASSPHRASE": "LPx/WfSfZ8nHVldfIJb5YWYOGRfatcYhhzma0UpCzkg=",
+          "KC-API-SIGN": "2Svfc2cjOMryPZSTbT0oIR2quDpBtiKAqKPJQHN15AA="
+        },
+        "body": "{\"clientOid\":\"o0000000000000002\",\"side\":\"buy\",\"symbol\":\"ARB-USDT\",\"type\":\"market\",\"size\":\"12.5\"}"
+      }
+    },
+    {
+      "name": "kucoin-order-limit-sell",
+      "exchange": "kucoin",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v1/orders",
+        "headers": {
+          "KC-API-KEY-VERSION": "2",
+          "KC-API-KEY": "OBSYD_API_KEY",
+          "KC-API-TIMESTAMP": "1700000000000",
+          "Content-Type": "application/json",
+          "KC-API-PASSPHRASE": "OBSYD_SIGNATURE",
+          "KC-API-SIGN": "OBSYD_SIGNATURE"
+        },
+        "body": "{\"clientOid\":\"o0000000000000003\",\"side\":\"sell\",\"symbol\":\"ARB-USDT\",\"type\":\"limit\",\"size\":\"1000\",\"price\":\"0.83\"}"
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v1/orders",
+        "headers": {
+          "KC-API-KEY-VERSION": "2",
+          "KC-API-KEY": "fictional-api-key-0001",
+          "KC-API-TIMESTAMP": "1700000000000",
+          "Content-Type": "application/json",
+          "KC-API-PASSPHRASE": "LPx/WfSfZ8nHVldfIJb5YWYOGRfatcYhhzma0UpCzkg=",
+          "KC-API-SIGN": "e4X2/PiY2vwvqDKiHF3f/MC5uSH+p0vffx0T2h2DVaM="
+        },
+        "body": "{\"clientOid\":\"o0000000000000003\",\"side\":\"sell\",\"symbol\":\"ARB-USDT\",\"type\":\"limit\",\"size\":\"1000\",\"price\":\"0.83\"}"
+      }
+    },
+    {
+      "name": "bingx-order-market-sell",
+      "exchange": "bingx",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/openApi/spot/v1/trade/order?newClientOrderId=o0000000000000001&quantity=1000&side=SELL&symbol=ARB-USDT&timestamp=1700000000000&type=MARKET&signature=OBSYD_SIGNATURE",
+        "headers": {
+          "X-BX-APIKEY": "OBSYD_API_KEY",
+          "X-SOURCE-KEY": "CCXT"
+        },
+        "body": null
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/openApi/spot/v1/trade/order?newClientOrderId=o0000000000000001&quantity=1000&side=SELL&symbol=ARB-USDT&timestamp=1700000000000&type=MARKET&signature=a3026f9ae4893a62880a2d9c970923176c15a6a1fea05d54d8bd6eff79990005",
+        "headers": {
+          "X-BX-APIKEY": "fictional-api-key-0001",
+          "X-SOURCE-KEY": "CCXT"
+        },
+        "body": null
+      }
+    },
+    {
+      "name": "bingx-order-market-buy",
+      "exchange": "bingx",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/openApi/spot/v1/trade/order?newClientOrderId=o0000000000000002&quantity=12.5&side=BUY&symbol=ARB-USDT&timestamp=1700000000000&type=MARKET&signature=OBSYD_SIGNATURE",
+        "headers": {
+          "X-BX-APIKEY": "OBSYD_API_KEY",
+          "X-SOURCE-KEY": "CCXT"
+        },
+        "body": null
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/openApi/spot/v1/trade/order?newClientOrderId=o0000000000000002&quantity=12.5&side=BUY&symbol=ARB-USDT&timestamp=1700000000000&type=MARKET&signature=ab363e70d0866560a22511d1f554a79b0782d131330f70d696eddd8e522a7b81",
+        "headers": {
+          "X-BX-APIKEY": "fictional-api-key-0001",
+          "X-SOURCE-KEY": "CCXT"
+        },
+        "body": null
+      }
+    },
+    {
+      "name": "bingx-order-limit-sell",
+      "exchange": "bingx",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/openApi/spot/v1/trade/order?newClientOrderId=o0000000000000003&price=0.83&quantity=1000&side=SELL&symbol=ARB-USDT&timeInForce=GTC&timestamp=1700000000000&type=LIMIT&signature=OBSYD_SIGNATURE",
+        "headers": {
+          "X-BX-APIKEY": "OBSYD_API_KEY",
+          "X-SOURCE-KEY": "CCXT"
+        },
+        "body": null
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/openApi/spot/v1/trade/order?newClientOrderId=o0000000000000003&price=0.83&quantity=1000&side=SELL&symbol=ARB-USDT&timeInForce=GTC&timestamp=1700000000000&type=LIMIT&signature=e806a42d07d2d79c9e3e2c0f37f786979d913704a10068239fe13be38d9047d1",
+        "headers": {
+          "X-BX-APIKEY": "fictional-api-key-0001",
+          "X-SOURCE-KEY": "CCXT"
+        },
+        "body": null
+      }
+    },
+    {
+      "name": "gate-order-market-sell",
+      "exchange": "gate",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v4/spot/orders",
+        "headers": {
+          "KEY": "OBSYD_API_KEY",
+          "Timestamp": "1700000000",
+          "SIGN": "OBSYD_SIGNATURE",
+          "Content-Type": "application/json"
+        },
+        "body": "{\"currency_pair\":\"ARB_USDT\",\"side\":\"sell\",\"type\":\"market\",\"amount\":\"1000\",\"time_in_force\":\"ioc\",\"text\":\"t-o0000000000000001\"}"
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v4/spot/orders",
+        "headers": {
+          "KEY": "fictional-api-key-0001",
+          "Timestamp": "1700000000",
+          "SIGN": "ec7f09f6a9ed75db119af103f9cd525ac5976bbf3b7fd8355fa19074620204cc162c1bea72392676e0168b82d76014ca5f838722e14531f8cec2612ee93e6da9",
+          "Content-Type": "application/json"
+        },
+        "body": "{\"currency_pair\":\"ARB_USDT\",\"side\":\"sell\",\"type\":\"market\",\"amount\":\"1000\",\"time_in_force\":\"ioc\",\"text\":\"t-o0000000000000001\"}"
+      }
+    },
+    {
+      "name": "gate-order-market-buy",
+      "exchange": "gate",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v4/spot/orders",
+        "headers": {
+          "KEY": "OBSYD_API_KEY",
+          "Timestamp": "1700000000",
+          "SIGN": "OBSYD_SIGNATURE",
+          "Content-Type": "application/json"
+        },
+        "body": "{\"currency_pair\":\"ARB_USDT\",\"side\":\"buy\",\"type\":\"market\",\"amount\":\"12.5\",\"time_in_force\":\"ioc\",\"text\":\"t-o0000000000000002\"}"
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v4/spot/orders",
+        "headers": {
+          "KEY": "fictional-api-key-0001",
+          "Timestamp": "1700000000",
+          "SIGN": "dea11b15df9e543a8b3b2eaa627c3a5c7440a83b783d83671beb87e47059f320629800930aae06edfc5d18b437bf63a8c2407e7a2fc9b41c37b86bd0c10c58e3",
+          "Content-Type": "application/json"
+        },
+        "body": "{\"currency_pair\":\"ARB_USDT\",\"side\":\"buy\",\"type\":\"market\",\"amount\":\"12.5\",\"time_in_force\":\"ioc\",\"text\":\"t-o0000000000000002\"}"
+      }
+    },
+    {
+      "name": "gate-order-limit-sell",
+      "exchange": "gate",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v4/spot/orders",
+        "headers": {
+          "KEY": "OBSYD_API_KEY",
+          "Timestamp": "1700000000",
+          "SIGN": "OBSYD_SIGNATURE",
+          "Content-Type": "application/json"
+        },
+        "body": "{\"currency_pair\":\"ARB_USDT\",\"side\":\"sell\",\"type\":\"limit\",\"amount\":\"1000\",\"price\":\"0.83\",\"time_in_force\":\"gtc\",\"text\":\"t-o0000000000000003\"}"
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v4/spot/orders",
+        "headers": {
+          "KEY": "fictional-api-key-0001",
+          "Timestamp": "1700000000",
+          "SIGN": "651881a7313283b15e55ab2b2095bfcce7bade0e4394962aae22215158fe9c29fc50f0242c33d67942c4067392cd989d06a3ef7a2d62d0f59acddb700f6c3145",
+          "Content-Type": "application/json"
+        },
+        "body": "{\"currency_pair\":\"ARB_USDT\",\"side\":\"sell\",\"type\":\"limit\",\"amount\":\"1000\",\"price\":\"0.83\",\"time_in_force\":\"gtc\",\"text\":\"t-o0000000000000003\"}"
+      }
     }
   ]
 }

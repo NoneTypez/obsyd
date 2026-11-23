@@ -26,7 +26,8 @@ export interface Reader {
   balances(call: Call): Promise<SpotBalance[]>;
 }
 
-function caller(exchange: CcxtExchange): Call {
+/** The implicit API of `exchange`, method by name. */
+export function caller(exchange: CcxtExchange): Call {
   return (name, params = {}) => {
     const method = exchange[name];
     if (typeof method !== "function") throw new RpcFailure(ErrorCode.Internal);

@@ -62,7 +62,7 @@ fn no_price_for_a_coin_without_one_an_own_network_or_a_price_older_than_a_day() 
 #[test]
 fn the_sidecar_s_signing_methods_reach_their_handlers() {
     let router = CoreRequests::new(
-        SigningHandler::new(|_, _, _| Err(SignError::Locked)),
+        SigningHandler::new(|_, _, _, _| Err(SignError::Locked)),
         RunSigningHandler::new(|_| Err(RunError::NotAllowlisted)),
     );
     let exchange = router.handle(

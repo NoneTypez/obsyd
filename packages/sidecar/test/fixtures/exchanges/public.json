@@ -1,0 +1,244 @@
+{
+  "about": "Public answers of the seven exchanges with orders (E07), written by hand in the shape of each exchange's documentation for the pair ARB/USDT. Binance and MEXC ask the same paths, so their answers carry the fields of both. Fictional values.",
+  "answers": {
+    "GET /api/v3/exchangeInfo": {
+      "timezone": "UTC",
+      "symbols": [
+        {
+          "symbol": "ARBUSDT",
+          "status": "TRADING",
+          "baseAsset": "ARB",
+          "quoteAsset": "USDT",
+          "filters": [
+            {
+              "filterType": "PRICE_FILTER",
+              "minPrice": "0.00010000",
+              "maxPrice": "1000.00000000",
+              "tickSize": "0.00010000"
+            },
+            {
+              "filterType": "LOT_SIZE",
+              "minQty": "0.10000000",
+              "maxQty": "9000000.00000000",
+              "stepSize": "0.10000000"
+            },
+            {
+              "filterType": "NOTIONAL",
+              "minNotional": "5.00000000",
+              "applyMinToMarket": true
+            }
+          ],
+          "baseSizePrecision": "0.01",
+          "quoteAmountPrecision": "1",
+          "quotePrecision": 4
+        }
+      ]
+    },
+    "GET /api/v3/ticker/price": {
+      "symbol": "ARBUSDT",
+      "price": "0.82000000"
+    },
+    "GET /openApi/spot/v1/common/symbols": {
+      "code": 0,
+      "msg": "",
+      "data": {
+        "symbols": [
+          {
+            "symbol": "ARB-USDT",
+            "minQty": 0.1,
+            "maxQty": 900000,
+            "minNotional": 2,
+            "maxNotional": 200000,
+            "status": 1,
+            "tickSize": 0.0001,
+            "stepSize": 0.1
+          }
+        ]
+      }
+    },
+    "GET /openApi/spot/v1/ticker/24hr": {
+      "code": 0,
+      "msg": "",
+      "data": [
+        {
+          "symbol": "ARB-USDT",
+          "lastPrice": "0.8200",
+          "volume": "1000"
+        }
+      ]
+    },
+    "GET /v5/market/instruments-info": {
+      "retCode": 0,
+      "retMsg": "OK",
+      "result": {
+        "category": "spot",
+        "list": [
+          {
+            "symbol": "ARBUSDT",
+            "baseCoin": "ARB",
+            "quoteCoin": "USDT",
+            "status": "Trading",
+            "lotSizeFilter": {
+              "basePrecision": "0.01",
+              "quotePrecision": "0.000001",
+              "minOrderQty": "0.1",
+              "maxOrderQty": "900000",
+              "minOrderAmt": "1",
+              "maxOrderAmt": "2000000"
+            },
+            "priceFilter": {
+              "tickSize": "0.0001"
+            }
+          }
+        ]
+      }
+    },
+    "GET /v5/market/tickers": {
+      "retCode": 0,
+      "retMsg": "OK",
+      "result": {
+        "category": "spot",
+        "list": [
+          {
+            "symbol": "ARBUSDT",
+            "lastPrice": "0.8200"
+          }
+        ]
+      }
+    },
+    "GET /api/v5/public/instruments": {
+      "code": "0",
+      "msg": "",
+      "data": [
+        {
+          "instType": "SPOT",
+          "instId": "ARB-USDT",
+          "baseCcy": "ARB",
+          "quoteCcy": "USDT",
+          "lotSz": "0.000001",
+          "minSz": "1",
+          "tickSz": "0.0001",
+          "state": "live"
+        }
+      ]
+    },
+    "GET /api/v5/market/ticker": {
+      "code": "0",
+      "msg": "",
+      "data": [
+        {
+          "instType": "SPOT",
+          "instId": "ARB-USDT",
+          "last": "0.82"
+        }
+      ]
+    },
+    "GET /api/v2/symbols": {
+      "code": "200000",
+      "data": [
+        {
+          "symbol": "OP-USDT",
+          "baseMinSize": "0.01",
+          "baseIncrement": "0.01",
+          "priceIncrement": "0.001",
+          "minFunds": "0.1"
+        },
+        {
+          "symbol": "ARB-USDT",
+          "name": "ARB-USDT",
+          "baseCurrency": "ARB",
+          "quoteCurrency": "USDT",
+          "market": "USDS",
+          "baseMinSize": "0.01",
+          "quoteMinSize": "0.1",
+          "baseIncrement": "0.0001",
+          "quoteIncrement": "0.000001",
+          "priceIncrement": "0.0001",
+          "minFunds": "0.1",
+          "enableTrading": true
+        }
+      ]
+    },
+    "GET /api/v1/market/orderbook/level1": {
+      "code": "200000",
+      "data": {
+        "time": 1700000000000,
+        "sequence": "1",
+        "price": "0.8201",
+        "size": "10",
+        "bestBid": "0.82",
+        "bestBidSize": "1",
+        "bestAsk": "0.8202",
+        "bestAskSize": "1"
+      }
+    },
+    "GET /api/v4/spot/currency_pairs/ARB_USDT": {
+      "id": "ARB_USDT",
+      "base": "ARB",
+      "quote": "USDT",
+      "fee": "0.2",
+      "min_base_amount": "0.1",
+      "min_quote_amount": "1",
+      "amount_precision": 2,
+      "precision": 4,
+      "trade_status": "tradable"
+    },
+    "GET /api/v4/spot/tickers": [
+      {
+        "currency_pair": "ARB_USDT",
+        "last": "0.8200"
+      }
+    ]
+  },
+  "expected": {
+    "binance": {
+      "minQty": "0.1",
+      "qtyStep": "0.1",
+      "minNotional": "5",
+      "priceStep": "0.0001",
+      "last": "0.82"
+    },
+    "mexc": {
+      "minQty": "0.01",
+      "qtyStep": "0.01",
+      "minNotional": "1",
+      "priceStep": "0.0001",
+      "last": "0.82"
+    },
+    "bingx": {
+      "minQty": "0.1",
+      "qtyStep": "0.1",
+      "minNotional": "2",
+      "priceStep": "0.0001",
+      "last": "0.82"
+    },
+    "bybit": {
+      "minQty": "0.1",
+      "qtyStep": "0.01",
+      "minNotional": "1",
+      "priceStep": "0.0001",
+      "last": "0.82"
+    },
+    "okx": {
+      "minQty": "1",
+      "qtyStep": "0.000001",
+      "minNotional": "0",
+      "priceStep": "0.0001",
+      "last": "0.82"
+    },
+    "kucoin": {
+      "minQty": "0.01",
+      "qtyStep": "0.0001",
+      "minNotional": "0.1",
+      "priceStep": "0.0001",
+      "last": "0.8201"
+    },
+    "gate": {
+      "minQty": "0.1",
+      "qtyStep": "0.01",
+      "minNotional": "1",
+      "priceStep": "0.0001",
+      "last": "0.82"
+    }
+  }
+}

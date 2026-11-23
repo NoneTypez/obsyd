@@ -165,6 +165,20 @@ export const commands = {
 	 *  meanwhile. A shared address is never used.
 	 */
 	pullDepositAddresses: (exchange: string, options?: InvokeOptions) => __TAURI_INVOKE<PullReport>("pull_deposit_addresses", { exchange }, options),
+	/**  The rows of the spot tab, from the stored balances. */
+	spotAssets: (exchange: string, options?: InvokeOptions) => __TAURI_INVOKE<SpotRow_Serialize[]>("spot_assets", { exchange }, options),
+	/**  The estimate of an order: its total, fee and what the account has free. */
+	quoteOrder: (request: OrderRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<OrderQuote>("quote_order", { request }, options),
+	/**  «Place order»: a run of exactly this order; the core signs it inside the run. */
+	placeOrder: (request: OrderRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<PlacedOrder>("place_order", { request }, options),
+	/**  «Preview»: the orders of a sale, their proceeds and fees, and the assets under the exchange minimum. */
+	previewSale: (request: SaleRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<SalePreview>("preview_sale", { request }, options),
+	/**  «Sell now»: `typed` must be the number of orders; `SaleProgress` while the orders go. */
+	runSale: (request: SaleRequest_Deserialize, typed: number, options?: InvokeOptions) => __TAURI_INVOKE<SaleReport>("run_sale", { request, typed }, options),
+	/**  «Retry failed»: the failed orders of the last sale; `typed` is their number. */
+	retrySale: (typed: number, options?: InvokeOptions) => __TAURI_INVOKE<SaleReport>("retry_sale", { typed }, options),
+	/**  «Stop»: the sale ends before its next order. */
+	stopSale: (options?: InvokeOptions) => __TAURI_INVOKE<void>("stop_sale", undefined, options),
 };
 
 /** Events */
@@ -177,6 +191,7 @@ export const events = {
 	pullProgress: makeEvent<PullProgress, PullProgress>("pull-progress"),
 	restoreProgress: makeEvent<RestoreProgress, RestoreProgress>("restore-progress"),
 	revealExpired: makeEvent<RevealExpired, RevealExpired>("reveal-expired"),
+	saleProgress: makeEvent<SaleProgress, SaleProgress>("sale-progress"),
 	vaultStateChanged: makeEvent<VaultStateChanged, VaultStateChanged>("vault-state-changed"),
 };
 
@@ -835,6 +850,48 @@ export type NewEvmNetwork = {
 	symbol: string,
 };
 
+/**  The estimate of an order before it is placed. */
+export type OrderQuote = {
+	/**  Quantity × price (the limit price, or the last one at market). */
+	total: UsdAmount,
+	fee: UsdAmount,
+	/**  What the account has free of the asset it gives: the base to sell, USDT to buy. */
+	available: TokenAmount,
+	availableAsset: string,
+	enough: boolean,
+	/**  Under the exchange's least quantity or value. */
+	belowMin: boolean,
+};
+
+/**  An order as the form gives it: the account, the base asset against USDT, amounts as typed. */
+export type OrderRequest = OrderRequest_Serialize | OrderRequest_Deserialize;
+
+/**  An order as the form gives it: the account, the base asset against USDT, amounts as typed. */
+export type OrderRequest_Deserialize = {
+	accountId: string,
+	base: string,
+	side: OrderSide,
+	kind: OrderType,
+	amount: string,
+	/**  The price of a limit order; none at market. */
+	price?: string | null,
+};
+
+/**  An order as the form gives it: the account, the base asset against USDT, amounts as typed. */
+export type OrderRequest_Serialize = {
+	accountId: string,
+	base: string,
+	side: OrderSide,
+	kind: OrderType,
+	amount: string,
+	/**  The price of a limit order; none at market. */
+	price: string | null,
+};
+
+export type OrderSide = "buy" | "sell";
+
+export type OrderType = "market" | "limit";
+
 export type PanelToken = PanelToken_Serialize | PanelToken_Deserialize;
 
 export type PanelToken_Deserialize = {
@@ -879,6 +936,11 @@ export type PanelTx_Serialize = {
 	amount: TokenAmount,
 	fee: TokenAmount | null,
 	status: TxStatus,
+};
+
+/**  The exchange's answer to an order: filled at once, or placed on its book. */
+export type PlacedOrder = {
+	filled: boolean,
 };
 
 /**
@@ -1047,6 +1109,82 @@ export type RevealedSecret = {
 	hideAfterMs: number,
 };
 
+/**  One asset to sell: all that is free, or a part of it (a quantity over every account). */
+export type SaleItem = SaleItem_Serialize | SaleItem_Deserialize;
+
+/**  One asset to sell: all that is free, or a part of it (a quantity over every account). */
+export type SaleItem_Deserialize = {
+	asset: string,
+	mode: SaleMode,
+	quantity?: string | null,
+};
+
+/**  One asset to sell: all that is free, or a part of it (a quantity over every account). */
+export type SaleItem_Serialize = {
+	asset: string,
+	mode: SaleMode,
+	quantity: string | null,
+};
+
+export type SaleMode = "all" | "part";
+
+export type SaleOutcome = {
+	asset: string,
+	status: SaleStatus,
+	proceeds: UsdAmount,
+};
+
+export type SalePreview = {
+	rows: SaleRow[],
+	skipped: SaleSkip[],
+	/**  The number of orders, the one a person types to confirm. */
+	orders: number,
+	/**  Proceeds after fees. */
+	net: UsdAmount,
+};
+
+/**  How one asset of a running sale goes. */
+export type SaleProgress = {
+	asset: string,
+	status: SaleStatus,
+};
+
+export type SaleReport = {
+	rows: SaleOutcome[],
+	/**  Orders that failed; «Retry failed» sells them again under a new permit. */
+	failedOrders: number,
+	stopped: boolean,
+};
+
+export type SaleRequest = SaleRequest_Serialize | SaleRequest_Deserialize;
+
+export type SaleRequest_Deserialize = {
+	exchange: string,
+	items: SaleItem_Deserialize[],
+};
+
+export type SaleRequest_Serialize = {
+	exchange: string,
+	items: SaleItem_Serialize[],
+};
+
+/**  One asset of a sale as it will go: its orders over its accounts, valued at the last price. */
+export type SaleRow = {
+	asset: string,
+	accounts: number,
+	quantity: TokenAmount,
+	price: UsdAmount,
+	proceeds: UsdAmount,
+	fee: UsdAmount,
+};
+
+export type SaleSkip = {
+	asset: string,
+	reason: SkipReason,
+};
+
+export type SaleStatus = "queued" | "selling" | "sold" | "failed";
+
 /**  What became of "Save to file": written, or the person closed the dialog (nothing is written then). */
 export type SaveOutcome = "Saved" | "Cancelled";
 
@@ -1094,6 +1232,10 @@ export type SetInfo = {
 	columns: ColumnInfo[],
 };
 
+export type SkipReason = 
+/**  Below the exchange minimum on every account (`ex.sell.dust.min`). */
+"min";
+
 /**  One source as the popover lists it: no address, no secret. */
 export type SourceStatus = SourceStatus_Serialize | SourceStatus_Deserialize;
 
@@ -1111,6 +1253,45 @@ export type SourceStatus_Serialize = {
 	up: boolean,
 	/**  When it last answered (ISO 8601 UTC), if it ever did in this run. */
 	lastOk: string | null,
+};
+
+export type SpotError = "Locked" | "UnknownAccount" | "UnknownAsset" | 
+/**  An exchange without orders in v1 (HTX, Q79) or a pair the core cannot name. */
+"Unsupported" | "BadAmount" | "NotEnough" | "BelowMin" | 
+/**  The typed number is not the number of orders. */
+"TypedMismatch" | 
+/**  Nothing to sell, or no failed orders to retry. */
+"NothingToSell" | 
+/**  Another sale runs. */
+"Busy" | 
+/**  The exchange refused the order. */
+"Rejected" | 
+/**  The core refused to sign it, or another refusal. */
+"Refused" | "Unreachable" | "SidecarUnavailable" | "Storage";
+
+/**  One asset of the spot tab: over every account of the exchange. */
+export type SpotRow = SpotRow_Serialize | SpotRow_Deserialize;
+
+/**  One asset of the spot tab: over every account of the exchange. */
+export type SpotRow_Deserialize = {
+	asset: string,
+	/**  Free and in orders, every account together. */
+	amount: TokenAmount,
+	/**  The accounts that hold it. */
+	accounts: number,
+	price?: UsdAmount | null,
+	usd?: UsdAmount | null,
+};
+
+/**  One asset of the spot tab: over every account of the exchange. */
+export type SpotRow_Serialize = {
+	asset: string,
+	/**  Free and in orders, every account together. */
+	amount: TokenAmount,
+	/**  The accounts that hold it. */
+	accounts: number,
+	price: UsdAmount | null,
+	usd: UsdAmount | null,
 };
 
 export type TaskProgress = {
