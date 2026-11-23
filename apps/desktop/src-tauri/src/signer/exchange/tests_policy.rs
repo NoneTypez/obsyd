@@ -48,6 +48,17 @@ fn names(suffix: &str) -> Vec<String> {
 }
 
 #[test]
+fn the_deposit_address_reads_of_every_exchange_are_signed_now() {
+    for name in names("-deposit") {
+        assert_eq!(
+            try_sign(&open_policy(), NOW, &name, |_| ()),
+            Ok(()),
+            "{name}"
+        );
+    }
+}
+
+#[test]
 fn the_balance_reads_of_every_exchange_are_signed_now() {
     for name in names("-get") {
         assert_eq!(

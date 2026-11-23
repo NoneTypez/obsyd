@@ -69,6 +69,25 @@
       },
       "retExtInfo": {},
       "time": 1700000000000
+    },
+    "GET /v5/asset/deposit/query-address": {
+      "retCode": 0,
+      "retMsg": "success",
+      "result": {
+        "coin": "ETH",
+        "chains": [
+          {
+            "chainType": "Arbitrum One",
+            "addressDeposit": "0x00000000000000000000000000000000000e0502",
+            "tagDeposit": "",
+            "chain": "ARBI",
+            "batchReleaseLimit": "-1",
+            "contractAddress": ""
+          }
+        ]
+      },
+      "retExtInfo": {},
+      "time": 1763800000000
     }
   },
   "invalidKey": {
@@ -110,6 +129,12 @@
         "free": "1500.123456789012345678",
         "locked": "0"
       }
-    ]
+    ],
+    "depositAddress": {
+      "coin": "ETH",
+      "network": "ARBONE",
+      "address": "0x00000000000000000000000000000000000e0502",
+      "memo": null
+    }
   }
 }

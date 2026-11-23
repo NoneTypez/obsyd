@@ -20,7 +20,34 @@
         "locked": "0",
         "update_id": 1
       }
-    ]
+    ],
+    "GET /api/v4/wallet/deposit_address": {
+      "currency": "ETH",
+      "address": "0x00000000000000000000000000000000000e0550",
+      "multichain_addresses": [
+        {
+          "chain": "ETH",
+          "address": "0x00000000000000000000000000000000000e0550",
+          "payment_id": "",
+          "payment_name": "",
+          "obtain_failed": 0
+        },
+        {
+          "chain": "ARBEVM",
+          "address": "0x00000000000000000000000000000000000e0505",
+          "payment_id": "",
+          "payment_name": "",
+          "obtain_failed": 0
+        },
+        {
+          "chain": "BASEEVM",
+          "address": "",
+          "payment_id": "",
+          "payment_name": "",
+          "obtain_failed": 1
+        }
+      ]
+    }
   },
   "invalidKey": {
     "status": 401,
@@ -55,6 +82,12 @@
         "free": "1500.123456789012345678",
         "locked": "0"
       }
-    ]
+    ],
+    "depositAddress": {
+      "coin": "ETH",
+      "network": "ARBONE",
+      "address": "0x00000000000000000000000000000000000e0505",
+      "memo": null
+    }
   }
 }

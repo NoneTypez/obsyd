@@ -5,11 +5,15 @@ import { ErrorCode, RpcFailure } from "../rpc.ts";
 import { createExchange, EXCHANGES, type ExchangeId } from "./create.ts";
 import { delegateSigning, type SignedRequest } from "./delegate.ts";
 import { classify } from "./errors.ts";
-import { readBalances, readPermissions } from "./read.ts";
+import { readBalances, readDepositAddress, readPermissions } from "./read.ts";
 
 interface Fixture {
   answers: Record<string, unknown>;
-  expected: { permissions: unknown; balances: unknown };
+  expected: {
+    permissions: unknown;
+    balances: unknown;
+    depositAddress: { coin: string; network: string; address: string; memo: string | null };
+  };
 }
 
 function fixture(id: ExchangeId): Fixture {
@@ -53,6 +57,60 @@ describe("reading an exchange account", () => {
     const { answers, expected } = fixture(id);
     const { exchange } = recorded(id, answers);
     expect(await readBalances(id, exchange)).toEqual(expected.balances);
+  });
+
+  it.each(EXCHANGES)("%s: the deposit address of one network", async (id) => {
+    const { answers, expected } = fixture(id);
+    const { coin, network, address, memo } = expected.depositAddress;
+    const { exchange } = recorded(id, answers);
+    expect(await readDepositAddress(id, exchange, coin, network)).toEqual({ address, memo });
+  });
+
+  it.each(["okx", "kucoin", "gate", "mexc", "bingx", "htx"] as const)(
+    "%s: a network missing from the answer is not found",
+    async (id) => {
+      const { exchange } = recorded(id, fixture(id).answers);
+      expect(await readDepositAddress(id, exchange, "ETH", "SUI")).toEqual({
+        address: null,
+        memo: null,
+      });
+    },
+  );
+
+  it("an address the exchange could not make yet is not found", async () => {
+    const { exchange } = recorded("gate", fixture("gate").answers);
+    expect(await readDepositAddress("gate", exchange, "ETH", "BASE")).toEqual({
+      address: null,
+      memo: null,
+    });
+    const answers = structuredClone(fixture("binance").answers);
+    (answers["GET /sapi/v1/capital/deposit/address"] as { address: string }).address = "";
+    const binance = recorded("binance", answers).exchange;
+    expect(await readDepositAddress("binance", binance, "ETH", "ARBONE")).toEqual({
+      address: null,
+      memo: null,
+    });
+  });
+
+  it("keeps the memo of a network that needs one", async () => {
+    const answers = structuredClone(fixture("bybit").answers);
+    const result = (
+      answers["GET /v5/asset/deposit/query-address"] as {
+        result: { coin: string; chains: { chain: string; tagDeposit: string }[] };
+      }
+    ).result;
+    result.coin = "TON";
+    result.chains[0] = { ...result.chains[0], chain: "TON", tagDeposit: "5092841" };
+    const { exchange } = recorded("bybit", answers);
+    const found = await readDepositAddress("bybit", exchange, "TON", "TON");
+    expect(found.memo).toBe("5092841");
+  });
+
+  it("refuses an answer of another shape", async () => {
+    const answers = structuredClone(fixture("okx").answers);
+    answers["GET /api/v5/asset/deposit-address"] = { code: "0", data: [{ chain: 7 }] };
+    const { exchange } = recorded("okx", answers);
+    await expect(readDepositAddress("okx", exchange, "ETH", "ARBONE")).rejects.toThrow(RpcFailure);
   });
 
   it("refuses an amount that is not decimal text", async () => {

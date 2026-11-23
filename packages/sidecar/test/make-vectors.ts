@@ -8,6 +8,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createExchange, type ExchangeId } from "../src/exchange/create.ts";
 import { type CoreSign, delegateSigning, type WireRequest } from "../src/exchange/delegate.ts";
+import { useKucoinV3 } from "../src/exchange/deposit.ts";
 
 export const FICTIONAL = {
   apiKey: "fictional-api-key-0001",
@@ -150,6 +151,55 @@ const CASES: Case[] = [
     call: "spotPrivatePostV1OrderOrdersOrderIdSubmitcancel",
     params: { "order-id": "59378", symbol: "btcusdt" },
   },
+  // The deposit address reads of E05, as the sidecar asks them (`src/exchange/deposit.ts`).
+  {
+    name: "binance-deposit",
+    exchange: "binance",
+    call: "sapiGetCapitalDepositAddress",
+    params: { coin: "ETH", network: "ARBITRUM" },
+  },
+  {
+    name: "bybit-deposit",
+    exchange: "bybit",
+    call: "privateGetV5AssetDepositQueryAddress",
+    params: { coin: "ETH", chainType: "ARBI" },
+  },
+  {
+    name: "okx-deposit",
+    exchange: "okx",
+    call: "privateGetAssetDepositAddress",
+    params: { ccy: "ETH" },
+  },
+  {
+    name: "kucoin-deposit",
+    exchange: "kucoin",
+    call: "privateGetDepositAddresses",
+    params: { currency: "ETH", chain: "arbitrum" },
+  },
+  {
+    name: "gate-deposit",
+    exchange: "gate",
+    call: "privateWalletGetDepositAddress",
+    params: { currency: "ETH" },
+  },
+  {
+    name: "mexc-deposit",
+    exchange: "mexc",
+    call: "spotPrivateGetCapitalDepositAddress",
+    params: { coin: "ETH", network: "ARB" },
+  },
+  {
+    name: "bingx-deposit",
+    exchange: "bingx",
+    call: "walletsV1PrivateGetCapitalDepositAddress",
+    params: { coin: "ETH" },
+  },
+  {
+    name: "htx-deposit",
+    exchange: "htx",
+    call: "spotPrivateGetV2AccountDepositAddress",
+    params: { currency: "eth" },
+  },
 ];
 
 class Captured extends Error {
@@ -163,7 +213,9 @@ class Captured extends Error {
 type Callable = Record<string, unknown> & { nonce: () => number };
 
 async function signWith(c: Case, delegated: boolean): Promise<WireRequest> {
-  const exchange = createExchange(c.exchange, BASE) as unknown as Callable;
+  const created = createExchange(c.exchange, BASE);
+  if (c.name === "kucoin-deposit") useKucoinV3(created);
+  const exchange = created as unknown as Callable;
   if (delegated) {
     const sign: CoreSign = async (call) => {
       throw new Captured(call.request);

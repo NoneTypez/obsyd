@@ -40,6 +40,12 @@
       "permitsUniversalTransfer": false,
       "enableVanillaOptions": false,
       "enablePortfolioMarginTrading": false
+    },
+    "GET /sapi/v1/capital/deposit/address": {
+      "address": "0x00000000000000000000000000000000000e0501",
+      "coin": "ETH",
+      "tag": "",
+      "url": "https://example.test/address"
     }
   },
   "invalidKey": {
@@ -78,6 +84,12 @@
         "free": "1500.123456789012345678",
         "locked": "0"
       }
-    ]
+    ],
+    "depositAddress": {
+      "coin": "ETH",
+      "network": "ARBONE",
+      "address": "0x00000000000000000000000000000000000e0501",
+      "memo": null
+    }
   }
 }

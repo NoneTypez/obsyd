@@ -52,6 +52,22 @@ describe.each(["exchange.checkKey", "exchange.balance"])("%s", (method) => {
   });
 });
 
+describe("exchange.depositAddress", () => {
+  const handler = exchangeHandlers(neverSign)["exchange.depositAddress"];
+  const call = (params: unknown) => () => handler?.(params) ?? Promise.resolve();
+  const base = { exchange: "okx", account: "a", coin: "ETH", network: "ARBONE" };
+
+  it("checks the coin and the network as well", async () => {
+    expect(handler).toBeDefined();
+    expect(await failureCode(call({ ...base, network: "TRC20" }))).toBe(ErrorCode.InvalidParams);
+    expect(await failureCode(call({ ...base, coin: "eth/x" }))).toBe(ErrorCode.InvalidParams);
+    expect(await failureCode(call({ exchange: "okx", account: "a" }))).toBe(
+      ErrorCode.InvalidParams,
+    );
+    expect(await failureCode(call({ ...base, memo: "x" }))).toBe(ErrorCode.InvalidParams);
+  });
+});
+
 describe("coreSign", () => {
   it("accepts only a signed request of the right shape", async () => {
     const good = coreSign(async () => ({
