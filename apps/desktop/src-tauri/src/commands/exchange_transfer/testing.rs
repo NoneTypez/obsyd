@@ -199,6 +199,11 @@ impl Bench {
             .expect("sets an address");
     }
 
+    /// Connects another exchange: a main account whose key may withdraw.
+    pub fn connect(&self, exchange: &str) -> String {
+        account(&self.database, exchange, None, "read,spot,withdraw")
+    }
+
     pub fn scope(&self, direction: TransferDirection, wallets: Option<&[&str]>) -> TransferScope {
         TransferScope {
             direction,

@@ -49,9 +49,10 @@ pub use evm_data::{
 };
 pub use exchange_transfer::{
     DepositRequest, ExchangeTransferError, SidecarWithdraw, TransferOptions, TransferPlan,
-    TransferPlanRequest, TransferScope, WITHDRAW_CALL_TIMEOUT, WithdrawCall, WithdrawNode,
-    WithdrawRequest, WithdrawRequested, deposit_with, options_with as transfer_options_with,
-    plan_transfer, plan_with as plan_transfer_with, transfer_options, withdraw_with,
+    TransferPlanRequest, TransferScope, TransferTargets, WITHDRAW_CALL_TIMEOUT, WithdrawCall,
+    WithdrawNode, WithdrawRequest, WithdrawRequested, deposit_with,
+    options_with as transfer_options_with, plan_transfer, plan_with as plan_transfer_with,
+    targets_with as transfer_targets_with, transfer_options, transfer_targets, withdraw_with,
 };
 pub use exchanges::{
     AccountBalances, BalanceRow, SidecarExchanges, SpotBalance,
