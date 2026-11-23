@@ -48,7 +48,7 @@ fn a_test_network_account_checks_and_reads() {
     let account = connect_exchange_with(&vault, request).0.expect("connects");
     let policy = SigningPolicy::new(vec![(exchange, origin.clone())]);
     let signing_vault = Arc::clone(&vault);
-    let handler = SigningHandler::new(move |id, ex, wire| {
+    let handler = SigningHandler::new(move |id, ex, _run, wire| {
         signing_vault
             .call(|v| {
                 if v.status()? != VaultState::Unlocked {

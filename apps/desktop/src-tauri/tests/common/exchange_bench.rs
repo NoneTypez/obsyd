@@ -79,7 +79,7 @@ pub fn silent_origin() -> String {
 
 /// What the application wires (`commands/sidecar.rs`), with a policy for the stub instead of production.
 pub fn signing(vault: Arc<VaultHandle>, policy: SigningPolicy) -> SigningHandler {
-    SigningHandler::new(move |account, exchange, request| {
+    SigningHandler::new(move |account, exchange, _run, request| {
         vault
             .call(|v| {
                 if v.status()? != VaultState::Unlocked {

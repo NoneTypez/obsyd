@@ -29,7 +29,7 @@ pub(super) struct Case {
     pub(super) name: String,
     exchange: String,
     pub(super) input: WireRequest,
-    expected: WireRequest,
+    pub(super) expected: WireRequest,
 }
 
 pub(super) type TestVault = Vault<MemoryStore, ManualClock>;

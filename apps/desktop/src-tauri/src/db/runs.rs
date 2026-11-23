@@ -104,6 +104,8 @@ pub struct RunStop {
 pub struct RunEnd {
     pub status: RunStatus,
     pub at: String,
+    /// The step of the closing event: `transfer` (W07) or `order` (E07).
+    pub step: &'static str,
     pub level: &'static str,
     pub message: String,
 }
@@ -266,7 +268,7 @@ impl Runs {
                 "UPDATE runs SET status = ?2, finished_at = ?3 WHERE id = ?1",
                 params![id, end.status.as_str(), end.at],
             )?;
-            insert_event(&tx, id, &end.at, end.level, "transfer", &end.message)?;
+            insert_event(&tx, id, &end.at, end.level, end.step, &end.message)?;
             tx.commit()?;
             Ok(())
         })

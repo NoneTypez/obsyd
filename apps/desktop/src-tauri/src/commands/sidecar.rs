@@ -47,7 +47,7 @@ pub fn installed_sidecar(resource_dir: &Path) -> Result<SidecarCommand, SidecarE
 /// Signs with the vault of the application for the accounts of its database, under the production policy (E01, Q34):
 /// the exchanges' own hosts, a request of now, reads only.
 fn signing_handler(app: AppHandle) -> SigningHandler {
-    SigningHandler::new(move |account, exchange, request| {
+    SigningHandler::new(move |account, exchange, _run, request| {
         let vault = app.state::<VaultHandle>();
         let (result, events) = vault.call(|vault| {
             // A locked vault has its database closed: it answers `Locked`, not "no such account".

@@ -44,7 +44,7 @@ impl Usd {
         self.raw.bytes().all(|byte| byte == b'0')
     }
 
-    fn plus(&self, other: &Self) -> Self {
+    pub fn plus(&self, other: &Self) -> Self {
         let mut sum = DecimalSum::default();
         sum.add(&self.raw, self.decimals);
         sum.add(&other.raw, other.decimals);
@@ -52,7 +52,7 @@ impl Usd {
         Self { raw, decimals }
     }
 
-    fn exceeds(&self, other: &Self) -> bool {
+    pub fn exceeds(&self, other: &Self) -> bool {
         compare_decimals(self.raw(), other.raw()) == Ordering::Greater
     }
 

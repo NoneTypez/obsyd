@@ -31,6 +31,7 @@ impl RunBook {
         let end = RunEnd {
             status,
             at: iso_utc(now_ms),
+            step: "transfer",
             level,
             message,
         };
