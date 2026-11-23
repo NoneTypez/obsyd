@@ -4,17 +4,19 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use serde::Serialize;
 use specta::Type;
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Manager, State};
 use tauri_plugin_dialog::DialogExt;
 use tauri_specta::Event;
 
 use super::ExchangeError;
 use super::address_csv::{CsvReport, import_csv_with};
 use super::address_file::{AddressFileInfo, PickedAddressFile, pick_with, read_picked};
+use super::address_pull::{PullGate, PullReport, pull_with};
 use super::addresses::{
     AddressRefusal, DepositAddressList, SetAddressRequest, clear_addresses_with,
     list_addresses_with, set_address_with,
 };
+use super::commands::with_node;
 use crate::commands::VaultHandle;
 use crate::commands::vault::emit_events;
 
@@ -126,4 +128,30 @@ pub fn cancel_address_import(cancel: State<'_, AddressImportCancel>) {
 #[specta::specta]
 pub fn forget_address_file(picked: State<'_, PickedAddressFile>) {
     picked.forget();
+}
+
+/// How far «Pull via API» has got, in accounts.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type, Event)]
+#[serde(rename_all = "camelCase")]
+pub struct PullProgress {
+    pub done: u32,
+    pub total: u32,
+}
+
+/// «Pull via API»: each account with wallets waiting asks the exchange for its deposit address; `PullProgress`
+/// meanwhile. A shared address is never used.
+#[tauri::command]
+#[specta::specta]
+pub async fn pull_deposit_addresses(
+    app: AppHandle,
+    exchange: String,
+) -> Result<PullReport, ExchangeError> {
+    let events = app.clone();
+    with_node(app, move |vault, node| {
+        let gate = events.state::<PullGate>();
+        pull_with(vault, node, &gate, &exchange, &mut |done, total| {
+            let _ = PullProgress { done, total }.emit(&events);
+        })
+    })
+    .await
 }

@@ -25,7 +25,29 @@ pub trait ExchangeNode {
         exchange: ExchangeId,
         account: &str,
     ) -> Result<Vec<SpotBalance>, ExchangeError>;
+    /// The deposit address of the account in one network (E05): `coin` and the unified ccxt `code` of the network;
+    /// `None` when the exchange holds none there.
+    fn deposit_address(
+        &self,
+        _exchange: ExchangeId,
+        _account: &str,
+        _coin: &str,
+        _code: &str,
+    ) -> Result<Option<FoundAddress>, ExchangeError> {
+        Err(ExchangeError::Refused)
+    }
 }
+
+/// An address an exchange gave, before the core checks its form.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FoundAddress {
+    pub address: String,
+    pub memo: Option<String>,
+}
+
+/// The longest address and memo the core takes from an answer.
+const ADDRESS_MAX: usize = 128;
+const MEMO_MAX: usize = 64;
 
 /// The sidecar as an exchange node. `base_url` points ccxt at a stub exchange or a test network; the application
 /// leaves it out, so ccxt uses the exchanges' own hosts.
@@ -55,7 +77,13 @@ impl<F: Fn(&str, Value) -> Result<Value, SidecarError>> SidecarExchanges<F> {
         exchange: ExchangeId,
         account: &str,
     ) -> Result<Value, ExchangeError> {
-        let mut params = json!({"exchange": exchange.as_str(), "account": account});
+        self.call_with(
+            method,
+            json!({"exchange": exchange.as_str(), "account": account}),
+        )
+    }
+
+    fn call_with(&self, method: &str, mut params: Value) -> Result<Value, ExchangeError> {
         if let Some(base_url) = &self.base_url {
             params["baseUrl"] = json!(base_url);
         }
@@ -103,6 +131,19 @@ fn is_decimal_text(text: &str) -> bool {
     digits(whole) && digits(fraction)
 }
 
+/// `{address, memo}` of `exchange.depositAddress`: text of a sane length or null.
+fn found_address(reply: &Value) -> Result<Option<FoundAddress>, ExchangeError> {
+    let text = |name: &str, max: usize| match &reply[name] {
+        Value::Null => Ok(None),
+        Value::String(text) if !text.is_empty() && text.chars().count() <= max => {
+            Ok(Some(text.clone()))
+        }
+        _ => Err(ExchangeError::Refused),
+    };
+    let (address, memo) = (text("address", ADDRESS_MAX)?, text("memo", MEMO_MAX)?);
+    Ok(address.map(|address| FoundAddress { address, memo }))
+}
+
 fn balance(value: &Value) -> Option<SpotBalance> {
     let field = |name: &str| value.get(name)?.as_str().map(str::to_owned);
     let (asset, free, locked) = (field("asset")?, field("free")?, field("locked")?);
@@ -147,6 +188,17 @@ impl<F: Fn(&str, Value) -> Result<Value, SidecarError>> ExchangeNode for Sidecar
             .map(|row| balance(row).ok_or(ExchangeError::Refused))
             .collect()
     }
+
+    fn deposit_address(
+        &self,
+        exchange: ExchangeId,
+        account: &str,
+        coin: &str,
+        code: &str,
+    ) -> Result<Option<FoundAddress>, ExchangeError> {
+        let params = json!({"exchange": exchange.as_str(), "account": account, "coin": coin, "network": code});
+        found_address(&self.call_with("exchange.depositAddress", params)?)
+    }
 }
 
 #[cfg(test)]
@@ -174,6 +226,33 @@ mod tests {
         }
         let gone = node(Err(SidecarError::NotRunning)).balances(ExchangeId::Okx, "a");
         assert_eq!(gone, Err(ExchangeError::SidecarUnavailable));
+    }
+
+    #[test]
+    fn a_deposit_address_answer_is_checked() {
+        let ask =
+            |reply: Value| node(Ok(reply)).deposit_address(ExchangeId::Okx, "a", "ETH", "ARBONE");
+        let found = ask(json!({"address": "0xfictional", "memo": null})).expect("reads");
+        assert_eq!(
+            found,
+            Some(FoundAddress {
+                address: "0xfictional".into(),
+                memo: None
+            })
+        );
+        assert_eq!(ask(json!({"address": null, "memo": null})), Ok(None));
+        assert_eq!(
+            ask(json!({"address": 7, "memo": null})),
+            Err(ExchangeError::Refused)
+        );
+        assert_eq!(
+            ask(json!({"address": "x".repeat(129), "memo": null})),
+            Err(ExchangeError::Refused)
+        );
+        assert_eq!(
+            ask(json!({"address": "x", "memo": "y".repeat(65)})),
+            Err(ExchangeError::Refused)
+        );
     }
 
     #[test]

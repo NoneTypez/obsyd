@@ -160,6 +160,11 @@ export const commands = {
 	cancelAddressImport: (options?: InvokeOptions) => __TAURI_INVOKE<void>("cancel_address_import", undefined, options),
 	/**  A closed dialog: the core forgets the chosen file. */
 	forgetAddressFile: (options?: InvokeOptions) => __TAURI_INVOKE<void>("forget_address_file", undefined, options),
+	/**
+	 *  «Pull via API»: each account with wallets waiting asks the exchange for its deposit address; `PullProgress`
+	 *  meanwhile. A shared address is never used.
+	 */
+	pullDepositAddresses: (exchange: string, options?: InvokeOptions) => __TAURI_INVOKE<PullReport>("pull_deposit_addresses", { exchange }, options),
 };
 
 /** Events */
@@ -169,6 +174,7 @@ export const events = {
 	generationProgress: makeEvent<GenerationProgress, GenerationProgress>("generation-progress"),
 	importProgress: makeEvent<ImportProgress, ImportProgress>("import-progress"),
 	netStatusChanged: makeEvent<NetStatusChanged_Serialize, NetStatusChanged_Deserialize>("net-status-changed"),
+	pullProgress: makeEvent<PullProgress, PullProgress>("pull-progress"),
 	restoreProgress: makeEvent<RestoreProgress, RestoreProgress>("restore-progress"),
 	revealExpired: makeEvent<RevealExpired, RevealExpired>("reveal-expired"),
 	vaultStateChanged: makeEvent<VaultStateChanged, VaultStateChanged>("vault-state-changed"),
@@ -961,6 +967,24 @@ export type ProfileRow_Serialize = {
 
 /**  The proxy of a profile as the list shows it. The core gives `none` or `unchecked` until the proxy check. */
 export type ProxyState = "none" | "unchecked" | "ok" | "fail";
+
+/**  How far «Pull via API» has got, in accounts. */
+export type PullProgress = {
+	done: number,
+	total: number,
+};
+
+/**
+ *  What a pull did: accounts asked of those with waiting wallets, addresses written, wallets still waiting and
+ *  accounts that did not answer.
+ */
+export type PullReport = {
+	checked: number,
+	total: number,
+	found: number,
+	stillMissing: number,
+	failed: number,
+};
 
 /**  What one refresh did: rows written and the sources that did not answer (their data stays as it was). */
 export type RefreshReport = {

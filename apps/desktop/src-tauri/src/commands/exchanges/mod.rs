@@ -7,6 +7,7 @@ mod accounts;
 mod address_commands;
 mod address_csv;
 mod address_file;
+mod address_pull;
 mod addresses;
 mod balances;
 mod card;
@@ -20,12 +21,13 @@ mod sub;
 
 pub use accounts::DbAccounts;
 pub use address_commands::{
-    AddressImportCancel, AddressImportProgress, cancel_address_import, clear_deposit_addresses,
-    forget_address_file, import_address_file, list_deposit_addresses, pick_address_file,
-    set_deposit_address,
+    AddressImportCancel, AddressImportProgress, PullProgress, cancel_address_import,
+    clear_deposit_addresses, forget_address_file, import_address_file, list_deposit_addresses,
+    pick_address_file, pull_deposit_addresses, set_deposit_address,
 };
 pub use address_file::PickedAddressFile;
-pub use addresses::{AddressRefusal, DepositAddressList, SetAddressRequest};
+pub use address_pull::{PullGate, PullReport, pull_with};
+pub use addresses::{AddressRefusal, DepositAddressList, SetAddressRequest, list_addresses_with};
 pub use balances::{ExchangeReport, exchange_name, refresh_exchanges_with};
 pub use card::{AccountKind, AccountRow, card_with};
 pub use commands::{
@@ -39,7 +41,7 @@ pub use manage::{
     ConnectedExchange, ExchangeList, ExchangeRow, ExchangeStatus, connect_checked_with,
     disconnect_with, forget_with, list_with,
 };
-pub use node::{EXCHANGE_CALL_TIMEOUT, ExchangeNode, SidecarExchanges};
+pub use node::{EXCHANGE_CALL_TIMEOUT, ExchangeNode, FoundAddress, SidecarExchanges};
 pub use sub::{NewSubaccount, add_subaccount_with, replace_keys_with};
 
 use serde::Serialize;
@@ -137,6 +139,8 @@ impl ExchangeError {
 mod address_csv_tests;
 #[cfg(test)]
 mod address_file_tests;
+#[cfg(test)]
+mod address_pull_tests;
 #[cfg(test)]
 mod addresses_tests;
 #[cfg(test)]

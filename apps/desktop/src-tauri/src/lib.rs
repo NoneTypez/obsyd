@@ -17,9 +17,9 @@ use tauri::Manager;
 use tauri_specta::{Builder, collect_commands, collect_events};
 
 use crate::commands::{
-    AddressImportCancel, AddressImportProgress, PickedAddressFile, cancel_address_import,
-    clear_deposit_addresses, forget_address_file, import_address_file, list_deposit_addresses,
-    pick_address_file, set_deposit_address,
+    AddressImportCancel, AddressImportProgress, PickedAddressFile, PullGate, PullProgress,
+    cancel_address_import, clear_deposit_addresses, forget_address_file, import_address_file,
+    list_deposit_addresses, pick_address_file, pull_deposit_addresses, set_deposit_address,
 };
 use crate::commands::{
     AppVault, AutoRefresh, BalancesRefresh, GenerationCancel, GenerationProgress, ImportCancel,
@@ -70,6 +70,7 @@ fn builder() -> Builder<tauri::Wry> {
         exchange_balances, refresh_exchange_balances,
         list_deposit_addresses, set_deposit_address, clear_deposit_addresses,
         pick_address_file, import_address_file, cancel_address_import, forget_address_file,
+        pull_deposit_addresses,
     ]);
     with_events(builder)
 }
@@ -84,7 +85,8 @@ fn with_events(builder: Builder<tauri::Wry>) -> Builder<tauri::Wry> {
         ImportProgress,
         NetStatusChanged,
         BalancesRefresh,
-        AddressImportProgress
+        AddressImportProgress,
+        PullProgress
     ])
 }
 
@@ -142,6 +144,7 @@ pub fn run() {
             app.manage(ImportCancel::default());
             app.manage(PickedAddressFile::default());
             app.manage(AddressImportCancel::default());
+            app.manage(PullGate::default());
             app.manage(crate::runs::RunBook::default());
             builder.mount_events(app);
             commands::spawn_ticker(app.handle().clone());
