@@ -1,0 +1,81 @@
+import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import type {
+  TransferPlan,
+  TransferPlanRequest,
+  TransferScope,
+} from "../../core/transfers-service";
+import { next, open, PLAN, WITHDRAW } from "./transfer.testing";
+
+const amount = () => screen.getByLabelText("Amount");
+const type = (value: string) => fireEvent.change(amount(), { target: { value } });
+
+describe("TransferDialog: the amount and the right to withdraw", () => {
+  it("asks the core how the typed amount is understood and lets the person go on", async () => {
+    const { service } = open({ direction: "withdraw" }, {});
+    await screen.findByRole("dialog");
+    type("100");
+    expect(await screen.findByText("100 USDC to each wallet")).toBeInTheDocument();
+    expect(screen.getByText("700 USDC in total")).toBeInTheDocument();
+    expect(next()).toBeEnabled();
+    expect(service.plan).toHaveBeenCalledTimes(1);
+    expect(service.plan.mock.calls[0]?.[0]).toMatchObject({
+      direction: "withdraw",
+      exchange: "binance",
+      accountId: "a0",
+      token: "USDC@evm:1",
+      amount: "100",
+    } satisfies Partial<TransferPlanRequest>);
+  });
+
+  it("says why a text is not an amount and what leaves wallets out", async () => {
+    let answer = (): Promise<TransferPlan> => Promise.reject("AmountSyntax");
+    open({}, { plan: () => answer() });
+    await screen.findByRole("dialog");
+    type("abc");
+    expect(await screen.findByText(/^Not understood/)).toBeInTheDocument();
+    expect(next()).toBeDisabled();
+    answer = async () => ({ ...PLAN, ready: 4, short: 2, noAddress: 1 });
+    type("0.5");
+    expect(
+      await screen.findByText("2 wallets have not enough ETH and are skipped"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("1 wallet has no deposit address and is skipped")).toBeInTheDocument();
+    expect(next()).toBeEnabled();
+    type("");
+    await waitFor(() => expect(next()).toBeDisabled());
+    expect(screen.queryByText(/(is|are) skipped$/)).toBeNull();
+  });
+
+  it("a key without the withdrawal right is told before anything is sent", async () => {
+    const options = (scope: TransferScope) =>
+      scope.accountId === "a1" ? { ...WITHDRAW, accountId: "a1", withdrawRight: false } : WITHDRAW;
+    const { service } = open({ direction: "withdraw" }, { options });
+    await screen.findByRole("dialog");
+    expect(screen.queryByRole("alert")).toBeNull();
+    fireEvent.keyDown(screen.getByLabelText("From account"), { key: "Enter" });
+    fireEvent.click(await screen.findByRole("menuitemradio", { name: "Farm 014 deposit" }));
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("This key cannot withdraw");
+    expect(alert).toHaveTextContent("The key of this account has no withdrawal right.");
+    type("100");
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    expect(service.plan).not.toHaveBeenCalled();
+    expect(next()).toBeDisabled();
+  });
+
+  it("the exchange saying so reads the same", async () => {
+    open({ direction: "withdraw" }, { plan: async () => Promise.reject("NoWithdrawRight") });
+    await screen.findByRole("dialog");
+    type("100");
+    expect(await screen.findByRole("alert")).toHaveTextContent("This key cannot withdraw");
+    expect(next()).toBeDisabled();
+  });
+
+  it("closes on «Cancel»", async () => {
+    const { onClose } = open({}, {});
+    await screen.findByRole("dialog");
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(onClose).toHaveBeenCalled();
+  });
+});

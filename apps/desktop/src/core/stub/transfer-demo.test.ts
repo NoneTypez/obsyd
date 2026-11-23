@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
-import { runPrototype } from "../../ui/prototype.testing";
 import { amountFor, type Draw, fitOf, parseAmount } from "./transfer-amount";
 import {
   accountTokens,
@@ -36,8 +38,11 @@ interface Prototype {
 
 // The prototype builds its transfers itself (data.js, txdata.js, amount.js): the stub must give the same.
 function prototype(): Prototype {
+  const folder = join(import.meta.dirname, "..", "..", "..", "..", "..", "prototype");
   const context: { window: { OBSYD?: Prototype } } = { window: {} };
-  for (const file of ["data.js", "txdata.js", "amount.js"]) runPrototype(file, context);
+  for (const file of ["data.js", "txdata.js", "amount.js"]) {
+    runInNewContext(readFileSync(join(folder, file), "utf8"), context);
+  }
   const proto = context.window.OBSYD;
   if (!proto) throw new Error("the prototype has no data");
   return proto;
