@@ -4,9 +4,12 @@
 //! (E02); these are the core functions they wrap.
 
 mod accounts;
+mod address_commands;
+mod addresses;
 mod balances;
 mod card;
 mod commands;
+mod deposit_networks;
 mod flow;
 mod holdings;
 mod manage;
@@ -14,6 +17,8 @@ mod node;
 mod sub;
 
 pub use accounts::DbAccounts;
+pub use address_commands::{clear_deposit_addresses, list_deposit_addresses, set_deposit_address};
+pub use addresses::{AddressRefusal, DepositAddressList, SetAddressRequest};
 pub use balances::{ExchangeReport, exchange_name, refresh_exchanges_with};
 pub use card::{AccountKind, AccountRow, card_with};
 pub use commands::{
@@ -109,6 +114,8 @@ impl ExchangeError {
     }
 }
 
+#[cfg(test)]
+mod addresses_tests;
 #[cfg(test)]
 mod balances_tests;
 #[cfg(test)]

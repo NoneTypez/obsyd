@@ -146,6 +146,12 @@ export const commands = {
 	 *  and values them (E04, ADR 0062). An exchange whose accounts did not all answer is named in `failed`.
 	 */
 	refreshExchangeBalances: (exchange: string | null, options?: InvokeOptions) => __TAURI_INVOKE<RefreshReport>("refresh_exchange_balances", { exchange }, options),
+	/**  The rows of the tab and the choices of the address dialog. */
+	listDepositAddresses: (exchange: string, options?: InvokeOptions) => __TAURI_INVOKE<DepositAddressList_Serialize>("list_deposit_addresses", { exchange }, options),
+	/**  «Save» of the address dialog: an address of the binding's network, never one of another wallet. */
+	setDepositAddress: (exchange: string, request: SetAddressRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<string>("set_deposit_address", { exchange, request }, options),
+	/**  «Clear addresses»: the rows keep their binding and wait for a new address. */
+	clearDepositAddresses: (exchange: string, ids: string[], options?: InvokeOptions) => __TAURI_INVOKE<number>("clear_deposit_addresses", { exchange, ids }, options),
 };
 
 /** Events */
@@ -172,6 +178,12 @@ export type AccountBalances_Serialize = {
 	rows: BalanceRow_Serialize[],
 	/**  ISO 8601 UTC of the last read; `null` before one. */
 	updatedAt: string | null,
+};
+
+export type AccountChoice = {
+	id: string,
+	label: string,
+	kind: AccountKind,
 };
 
 export type AccountKind = "main" | "sub";
@@ -226,6 +238,37 @@ export type AddSubaccountRequest_Serialize = {
 	apiSecret: string,
 	passphrase: string | null,
 };
+
+export type AddressError = "Locked" | 
+/**  Not an exchange of the core. */
+"Invalid" | "UnknownWallet" | 
+/**  Not an account of this exchange. */
+"UnknownAccount" | 
+/**  A network exchanges do not take, or not one of the wallet's family. */
+"Network" | 
+/**  Not an address of the network. */
+"Format" | 
+/**  A memo longer than 64 characters or with control characters. */
+"Memo" | 
+/**  Bound to another wallet; `wallet` names it. */
+"Taken" | "Refused";
+
+/**  Why an address was not stored; `wallet` names the owner of a taken address (`ex.ae.dup`). */
+export type AddressRefusal = AddressRefusal_Serialize | AddressRefusal_Deserialize;
+
+/**  Why an address was not stored; `wallet` names the owner of a taken address (`ex.ae.dup`). */
+export type AddressRefusal_Deserialize = {
+	reason: AddressError,
+	wallet?: string | null,
+};
+
+/**  Why an address was not stored; `wallet` names the owner of a taken address (`ex.ae.dup`). */
+export type AddressRefusal_Serialize = {
+	reason: AddressError,
+	wallet: string | null,
+};
+
+export type AddressSource = "manual" | "csv" | "api";
 
 /**  An asset held in wallets with its cached price, the 24-hour change in basis points and when it was fetched. */
 export type AssetQuote = AssetQuote_Serialize | AssetQuote_Deserialize;
@@ -416,6 +459,63 @@ export type DataError = "Locked" |
 "UnknownWallet" | 
 /**  Another refresh is running. */
 "Busy" | "Storage";
+
+/**  The tab and the choices of the address dialog. */
+export type DepositAddressList = DepositAddressList_Serialize | DepositAddressList_Deserialize;
+
+/**  The tab and the choices of the address dialog. */
+export type DepositAddressList_Deserialize = {
+	rows: DepositAddressRow_Deserialize[],
+	wallets: WalletChoice[],
+	accounts: AccountChoice[],
+	networks: NetworkChoice[],
+};
+
+/**  The tab and the choices of the address dialog. */
+export type DepositAddressList_Serialize = {
+	rows: DepositAddressRow_Serialize[],
+	wallets: WalletChoice[],
+	accounts: AccountChoice[],
+	networks: NetworkChoice[],
+};
+
+export type DepositAddressRow = DepositAddressRow_Serialize | DepositAddressRow_Deserialize;
+
+export type DepositAddressRow_Deserialize = {
+	id: string,
+	walletId: string,
+	/**  The label of the wallet; empty when it has none (the window then shows its address). */
+	wallet: string,
+	walletAddress: string,
+	/**  The `wallets.chain_key` of the wallet. */
+	chain: string,
+	accountId: string,
+	account: string,
+	network: string,
+	networkName: string,
+	/**  `null`: the wallet waits for an address and is skipped in deposits. */
+	address?: string | null,
+	memo?: string | null,
+	source?: AddressSource | null,
+};
+
+export type DepositAddressRow_Serialize = {
+	id: string,
+	walletId: string,
+	/**  The label of the wallet; empty when it has none (the window then shows its address). */
+	wallet: string,
+	walletAddress: string,
+	/**  The `wallets.chain_key` of the wallet. */
+	chain: string,
+	accountId: string,
+	account: string,
+	network: string,
+	networkName: string,
+	/**  `null`: the wallet waits for an address and is skipped in deposits. */
+	address: string | null,
+	memo: string | null,
+	source: AddressSource | null,
+};
 
 export type EvmNetwork = {
 	id: string,
@@ -661,6 +761,13 @@ export type NetStatus_Serialize = {
 	lastOk: string | null,
 };
 
+export type NetworkChoice = {
+	key: string,
+	name: string,
+	/**  The `wallets.chain_key` of the wallets this network takes. */
+	family: string,
+};
+
 /**
  *  A network to add. `chainId` is a whole number from 1 to 2^53 − 1: a `u64` in the core and on the wire, a plain
  *  `number` in the bindings (`#[specta(type = u32)]` only names the TypeScript type; `f64` would add `| null`).
@@ -869,6 +976,27 @@ export type RevealedSecret = {
 /**  What became of "Save to file": written, or the person closed the dialog (nothing is written then). */
 export type SaveOutcome = "Saved" | "Cancelled";
 
+/**  What the person entered in the address dialog. */
+export type SetAddressRequest = SetAddressRequest_Serialize | SetAddressRequest_Deserialize;
+
+/**  What the person entered in the address dialog. */
+export type SetAddressRequest_Deserialize = {
+	walletId: string,
+	accountId: string,
+	network: string,
+	address: string,
+	memo?: string | null,
+};
+
+/**  What the person entered in the address dialog. */
+export type SetAddressRequest_Serialize = {
+	walletId: string,
+	accountId: string,
+	network: string,
+	address: string,
+	memo: string | null,
+};
+
 /**  One data set to export: which rows (`None` = all) and which columns (`None` = all, gated ones included). */
 export type SetChoice = SetChoice_Serialize | SetChoice_Deserialize;
 
@@ -1029,6 +1157,13 @@ export type VaultStateChanged = {
 export type VaultStatus = {
 	state: VaultState,
 	autoLockMinutes: number,
+};
+
+export type WalletChoice = {
+	id: string,
+	label: string,
+	address: string,
+	chain: string,
 };
 
 export type WalletError = "Locked" | 

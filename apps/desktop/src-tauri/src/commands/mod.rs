@@ -58,6 +58,10 @@ pub use exchanges::{
     list_exchange_accounts, replace_exchange_keys, replace_keys_with,
 };
 pub use exchanges::{
+    AddressRefusal, DepositAddressList, SetAddressRequest, clear_deposit_addresses,
+    list_deposit_addresses, set_deposit_address,
+};
+pub use exchanges::{
     ConnectExchange, ConnectExchangeRequest, ConnectedExchange, DbAccounts, EXCHANGE_CALL_TIMEOUT,
     ExchangeError, ExchangeList, ExchangeNode, ExchangeReport, ExchangeRow, ExchangeStatus,
     KeyPermissions, exchange_name, refresh_exchanges_with,

@@ -36,6 +36,7 @@ use crate::commands::{
     portfolio_chart, portfolio_quotes, quote_transfer, refresh_exchange_balances,
     replace_exchange_keys, reveal_wallet_key, send_transfer,
 };
+use crate::commands::{clear_deposit_addresses, list_deposit_addresses, set_deposit_address};
 use crate::db::{Paths, SqliteStore};
 use crate::vault::{KdfPolicy, SystemClock, Vault};
 
@@ -63,6 +64,7 @@ fn builder() -> Builder<tauri::Wry> {
         list_exchanges, connect_exchange, forget_exchange_account, disconnect_exchange,
         list_exchange_accounts, add_exchange_subaccount, replace_exchange_keys,
         exchange_balances, refresh_exchange_balances,
+        list_deposit_addresses, set_deposit_address, clear_deposit_addresses,
     ]);
     with_events(builder)
 }
