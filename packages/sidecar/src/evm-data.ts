@@ -154,7 +154,9 @@ export function pacedFetch(pauseMs = EXPLORER_PAUSE_MS) {
     const host = new URL(target).host;
     const at = Math.max(Date.now(), nextAt.get(host) ?? 0);
     nextAt.set(host, at + pauseMs);
-    await sleep(at - Date.now());
+    // No timer when no pause is due: a zero timer sends late on a loaded machine while the next slot stays put.
+    const wait = at - Date.now();
+    if (wait > 0) await sleep(wait);
     return fetch(target, { ...init, signal: AbortSignal.timeout(EXPLORER_TIMEOUT_MS) });
   };
   return async (target: string, init?: RequestInit) => {
