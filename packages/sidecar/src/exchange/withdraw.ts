@@ -7,6 +7,7 @@
 // HTX has no withdrawals in v1: its signature does not cover the body.
 import { ErrorCode, RpcFailure } from "../rpc.ts";
 import type { CcxtExchange, ExchangeId } from "./create.ts";
+import { DEPOSIT_NETWORKS } from "./deposit.ts";
 import type { Call } from "./read.ts";
 
 /** The withdrawal as the core sends it: a unified network code of ccxt, the amount as plain decimal text. */
@@ -22,6 +23,29 @@ export interface WithdrawInput {
 /** What the exchange says: its id of the withdrawal request. */
 export interface Withdrawal {
   id: string;
+}
+
+const AMOUNT = /^\d{1,40}(\.\d{1,40})?$/;
+
+/** The withdrawal of `exchange.withdraw`, checked field by field: nothing else reaches ccxt. An address is
+ * letters and digits (and `-`, `_` of base64url): a `:` would start a tag at OKX. */
+export function parseWithdrawal(raw: unknown): WithdrawInput {
+  if (typeof raw !== "object" || raw === null) throw new RpcFailure(ErrorCode.InvalidParams);
+  const { coin, network, address, amount, clientId, ...rest } = raw as Record<string, unknown>;
+  const ok =
+    Object.keys(rest).length === 0 &&
+    typeof coin === "string" &&
+    /^[A-Z0-9]{1,20}$/.test(coin) &&
+    typeof network === "string" &&
+    DEPOSIT_NETWORKS.includes(network) &&
+    typeof address === "string" &&
+    /^[A-Za-z0-9_-]{20,120}$/.test(address) &&
+    typeof amount === "string" &&
+    AMOUNT.test(amount) &&
+    typeof clientId === "string" &&
+    /^[a-z0-9]{8,24}$/.test(clientId);
+  if (!ok) throw new RpcFailure(ErrorCode.InvalidParams);
+  return { coin, network, address, amount, clientId };
 }
 
 type Params = Record<string, string | number>;

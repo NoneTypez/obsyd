@@ -25,9 +25,7 @@
           "locked": "0.00000000"
         }
       ],
-      "permissions": [
-        "SPOT"
-      ],
+      "permissions": ["SPOT"],
       "uid": 100000001
     },
     "GET /sapi/v1/account/apiRestrictions": {

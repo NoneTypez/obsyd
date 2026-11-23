@@ -11,7 +11,7 @@ use obsyd_core::commands::{
     connect_exchange_with,
 };
 use obsyd_core::runs::{BookGate, RunBook};
-use obsyd_core::sidecar::{Sidecar, SidecarError, Tap};
+use obsyd_core::sidecar::{Sidecar, SidecarCommand, SidecarError, Tap};
 use obsyd_core::signer::exchange::{
     ExchangeId, RunCall, SignError, SigningHandler, SigningPolicy, sign_in_run, sign_request,
 };
@@ -121,6 +121,14 @@ pub fn signing(
 }
 
 pub fn bench_with(policy: impl FnOnce(&str, &str) -> SigningPolicy) -> Bench {
+    bench_on(dev_sidecar(), policy)
+}
+
+/// The bench over another sidecar than the one of the repository (a stand-in that tampers, E06).
+pub fn bench_on(
+    command: SidecarCommand,
+    policy: impl FnOnce(&str, &str) -> SigningPolicy,
+) -> Bench {
     let scratch = Scratch::new();
     let vault = Arc::new(opened_vault(&scratch));
     let stub = Stub::start();
@@ -132,7 +140,7 @@ pub fn bench_with(policy: impl FnOnce(&str, &str) -> SigningPolicy) -> Bench {
         policy(&stub.origin, &silent),
     );
     let tap: Tap = Arc::default();
-    let sidecar = Sidecar::start_tapped(dev_sidecar(), Arc::new(handler), Some(Arc::clone(&tap)))
+    let sidecar = Sidecar::start_tapped(command, Arc::new(handler), Some(Arc::clone(&tap)))
         .expect("the sidecar starts");
     Bench {
         vault,

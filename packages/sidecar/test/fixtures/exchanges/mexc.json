@@ -26,9 +26,7 @@
           "locked": "0"
         }
       ],
-      "permissions": [
-        "SPOT"
-      ]
+      "permissions": ["SPOT"]
     },
     "GET /api/v3/capital/deposit/address": [
       {

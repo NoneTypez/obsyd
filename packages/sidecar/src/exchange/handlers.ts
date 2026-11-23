@@ -12,6 +12,7 @@ import { classify } from "./errors.ts";
 import { readMarket } from "./market.ts";
 import { type OrderInput, placeOrder } from "./order.ts";
 import { caller, readBalances, readDepositAddress, readPermissions } from "./read.ts";
+import { parseWithdrawal, submitWithdrawal, type WithdrawInput } from "./withdraw.ts";
 
 interface Params {
   exchange: ExchangeId;
@@ -91,6 +92,18 @@ function parseOrderParams(raw: unknown): Params & { run: string; order: OrderInp
   return { ...parseParams(rest), run, order: parseOrder(order) };
 }
 
+const WITHDRAW_KEYS = new Set([...KEYS, "run", "withdrawal"]);
+
+/** `exchange.withdraw`: an account, the run that permits the withdrawal, and the withdrawal. */
+function parseWithdrawParams(raw: unknown): Params & { run: string; withdrawal: WithdrawInput } {
+  if (typeof raw !== "object" || raw === null) throw new RpcFailure(ErrorCode.InvalidParams);
+  const { run, withdrawal, ...rest } = raw as Record<string, unknown>;
+  const known = Object.keys(raw).every((key) => WITHDRAW_KEYS.has(key));
+  if (!known || typeof run !== "string" || run === "")
+    throw new RpcFailure(ErrorCode.InvalidParams);
+  return { ...parseParams(rest), run, withdrawal: parseWithdrawal(withdrawal) };
+}
+
 /** `exchange.market`: no account (public data), a symbol in the exchange's form. */
 function parseMarket(raw: unknown): { exchange: ExchangeId; baseUrl?: string; symbol: string } {
   if (typeof raw !== "object" || raw === null) throw new RpcFailure(ErrorCode.InvalidParams);
@@ -128,6 +141,22 @@ export function exchangeHandlers(sign: CoreSign): Record<string, Handler> {
       try {
         const exchange = signedExchange(params, sign, params.run);
         return await placeOrder(params.exchange, caller(exchange), params.order);
+      } catch (error) {
+        throw classify(error);
+      }
+    },
+    "exchange.withdraw": async (raw) => {
+      const params = parseWithdrawParams(raw);
+      try {
+        const exchange = signedExchange(params, sign, params.run);
+        const call = caller(exchange);
+        return await submitWithdrawal(
+          params.exchange,
+          exchange,
+          call,
+          params.withdrawal,
+          Date.now(),
+        );
       } catch (error) {
         throw classify(error);
       }

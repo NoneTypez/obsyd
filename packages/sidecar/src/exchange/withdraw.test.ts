@@ -4,12 +4,7 @@ import { ErrorCode, RpcFailure } from "../rpc.ts";
 import { createExchange, type ExchangeId } from "./create.ts";
 import { delegateSigning, type SignCall, type SignedRequest } from "./delegate.ts";
 import { caller } from "./read.ts";
-import {
-  readWithdrawal,
-  submitWithdrawal,
-  type WithdrawInput,
-  withdrawCall,
-} from "./withdraw.ts";
+import { readWithdrawal, submitWithdrawal, type WithdrawInput, withdrawCall } from "./withdraw.ts";
 
 const WITHDRAW_EXCHANGES = ["binance", "bybit", "okx", "kucoin", "gate", "mexc", "bingx"] as const;
 

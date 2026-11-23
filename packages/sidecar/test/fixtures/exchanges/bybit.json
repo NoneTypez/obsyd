@@ -49,13 +49,8 @@
         "secret": "",
         "permissions": {
           "ContractTrade": [],
-          "Spot": [
-            "SpotTrade"
-          ],
-          "Wallet": [
-            "AccountTransfer",
-            "SubMemberTransfer"
-          ],
+          "Spot": ["SpotTrade"],
+          "Wallet": ["AccountTransfer", "SubMemberTransfer"],
           "Options": [],
           "Derivatives": [],
           "CopyTrading": [],
@@ -63,9 +58,7 @@
           "Exchange": [],
           "NFT": []
         },
-        "ips": [
-          "*"
-        ],
+        "ips": ["*"],
         "type": 1,
         "deadlineDay": 66,
         "expiredAt": "",

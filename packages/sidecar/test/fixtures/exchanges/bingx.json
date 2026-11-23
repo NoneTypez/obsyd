@@ -32,10 +32,7 @@
       "data": {
         "ipAddresses": [],
         "note": "fictional",
-        "permissions": [
-          1,
-          2
-        ]
+        "permissions": [1, 2]
       }
     },
     "GET /openApi/wallets/v1/capital/deposit/address": {
