@@ -3,73 +3,17 @@ import * as Dropdown from "@radix-ui/react-dropdown-menu";
 import type { ReactNode } from "react";
 import { cls } from "./cls";
 import styles from "./Floating.module.css";
-import { Icon, type IconName } from "./Icon";
+import { MenuEntries, type MenuEntry, type MenuParts } from "./MenuEntries";
 import { useFloatingGaps, useKeepInWindow } from "./placement";
 
-export interface MenuItemData {
-  label: string;
-  icon?: IconName;
-  danger?: boolean;
-  onSelect?: () => void;
-  /** A submenu: Right opens it, Left closes it. */
-  items?: MenuEntry[];
-}
-
-export type MenuEntry = MenuItemData | "separator";
-
-// The dropdown and the context menu of Radix are built the same way; one renderer serves both, so the row
-// button, the right click, the Menu key and Shift+F10 show the same content (05-Interactions).
-type Parts = typeof Dropdown;
-
-function Item(props: { parts: Parts; item: MenuItemData }) {
-  const { parts: P, item } = props;
-  const inner = (
-    <>
-      {item.icon ? <Icon name={item.icon} size="sm" /> : null}
-      <span>{item.label}</span>
-    </>
-  );
-  if (!item.items) {
-    return (
-      <P.Item
-        className={cls(styles.item)}
-        data-danger={item.danger ? "" : undefined}
-        onSelect={item.onSelect}
-      >
-        {inner}
-      </P.Item>
-    );
-  }
-  return (
-    <P.Sub>
-      <P.SubTrigger className={cls(styles.item)}>
-        {inner}
-        <Icon name="chevron-right" size="sm" className={styles.end} />
-      </P.SubTrigger>
-      <P.Portal>
-        <P.SubContent className={cls(styles.surface, styles.menu)}>
-          <Entries parts={P} entries={item.items} />
-        </P.SubContent>
-      </P.Portal>
-    </P.Sub>
-  );
-}
-
-function Entries(props: { parts: Parts; entries: MenuEntry[] }) {
-  return props.entries.map((entry, index) =>
-    entry === "separator" ? (
-      // biome-ignore lint/suspicious/noArrayIndexKey: separators have no identity of their own
-      <props.parts.Separator key={`sep-${index}`} className={cls(styles.separator)} />
-    ) : (
-      <Item key={entry.label} parts={props.parts} item={entry} />
-    ),
-  );
-}
+export type { MenuEntry, MenuHead, MenuItemData } from "./MenuEntries";
 
 interface DropdownProps {
   trigger: ReactNode;
   items: MenuEntry[];
   align?: "start" | "end";
+  /** Above the button (the selection bar at the bottom of a card) instead of below it. */
+  side?: "top" | "bottom";
   defaultOpen?: boolean;
   /** Called when the menu opens or closes (a table row selects itself when its menu opens). */
   onOpenChange?: (open: boolean) => void;
@@ -94,12 +38,12 @@ export function DropdownMenu(props: DropdownProps) {
         <Dropdown.Content
           ref={keepInWindow}
           className={cls(styles.surface, styles.menu)}
-          side="bottom"
+          side={props.side ?? "bottom"}
           align={props.align ?? "end"}
           sideOffset={gap}
           avoidCollisions={false}
         >
-          <Entries parts={Dropdown} entries={props.items} />
+          <MenuEntries parts={Dropdown} entries={props.items} />
         </Dropdown.Content>
       </Dropdown.Portal>
     </Dropdown.Root>
@@ -114,7 +58,7 @@ export function ContextMenu(props: {
 }) {
   const { edge } = useFloatingGaps();
   // The context menu parts have the same shape as the dropdown ones.
-  const parts = Context as unknown as Parts;
+  const parts = Context as unknown as MenuParts;
   if (props.items.length === 0) return <>{props.children}</>;
   return (
     <Context.Root
@@ -124,7 +68,7 @@ export function ContextMenu(props: {
       <Context.Trigger asChild>{props.children}</Context.Trigger>
       <Context.Portal>
         <Context.Content className={cls(styles.surface, styles.menu)} collisionPadding={edge}>
-          <Entries parts={parts} entries={props.items} />
+          <MenuEntries parts={parts} entries={props.items} />
         </Context.Content>
       </Context.Portal>
     </Context.Root>

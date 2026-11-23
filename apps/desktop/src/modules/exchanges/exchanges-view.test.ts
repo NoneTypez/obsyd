@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ExchangeRow } from "../../core/exchanges-service";
+import { EXCHANGE_ORDER } from "../../ui/brand/exchanges";
 import { EXCHANGES, exchangeInfo, exchangeViews } from "./exchanges-view";
 
 const row = (exchange: string, status: "ok" | "down" = "ok"): ExchangeRow => ({
@@ -45,5 +46,11 @@ describe("the eight exchanges of the screen (EX-01)", () => {
     expect(exchangeViews([row("huobi")]).every((v) => v.row === null)).toBe(true);
     expect(exchangeInfo("huobi")).toBeUndefined();
     expect(exchangeInfo("gate")?.name).toBe("Gate");
+  });
+});
+
+describe("the order of the exchanges (EX-01)", () => {
+  it("is the one every menu of exchanges uses", () => {
+    expect(EXCHANGES.map((exchange) => exchange.id)).toEqual([...EXCHANGE_ORDER]);
   });
 });

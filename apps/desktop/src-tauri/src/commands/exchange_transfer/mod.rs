@@ -6,6 +6,7 @@
 //! in exact decimals (`amount.rs`). The core functions behind the buttons of the batch (B01) are here too and
 //! have no command yet: `deposit_with` (a transfer of W07 to the wallet's own deposit address, never a shared
 //! one) and `withdraw_with` (a run of exactly one withdrawal to a wallet of the database, `runs/withdrawals.rs`).
+//! `transfer_targets` (W09) tells a row menu which exchanges the chosen wallets can deposit to or be paid from.
 
 pub mod amount;
 mod commands;
@@ -14,13 +15,15 @@ mod node;
 mod options;
 mod plan;
 mod scope;
+mod targets;
 mod withdraw;
 
-pub use commands::{plan_transfer, transfer_options};
+pub use commands::{plan_transfer, transfer_options, transfer_targets};
 pub use deposit::{DepositRequest, deposit_with};
 pub use node::{SidecarWithdraw, WITHDRAW_CALL_TIMEOUT, WithdrawCall, WithdrawNode};
 pub use options::options_with;
 pub use plan::plan_with;
+pub use targets::targets_with;
 pub use withdraw::{WithdrawRequest, WithdrawRequested, withdraw_with};
 
 use serde::{Deserialize, Serialize};
@@ -148,6 +151,40 @@ pub struct TransferPlan {
     pub valid: bool,
 }
 
+/// Whether an exchange can take part in a transfer of the chosen wallets, and why not.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum TargetState {
+    Ok,
+    /// No account of the exchange is connected.
+    NotConnected,
+    /// The last read of the exchange failed: it cannot pay out now (a deposit needs no answer from it).
+    NotResponding,
+    /// None of the chosen wallets has a deposit address of its own there (a deposit).
+    NoAddress,
+    /// The core has no withdrawals on this exchange (HTX).
+    Unsupported,
+}
+
+/// A row of an exchange submenu. It names the exchange and counts wallets; it never carries an address.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct TransferTarget {
+    pub id: String,
+    pub name: String,
+    pub state: TargetState,
+    /// Chosen wallets without a deposit address of their own on the exchange (a deposit leaves them out).
+    pub missing: u32,
+}
+
+/// The eight exchanges for each direction, in the order of the core.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct TransferTargets {
+    pub deposit: Vec<TransferTarget>,
+    pub withdraw: Vec<TransferTarget>,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
 pub enum ExchangeTransferError {
     Locked,
@@ -206,5 +243,7 @@ mod tests_deposit;
 mod tests_options;
 #[cfg(test)]
 mod tests_plan;
+#[cfg(test)]
+mod tests_targets;
 #[cfg(test)]
 mod tests_withdraw;

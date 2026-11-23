@@ -66,6 +66,7 @@ export function Table<Row extends RowData>(props: TableProps<Row>) {
                   measure={win.measure}
                   {...(menu ? { menu } : {})}
                   {...(props.menuOpen === item.id ? { menuOpen: true } : {})}
+                  {...(props.onMenuOpen ? { onMenuOpen: props.onMenuOpen } : {})}
                   {...(chosen ? { selection: chosen.row(item.id) } : {})}
                 />
               );

@@ -87,6 +87,22 @@ fn what_the_dialog_gets_back_holds_no_address() {
 }
 
 #[test]
+fn the_row_menu_reads_its_exchanges_by_wallet_ids_and_gets_no_address() {
+    let code = generated_code();
+    assert!(code.contains("transferTargets: (walletIds: string[],"));
+    for name in ["TransferTargets", "TransferTarget"] {
+        let fields = fields(&type_body(&code, name));
+        assert!(!fields.is_empty(), "{name}");
+        for banned in ADDRESS_FIELDS {
+            assert!(
+                !fields.iter().any(|field| field == banned),
+                "{name} has no `{banned}`"
+            );
+        }
+    }
+}
+
+#[test]
 fn no_command_of_the_window_withdraws_or_deposits_yet() {
     let code = generated_code();
     let commands = code

@@ -99,6 +99,19 @@ describe("row menu: the button, the right click and the keyboard show one list",
     expect([...store.getState().ids].sort()).toEqual(["r1", "r2"]);
   });
 
+  it("tells the page which row a menu opened on, after the row has selected itself", async () => {
+    const selection = createSelectionStore();
+    const seen: [string, string[]][] = [];
+    renderTable({
+      menu,
+      selection,
+      onMenuOpen: (row) => seen.push([row.id, [...selection.getState().ids]]),
+    });
+    fireEvent.contextMenu(rowOf("r4"));
+    await screen.findByRole("menu");
+    expect(seen).toEqual([["r4", ["r4"]]]);
+  });
+
   it("has no «⋯» button without a menu", () => {
     renderTable();
     expect(screen.queryAllByRole("button", { name: "More actions" })).toHaveLength(0);

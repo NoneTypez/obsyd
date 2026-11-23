@@ -76,14 +76,31 @@ function hash(text: string): number {
 export const decimalsOf = (sym: string) => DECIMALS[sym] ?? 6;
 export const reserveOf = (sym: string) => RESERVE[sym] ?? 0;
 
-/** The wallets of the reference list. */
-export function demoTransferWallets(): DemoWallet[] {
-  return demoWallets("normal").map((w) => ({
+function listed(kind: "normal" | "many" | "long"): DemoWallet[] {
+  return demoWallets(kind).map((w) => ({
     id: w.id,
     chain: w.chain,
     label: w.label,
     usd: w.usd ? Number(w.usd.raw) : 0,
   }));
+}
+
+/** The wallets of the reference list. */
+export function demoTransferWallets(): DemoWallet[] {
+  return listed("normal");
+}
+
+let byId: Map<string, DemoWallet> | null = null;
+
+/** A wallet of any reference list (the 14, the 1 200 of `many`, the 3 of `long`) by its id. */
+export function demoWalletById(id: string): DemoWallet | undefined {
+  byId ??= new Map(
+    [...listed("normal"), ...listed("many"), ...listed("long")].map((wallet) => [
+      wallet.id,
+      wallet,
+    ]),
+  );
+  return byId.get(id);
 }
 
 let binanceLabels: Set<string> | null = null;

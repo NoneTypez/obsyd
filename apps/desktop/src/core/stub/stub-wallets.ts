@@ -6,6 +6,13 @@ import { createStubGeneration } from "./stub-generate";
 import { createStubImport } from "./stub-import";
 import { createStubManage, type ManagePreset, managePreset } from "./stub-manage";
 import { type SendPreset, sendPreset } from "./stub-transfer";
+import {
+  selectedOf,
+  type WalletMenuPreset,
+  type WalletTransferPreset,
+  walletMenuPreset,
+  walletTransferPreset,
+} from "./wallet-menu-presets";
 import { demoWalletPanel } from "./wallet-panel-demo";
 import { demoWallets } from "./wallets-demo";
 
@@ -14,7 +21,8 @@ export type PanelTab = "tokens" | "history";
 /** How the wallets screen opens in a reference state: the owner filter, selected rows and the sort. */
 export interface WalletsPreset extends ManagePreset {
   owner: "all" | "pool";
-  /** The rows that start selected: the first three the reference shows (the most valuable). */
+  /** The rows that start selected: the ones the reference names (`sel=`), else the first three it shows (the
+   * most valuable) in its selected states. */
   selected: string[];
   /** A column the reference sorts by, instead of the default (value, descending). */
   sort?: { id: string; desc: boolean };
@@ -30,6 +38,10 @@ export interface WalletsPreset extends ManagePreset {
   export?: ExportPreset;
   /** «Send» (W07) from the first wallet, in its reference step. */
   send?: { walletId: string; start: SendPreset };
+  /** The menu of a row or of the selection bar, open (W09). */
+  menu?: WalletMenuPreset;
+  /** The transfer dialog over the selected wallets (W09). */
+  transfer?: WalletTransferPreset;
 }
 
 export type GenerateStep = "config" | "preview" | "progress";
@@ -71,7 +83,15 @@ export function walletsPreset(dev: ScreenSelection): WalletsPreset | undefined {
   const owner = dev.state === "pool" ? "pool" : "all";
   const shown = listOf(dev.state).filter((row) => owner === "all" || row.profile === null);
   const picked = dev.state === "selected" || dev.state === "pool";
-  const preset: WalletsPreset = { owner, selected: picked ? mostValuable(shown, 3) : [] };
+  const named = selectedOf(dev.extra.sel, shown);
+  const preset: WalletsPreset = {
+    owner,
+    selected: named ?? (picked ? mostValuable(shown, 3) : []),
+  };
+  const menu = walletMenuPreset(dev, preset.selected);
+  if (menu) preset.menu = menu;
+  const transfer = walletTransferPreset(dev, preset.selected);
+  if (transfer) preset.transfer = transfer;
   const column = COLUMN[dev.extra.by ?? ""];
   if (column && (dev.extra.sort === "asc" || dev.extra.sort === "desc")) {
     preset.sort = { id: column, desc: dev.extra.sort === "desc" };

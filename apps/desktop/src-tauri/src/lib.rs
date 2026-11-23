@@ -45,7 +45,7 @@ use crate::commands::{
     portfolio_chart, portfolio_quotes, quote_transfer, refresh_exchange_balances,
     replace_exchange_keys, reveal_wallet_key, send_transfer,
 };
-use crate::commands::{plan_transfer, transfer_options};
+use crate::commands::{plan_transfer, transfer_options, transfer_targets};
 use crate::db::{Paths, SqliteStore};
 use crate::vault::{KdfPolicy, SystemClock, Vault};
 
@@ -77,7 +77,7 @@ fn builder() -> Builder<tauri::Wry> {
         pick_address_file, import_address_file, cancel_address_import, forget_address_file,
         pull_deposit_addresses,
         spot_assets, quote_order, place_order, preview_sale, run_sale, retry_sale, stop_sale,
-        transfer_options, plan_transfer,
+        transfer_options, plan_transfer, transfer_targets,
     ]);
     with_events(builder)
 }

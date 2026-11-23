@@ -8,6 +8,7 @@ import type {
 } from "../transfers-service";
 import { demoAddresses } from "./exchange-addresses-demo";
 import { demoExchanges } from "./exchanges-demo";
+import { demoTargets, EXCHANGE_NAMES as NAMES } from "./stub-transfer-targets";
 import { type AmountKind, amountFor, fitOf, parseAmount } from "./transfer-amount";
 import {
   accountTokens,
@@ -15,17 +16,13 @@ import {
   type DemoToken,
   type DemoWallet,
   demoTransferWallets,
+  demoWalletById,
   hasAddress,
   reserveOf,
   transferAccounts,
   walletBalance,
 } from "./transfer-demo";
 
-/** The names of the exchanges (proper names, the same in every language). */
-const NAMES: Record<string, string> = {
-  ...{ binance: "Binance", bybit: "Bybit", okx: "OKX", kucoin: "KuCoin" },
-  ...{ gate: "Gate", mexc: "MEXC", bingx: "BingX", htx: "HTX" },
-};
 /** The words of both languages for the whole balance (`tx.amount.words`). */
 const ALL_WORDS = ["all", "max", "всё", "все"];
 const KINDS: Record<AmountKind, TransferPlan["kind"]> = {
@@ -50,7 +47,7 @@ function walletsOf(scope: Pick<TransferScope, "walletIds" | "exchange">): DemoWa
   if (!ids) return all.filter((wallet) => hasAddress(wallet, scope.exchange));
   const bound = demoAddresses("normal").wallets;
   return ids.flatMap((id) => {
-    const listed = all.find((wallet) => wallet.id === id);
+    const listed = demoWalletById(id);
     if (listed) return [listed];
     const row = bound.find((wallet) => wallet.id === id);
     if (!row) return [];
@@ -165,5 +162,6 @@ export function createStubTransfers(): TransfersService {
   return {
     options: async (scope) => optionsOf(scope),
     plan: async (request) => planOf(request),
+    targets: async (walletIds) => demoTargets(walletIds),
   };
 }

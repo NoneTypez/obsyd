@@ -183,6 +183,11 @@ export const commands = {
 	transferOptions: (request: TransferScope_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<TransferOptions_Serialize>("transfer_options", { request }, options),
 	/**  How the typed amount is understood and what it comes to; a key without the withdrawal right is an error. */
 	planTransfer: (request: TransferPlanRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<TransferPlan_Serialize>("plan_transfer", { request }, options),
+	/**
+	 *  What the exchange submenus of a row menu show for these wallets: which exchanges can take their deposit or
+	 *  pay them, and why not.
+	 */
+	transferTargets: (walletIds: string[], options?: InvokeOptions) => __TAURI_INVOKE<TransferTargets>("transfer_targets", { walletIds }, options),
 };
 
 /** Events */
@@ -1317,6 +1322,17 @@ export type SpotRow_Serialize = {
 	usd: UsdAmount | null,
 };
 
+/**  Whether an exchange can take part in a transfer of the chosen wallets, and why not. */
+export type TargetState = "ok" | 
+/**  No account of the exchange is connected. */
+"notConnected" | 
+/**  The last read of the exchange failed: it cannot pay out now (a deposit needs no answer from it). */
+"notResponding" | 
+/**  None of the chosen wallets has a deposit address of its own there (a deposit). */
+"noAddress" | 
+/**  The core has no withdrawals on this exchange (HTX). */
+"unsupported";
+
 export type TaskProgress = {
 	done: number,
 	/**  `0`: no tasks. */
@@ -1535,6 +1551,21 @@ export type TransferScope_Serialize = {
 
 export type TransferSent = {
 	hash: string,
+};
+
+/**  A row of an exchange submenu. It names the exchange and counts wallets; it never carries an address. */
+export type TransferTarget = {
+	id: string,
+	name: string,
+	state: TargetState,
+	/**  Chosen wallets without a deposit address of their own on the exchange (a deposit leaves them out). */
+	missing: number,
+};
+
+/**  The eight exchanges for each direction, in the order of the core. */
+export type TransferTargets = {
+	deposit: TransferTarget[],
+	withdraw: TransferTarget[],
 };
 
 /**  A token of the dialog: an asset in one network. `key` names it in `plan_transfer`. */

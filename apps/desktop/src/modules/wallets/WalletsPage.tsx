@@ -4,6 +4,7 @@ import { cls } from "../../ui/cls";
 import { PageActions } from "../../ui/PageHead";
 import { useReadyHold } from "../../ui/ReadySignal";
 import { ManageOverlays } from "./manage/ManageOverlays";
+import { WalletTransfer } from "./menu/WalletTransfer";
 import { useWalletsScreen } from "./use-wallets-screen";
 import styles from "./Wallets.module.css";
 import { WalletsBody } from "./WalletsBody";
@@ -28,7 +29,8 @@ function HeadActions(props: { onGenerate: () => void; onImport: () => void }) {
 /**
  * The wallets screen (WL-01, W01): every wallet of the vault with its value and the time of its data, the network
  * and owner filters, search and «Refresh balances»; the row menu and the selection bar assign, delete and show a
- * key (W05). While the sources are silent the shell shows the offline banner above.
+ * key (W05), send (W07) and open a transfer with an exchange (W09). While the sources are silent the shell shows
+ * the offline banner above.
  */
 export function WalletsPage() {
   const screen = useWalletsScreen();
@@ -62,6 +64,7 @@ export function WalletsPage() {
           onGenerate={overlays.openGenerate}
           onImport={overlays.openImport}
           sort={preset?.sort}
+          menu={preset?.menu}
         />
       </section>
       <WalletsOverlays
@@ -77,6 +80,7 @@ export function WalletsPage() {
         service={service}
         onChanged={screen.changed}
       />
+      <WalletTransfer transfer={screen.transfer} />
     </>
   );
 }
