@@ -39,8 +39,8 @@ pub(super) struct ActiveOrders {
 pub enum OrderEnd {
     /// Every order went through.
     Done,
-    /// Some orders failed.
-    Partial,
+    /// Some (or the only) order failed.
+    Failed,
     /// The person stopped it.
     Stopped,
 }
@@ -204,10 +204,10 @@ impl RunBook {
         }
         let (status, level, message) = match end {
             OrderEnd::Done => (RunStatus::Done, "info", "done".to_owned()),
-            OrderEnd::Partial => (
+            OrderEnd::Failed => (
                 RunStatus::Failed,
                 "error",
-                "failed; reason=partial".to_owned(),
+                "failed; reason=orders".to_owned(),
             ),
             OrderEnd::Stopped => (
                 RunStatus::Failed,

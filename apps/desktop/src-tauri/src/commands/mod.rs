@@ -17,6 +17,7 @@ mod restore;
 mod runs;
 mod sidecar;
 mod sol_data;
+mod spot;
 mod sui_data;
 #[cfg(test)]
 pub(crate) mod test_cells;
@@ -104,6 +105,13 @@ pub use restore::{
 };
 pub use runs::{CachedPricing, spawn_run_watch};
 pub use sidecar::{SidecarSlot, installed_sidecar, spawn_sidecar};
+pub use spot::{
+    MarketRules, OrderQuote, OrderRequest, OrderSide, OrderType, PlacedOrder, SaleGate, SaleItem,
+    SaleMode, SaleProgress, SaleRequest, SaleStatus, SidecarSpot, SpotError, SpotNode, place_order,
+    place_with as place_order_with, preview_sale, preview_with as preview_sale_with, quote_order,
+    quote_with as quote_order_with, retry_sale, retry_with as retry_sale_with, run_sale,
+    run_with as run_sale_with, spot_assets, spot_assets_with, stop_sale,
+};
 pub use transfer::{
     FeeEstimate, RunRef, SEND_CALL_TIMEOUT, SendError, TransferCall, TransferError, TransferNode,
     TransferQuote, TransferRequest, TransferSent, quote_transfer, quote_with, send_transfer,

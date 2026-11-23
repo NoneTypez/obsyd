@@ -12,8 +12,11 @@ use tauri::{AppHandle, Manager};
 
 use super::exchanges::DbAccounts;
 use super::vault::{VaultHandle, emit_events};
+use crate::runs::{BookGate, RunBook};
 use crate::sidecar::{RestartPolicy, SidecarCommand, SidecarError, Supervisor, SystemTiming};
-use crate::signer::exchange::{SignError, SigningHandler, SigningPolicy, sign_request};
+use crate::signer::exchange::{
+    RunCall, SignError, SigningHandler, SigningPolicy, sign_in_run, sign_request,
+};
 use crate::vault::{Clock, SystemClock, VaultState};
 
 /// The managed state: the supervisor of the one sidecar of the application. Shared, so that a long call does not
@@ -45,21 +48,33 @@ pub fn installed_sidecar(resource_dir: &Path) -> Result<SidecarCommand, SidecarE
 }
 
 /// Signs with the vault of the application for the accounts of its database, under the production policy (E01, Q34):
-/// the exchanges' own hosts, a request of now, reads only.
+/// the exchanges' own hosts, a request of now, reads; an order only inside a run of this process that permits it
+/// (E07, ADR 0064).
 fn signing_handler(app: AppHandle) -> SigningHandler {
-    SigningHandler::new(move |account, exchange, _run, request| {
+    SigningHandler::new(move |account, exchange, run, request| {
         let vault = app.state::<VaultHandle>();
         let (result, events) = vault.call(|vault| {
             // A locked vault has its database closed: it answers `Locked`, not "no such account".
             if vault.status()? != VaultState::Unlocked {
                 return Ok(Err(SignError::Locked));
             }
-            let accounts = DbAccounts::new(vault.store_mut().database());
+            let database = vault.store_mut().database();
+            let accounts = DbAccounts::new(database.clone());
             let policy = SigningPolicy::production();
             let now = SystemClock.now_ms();
-            Ok(sign_request(
-                &accounts, vault, &policy, now, account, exchange, request,
-            ))
+            Ok(match run {
+                None => sign_request(&accounts, vault, &policy, now, account, exchange, request),
+                Some(run) => {
+                    let book = app.state::<RunBook>();
+                    let gate = BookGate {
+                        book: &book,
+                        database: &database,
+                    };
+                    let call = RunCall { run, gate: &gate };
+                    let target = (account, exchange);
+                    sign_in_run(&accounts, vault, &policy, now, target, request, &call)
+                }
+            })
         });
         emit_events(&app, events);
         result.unwrap_or(Err(SignError::SigningFailed))

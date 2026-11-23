@@ -168,7 +168,11 @@ fn every_order_the_sidecar_writes_is_read_and_signed_as_ccxt_signs_it() {
             .find(|c| c.name == name)
             .expect("case")
             .expected;
-        assert_eq!((signed.url, signed.body), (expected.url, expected.body), "{name}");
+        assert_eq!(
+            (signed.url, signed.body),
+            (expected.url, expected.body),
+            "{name}"
+        );
         let asked = gate.asked.lock().expect("gate");
         let order = &asked[0].3;
         let (side, kind, amount, price) = match name.rsplit_once("-order-").expect("kind").1 {
