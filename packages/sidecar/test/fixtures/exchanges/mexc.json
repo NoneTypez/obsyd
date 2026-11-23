@@ -35,7 +35,17 @@
         "address": "0x00000000000000000000000000000000000e0506",
         "memo": null
       }
-    ]
+    ],
+    "POST /api/v3/order": {
+      "symbol": "ARBUSDT",
+      "orderId": "C02__443776347957968896",
+      "orderListId": -1,
+      "price": "0",
+      "origQty": "1000",
+      "type": "MARKET",
+      "side": "SELL",
+      "transactTime": 1700000000000
+    }
   },
   "invalidKey": {
     "status": 400,
@@ -76,6 +86,16 @@
       "network": "ARBONE",
       "address": "0x00000000000000000000000000000000000e0506",
       "memo": null
+    },
+    "order": {
+      "status": "placed"
+    }
+  },
+  "orderRejected": {
+    "status": 400,
+    "body": {
+      "code": 30004,
+      "msg": "Insufficient position"
     }
   }
 }

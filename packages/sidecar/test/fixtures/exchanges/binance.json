@@ -46,6 +46,21 @@
       "coin": "ETH",
       "tag": "",
       "url": "https://example.test/address"
+    },
+    "POST /api/v3/order": {
+      "symbol": "ARBUSDT",
+      "orderId": 28,
+      "orderListId": -1,
+      "clientOrderId": "o0000000000000001",
+      "transactTime": 1700000000000,
+      "price": "0.00000000",
+      "origQty": "1000.00000000",
+      "executedQty": "1000.00000000",
+      "cummulativeQuoteQty": "820.00000000",
+      "status": "FILLED",
+      "timeInForce": "GTC",
+      "type": "MARKET",
+      "side": "SELL"
     }
   },
   "invalidKey": {
@@ -90,6 +105,16 @@
       "network": "ARBONE",
       "address": "0x00000000000000000000000000000000000e0501",
       "memo": null
+    },
+    "order": {
+      "status": "filled"
+    }
+  },
+  "orderRejected": {
+    "status": 400,
+    "body": {
+      "code": -2010,
+      "msg": "Account has insufficient balance for requested action."
     }
   }
 }

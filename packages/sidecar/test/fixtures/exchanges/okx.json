@@ -77,6 +77,21 @@
           "selected": true
         }
       ]
+    },
+    "POST /api/v5/trade/order": {
+      "code": "0",
+      "msg": "",
+      "data": [
+        {
+          "clOrdId": "o0000000000000001",
+          "ordId": "312269865356374016",
+          "tag": "",
+          "sCode": "0",
+          "sMsg": "Order placed"
+        }
+      ],
+      "inTime": "1700000000000000",
+      "outTime": "1700000000000100"
     }
   },
   "invalidKey": {
@@ -125,6 +140,25 @@
       "network": "ARBONE",
       "address": "0x00000000000000000000000000000000000e0503",
       "memo": null
+    },
+    "order": {
+      "status": "placed"
+    }
+  },
+  "orderRejected": {
+    "status": 400,
+    "body": {
+      "code": "1",
+      "msg": "All operations failed",
+      "data": [
+        {
+          "clOrdId": "",
+          "ordId": "",
+          "tag": "",
+          "sCode": "51008",
+          "sMsg": "Order failed. Insufficient balance"
+        }
+      ]
     }
   }
 }

@@ -3,7 +3,9 @@
 // exchange does (`stub-exchange/verify.ts`, node:crypto, independent of ccxt and the core) and answers from the
 // recorded answers in `fixtures/exchanges`: a bad key or signature gets the exchange's "invalid key" answer, an
 // account of scenario `noPermission` its "no permission" answer. The fictional accounts come from `STUB_ACCOUNTS`
-// (JSON); the sidecar never sees them. It prints `listening <port>` when ready.
+// (JSON); the sidecar never sees them. Public requests (no key: the rules and price of a pair, E07) are answered
+// from `fixtures/exchanges/public.json`; an order of the pair TIA gets the exchange's "insufficient balance"
+// answer, so that a sale has a failed order. It prints `listening <port>` when ready.
 import { readFileSync } from "node:fs";
 import { createServer, type IncomingMessage } from "node:http";
 import {
@@ -23,7 +25,12 @@ interface Fixture {
   answers: Record<string, unknown>;
   invalidKey: Answer;
   noPermission: Record<string, Answer>;
+  orderRejected?: Answer;
 }
+
+const PUBLIC = JSON.parse(
+  readFileSync(new URL("./fixtures/exchanges/public.json", import.meta.url), "utf8"),
+) as { answers: Record<string, unknown> };
 
 const ACCOUNTS = JSON.parse(process.env.STUB_ACCOUNTS ?? "[]") as StubAccount[];
 
@@ -40,12 +47,16 @@ function headers(request: IncomingMessage): Record<string, string> {
 
 function answer(incoming: Incoming): Answer {
   const target = exchangeOf(incoming);
+  const route = `${incoming.method} ${incoming.url.pathname}`;
+  if (target === undefined && route in PUBLIC.answers)
+    return { status: 200, body: PUBLIC.answers[route] };
   if (target === undefined) return { status: 401, body: { error: "no API key" } };
   const recorded = fixture(target.id);
   const account = signer(incoming, ACCOUNTS);
   if (account === undefined) return recorded.invalidKey;
-  const route = `${incoming.method} ${incoming.url.pathname}`;
   const denied = recorded.noPermission[route];
+  const order = incoming.method === "POST" && (incoming.body + incoming.url.search).includes("TIA");
+  if (order && recorded.orderRejected !== undefined) return recorded.orderRejected;
   if (account.scenario === "noPermission" && denied !== undefined) return denied;
   if (!(route in recorded.answers)) return { status: 404, body: { error: "no such path" } };
   return { status: 200, body: recorded.answers[route] };

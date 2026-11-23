@@ -59,6 +59,22 @@
         ],
         "total": 2
       }
+    },
+    "POST /openApi/spot/v1/trade/order": {
+      "code": 0,
+      "msg": "",
+      "data": {
+        "symbol": "ARB-USDT",
+        "orderId": 1736012449498123264,
+        "transactTime": 1700000000000,
+        "price": "0",
+        "origQty": "1000",
+        "executedQty": "1000",
+        "cummulativeQuoteQty": "820",
+        "status": "FILLED",
+        "type": "MARKET",
+        "side": "SELL"
+      }
     }
   },
   "invalidKey": {
@@ -102,6 +118,17 @@
       "network": "ARBONE",
       "address": "0x00000000000000000000000000000000000e0507",
       "memo": null
+    },
+    "order": {
+      "status": "filled"
+    }
+  },
+  "orderRejected": {
+    "status": 400,
+    "body": {
+      "code": 100490,
+      "msg": "Insufficient balance",
+      "data": {}
     }
   }
 }

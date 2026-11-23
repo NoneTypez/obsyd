@@ -22,6 +22,8 @@ export interface SignCall {
   account: string;
   exchange: ExchangeId;
   request: WireRequest;
+  /** The run an order belongs to (E07): the core signs an order only inside it. */
+  run?: string;
 }
 
 /** The core's answer: the same request with every placeholder filled (Binance signs POST in the body). */
@@ -51,6 +53,8 @@ export interface Delegation {
   exchange: ExchangeId;
   account: string;
   sign: CoreSign;
+  /** The run of the orders this exchange places (E07); reads name none. */
+  run?: string;
   /** Where the signed request goes; by default the exchange's own `fetch`. */
   send?: SendRequest;
 }
@@ -85,6 +89,7 @@ export function delegateSigning(target: object, delegation: Delegation): void {
       account: delegation.account,
       exchange: delegation.exchange,
       request,
+      ...(delegation.run === undefined ? {} : { run: delegation.run }),
     });
     if (hasPlaceholder(signed)) throw new PlaceholderLeftError();
     return send(signed.url, method, signed.headers, signed.body ?? undefined);

@@ -47,6 +47,21 @@
           "obtain_failed": 1
         }
       ]
+    },
+    "POST /api/v4/spot/orders": {
+      "id": "12332324",
+      "text": "t-o0000000000000001",
+      "create_time": "1700000000",
+      "status": "closed",
+      "currency_pair": "ARB_USDT",
+      "type": "market",
+      "side": "sell",
+      "amount": "1000",
+      "price": "0",
+      "time_in_force": "ioc",
+      "left": "0",
+      "filled_total": "820",
+      "finish_as": "filled"
     }
   },
   "invalidKey": {
@@ -88,6 +103,16 @@
       "network": "ARBONE",
       "address": "0x00000000000000000000000000000000000e0505",
       "memo": null
+    },
+    "order": {
+      "status": "filled"
+    }
+  },
+  "orderRejected": {
+    "status": 400,
+    "body": {
+      "label": "BALANCE_NOT_ENOUGH",
+      "message": "Not enough balance"
     }
   }
 }
