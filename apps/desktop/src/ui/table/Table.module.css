@@ -34,15 +34,6 @@
   border-collapse: collapse;
 }
 
-/* Columns keep the widths they name; a cell is cut, never widens its column (prototype exchanges.css .tbl--fixed). */
-.fixed {
-  table-layout: fixed;
-}
-
-.fixed .cell {
-  overflow: hidden;
-}
-
 .head {
   position: sticky;
   top: 0;
@@ -62,6 +53,15 @@
   vertical-align: middle;
   /* Every row has the same height (the window of drawn rows counts on it): a cell is never wrapped. */
   white-space: nowrap;
+}
+
+/* Columns keep the widths they name; a cell is cut, never widens its column (prototype exchanges.css .tbl--fixed). */
+.fixed {
+  table-layout: fixed;
+}
+
+.fixed .cell {
+  overflow: hidden;
 }
 
 .head:last-child,

@@ -48,28 +48,16 @@ function store(rows: DepositRow[], next: DepositRow): AddressRefusal | null {
   return null;
 }
 
-/**
- * The stand-in deposit addresses: the reference rows on every exchange of the reference, the state of the
- * addresses tab (`tab=addresses`), the reference CSV file and report, a pull that stands at 31 of 64 in its loading
- * state and is refused on an exchange without the API (KuCoin of the reference). Changes live in memory.
- */
-export function createStubDeposits(dev: ScreenSelection): DepositsService {
-  const state = dev.extra.tab === "addresses" ? dev.state : "normal";
-  const overlay = dev.overlay;
+type Book = Pick<DepositsService, "list" | "set" | "clear">;
+type Files = Omit<DepositsService, keyof Book>;
+
+/** The rows of each exchange, in memory: the reference rows in the state of the addresses tab. */
+function stubBook(state: string | undefined): Book {
   const lists = new Map<string, DepositAddressList>();
   const of = (exchange: string) => {
     const known = lists.get(exchange) ?? startList(state);
     lists.set(exchange, known);
     return known;
-  };
-  const importers = new Set<Listener>();
-  const pullers = new Set<Listener>();
-  const tell = (set: Set<Listener>, done: number, total: number) => {
-    for (const listener of set) listener(done, total);
-  };
-  const listen = (set: Set<Listener>) => (listener: Listener) => {
-    set.add(listener);
-    return () => set.delete(listener);
   };
   return {
     list: (exchange) => {
@@ -110,14 +98,28 @@ export function createStubDeposits(dev: ScreenSelection): DepositsService {
     },
     clear: (exchange, ids) => {
       const list = of(exchange);
-      let cleared = 0;
-      list.rows = list.rows.map((r) => {
-        if (!ids.includes(r.id) || r.address === null) return r;
-        cleared += 1;
-        return { ...r, address: null, memo: null, source: null };
-      });
+      const hit = (r: DepositRow) => ids.includes(r.id) && r.address !== null;
+      const cleared = list.rows.filter(hit).length;
+      list.rows = list.rows.map((r) =>
+        hit(r) ? { ...r, address: null, memo: null, source: null } : r,
+      );
       return Promise.resolve(cleared);
     },
+  };
+}
+
+/** The reference CSV file and report, and a pull that stands at 31 of 64 in its loading state. */
+function stubFiles(overlay: string | undefined): Files {
+  const importers = new Set<Listener>();
+  const pullers = new Set<Listener>();
+  const tell = (set: Set<Listener>, done: number, total: number) => {
+    for (const listener of set) listener(done, total);
+  };
+  const listen = (set: Set<Listener>) => (listener: Listener) => {
+    set.add(listener);
+    return () => set.delete(listener);
+  };
+  return {
     pickFile: () => Promise.resolve({ name: DEMO_CSV.file, lines: DEMO_CSV.lines }),
     importFile: () => {
       if (overlay === "csv-loading") {
@@ -141,4 +143,14 @@ export function createStubDeposits(dev: ScreenSelection): DepositsService {
     onImportProgress: listen(importers),
     onPullProgress: listen(pullers),
   };
+}
+
+/**
+ * The stand-in deposit addresses: the reference rows on every exchange of the reference in the state of the
+ * addresses tab (`tab=addresses`), the reference CSV file and report, a pull refused on an exchange without the
+ * API (KuCoin of the reference). Changes live in memory.
+ */
+export function createStubDeposits(dev: ScreenSelection): DepositsService {
+  const state = dev.extra.tab === "addresses" ? dev.state : "normal";
+  return { ...stubBook(state), ...stubFiles(dev.overlay) };
 }
