@@ -19,6 +19,12 @@ const fresh: ProfileRow = {
 };
 
 describe("the profiles screen (P01)", () => {
+  it("opens the page of a profile from its name (P03)", async () => {
+    const { router } = openProfiles({ profiles: fakeProfiles() });
+    fireEvent.click(await screen.findByRole("button", { name: /Farm 014/ }));
+    expect(router.state.location.pathname).toBe("/profiles/farm014");
+  });
+
   it("lists every profile, the most valuable first, with its group, wallets, proxy, tasks and value", async () => {
     openProfiles({ profiles: fakeProfiles() });
     expect(await screen.findByText("Farm 014")).toBeInTheDocument();

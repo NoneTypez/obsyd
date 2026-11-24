@@ -1,52 +1,30 @@
-import { type CSSProperties, useMemo } from "react";
+import { useMemo } from "react";
+import { useNavigate } from "react-router";
 import { formatNumber, formatUsdRaw } from "../../core/format";
 import { useT } from "../../core/i18n/I18nProvider";
 import { usdSortKey } from "../../core/money";
-import type { ProfileRow, ProxyState } from "../../core/profiles-service";
-import { chainOf } from "../../ui/brand/chains";
-import { Logo } from "../../ui/brand/Logo";
+import type { ProfileRow } from "../../core/profiles-service";
 import { cls } from "../../ui/cls";
 import { Meter } from "../../ui/Meter";
 import type { TableColumn } from "../../ui/table/types";
 import styles from "./Profiles.module.css";
+import { ProxyStatus, Wallets } from "./parts";
 import { initials, progressKey } from "./profiles-view";
 
-/** The avatar and the name; the profile card opens from here with P03 (Q55). */
-function NameCell(props: { name: string }) {
+/** The avatar and the name; it opens the page of the profile (P03). */
+function NameCell(props: { id: string; name: string }) {
+  const navigate = useNavigate();
   return (
-    <button type="button" className={cls(styles.rowlink)}>
+    <button
+      type="button"
+      className={cls(styles.rowlink)}
+      onClick={() => navigate(`/profiles/${encodeURIComponent(props.id)}`)}
+    >
       <span className={cls(styles.avatar)} aria-hidden="true">
         {initials(props.name)}
       </span>
       <span className={cls(styles.ellipsis)}>{props.name}</span>
     </button>
-  );
-}
-
-/**
- * The logos of the networks of its wallets, overlapping as the reference draws them. The stack holds room for
- * `slots` logos, the widest stack of the list: the reference draws every row and sizes the column by it, while the
- * table draws only a window of rows, so its columns would otherwise change width while scrolling.
- */
-function Wallets(props: { chains: string[]; slots: number }) {
-  const room = { "--slots": props.slots } as CSSProperties;
-  return (
-    <span className={cls(styles.stack)} style={room}>
-      {props.chains.map((key) => {
-        const chain = chainOf(key);
-        return chain.logo ? <Logo key={key} name={chain.logo} label={chain.label} /> : null;
-      })}
-    </span>
-  );
-}
-
-function ProxyStatus(props: { state: ProxyState }) {
-  const { t } = useT();
-  return (
-    <span className={cls(styles.status, styles[props.state])}>
-      {props.state === "none" ? null : <span className={cls(styles.dot)} />}
-      {t(`pr.proxy.${props.state}`)}
-    </span>
   );
 }
 
@@ -93,7 +71,7 @@ export function useProfileColumns(
       {
         id: "name",
         header: t("pr.col.profile"),
-        cell: (row) => <NameCell name={row.name} />,
+        cell: (row) => <NameCell id={row.id} name={row.name} />,
         sort: { kind: "text", value: (row) => row.name },
         grow: true,
       },

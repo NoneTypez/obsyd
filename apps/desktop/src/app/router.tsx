@@ -1,16 +1,17 @@
 import { createHashRouter, createMemoryRouter, Navigate, type RouteObject } from "react-router";
 import type { ScreenSelection } from "../core/stub/dev-params";
 import { LockLayout } from "../modules/access/LockWatcher";
-import { ACCESS_SCREENS, accessRoute } from "../modules/access/routes";
+import { accessRoute } from "../modules/access/routes";
 import { VaultGate } from "../modules/access/vault-state";
 import { cardTitle } from "../modules/exchanges/card/card-route";
 import { ExchangePage } from "../modules/exchanges/card/ExchangePage";
 import { ExchangesPage } from "../modules/exchanges/ExchangesPage";
 import { ProfilesPage } from "../modules/profiles/ProfilesPage";
+import { ProfilePage } from "../modules/profiles/page/ProfilePage";
 import { BatchPage } from "../modules/wallets/batch/BatchPage";
 import { WalletsPage } from "../modules/wallets/WalletsPage";
 import { Shell } from "./Shell";
-import { isSectionId, SECTION_IDS, type SectionId, sectionPath, sectionTitleKey } from "./sections";
+import { SECTION_IDS, type SectionId, sectionPath, sectionTitleKey } from "./sections";
 
 const HOME = sectionPath("dashboard");
 const UNLOCKED = ["Unlocked"] as const;
@@ -29,6 +30,8 @@ const PAGES: Partial<Record<SectionId, () => React.JSX.Element>> = {
 export interface PageHandle {
   titleKey: string;
   titleOf?: (params: Record<string, string | undefined>) => string | undefined;
+  /** The page names itself with `PageOwnTitle` (a profile is named by its data, P03). */
+  titleFromPage?: true;
   parent?: { titleKey: string; path: string };
 }
 
@@ -40,6 +43,17 @@ const EXCHANGE_CARD: RouteObject = {
     titleKey: sectionTitleKey("exchanges"),
     titleOf: cardTitle,
     parent: { titleKey: sectionTitleKey("exchanges"), path: sectionPath("exchanges") },
+  } satisfies PageHandle,
+};
+
+// The page of one profile under the profiles section (P03): «← All profiles / Farm 014».
+const PROFILE_PAGE: RouteObject = {
+  path: "profiles/:profile/:tab?",
+  element: <ProfilePage />,
+  handle: {
+    titleKey: sectionTitleKey("profiles"),
+    titleFromPage: true,
+    parent: { titleKey: "pr.back", path: sectionPath("profiles") },
   } satisfies PageHandle,
 };
 
@@ -104,6 +118,7 @@ function buildRoutes(dev: ScreenSelection | undefined): RouteObject[] {
             { index: true, element: <Navigate to={HOME} replace /> },
             ...SECTION_IDS.map((id) => sectionRoute(id, dev)),
             EXCHANGE_CARD,
+            PROFILE_PAGE,
             BATCH,
             ...devRoutes(dev),
             { path: "*", element: <Navigate to={HOME} replace /> },
@@ -128,19 +143,4 @@ export function createAppRouter(
     : createMemoryRouter(routes, { initialEntries: [initialPath] });
 }
 
-function isAccessScreen(screen: string | undefined): screen is (typeof ACCESS_SCREENS)[number] {
-  return (ACCESS_SCREENS as readonly (string | undefined)[]).includes(screen);
-}
-
-/** Where the stub core starts: the access or section screen that the reference names, otherwise the dashboard. */
-export function initialRoute(dev: ScreenSelection | undefined): string {
-  if (dev && isAccessScreen(dev.screen)) return `/access/${dev.screen}`;
-  if (STUB && dev?.screen === "brand") return "/dev/brand";
-  if (dev?.screen === "batch") return "/wallets/batch";
-  if (dev?.screen === "exchange") {
-    const tab =
-      dev.extra.tab === undefined || dev.extra.tab === "accounts" ? "" : `/${dev.extra.tab}`;
-    return `/exchanges/${dev.extra.ex ?? "binance"}${tab}`;
-  }
-  return dev && isSectionId(dev.screen) ? sectionPath(dev.screen) : HOME;
-}
+export { initialRoute } from "./initial-route";

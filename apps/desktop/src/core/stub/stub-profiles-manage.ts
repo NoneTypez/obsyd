@@ -9,7 +9,7 @@ export interface StubProfilesState {
   total: number;
 }
 
-type Changes = Omit<ProfilesService, "list" | "groups">;
+type Changes = Omit<ProfilesService, "list" | "groups" | "page" | "saveNotes">;
 
 /** Moves one profile out of its group (or none) and into another, in the counts. */
 function recount(

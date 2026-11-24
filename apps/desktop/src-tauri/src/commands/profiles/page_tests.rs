@@ -7,7 +7,7 @@ use super::{
 };
 use crate::commands::test_fixture::{Fixture, opened};
 use crate::db::ActivityLog;
-use crate::db::test_support::{add_account, add_secret_of};
+use crate::db::test_support::{add_account, add_proxy_for, add_secret_of};
 
 const NOTE: &str = "Keep bridge volume under the weekly cap";
 
@@ -63,22 +63,13 @@ fn the_page_reads_accounts_without_secrets_and_no_proxy_or_browser_yet() {
 fn a_set_proxy_is_not_checked_and_has_no_reply_time_until_the_proxy_check() {
     let fixture = opened();
     let id = make(&fixture, "");
-    fixture.call(|v| {
-        let database = v.store_mut().database();
-        database
-            .with(|conn| {
-                conn.execute_batch(&format!(
-                    "INSERT INTO proxies (id, scheme, host, port, login) \
-                     VALUES ('00000000-0000-4000-8000-0000000000a1', 'socks5', '198.51.100.24', 1080, 'user14');
-                     UPDATE profiles SET proxy_id = '00000000-0000-4000-8000-0000000000a1' WHERE id = '{id}';"
-                ))?;
-                Ok(())
-            })
-            .expect("sets a proxy");
-        Ok(())
-    })
-    .0
-    .expect("runs");
+    fixture
+        .call(|v| {
+            add_proxy_for(&v.store_mut().database(), &id);
+            Ok(())
+        })
+        .0
+        .expect("runs");
     let (page, _) = fixture.call(|v| Ok(profile_page_with(v, &id)));
     let proxy = page.expect("runs").expect("reads").proxy.expect("a proxy");
     assert_eq!(proxy.state, ProxyState::Unchecked);

@@ -3,7 +3,7 @@ import { Outlet, useLocation, useMatches, useNavigate } from "react-router";
 import { useT } from "../core/i18n/I18nProvider";
 import { useService } from "../core/services";
 import { cls } from "../ui/cls";
-import { PageActionsSlot } from "../ui/PageHead";
+import { PageActionsSlot, useOwnTitle } from "../ui/PageHead";
 import { PageTitle } from "../ui/PageTitle";
 import { ReadySignal, useReadyHold } from "../ui/ReadySignal";
 import { Rail } from "./Rail";
@@ -33,15 +33,19 @@ function PageHead() {
   const { t } = useT();
   const navigate = useNavigate();
   const match = useMatches().at(-1);
+  const ownTitle = useOwnTitle();
   const handle = isPageHandle(match?.handle) ? match.handle : undefined;
   if (!handle) return <PageTitle title="" />;
   const parent = handle.parent;
-  // A sub-page names itself (an exchange card) or takes its own title key (the batch) under the way back.
+  // A sub-page is named by its route (an exchange card), by its own data (a profile, P03) or by its own title key
+  // (the batch), under the way back.
   const own = handle.titleOf
     ? handle.titleOf(match?.params ?? {})
-    : parent
-      ? t(handle.titleKey)
-      : undefined;
+    : handle.titleFromPage
+      ? (ownTitle ?? "")
+      : parent
+        ? t(handle.titleKey)
+        : undefined;
   if (own === undefined || !parent) return <PageTitle title={t(handle.titleKey)} />;
   return (
     <PageTitle

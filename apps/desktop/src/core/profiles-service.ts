@@ -3,6 +3,7 @@ import type {
   NewProfileRequest_Deserialize,
   ProfileDeletion,
   ProfileGroups,
+  ProfilePage_Serialize,
   ProfileRow_Serialize,
   ProxyState,
   TaskProgress,
@@ -12,6 +13,8 @@ import type {
 export type ProfileRow = ProfileRow_Serialize;
 /** «New profile» (P02): a name (trimmed by the core), a group or none, a note. The proxy comes with P05. */
 export type NewProfile = NewProfileRequest_Deserialize;
+/** Everything the tabs of one profile show (P03, ADR 0070): no secret, only whether one is stored. */
+export type ProfilePage = ProfilePage_Serialize;
 export type { GroupRow, ProfileDeletion, ProfileGroups, ProxyState, TaskProgress };
 
 /**
@@ -37,4 +40,8 @@ export interface ProfilesService {
   deletion: (profileIds: string[]) => Promise<ProfileDeletion>;
   /** Deletes the profiles, all or none: their wallets go to the pool, their accounts and secrets go. */
   remove: (profileIds: string[]) => Promise<null>;
+  /** The tabs of one profile (P03); its summary is its row of `list`. */
+  page: (profileId: string) => Promise<ProfilePage>;
+  /** Replaces the notes of a profile; the log keeps their length only. */
+  saveNotes: (profileId: string, notes: string) => Promise<null>;
 }

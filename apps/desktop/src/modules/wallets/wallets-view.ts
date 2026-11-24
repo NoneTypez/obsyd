@@ -4,14 +4,8 @@ import { CHAIN_ORDER } from "../../ui/brand/chains";
 /** Whose wallets the list shows: all, the pool (no profile) or those in profiles. */
 export type Owner = "all" | "pool" | "assigned";
 
-// "0x7a3e…f21c" is 11 characters; anything that short is shown whole.
-const SHORT_ENOUGH = 13;
-
-/** An address as the list shows it: the first six and the last four characters; the copy button gives it whole. */
-export function shortAddress(address: string): string {
-  if (address.length <= SHORT_ENOUGH) return address;
-  return `${address.slice(0, 6)}…${address.slice(-4)}`;
-}
+// The wallets screen and the page of a profile (P03) cut addresses the same way.
+export { shortAddress } from "../../core/format";
 
 /** The network menu shows every network of the list or one stored network key (W05). */
 export const ALL_NETWORKS = "all";

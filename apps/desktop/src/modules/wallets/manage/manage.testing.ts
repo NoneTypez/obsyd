@@ -27,6 +27,8 @@ export function openManaged() {
     move: vi.fn(),
     deletion: vi.fn(),
     remove: vi.fn(),
+    page: vi.fn(),
+    saveNotes: vi.fn(),
   };
   openWallets({ wallets, profiles });
   return wallets;
