@@ -1,5 +1,5 @@
 {
-  "about": "OKX API v5 (trading account), in the shape of the OKX API documentation; values are fictional. Withdrawal answers (E06): the shape of the documentation; the refusal codes are not confirmed against the live exchange. B01: withdrawal terms of ETH on Arbitrum and the withdrawal history (ADR 0067).",
+  "about": "OKX API v5 (trading account), in the shape of the OKX API documentation; values are fictional. Withdrawal answers (E06): the shape of the documentation; the refusal codes are not confirmed against the live exchange. B01: withdrawal terms of ETH on Arbitrum and the withdrawal history (ADR 0067). E10: the funding account (asset/balances) and a transfer from trading to funding (ADR 0068), in the shape of the documentation.",
   "answers": {
     "GET /api/v5/account/balance": {
       "code": "0",
@@ -159,6 +159,44 @@
           "wdId": "o01target"
         }
       ]
+    },
+    "GET /api/v5/asset/balances": {
+      "code": "0",
+      "msg": "",
+      "data": [
+        {
+          "availBal": "0.5",
+          "bal": "0.5",
+          "ccy": "ETH",
+          "frozenBal": "0"
+        },
+        {
+          "availBal": "20.25",
+          "bal": "20.75",
+          "ccy": "USDC",
+          "frozenBal": "0.5"
+        },
+        {
+          "availBal": "0",
+          "bal": "0",
+          "ccy": "BTC",
+          "frozenBal": "0"
+        }
+      ]
+    },
+    "POST /api/v5/asset/transfer": {
+      "code": "0",
+      "msg": "",
+      "data": [
+        {
+          "transId": "754147",
+          "ccy": "ETH",
+          "clientId": "t0000000000000001",
+          "from": "18",
+          "amt": "0.2502",
+          "to": "6"
+        }
+      ]
     }
   },
   "invalidKey": {
@@ -238,6 +276,21 @@
         "status": "confirmed"
       },
       "otherId": "o01other"
+    },
+    "funding": [
+      {
+        "asset": "ETH",
+        "free": "0.5",
+        "locked": "0"
+      },
+      {
+        "asset": "USDC",
+        "free": "20.25",
+        "locked": "0.5"
+      }
+    ],
+    "transfer": {
+      "id": "754147"
     }
   },
   "orderRejected": {
@@ -258,6 +311,15 @@
   },
   "withdrawRoute": "POST /api/v5/asset/withdrawal",
   "withdrawRejected": {
+    "status": 200,
+    "body": {
+      "code": "58350",
+      "msg": "Insufficient balance",
+      "data": []
+    }
+  },
+  "transferRoute": "POST /api/v5/asset/transfer",
+  "transferRejected": {
     "status": 200,
     "body": {
       "code": "58350",

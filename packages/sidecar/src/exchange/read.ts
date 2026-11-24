@@ -47,7 +47,11 @@ export async function readPermissions(
 
 /** The spot balances: assets with something free or locked, by asset name, amounts normalized. */
 export async function readBalances(id: ExchangeId, exchange: CcxtExchange): Promise<SpotBalance[]> {
-  const balances = await READERS[id].balances(caller(exchange));
+  return normalized(await READERS[id].balances(caller(exchange)));
+}
+
+/** Balances by asset name in capitals, amounts normalized, without the assets that hold nothing. */
+export function normalized(balances: SpotBalance[]): SpotBalance[] {
   return balances
     .map(({ asset, free, locked }) => ({
       asset: asset.toUpperCase(),

@@ -11,6 +11,7 @@ import { type CoreSign, delegateSigning, type WireRequest } from "../src/exchang
 import { useKucoinV3 } from "../src/exchange/deposit.ts";
 import { batchCases } from "./batch-vectors.ts";
 import { orderCases } from "./order-vectors.ts";
+import { transferCases } from "./transfer-vectors.ts";
 import { withdrawCases } from "./withdraw-vectors.ts";
 
 export const FICTIONAL = {
@@ -208,6 +209,7 @@ const CASES: Case[] = [
 CASES.push(...orderCases());
 CASES.push(...withdrawCases());
 CASES.push(...batchCases());
+CASES.push(...transferCases());
 
 class Captured extends Error {
   readonly request: WireRequest;
