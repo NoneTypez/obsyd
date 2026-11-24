@@ -267,13 +267,14 @@ pub struct BookGate<'a> {
 impl RunGate for BookGate<'_> {
     fn admit_transfer(
         &self,
-        _run: &str,
-        _account: &str,
-        _exchange: ExchangeId,
-        _transfer: &TransferSpec,
-        _now_ms: u64,
+        run: &str,
+        account: &str,
+        exchange: ExchangeId,
+        transfer: &TransferSpec,
+        now_ms: u64,
     ) -> Result<(), SignError> {
-        Err(SignError::RunNotAllowed)
+        self.book
+            .admit_transfer(self.database, run, account, exchange, transfer, now_ms)
     }
 
     fn admit_withdrawal(
