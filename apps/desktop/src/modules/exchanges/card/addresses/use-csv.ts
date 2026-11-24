@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { AddressFileInfo, DepositsService } from "../../../../core/deposits-service";
+import { useAlive } from "../../../../ui/useAlive";
 import type { CsvStart, CsvStep } from "./csv-state";
 
 /**
@@ -14,13 +15,7 @@ export function useCsv(props: {
 }) {
   const { service, exchange, onImported } = props;
   const [step, setStep] = useState<CsvStep>({ kind: "pick" });
-  const alive = useRef(true);
-  useEffect(
-    () => () => {
-      alive.current = false;
-    },
-    [],
-  );
+  const alive = useAlive();
   const set = useCallback((next: CsvStep) => {
     if (alive.current) setStep(next);
   }, []);
