@@ -21,6 +21,8 @@ interface RadioGroupProps {
   onChange?: (value: string) => void;
   /** Lay the options out in a row. */
   row?: boolean;
+  /** The question stays for screen readers only: the dialog body already asks it (P02 «Move to group»). */
+  labelHidden?: boolean;
   children: ReactNode;
 }
 
@@ -32,6 +34,7 @@ export function RadioGroup({
   defaultValue,
   onChange,
   row,
+  labelHidden,
   children,
 }: RadioGroupProps) {
   const labelId = useId();
@@ -44,18 +47,30 @@ export function RadioGroup({
 
   return (
     <GroupContext.Provider value={{ name, value: current, select }}>
-      <div role="radiogroup" aria-labelledby={labelId} className={cls(styles.group)}>
-        <span id={labelId} className={cls(fieldStyles.label)}>
-          {label}
-        </span>
+      <div
+        role="radiogroup"
+        aria-labelledby={labelHidden ? undefined : labelId}
+        aria-label={labelHidden ? label : undefined}
+        className={cls(styles.group)}
+      >
+        {labelHidden ? null : (
+          <span id={labelId} className={cls(fieldStyles.label)}>
+            {label}
+          </span>
+        )}
         <div className={cls(styles.choices, row && styles.row)}>{children}</div>
       </div>
     </GroupContext.Provider>
   );
 }
 
-/** One option of a RadioGroup. */
-export function Radio(props: { value: string; label: string; disabled?: boolean }) {
+/** One option of a RadioGroup; `aside` is a quiet word at the end of the row (a count). */
+export function Radio(props: {
+  value: string;
+  label: string;
+  disabled?: boolean;
+  aside?: ReactNode;
+}) {
   const group = useContext(GroupContext);
   if (!group) throw new Error("a Radio must be inside a RadioGroup");
   return (
@@ -69,7 +84,14 @@ export function Radio(props: { value: string; label: string; disabled?: boolean 
         onChange={() => group.select(props.value)}
       />
       <span className={cls(styles.mark)} />
-      <span>{props.label}</span>
+      {props.aside === undefined ? (
+        <span>{props.label}</span>
+      ) : (
+        <span className={cls(styles.text)}>
+          <span>{props.label}</span>
+          <span className={cls(styles.aside)}>{props.aside}</span>
+        </span>
+      )}
     </label>
   );
 }

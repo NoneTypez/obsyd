@@ -5,7 +5,7 @@ import type { Lang } from "../../core/i18n/lang";
 import { usdSortKey } from "../../core/money";
 import type { ProfileRow } from "../../core/profiles-service";
 import { Button } from "../../ui/Button";
-import { createSelectionStore } from "../../ui/table/selection";
+import { type SelectionStore, useSelection } from "../../ui/table/selection";
 import { Table } from "../../ui/table/Table";
 import { type ColumnRoom, useProfileColumns } from "./columns";
 
@@ -27,16 +27,28 @@ function columnRoom(rows: ProfileRow[], lang: Lang): ColumnRoom {
 }
 const NO_ITEMS = () => [];
 
-/** The selection bar of the reference; its actions come with P02 (move, delete), P06 (export) and RN (run). */
-function SelectionActions(props: { onClear: () => void }) {
+/** What the selection bar does with the selected profiles (P02); the rest comes with P06 (export) and RN (run). */
+export interface SelectionHandlers {
+  onMove: (profileIds: string[]) => void;
+  onDelete: (profileIds: string[]) => void;
+}
+
+/** The selection bar of the reference: move and delete open their dialogs (P02). */
+function SelectionActions(
+  props: SelectionHandlers & { selection: SelectionStore; onClear: () => void },
+) {
   const { t } = useT();
+  const ids = useSelection(props.selection);
+  const picked = () => [...ids];
   return (
     <>
       <Button iconOnly icon="more" aria-label={t("tx.menu.actions")} />
-      <Button icon="folder">{t("pr.bar.move")}</Button>
+      <Button icon="folder" onClick={() => props.onMove(picked())}>
+        {t("pr.bar.move")}
+      </Button>
       <Button icon="runs">{t("pr.bar.run")}</Button>
       <Button icon="download">{t("pr.bar.export")}</Button>
-      <Button kind="danger" icon="trash">
+      <Button kind="danger" icon="trash" onClick={() => props.onDelete(picked())}>
         {t("pr.bar.delete")}
       </Button>
       <Button
@@ -54,14 +66,15 @@ function SelectionActions(props: { onClear: () => void }) {
 export function ProfilesTable(props: {
   rows: ProfileRow[];
   groups: ReadonlyMap<string, string>;
+  selection: SelectionStore;
+  handlers: SelectionHandlers;
   selected?: readonly string[] | undefined;
   sort?: { id: string; desc: boolean } | undefined;
 }) {
   const { t, lang } = useT();
   const room = useMemo(() => columnRoom(props.rows, lang), [props.rows, lang]);
   const columns = useProfileColumns(props.groups, room);
-  const selection = useMemo(() => createSelectionStore(), []);
-  const { selected } = props;
+  const { selected, selection } = props;
   useEffect(() => {
     if (selected?.length) selection.getState().setAll(selected);
   }, [selection, selected]);
@@ -74,7 +87,13 @@ export function ProfilesTable(props: {
       selection={selection}
       menu={NO_ITEMS}
       initialSort={props.sort ?? DEFAULT_SORT}
-      selectionBar={() => <SelectionActions onClear={() => selection.getState().clear()} />}
+      selectionBar={() => (
+        <SelectionActions
+          {...props.handlers}
+          selection={selection}
+          onClear={() => selection.getState().clear()}
+        />
+      )}
       labels={{
         selectAll: t("pr.col.selectAll"),
         row: () => t("pr.col.select"),

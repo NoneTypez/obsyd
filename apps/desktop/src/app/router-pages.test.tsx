@@ -50,6 +50,10 @@ describe("the Profiles section (P01)", () => {
       createGroup: vi.fn(),
       renameGroup: vi.fn(),
       deleteGroup: vi.fn(),
+      create: vi.fn(),
+      move: vi.fn(),
+      deletion: vi.fn(),
+      remove: vi.fn(),
     };
     render(
       <ServicesProvider services={{ profiles }}>

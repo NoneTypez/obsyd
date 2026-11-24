@@ -23,6 +23,10 @@ export function openManaged() {
     createGroup: vi.fn(),
     renameGroup: vi.fn(),
     deleteGroup: vi.fn(),
+    create: vi.fn(),
+    move: vi.fn(),
+    deletion: vi.fn(),
+    remove: vi.fn(),
   };
   openWallets({ wallets, profiles });
   return wallets;
