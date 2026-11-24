@@ -103,6 +103,10 @@ export const commands = {
 	profileDeletion: (profileIds: string[], options?: InvokeOptions) => __TAURI_INVOKE<ProfileDeletion>("profile_deletion", { profileIds }, options),
 	/**  «Delete profiles»: all or none; their wallets stay in the pool. This cannot be undone. */
 	deleteProfiles: (profileIds: string[], options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_profiles", { profileIds }, options),
+	/**  The tabs of one profile; `NotFound` for an unknown one. */
+	profilePage: (profileId: string, options?: InvokeOptions) => __TAURI_INVOKE<ProfilePage_Serialize>("profile_page", { profileId }, options),
+	/**  Replaces the notes of a profile. */
+	saveProfileNotes: (profileId: string, notes: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("save_profile_notes", { profileId, notes }, options),
 	/**
 	 *  Adds an own EVM network once its RPC reports the same chain id, then asks the connection indicator for a round
 	 *  so the network shows there at once (W06, ADR 0047).
@@ -588,6 +592,13 @@ export type BatchState_Serialize = {
 	/**  What the queue has spent (amounts and fees in USD) and its limit. */
 	spentUsd: UsdAmount,
 	limitUsd: UsdAmount,
+};
+
+/**  The persistent browser profile (B1): none exists before the browser runs. */
+export type BrowserProfileInfo = {
+	sizeMb: number,
+	/**  ISO UTC. */
+	lastUsed: string,
 };
 
 export type ChainError = "Locked" | "InvalidLabel" | "InvalidChainId" | "InvalidRpcUrl" | "InvalidSymbol" | 
@@ -1249,6 +1260,16 @@ export type PreviewSet = {
 };
 
 /**
+ *  An account of the profile: its kind as stored (`twitter`… `other`), its login and whether its password or
+ *  token is in the vault. Never the secret.
+ */
+export type ProfileAccountRow = {
+	kind: string,
+	login: string,
+	stored: boolean,
+};
+
+/**
  *  What «Delete» takes or moves, for its confirmation: profiles, wallets that go to the pool, accounts and
  *  their secrets (passwords and tokens).
  */
@@ -1281,6 +1302,64 @@ export type ProfileGroups = {
 	total: number,
 };
 
+/**  Everything the tabs of the profile page show. */
+export type ProfilePage = ProfilePage_Serialize | ProfilePage_Deserialize;
+
+/**  Everything the tabs of the profile page show. */
+export type ProfilePage_Deserialize = {
+	wallets: ProfileWalletRow_Deserialize[],
+	accounts: ProfileAccountRow[],
+	proxy?: ProfileProxyInfo_Deserialize | null,
+	/**  `null` until the browser profiles (B1). */
+	browser?: BrowserProfileInfo | null,
+	projects: ProfileProjectRow[],
+	notes: string,
+};
+
+/**  Everything the tabs of the profile page show. */
+export type ProfilePage_Serialize = {
+	wallets: ProfileWalletRow_Serialize[],
+	accounts: ProfileAccountRow[],
+	proxy: ProfileProxyInfo_Serialize | null,
+	/**  `null` until the browser profiles (B1). */
+	browser: BrowserProfileInfo | null,
+	projects: ProfileProjectRow[],
+	notes: string,
+};
+
+/**  A project with this profile's progress; the status is the projects module's word (`new`, `active`, `claim`…). */
+export type ProfileProjectRow = {
+	id: string,
+	name: string,
+	status: string,
+	tasks: TaskProgress,
+};
+
+/**  The proxy of the profile. No check result is stored before the proxy check (P05): `unchecked`, no reply time. */
+export type ProfileProxyInfo = ProfileProxyInfo_Serialize | ProfileProxyInfo_Deserialize;
+
+/**  The proxy of the profile. No check result is stored before the proxy check (P05): `unchecked`, no reply time. */
+export type ProfileProxyInfo_Deserialize = {
+	scheme: string,
+	host: string,
+	port: number,
+	login?: string | null,
+	stored: boolean,
+	state: ProxyState,
+	replyMs?: number | null,
+};
+
+/**  The proxy of the profile. No check result is stored before the proxy check (P05): `unchecked`, no reply time. */
+export type ProfileProxyInfo_Serialize = {
+	scheme: string,
+	host: string,
+	port: number,
+	login: string | null,
+	stored: boolean,
+	state: ProxyState,
+	replyMs: number | null,
+};
+
 /**  One profile of the list. */
 export type ProfileRow = ProfileRow_Serialize | ProfileRow_Deserialize;
 
@@ -1310,6 +1389,25 @@ export type ProfileRow_Serialize = {
 	/**  The sum of the valued balances of its wallets; `null` before any is valued. */
 	usd: UsdAmount | null,
 	tasks: TaskProgress,
+};
+
+/**  A wallet of the profile: its network kind (`evm`…), the whole address and the sum of its valued balances. */
+export type ProfileWalletRow = ProfileWalletRow_Serialize | ProfileWalletRow_Deserialize;
+
+/**  A wallet of the profile: its network kind (`evm`…), the whole address and the sum of its valued balances. */
+export type ProfileWalletRow_Deserialize = {
+	chain: string,
+	address: string,
+	/**  `null` before any balance of it is valued. */
+	usd?: UsdAmount | null,
+};
+
+/**  A wallet of the profile: its network kind (`evm`…), the whole address and the sum of its valued balances. */
+export type ProfileWalletRow_Serialize = {
+	chain: string,
+	address: string,
+	/**  `null` before any balance of it is valued. */
+	usd: UsdAmount | null,
 };
 
 /**  The proxy of a profile as the list shows it. The core gives `none` or `unchecked` until the proxy check. */

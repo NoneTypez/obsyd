@@ -183,6 +183,18 @@ impl Profiles {
         }
     }
 
+    /// Replaces the notes of the profile (P03); `NotFound` for an unknown one.
+    pub fn set_notes(&self, id: &str, notes: &str) -> Result<(), DbError> {
+        let changed = self.0.with(|conn| {
+            Ok(conn.execute("UPDATE profiles SET notes = ?2 WHERE id = ?1", (id, notes))?)
+        })?;
+        if changed == 0 {
+            Err(DbError::NotFound)
+        } else {
+            Ok(())
+        }
+    }
+
     /// What a deletion of the profile would take or move; an unknown profile counts nothing.
     pub fn deletion_counts(&self, id: &str) -> Result<DeletionCounts, DbError> {
         let password = SecretKind::AccountPassword.code();

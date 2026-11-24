@@ -1,11 +1,14 @@
 //! Profiles and their groups for the profiles screen (P01, ADR 0042): the list, the groups with their counts (read
 //! apart, so the group panel stands while the list loads) and the group commands. Deleting a group keeps its profiles. The window filters, searches, sorts and rounds.
-//! Creating, moving and deleting profiles (P02) live in `manage`.
+//! Creating, moving and deleting profiles (P02) live in `manage`; the page of one profile (P03) in `page`.
 
 mod flow;
 mod manage;
 #[cfg(test)]
 mod manage_tests;
+mod page;
+#[cfg(test)]
+mod page_tests;
 #[cfg(test)]
 mod tests;
 
@@ -18,6 +21,10 @@ pub use manage::{
     MoveProfiles, NewProfileRequest, ProfileDeletion, create_profile, create_profile_with,
     delete_profiles, delete_profiles_with, deletion_with, move_profiles, move_profiles_with,
     profile_deletion,
+};
+pub use page::{
+    BrowserProfileInfo, ProfileAccountRow, ProfilePage, ProfileProjectRow, ProfileProxyInfo,
+    ProfileWalletRow, profile_page, profile_page_with, save_notes_with, save_profile_notes,
 };
 
 use crate::commands::vault::emit_events;

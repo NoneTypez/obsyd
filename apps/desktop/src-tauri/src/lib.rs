@@ -31,10 +31,10 @@ use crate::commands::{
     forget_recovery_key, generate_wallets, import_key_file, installed_sidecar, list_evm_chains,
     list_generation_networks, list_profile_groups, list_profiles, list_wallets, lock,
     move_profiles, net_status, pick_backup_file, pick_export_place, pick_key_file,
-    profile_deletion, recover_vault, refresh_balances, refresh_history, rename_profile_group,
-    restore_backup, reveal_secret, save_recovery_key, set_auto_lock_minutes, spawn_auto_refresh,
-    spawn_net_monitor, spawn_sidecar, touch_activity, unlock, vault_status, wallet_panel,
-    wipe_vault,
+    profile_deletion, profile_page, recover_vault, refresh_balances, refresh_history,
+    rename_profile_group, restore_backup, reveal_secret, save_profile_notes, save_recovery_key,
+    set_auto_lock_minutes, spawn_auto_refresh, spawn_net_monitor, spawn_sidecar, touch_activity,
+    unlock, vault_status, wallet_panel, wipe_vault,
 };
 use crate::commands::{
     BatchBook, BatchProgress, batch_state, cancel_batch, dry_run_batch, plan_transfer,
@@ -73,6 +73,7 @@ fn builder() -> Builder<tauri::Wry> {
         quote_transfer, send_transfer,
         list_profiles, list_profile_groups, create_profile_group, rename_profile_group, delete_profile_group,
         create_profile, move_profiles, profile_deletion, delete_profiles,
+        profile_page, save_profile_notes,
         add_evm_chain, list_evm_chains, evm_native_balance,
         net_status, portfolio_chart, portfolio_quotes, check_sources, refresh_balances, refresh_history,
         list_exchanges, connect_exchange, forget_exchange_account, disconnect_exchange,
