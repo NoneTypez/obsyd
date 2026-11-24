@@ -60,7 +60,7 @@ pub use migrate::{
 pub use portfolio_history::{AssetQuote, ChartGrid, HistoryPoint, PortfolioHistory, SnapshotScope};
 pub use prices::{Price, PriceUpdate, Prices};
 pub use profile_overview::{GroupCounts, GroupSummary, ProfileOverview, ProfileSummary};
-pub use profiles::{NewProfile, Profile, ProfileGroup, Profiles};
+pub use profiles::{DeletionCounts, NewProfile, Profile, ProfileGroup, Profiles};
 pub use runs::{AllowKind, Allowed, NewRun, RunEnd, RunEvent, RunRecord, RunStatus, RunStop, Runs};
 pub use settings::{ActivityEntry, ActivityLog, Settings};
 pub use spot::{SpotAsset, SpotHoldings, SpotLot};

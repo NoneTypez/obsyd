@@ -105,12 +105,14 @@ pub use prices::{
     value_portfolio,
 };
 pub use profiles::{
-    GroupRow, ProfileError, ProfileGroups, ProfileRow, ProxyState, TaskProgress,
-    create_group_with as create_profile_group_with, create_profile_group,
-    delete_group_with as delete_profile_group_with, delete_profile_group,
+    GroupRow, MoveProfiles, NewProfileRequest, ProfileDeletion, ProfileError, ProfileGroups,
+    ProfileRow, ProxyState, TaskProgress, create_group_with as create_profile_group_with,
+    create_profile, create_profile_group, create_profile_with,
+    delete_group_with as delete_profile_group_with, delete_profile_group, delete_profiles,
+    delete_profiles_with, deletion_with as profile_deletion_with,
     groups_with as profile_groups_with, list_profile_groups, list_profiles,
-    list_with as list_profiles_with, rename_group_with as rename_profile_group_with,
-    rename_profile_group,
+    list_with as list_profiles_with, move_profiles, move_profiles_with, profile_deletion,
+    rename_group_with as rename_profile_group_with, rename_profile_group,
 };
 pub use recovery::{
     IssuedRecoveryKey, SaveOutcome, create_vault, forget_recovery_key, recover_vault,

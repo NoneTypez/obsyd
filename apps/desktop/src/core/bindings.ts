@@ -95,6 +95,14 @@ export const commands = {
 	renameProfileGroup: (id: string, name: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("rename_profile_group", { id, name }, options),
 	/**  Deletes a group; its profiles stay, without a group. */
 	deleteProfileGroup: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_profile_group", { id }, options),
+	/**  «Create profile»: returns the id of the new profile. */
+	createProfile: (request: NewProfileRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<string>("create_profile", { request }, options),
+	/**  «Move to group»: the profiles go to one group or to none, all or none of them. */
+	moveProfiles: (request: MoveProfiles_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<null>("move_profiles", { request }, options),
+	/**  What deleting the profiles would take or move, for the confirmation. */
+	profileDeletion: (profileIds: string[], options?: InvokeOptions) => __TAURI_INVOKE<ProfileDeletion>("profile_deletion", { profileIds }, options),
+	/**  «Delete profiles»: all or none; their wallets stay in the pool. This cannot be undone. */
+	deleteProfiles: (profileIds: string[], options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_profiles", { profileIds }, options),
 	/**
 	 *  Adds an own EVM network once its RPC reports the same chain id, then asks the connection indicator for a round
 	 *  so the network shows there at once (W06, ADR 0047).
@@ -1021,6 +1029,21 @@ export type LineRefusal = "Format" | "OutOfRange" | "Duplicate" |
 /**  A key the core does not take: of the Bitcoin test network, or a Sui key of a scheme other than Ed25519 (Q71). */
 "Unsupported";
 
+/**  Profiles for one group, or for none when `group_id` is `null`. */
+export type MoveProfiles = MoveProfiles_Serialize | MoveProfiles_Deserialize;
+
+/**  Profiles for one group, or for none when `group_id` is `null`. */
+export type MoveProfiles_Deserialize = {
+	profileIds: string[],
+	groupId?: string | null,
+};
+
+/**  Profiles for one group, or for none when `group_id` is `null`. */
+export type MoveProfiles_Serialize = {
+	profileIds: string[],
+	groupId: string | null,
+};
+
 /**  The native balance in the smallest unit (wei) as digits, with its scale and symbol. */
 export type NativeBalance = {
 	amountRaw: string,
@@ -1079,6 +1102,23 @@ export type NewEvmNetwork = {
 	chainId: number,
 	rpcUrl: string,
 	symbol: string,
+};
+
+/**  «New profile»: a name, a group or none, a note. The proxy is chosen on the profile (P05). */
+export type NewProfileRequest = NewProfileRequest_Serialize | NewProfileRequest_Deserialize;
+
+/**  «New profile»: a name, a group or none, a note. The proxy is chosen on the profile (P05). */
+export type NewProfileRequest_Deserialize = {
+	name: string,
+	groupId?: string | null,
+	notes: string,
+};
+
+/**  «New profile»: a name, a group or none, a note. The proxy is chosen on the profile (P05). */
+export type NewProfileRequest_Serialize = {
+	name: string,
+	groupId: string | null,
+	notes: string,
 };
 
 /**  The estimate of an order before it is placed. */
@@ -1208,11 +1248,25 @@ export type PreviewSet = {
 	total: number,
 };
 
+/**
+ *  What «Delete» takes or moves, for its confirmation: profiles, wallets that go to the pool, accounts and
+ *  their secrets (passwords and tokens).
+ */
+export type ProfileDeletion = {
+	profiles: number,
+	wallets: number,
+	accounts: number,
+	passwords: number,
+	tokens: number,
+};
+
 export type ProfileError = "Locked" | 
 /**  A group name is empty once the spaces around it are cut. */
 "NameEmpty" | 
 /**  Another group has this name. */
-"NameTaken" | "NotFound" | "Storage";
+"NameTaken" | "NotFound" | 
+/**  A profile has an item in a running run (P02); nothing was deleted. */
+"InActiveRun" | "Storage";
 
 /**
  *  The group panel: the groups with their counts. Read apart from the list, so the panel stands while the list
