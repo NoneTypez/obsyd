@@ -7,6 +7,7 @@ import type { BatchPreset } from "../../../core/stub/stub-batch";
 import { Banner } from "../../../ui/Banner";
 import { cls } from "../../../ui/cls";
 import { Steps } from "../../../ui/Steps";
+import { useScrollFade } from "../../../ui/useScrollFade";
 import styles from "./Batch.module.css";
 import { DryRunBody, PreviewBody, QueueBody } from "./BatchBodies";
 import { BatchConfirm } from "./BatchConfirm";
@@ -91,6 +92,7 @@ function Batch(props: { service: BatchService; start: BatchStart }) {
   const { t } = useT();
   const flow = useBatch(props.service, props.start);
   const [form, setForm] = useState(() => firstForm(props.start.amount));
+  const fade = useScrollFade(flow.state ?? flow.dry ?? flow.preview ?? flow.step);
   const steps = stepStates(flow.step).map(({ step, state }) => ({
     label: t(`wl.batch.step.${step}`),
     state,
@@ -105,7 +107,7 @@ function Batch(props: { service: BatchService; start: BatchStart }) {
   return (
     <section className={cls(styles.card)}>
       <Steps label={t("wl.batch.title")} steps={steps} />
-      <div className={cls(styles.body)}>
+      <div ref={fade.ref} onScroll={fade.check} className={cls(styles.body)}>
         <Body flow={flow} start={props.start} form={form} setForm={setForm} />
       </div>
       <div className={cls(styles.foot)}>

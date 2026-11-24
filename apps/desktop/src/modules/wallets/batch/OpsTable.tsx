@@ -49,7 +49,7 @@ export function OpsTable(props: {
               {shortAddress(op.to)}
             </td>
             <td className={cls(styles.right)}>
-              {shownAmount(lang, op.amount, decimals)} {preview.asset}
+              {shownAmount(lang, op.amount, decimals)} {preview.asset}{" "}
               <span className={cls(styles.usd)}>{usd(op.usd)}</span>
             </td>
             <td className={cls(styles.right, styles.muted)}>{usd(op.feeUsd)}</td>
@@ -70,10 +70,12 @@ export function FailedPill(props: { error: BatchOpError | null; asset: string })
         {t("wl.q.failed")}
       </Pill>
       {props.error ? (
-        <span className={cls(styles.error)}>
+        <>
           {" "}
-          {t(ERROR_KEYS[props.error], { token: props.asset })}
-        </span>
+          <span className={cls(styles.error)}>
+            {t(ERROR_KEYS[props.error], { token: props.asset })}
+          </span>
+        </>
       ) : null}
     </>
   );

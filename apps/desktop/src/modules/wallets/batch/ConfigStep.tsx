@@ -46,9 +46,9 @@ function WalletsColumn(props: ColumnProps & { options: TransferOptions | null; c
   const exchanges = (options?.exchanges ?? []).map((e): [string, string] => [e.id, e.name]);
   return (
     <section className={cls(styles.form)}>
-      <div className={cls(styles.stat)}>
-        <span className={cls(styles.muted)}>{t("wl.batch.source")}</span>
-        <p>{plural("wl.batch.sources", props.count)}</p>
+      <div className={cls(styles.field)}>
+        <span className={cls(styles.label)}>{t("wl.batch.source")}</span>
+        <p className={cls(styles.text)}>{plural("wl.batch.sources", props.count)}</p>
       </div>
       <Pick
         id={`${id}-asset`}
@@ -93,8 +93,8 @@ function RecipientsColumn(props: ColumnProps) {
         <Radio value="own" label={t("wl.batch.recipient.own")} />
         <Radio value="single" label={t("wl.batch.recipient.single")} disabled />
       </RadioGroup>
-      <div className={cls(styles.form)}>
-        <span className={cls(styles.muted)}>{t("wl.batch.limits")}</span>
+      <div className={cls(styles.field)}>
+        <span className={cls(styles.label)}>{t("wl.batch.limits")}</span>
         <div className={cls(styles.pair)}>
           <TextField
             id={`${id}-max`}
@@ -111,7 +111,7 @@ function RecipientsColumn(props: ColumnProps) {
             onChange={(e) => set({ maxOperations: e.target.value })}
           />
         </div>
-        <p className={cls(styles.error)}>{t("wl.batch.limit.hint")}</p>
+        <p className={cls(styles.hint)}>{t("wl.batch.limit.hint")}</p>
       </div>
     </section>
   );
