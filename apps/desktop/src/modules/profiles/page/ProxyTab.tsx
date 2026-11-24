@@ -29,7 +29,7 @@ function ProxyPart(props: { proxy: Proxy | null }) {
       />
     );
   }
-  const mono = (text: string) => <span className={cls(styles.mono)}>{text}</span>;
+  const mono = (text: string) => <span className={cls(styles.monoValue)}>{text}</span>;
   const rows = [
     { key: "scheme", term: t("pr.px.scheme"), value: proxy.scheme },
     { key: "host", term: t("pr.px.host"), value: mono(`${proxy.host}:${proxy.port}`) },

@@ -36,20 +36,19 @@ function ProfileCard(props: { id: string }) {
   const tab = tabOf(useParams().tab);
   const service = useService("profiles");
   const dev = useService("dev");
-  const { summary, page, retry } = useProfilePage(service, props.id);
+  const { summary, page, retry, saveNotes } = useProfilePage(service, props.id);
   // The reference loading state never answers; every other state holds the screenshot until its data is drawn.
   const waiting =
     summary.kind === "loading" || (page.kind === "loading" && dev?.state !== "loading");
   useReadyHold(service !== undefined && waiting);
   if (summary.kind === "gone") return <Navigate to="/profiles" replace />;
-  const save = (notes: string) => service?.saveNotes(props.id, notes) ?? Promise.resolve(null);
   return (
     <div className={cls(styles.page)}>
       <HeadActions />
       {summary.kind === "ready" ? <PageOwnTitle title={summary.data.row.name} /> : null}
       <section className={cls(styles.card)}>
         <ProfileSummary load={summary} />
-        <ProfileTabs id={props.id} tab={tab} load={page} onRetry={retry} save={save} />
+        <ProfileTabs id={props.id} tab={tab} load={page} onRetry={retry} save={saveNotes} />
       </section>
     </div>
   );

@@ -73,7 +73,7 @@ export function ProfileTabs(props: {
   const tabs = PROFILE_TABS.map((value) => ({
     value,
     label: t(`pr.tab.${value}`),
-    content: value === props.tab ? body : null,
+    content: value === props.tab ? <div className={cls(styles.body)}>{body}</div> : null,
   }));
   const choose = (value: string) => {
     const next = PROFILE_TABS.find((tab) => tab === value);

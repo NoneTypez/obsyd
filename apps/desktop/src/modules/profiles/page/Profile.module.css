@@ -77,7 +77,15 @@
   right: var(--space-6);
 }
 
+/* The panel and its soft entry both take this class (ui/Tabs), so the scroll and the padding sit on `.body`. */
 .panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.body {
   flex: 1;
   min-height: 0;
   overflow: auto;
@@ -138,6 +146,7 @@
 }
 
 .cell {
+  vertical-align: middle;
   display: inline-flex;
   gap: var(--space-2);
   align-items: center;
@@ -146,6 +155,13 @@
 }
 
 .mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+/* A value of the proxy list: the reference sets the mono font on the `dd` itself, so the line is its own. */
+.monoValue {
+  display: block;
   font-family: var(--font-mono);
   font-size: var(--text-sm);
 }

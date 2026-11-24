@@ -31,7 +31,8 @@ async function readSummary(service: ProfilesService, id: string): Promise<Summar
 
 /**
  * One profile from the core in two reads, so the summary stands while the tabs load or fail (as P01, E03): its row
- * of `list` with its group's name, and the tabs of `page`. «Retry» shows the loading state of the tabs again.
+ * of `list` with its group's name, and the tabs of `page`. «Retry» shows the loading state of the tabs again;
+ * `saveNotes` saves the notes and keeps them in the page.
  */
 export function useProfilePage(service: ProfilesService | undefined, id: string) {
   const [summary, setSummary] = useState<SummaryLoad>({ kind: "loading" });
@@ -62,5 +63,17 @@ export function useProfilePage(service: ProfilesService | undefined, id: string)
     setPage({ kind: "loading" });
     void readPage();
   };
-  return { summary, page, retry };
+  // A saved note is kept in the page, so the notes tab opens on it again without another read.
+  const saveNotes = useCallback(
+    async (notes: string) => {
+      if (!service) return;
+      await service.saveNotes(id, notes);
+      if (!alive.current) return;
+      setPage((load) =>
+        load.kind === "ready" ? { kind: "ready", page: { ...load.page, notes } } : load,
+      );
+    },
+    [service, id],
+  );
+  return { summary, page, retry, saveNotes };
 }

@@ -21,7 +21,7 @@ function Tasks(props: { project: Project }) {
   return (
     <span className={cls(styles.tasks)}>
       <span className={cls(styles.muted)}>{text}</span>
-      <Meter value={(done / total) * 100} label={text} />
+      <Meter value={Math.round((done / total) * 100)} label={text} stop={false} />
     </span>
   );
 }
@@ -43,7 +43,7 @@ function StatusPill(props: { status: string }) {
 export function ProjectsTab(props: { page: ProfilePage }) {
   const { t } = useT();
   if (props.page.projects.length === 0) {
-    return <EmptyState center icon="projects" title={t("pr.proj.empty")} />;
+    return <EmptyState center icon="projects" text={t("pr.proj.empty")} />;
   }
   return (
     <table className={cls(styles.table)} aria-label={t("pr.tab.projects")}>

@@ -11,6 +11,7 @@ import type { PageHandle } from "./router";
 import styles from "./Shell.module.css";
 import { StaleBanner } from "./StaleBanner";
 import { StatusBar } from "./StatusBar";
+import { screenKey } from "./screen-key";
 
 // The dev overlays exist only in `pnpm dev` and in the stub build mode; a production build drops them.
 const STUB = import.meta.env.DEV || import.meta.env.MODE === "stub";
@@ -57,11 +58,13 @@ function PageHead() {
 
 /**
  * The frame of every screen: the rail, the page head (title and the actions a page puts there), the page body
- * and the status bar. A new screen enters softly once: the head and the body are new blocks per path (C06).
+ * and the status bar. A new screen enters softly once: the head and the body are new blocks per screen (C06); a
+ * tab of a card is the same screen (`screenKey`).
  */
 export function Shell() {
   const dev = useService("dev");
   const { pathname } = useLocation();
+  const screen = screenKey(pathname, useMatches().at(-1)?.params ?? {});
 
   return (
     <div className={cls(styles.app)}>
@@ -70,7 +73,7 @@ export function Shell() {
         {(actions) => (
           <div className={cls(styles.page)}>
             <header
-              key={`head-${pathname}`}
+              key={`head-${screen}`}
               className={cls(styles.head, styles.entering)}
               data-entering=""
             >
@@ -78,7 +81,7 @@ export function Shell() {
               {actions}
             </header>
             <main
-              key={`body-${pathname}`}
+              key={`body-${screen}`}
               className={cls(styles.body, styles.entering)}
               data-entering=""
             >

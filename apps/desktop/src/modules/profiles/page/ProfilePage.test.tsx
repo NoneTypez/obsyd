@@ -63,6 +63,21 @@ describe("the profile page (P03)", () => {
     expect(service.page).toHaveBeenCalledTimes(2);
   });
 
+  it("keeps a saved note when the person comes back to the tab", async () => {
+    const { service } = await opened("/profiles/farm014/notes");
+    const field = await screen.findByRole("textbox", { name: "Notes" });
+    fireEvent.change(field, { target: { value: "Season 2 snapshot" } });
+    fireEvent.blur(field);
+    await waitFor(() =>
+      expect(service.saveNotes).toHaveBeenCalledWith("farm014", "Season 2 snapshot"),
+    );
+    await screen.findByText("Saved");
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Projects" }));
+    await screen.findByText("Nebula L2");
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Notes" }));
+    expect(await screen.findByRole("textbox", { name: "Notes" })).toHaveValue("Season 2 snapshot");
+  });
+
   it("goes back to the list for a profile that does not exist", async () => {
     const { router } = openProfile({ profiles: fakeProfiles() }, "/profiles/nobody");
     await waitFor(() => expect(router.state.location.pathname).toBe("/profiles"));
