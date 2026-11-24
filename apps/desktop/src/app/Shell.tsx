@@ -3,7 +3,7 @@ import { Outlet, useLocation, useMatches, useNavigate } from "react-router";
 import { useT } from "../core/i18n/I18nProvider";
 import { useService } from "../core/services";
 import { cls } from "../ui/cls";
-import { PageActionsSlot } from "../ui/PageHead";
+import { PageActionsSlot, useOwnTitle } from "../ui/PageHead";
 import { PageTitle } from "../ui/PageTitle";
 import { ReadySignal, useReadyHold } from "../ui/ReadySignal";
 import { Rail } from "./Rail";
@@ -11,6 +11,7 @@ import type { PageHandle } from "./router";
 import styles from "./Shell.module.css";
 import { StaleBanner } from "./StaleBanner";
 import { StatusBar } from "./StatusBar";
+import { screenKey } from "./screen-key";
 
 // The dev overlays exist only in `pnpm dev` and in the stub build mode; a production build drops them.
 const STUB = import.meta.env.DEV || import.meta.env.MODE === "stub";
@@ -33,15 +34,19 @@ function PageHead() {
   const { t } = useT();
   const navigate = useNavigate();
   const match = useMatches().at(-1);
+  const ownTitle = useOwnTitle();
   const handle = isPageHandle(match?.handle) ? match.handle : undefined;
   if (!handle) return <PageTitle title="" />;
   const parent = handle.parent;
-  // A sub-page names itself (an exchange card) or takes its own title key (the batch) under the way back.
+  // A sub-page is named by its route (an exchange card), by its own data (a profile, P03) or by its own title key
+  // (the batch), under the way back.
   const own = handle.titleOf
     ? handle.titleOf(match?.params ?? {})
-    : parent
-      ? t(handle.titleKey)
-      : undefined;
+    : handle.titleFromPage
+      ? (ownTitle ?? "")
+      : parent
+        ? t(handle.titleKey)
+        : undefined;
   if (own === undefined || !parent) return <PageTitle title={t(handle.titleKey)} />;
   return (
     <PageTitle
@@ -53,11 +58,13 @@ function PageHead() {
 
 /**
  * The frame of every screen: the rail, the page head (title and the actions a page puts there), the page body
- * and the status bar. A new screen enters softly once: the head and the body are new blocks per path (C06).
+ * and the status bar. A new screen enters softly once: the head and the body are new blocks per screen (C06); a
+ * tab of a card is the same screen (`screenKey`).
  */
 export function Shell() {
   const dev = useService("dev");
   const { pathname } = useLocation();
+  const screen = screenKey(pathname, useMatches().at(-1)?.params ?? {});
 
   return (
     <div className={cls(styles.app)}>
@@ -66,7 +73,7 @@ export function Shell() {
         {(actions) => (
           <div className={cls(styles.page)}>
             <header
-              key={`head-${pathname}`}
+              key={`head-${screen}`}
               className={cls(styles.head, styles.entering)}
               data-entering=""
             >
@@ -74,7 +81,7 @@ export function Shell() {
               {actions}
             </header>
             <main
-              key={`body-${pathname}`}
+              key={`body-${screen}`}
               className={cls(styles.body, styles.entering)}
               data-entering=""
             >

@@ -54,6 +54,8 @@ describe("the Profiles section (P01)", () => {
       move: vi.fn(),
       deletion: vi.fn(),
       remove: vi.fn(),
+      page: vi.fn(),
+      saveNotes: vi.fn(),
     };
     render(
       <ServicesProvider services={{ profiles }}>

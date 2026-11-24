@@ -19,6 +19,7 @@ mod keyfile;
 mod migrate;
 mod portfolio_history;
 mod prices;
+mod profile_detail;
 mod profile_overview;
 mod profiles;
 mod runs;
@@ -59,6 +60,9 @@ pub use migrate::{
 };
 pub use portfolio_history::{AssetQuote, ChartGrid, HistoryPoint, PortfolioHistory, SnapshotScope};
 pub use prices::{Price, PriceUpdate, Prices};
+pub use profile_detail::{
+    ProfileAccount, ProfileDetail, ProfilePageData, ProfileProject, ProfileProxy, ProfileWallet,
+};
 pub use profile_overview::{GroupCounts, GroupSummary, ProfileOverview, ProfileSummary};
 pub use profiles::{DeletionCounts, NewProfile, Profile, ProfileGroup, Profiles};
 pub use runs::{AllowKind, Allowed, NewRun, RunEnd, RunEvent, RunRecord, RunStatus, RunStop, Runs};
@@ -100,6 +104,8 @@ mod migrate_funding_tests;
 mod migrate_rebuild_tests;
 #[cfg(test)]
 mod portfolio_history_tests;
+#[cfg(test)]
+mod profile_detail_tests;
 #[cfg(test)]
 mod profile_overview_tests;
 #[cfg(test)]

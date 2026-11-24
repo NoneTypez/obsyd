@@ -167,3 +167,12 @@ export function localDate(value: Date): string {
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`;
 }
+
+// "0x7a3e…f21c" is 11 characters; anything that short is shown whole.
+const SHORT_ENOUGH = 13;
+
+/** An address as lists show it: the first six and the last four characters; the copy button gives it whole. */
+export function shortAddress(address: string): string {
+  if (address.length <= SHORT_ENOUGH) return address;
+  return `${address.slice(0, 6)}…${address.slice(-4)}`;
+}

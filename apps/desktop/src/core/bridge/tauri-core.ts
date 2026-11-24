@@ -53,6 +53,8 @@ function profilesCore(): ProfilesService {
     move: (profileIds, groupId) => commands.moveProfiles({ profileIds, groupId }),
     deletion: (profileIds) => commands.profileDeletion(profileIds),
     remove: (profileIds) => commands.deleteProfiles(profileIds),
+    page: (profileId) => commands.profilePage(profileId),
+    saveNotes: (profileId, notes) => commands.saveProfileNotes(profileId, notes),
   };
 }
 

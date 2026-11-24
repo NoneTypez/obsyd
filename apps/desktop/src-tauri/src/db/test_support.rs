@@ -147,3 +147,18 @@ pub fn add_running_profile_item(database: &super::Database, profile_id: &str) {
         })
         .expect("adds a running item");
 }
+
+/// A fictional proxy (socks5, login `user14`, no password) set on the profile, until proxies have their repository (P05).
+pub fn add_proxy_for(database: &super::Database, profile_id: &str) {
+    let proxy = super::new_id();
+    database
+        .with(|conn| {
+            conn.execute(
+                "INSERT INTO proxies (id, scheme, host, port, login) VALUES (?1, 'socks5', '198.51.100.24', 1080, 'user14')",
+                [&proxy],
+            )?;
+            conn.execute("UPDATE profiles SET proxy_id = ?1 WHERE id = ?2", (&proxy, profile_id))?;
+            Ok(())
+        })
+        .expect("sets a proxy");
+}
