@@ -25,7 +25,9 @@ export function MoveDialog(props: {
 }) {
   const { t, plural, lang } = useT();
   const groups = props.groups?.groups ?? [];
-  const [choice, setChoice] = useState(groups[0]?.id ?? NONE);
+  // The first group stands chosen until the person picks, also when the panel is read after the dialog opened.
+  const [picked, setChoice] = useState<string | undefined>(undefined);
+  const choice = picked ?? groups[0]?.id ?? NONE;
   const change = useChange();
   const { service, profileIds } = props;
   const move = () => {
