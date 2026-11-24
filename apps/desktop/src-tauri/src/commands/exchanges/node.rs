@@ -36,6 +36,14 @@ pub trait ExchangeNode {
     ) -> Result<Option<FoundAddress>, ExchangeError> {
         Err(ExchangeError::Refused)
     }
+    /// The balances of the funding account (E10): OKX and KuCoin keep one apart from the trading account.
+    fn funding(
+        &self,
+        _exchange: ExchangeId,
+        _account: &str,
+    ) -> Result<Vec<SpotBalance>, ExchangeError> {
+        Err(ExchangeError::Refused)
+    }
 }
 
 /// An address an exchange gave, before the core checks its form.
@@ -156,6 +164,17 @@ fn balance(value: &Value) -> Option<SpotBalance> {
     })
 }
 
+/// The `balances` rows of a balance answer.
+fn balances_of(reply: &Value) -> Result<Vec<SpotBalance>, ExchangeError> {
+    let rows = reply
+        .get("balances")
+        .and_then(Value::as_array)
+        .ok_or(ExchangeError::Refused)?;
+    rows.iter()
+        .map(|row| balance(row).ok_or(ExchangeError::Refused))
+        .collect()
+}
+
 impl<F: Fn(&str, Value) -> Result<Value, SidecarError>> ExchangeNode for SidecarExchanges<F> {
     fn check_key(
         &self,
@@ -179,14 +198,15 @@ impl<F: Fn(&str, Value) -> Result<Value, SidecarError>> ExchangeNode for Sidecar
         exchange: ExchangeId,
         account: &str,
     ) -> Result<Vec<SpotBalance>, ExchangeError> {
-        let reply = self.call("exchange.balance", exchange, account)?;
-        let rows = reply
-            .get("balances")
-            .and_then(Value::as_array)
-            .ok_or(ExchangeError::Refused)?;
-        rows.iter()
-            .map(|row| balance(row).ok_or(ExchangeError::Refused))
-            .collect()
+        balances_of(&self.call("exchange.balance", exchange, account)?)
+    }
+
+    fn funding(
+        &self,
+        exchange: ExchangeId,
+        account: &str,
+    ) -> Result<Vec<SpotBalance>, ExchangeError> {
+        balances_of(&self.call("exchange.fundingBalance", exchange, account)?)
     }
 
     fn deposit_address(
