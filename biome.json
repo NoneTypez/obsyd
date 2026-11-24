@@ -39,6 +39,12 @@
       "style": {
         "useImportType": "error"
       },
+      "correctness": {
+        "useExhaustiveDependencies": {
+          "level": "error",
+          "options": { "hooks": [{ "name": "useAlive", "stableResult": true }] }
+        }
+      },
       "complexity": {
         "noExcessiveLinesPerFunction": {
           "level": "error",

@@ -40,7 +40,7 @@ export function useExchangeCard(service: ExchangesService | undefined, exchange:
     } catch (error) {
       if (alive.current) setAccounts({ kind: error === "UnknownAccount" ? "gone" : "error" });
     }
-  }, [service, exchange, alive]);
+  }, [service, exchange]);
 
   useEffect(() => {
     void read();
