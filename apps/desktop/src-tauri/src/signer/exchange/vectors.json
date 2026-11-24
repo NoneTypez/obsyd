@@ -1999,6 +1999,176 @@
         },
         "body": null
       }
+    },
+    {
+      "name": "okx-funding",
+      "exchange": "okx",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.test/api/v5/asset/balances",
+        "headers": {
+          "OK-ACCESS-KEY": "OBSYD_API_KEY",
+          "OK-ACCESS-PASSPHRASE": "OBSYD_PASSPHRASE",
+          "OK-ACCESS-TIMESTAMP": "2023-11-14T22:13:20.000Z",
+          "OK-ACCESS-SIGN": "OBSYD_SIGNATURE"
+        },
+        "body": null
+      },
+      "expected": {
+        "method": "GET",
+        "url": "https://api.example.test/api/v5/asset/balances",
+        "headers": {
+          "OK-ACCESS-KEY": "fictional-api-key-0001",
+          "OK-ACCESS-PASSPHRASE": "fictional-passphrase-01",
+          "OK-ACCESS-TIMESTAMP": "2023-11-14T22:13:20.000Z",
+          "OK-ACCESS-SIGN": "xc//NyOdMScfMN8+z4bLRYz2vumM6NNyZ0qqOjLB+Dg="
+        },
+        "body": null
+      }
+    },
+    {
+      "name": "kucoin-funding",
+      "exchange": "kucoin",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.test/api/v1/accounts?type=main",
+        "headers": {
+          "KC-API-KEY-VERSION": "2",
+          "KC-API-KEY": "OBSYD_API_KEY",
+          "KC-API-TIMESTAMP": "1700000000000",
+          "KC-API-PASSPHRASE": "OBSYD_SIGNATURE",
+          "KC-API-SIGN": "OBSYD_SIGNATURE"
+        },
+        "body": null
+      },
+      "expected": {
+        "method": "GET",
+        "url": "https://api.example.test/api/v1/accounts?type=main",
+        "headers": {
+          "KC-API-KEY-VERSION": "2",
+          "KC-API-KEY": "fictional-api-key-0001",
+          "KC-API-TIMESTAMP": "1700000000000",
+          "KC-API-PASSPHRASE": "LPx/WfSfZ8nHVldfIJb5YWYOGRfatcYhhzma0UpCzkg=",
+          "KC-API-SIGN": "H0lurlo6VGtNusoSv+Ul22RjQ6dh5NImhYBB9/OsVQA="
+        },
+        "body": null
+      }
+    },
+    {
+      "name": "okx-transfer-eth",
+      "exchange": "okx",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v5/asset/transfer",
+        "headers": {
+          "OK-ACCESS-KEY": "OBSYD_API_KEY",
+          "OK-ACCESS-PASSPHRASE": "OBSYD_PASSPHRASE",
+          "OK-ACCESS-TIMESTAMP": "2023-11-14T22:13:20.000Z",
+          "Content-Type": "application/json",
+          "OK-ACCESS-SIGN": "OBSYD_SIGNATURE"
+        },
+        "body": "{\"ccy\":\"ETH\",\"amt\":\"0.2502\",\"type\":\"0\",\"from\":\"18\",\"to\":\"6\",\"clientId\":\"t0000000000000001\"}"
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v5/asset/transfer",
+        "headers": {
+          "OK-ACCESS-KEY": "fictional-api-key-0001",
+          "OK-ACCESS-PASSPHRASE": "fictional-passphrase-01",
+          "OK-ACCESS-TIMESTAMP": "2023-11-14T22:13:20.000Z",
+          "Content-Type": "application/json",
+          "OK-ACCESS-SIGN": "vSREYEYGmA2Wd6znaibDoASqWvNs6V8q6/foOe+fmik="
+        },
+        "body": "{\"ccy\":\"ETH\",\"amt\":\"0.2502\",\"type\":\"0\",\"from\":\"18\",\"to\":\"6\",\"clientId\":\"t0000000000000001\"}"
+      }
+    },
+    {
+      "name": "okx-transfer-usdc",
+      "exchange": "okx",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v5/asset/transfer",
+        "headers": {
+          "OK-ACCESS-KEY": "OBSYD_API_KEY",
+          "OK-ACCESS-PASSPHRASE": "OBSYD_PASSPHRASE",
+          "OK-ACCESS-TIMESTAMP": "2023-11-14T22:13:20.000Z",
+          "Content-Type": "application/json",
+          "OK-ACCESS-SIGN": "OBSYD_SIGNATURE"
+        },
+        "body": "{\"ccy\":\"USDC\",\"amt\":\"151.5\",\"type\":\"0\",\"from\":\"18\",\"to\":\"6\",\"clientId\":\"t0000000000000002\"}"
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v5/asset/transfer",
+        "headers": {
+          "OK-ACCESS-KEY": "fictional-api-key-0001",
+          "OK-ACCESS-PASSPHRASE": "fictional-passphrase-01",
+          "OK-ACCESS-TIMESTAMP": "2023-11-14T22:13:20.000Z",
+          "Content-Type": "application/json",
+          "OK-ACCESS-SIGN": "Bj1Na7jnOdQhssYxfvX00GkVLD3YVhhxSyAzBegSi1U="
+        },
+        "body": "{\"ccy\":\"USDC\",\"amt\":\"151.5\",\"type\":\"0\",\"from\":\"18\",\"to\":\"6\",\"clientId\":\"t0000000000000002\"}"
+      }
+    },
+    {
+      "name": "kucoin-transfer-eth",
+      "exchange": "kucoin",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v3/accounts/universal-transfer",
+        "headers": {
+          "KC-API-KEY-VERSION": "2",
+          "KC-API-KEY": "OBSYD_API_KEY",
+          "KC-API-TIMESTAMP": "1700000000000",
+          "Content-Type": "application/json",
+          "KC-API-PASSPHRASE": "OBSYD_SIGNATURE",
+          "KC-API-SIGN": "OBSYD_SIGNATURE"
+        },
+        "body": "{\"clientOid\":\"t0000000000000001\",\"currency\":\"ETH\",\"amount\":\"0.2502\",\"type\":\"INTERNAL\",\"fromAccountType\":\"TRADE\",\"toAccountType\":\"MAIN\"}"
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v3/accounts/universal-transfer",
+        "headers": {
+          "KC-API-KEY-VERSION": "2",
+          "KC-API-KEY": "fictional-api-key-0001",
+          "KC-API-TIMESTAMP": "1700000000000",
+          "Content-Type": "application/json",
+          "KC-API-PASSPHRASE": "LPx/WfSfZ8nHVldfIJb5YWYOGRfatcYhhzma0UpCzkg=",
+          "KC-API-SIGN": "Nm/9kZUMdF88lR4TLmzKEwtzIUqUw0HsF/p24nsxqC8="
+        },
+        "body": "{\"clientOid\":\"t0000000000000001\",\"currency\":\"ETH\",\"amount\":\"0.2502\",\"type\":\"INTERNAL\",\"fromAccountType\":\"TRADE\",\"toAccountType\":\"MAIN\"}"
+      }
+    },
+    {
+      "name": "kucoin-transfer-usdc",
+      "exchange": "kucoin",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v3/accounts/universal-transfer",
+        "headers": {
+          "KC-API-KEY-VERSION": "2",
+          "KC-API-KEY": "OBSYD_API_KEY",
+          "KC-API-TIMESTAMP": "1700000000000",
+          "Content-Type": "application/json",
+          "KC-API-PASSPHRASE": "OBSYD_SIGNATURE",
+          "KC-API-SIGN": "OBSYD_SIGNATURE"
+        },
+        "body": "{\"clientOid\":\"t0000000000000002\",\"currency\":\"USDC\",\"amount\":\"151.5\",\"type\":\"INTERNAL\",\"fromAccountType\":\"TRADE\",\"toAccountType\":\"MAIN\"}"
+      },
+      "expected": {
+        "method": "POST",
+        "url": "https://api.example.test/api/v3/accounts/universal-transfer",
+        "headers": {
+          "KC-API-KEY-VERSION": "2",
+          "KC-API-KEY": "fictional-api-key-0001",
+          "KC-API-TIMESTAMP": "1700000000000",
+          "Content-Type": "application/json",
+          "KC-API-PASSPHRASE": "LPx/WfSfZ8nHVldfIJb5YWYOGRfatcYhhzma0UpCzkg=",
+          "KC-API-SIGN": "I3ag9Vy0ZstrB6EWkj2oGJtLugZENqcb7Bz+Rr4iL/s="
+        },
+        "body": "{\"clientOid\":\"t0000000000000002\",\"currency\":\"USDC\",\"amount\":\"151.5\",\"type\":\"INTERNAL\",\"fromAccountType\":\"TRADE\",\"toAccountType\":\"MAIN\"}"
+      }
     }
   ]
 }

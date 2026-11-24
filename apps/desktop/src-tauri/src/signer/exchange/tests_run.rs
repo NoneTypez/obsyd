@@ -24,6 +24,17 @@ impl Gate {
 }
 
 impl RunGate for Gate {
+    fn admit_transfer(
+        &self,
+        _: &str,
+        _: &str,
+        _: ExchangeId,
+        _: &TransferSpec,
+        _: u64,
+    ) -> Result<(), SignError> {
+        Err(SignError::RunNotAllowed)
+    }
+
     fn admit_withdrawal(
         &self,
         run: &str,

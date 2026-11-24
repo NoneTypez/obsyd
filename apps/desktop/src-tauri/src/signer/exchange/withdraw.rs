@@ -201,7 +201,7 @@ fn check_names(form: &Form, fields: &Fields) -> Result<(), SignError> {
 }
 
 /// Letters and digits; `extra` names the other signs a value may hold.
-fn plain(text: &str, max: usize, extra: &[u8]) -> bool {
+pub(super) fn plain(text: &str, max: usize, extra: &[u8]) -> bool {
     (1..=max).contains(&text.len())
         && text
             .bytes()

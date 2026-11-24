@@ -9,6 +9,7 @@ mod order;
 mod policy;
 mod schemes;
 mod stamp;
+mod transfer;
 mod withdraw;
 
 use std::collections::BTreeMap;
@@ -22,6 +23,7 @@ pub use handler::{METHOD as SIGN_METHOD, SigningHandler};
 pub use networks::{knows_network, names_network};
 pub use order::{Decimal, OrderAmount, OrderKind, OrderSpec, Side, exchange_symbol};
 pub use policy::{Operation, SigningPolicy, WINDOW_MS as SIGNING_WINDOW_MS};
+pub use transfer::{TransferSpec, has_transfers};
 pub use withdraw::{WithdrawSpec, has_withdrawals, takes_client_id};
 
 /// Placeholders of protocol v1: the sidecar gives them to ccxt instead of the credentials.
@@ -177,6 +179,8 @@ pub enum SignError {
     OrderMismatch,
     /// The withdrawal is not one the run permits, or it was signed already.
     WithdrawalMismatch,
+    /// A transfer between the accounts of the account that the run does not permit (E10).
+    TransferMismatch,
 }
 
 impl fmt::Display for SignError {
@@ -194,6 +198,7 @@ impl fmt::Display for SignError {
             Self::RunStopped => "the run has stopped",
             Self::OrderMismatch => "the order is not one the run permits",
             Self::WithdrawalMismatch => "the withdrawal is not one the run permits",
+            Self::TransferMismatch => "the transfer is not one the run permits",
         })
     }
 }
@@ -229,6 +234,17 @@ pub trait RunGate {
         withdrawal: &WithdrawSpec,
         now_ms: u64,
     ) -> Result<(), SignError>;
+
+    /// A transfer from the trading account to the funding account of `account` (E10): only before a withdrawal
+    /// of the run that it tops up.
+    fn admit_transfer(
+        &self,
+        run: &str,
+        account: &str,
+        exchange: ExchangeId,
+        transfer: &TransferSpec,
+        now_ms: u64,
+    ) -> Result<(), SignError>;
 }
 
 /// A request the sidecar sends inside a run: the run and its gate.
@@ -251,7 +267,9 @@ pub fn sign_request(
     let keys = account_keys(accounts, account, exchange)?;
     match policy.check(exchange, &request, now_ms)? {
         Operation::Read => sign_with(vault, keys, exchange, request),
-        Operation::Order(_) | Operation::Withdraw(_) => Err(SignError::OperationNotAllowed),
+        Operation::Order(_) | Operation::Withdraw(_) | Operation::Transfer(_) => {
+            Err(SignError::OperationNotAllowed)
+        }
     }
 }
 
@@ -276,6 +294,10 @@ pub fn sign_in_run(
         Operation::Withdraw(withdrawal) => {
             call.gate
                 .admit_withdrawal(call.run, account, exchange, &withdrawal, now_ms)?;
+        }
+        Operation::Transfer(transfer) => {
+            call.gate
+                .admit_transfer(call.run, account, exchange, &transfer, now_ms)?;
         }
     }
     sign_with(vault, keys, exchange, request)
@@ -326,5 +348,9 @@ mod tests;
 mod tests_policy;
 #[cfg(test)]
 mod tests_run;
+#[cfg(test)]
+mod tests_transfer;
+#[cfg(test)]
+mod transfer_tests;
 #[cfg(test)]
 mod withdraw_tests;

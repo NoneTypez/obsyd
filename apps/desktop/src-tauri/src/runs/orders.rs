@@ -11,7 +11,9 @@ use super::withdrawals::PermittedWithdrawal;
 use super::{RunBook, RunError};
 use crate::db::{ActivityLog, Database, NewRun, RunEnd, RunStatus, RunStop, Runs, iso_utc, new_id};
 use crate::limits::{LimitHit, LimitInput, RunLimits, Tally, Usd, check};
-use crate::signer::exchange::{ExchangeId, OrderSpec, RunGate, SignError, WithdrawSpec};
+use crate::signer::exchange::{
+    ExchangeId, OrderSpec, RunGate, SignError, TransferSpec, WithdrawSpec,
+};
 
 /// The smallest spend limit: a run whose orders have no estimated fee (an unpriced asset) still needs one.
 const LEAST_FEE_LIMIT: &str = "0.01";
@@ -263,6 +265,17 @@ pub struct BookGate<'a> {
 }
 
 impl RunGate for BookGate<'_> {
+    fn admit_transfer(
+        &self,
+        _run: &str,
+        _account: &str,
+        _exchange: ExchangeId,
+        _transfer: &TransferSpec,
+        _now_ms: u64,
+    ) -> Result<(), SignError> {
+        Err(SignError::RunNotAllowed)
+    }
+
     fn admit_withdrawal(
         &self,
         run: &str,
