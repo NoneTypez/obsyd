@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { WalletsService } from "../../../core/wallets-service";
+import { useAlive } from "../../../ui/useAlive";
 import {
   countOf,
   createdOf,
@@ -24,13 +25,7 @@ export function useGenerate(
   const [networks, setNetworks] = useState<string[] | null>(null);
   const [form, setForm] = useState<GenerateForm>({ chains: [], count: DEFAULT_COUNT });
   const [step, setStep] = useState<GenerateStep>({ kind: "config" });
-  const alive = useRef(true);
-  useEffect(
-    () => () => {
-      alive.current = false;
-    },
-    [],
-  );
+  const alive = useAlive();
 
   const run = useCallback(
     async (batch: GenerateForm) => {

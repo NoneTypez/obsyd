@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { AccountRow, ExchangeRow, ExchangesService } from "../../../core/exchanges-service";
+import { useAlive } from "../../../ui/useAlive";
 
 export type AccountsLoad =
   | { kind: "loading" }
@@ -12,17 +13,6 @@ export type AccountsLoad =
 export interface CardSummary {
   row: ExchangeRow;
   walletCount: number;
-}
-
-function useAlive() {
-  const alive = useRef(true);
-  useEffect(() => {
-    alive.current = true;
-    return () => {
-      alive.current = false;
-    };
-  }, []);
-  return alive;
 }
 
 /**
@@ -50,7 +40,7 @@ export function useExchangeCard(service: ExchangesService | undefined, exchange:
     } catch (error) {
       if (alive.current) setAccounts({ kind: error === "UnknownAccount" ? "gone" : "error" });
     }
-  }, [service, exchange, alive]);
+  }, [service, exchange]);
 
   useEffect(() => {
     void read();

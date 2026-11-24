@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { KeyFileInfo, WalletsService } from "../../../core/wallets-service";
+import { useAlive } from "../../../ui/useAlive";
 import type { ImportStart, ImportStep } from "./import-state";
 
 /**
@@ -13,13 +14,7 @@ export function useImport(
   onClose: () => void,
 ) {
   const [step, setStep] = useState<ImportStep>({ kind: "pick" });
-  const alive = useRef(true);
-  useEffect(
-    () => () => {
-      alive.current = false;
-    },
-    [],
-  );
+  const alive = useAlive();
   const set = useCallback((next: ImportStep) => {
     if (alive.current) setStep(next);
   }, []);

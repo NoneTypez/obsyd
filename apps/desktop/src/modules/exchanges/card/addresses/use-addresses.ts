@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { DepositAddressList, DepositsService } from "../../../../core/deposits-service";
+import { useAlive } from "../../../../ui/useAlive";
 
 export type AddressesLoad =
   | { kind: "loading" }
@@ -12,13 +13,7 @@ export type AddressesLoad =
  */
 export function useAddresses(service: DepositsService | undefined, exchange: string) {
   const [load, setLoad] = useState<AddressesLoad>({ kind: "loading" });
-  const alive = useRef(true);
-  useEffect(
-    () => () => {
-      alive.current = false;
-    },
-    [],
-  );
+  const alive = useAlive();
   const read = useCallback(async () => {
     if (!service) return;
     try {
