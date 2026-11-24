@@ -59,6 +59,18 @@ pub struct Lookup {
     pub since_ms: u64,
 }
 
+/// A transfer from the trading account to the funding account of an OKX or KuCoin account (E10): what the funding
+/// account lacks for one withdrawal, under the core's id, inside the run of that withdrawal.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TopUpCall {
+    pub exchange: ExchangeId,
+    pub account: String,
+    pub run: String,
+    pub coin: String,
+    pub amount: String,
+    pub client_id: String,
+}
+
 pub trait BatchNode: Sync {
     fn check(&self, call: &TransferCall, chain_id: u64) -> Result<Checked, Error>;
     fn send(&self, call: &TransferCall, run: &RunRef) -> Result<String, SendError>;
@@ -73,13 +85,26 @@ pub trait BatchNode: Sync {
     fn withdraw(&self, call: &WithdrawCall) -> Result<String, Error>;
     /// The exchange's id and the outcome of the withdrawal, or none when the history does not hold it.
     fn lookup(&self, lookup: &Lookup) -> Result<Option<(String, Outcome)>, Error>;
+    /// What the funding account of an OKX or KuCoin account holds free of `coin` (E10).
+    fn funding_free(
+        &self,
+        _exchange: ExchangeId,
+        _account: &str,
+        _coin: &str,
+    ) -> Result<Amount, Error> {
+        Err(Error::Unsupported)
+    }
+    /// Moves `call.amount` from the trading account to the funding account; the exchange's id of the transfer.
+    fn top_up(&self, _call: &TopUpCall) -> Result<String, Error> {
+        Err(Error::Unsupported)
+    }
 }
 
 /// How long the core waits for one answer of the sidecar, by method.
 pub fn timeout_of(method: &str) -> Duration {
     match method {
         "evm.send" => crate::commands::transfer::SEND_CALL_TIMEOUT,
-        "exchange.withdraw" => super::super::WITHDRAW_CALL_TIMEOUT,
+        "exchange.withdraw" | "exchange.transfer" => super::super::WITHDRAW_CALL_TIMEOUT,
         _ => Duration::from_secs(45),
     }
 }
@@ -196,6 +221,33 @@ impl<F: Fn(&str, Value) -> Result<Value, SidecarError> + Sync> BatchNode for Sid
             Some(base_url) => SidecarWithdraw::at(&self.ask, base_url).withdraw(call),
             None => SidecarWithdraw::new(&self.ask).withdraw(call),
         }
+    }
+
+    fn funding_free(
+        &self,
+        exchange: ExchangeId,
+        account: &str,
+        coin: &str,
+    ) -> Result<Amount, Error> {
+        let reply = self.ask("exchange.fundingBalance", self.account(exchange, account))?;
+        let rows = reply["balances"].as_array().ok_or(Error::Unreachable)?;
+        let row = rows.iter().find(|row| row["asset"].as_str() == Some(coin));
+        match row {
+            Some(row) => amount(row, "free"),
+            None => Ok(("0".to_owned(), 0)),
+        }
+    }
+
+    fn top_up(&self, call: &TopUpCall) -> Result<String, Error> {
+        let mut params = self.account(call.exchange, &call.account);
+        params["run"] = json!(call.run);
+        params["transfer"] = json!({
+            "coin": call.coin,
+            "amount": call.amount,
+            "clientId": call.client_id,
+        });
+        let reply = self.ask("exchange.transfer", params)?;
+        Ok(reply["id"].as_str().ok_or(Error::Rejected)?.to_owned())
     }
 
     fn lookup(&self, lookup: &Lookup) -> Result<Option<(String, Outcome)>, Error> {

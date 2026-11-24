@@ -41,6 +41,8 @@ pub(super) enum Route {
         network: String,
         code: &'static str,
         client_id: String,
+        /// The exchange's fee in the coin, paid from the account on top of the amount.
+        fee: Amount,
     },
 }
 
@@ -218,6 +220,7 @@ fn withdraw_op(
             network: cx.token.network.key.clone(),
             code: cx.token.network.code,
             client_id: client_id(),
+            fee: terms.fee.clone(),
         },
         problem: (!terms.enabled).then_some(BatchOpError::Disabled),
         wallet: wallet.clone(),

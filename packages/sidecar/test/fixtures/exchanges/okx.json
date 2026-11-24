@@ -171,8 +171,8 @@
           "frozenBal": "0"
         },
         {
-          "availBal": "20.25",
-          "bal": "20.75",
+          "availBal": "200.25",
+          "bal": "200.75",
           "ccy": "USDC",
           "frozenBal": "0.5"
         },
@@ -285,7 +285,7 @@
       },
       {
         "asset": "USDC",
-        "free": "20.25",
+        "free": "200.25",
         "locked": "0.5"
       }
     ],
