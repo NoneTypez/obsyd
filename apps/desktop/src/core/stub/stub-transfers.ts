@@ -41,7 +41,7 @@ function exact(value: number) {
 
 /** The chosen wallets, or (from an exchange card) every wallet with its own address there. A wallet of the
  * reference addresses tab is found by its label; one the wallets list does not have holds nothing. */
-function walletsOf(scope: Pick<TransferScope, "walletIds" | "exchange">): DemoWallet[] {
+export function walletsOf(scope: Pick<TransferScope, "walletIds" | "exchange">): DemoWallet[] {
   const all = demoTransferWallets();
   const ids = scope.walletIds;
   if (!ids) return all.filter((wallet) => hasAddress(wallet, scope.exchange));
@@ -56,7 +56,7 @@ function walletsOf(scope: Pick<TransferScope, "walletIds" | "exchange">): DemoWa
   });
 }
 
-function accountOf(scope: Pick<TransferScope, "accountId" | "exchange">) {
+export function accountOf(scope: Pick<TransferScope, "accountId" | "exchange">) {
   const accounts = transferAccounts(scope.exchange);
   return accounts.find((account) => account.id === scope.accountId) ?? accounts[0];
 }
@@ -67,7 +67,7 @@ function tokensOf(scope: TransferScope, wallets: DemoWallet[]): DemoToken[] {
   return accountTokens(scope.exchange, accountOf(scope)?.id ?? "");
 }
 
-function optionsOf(scope: TransferScope): TransferOptions {
+export function optionsOf(scope: TransferScope): TransferOptions {
   const wallets = walletsOf(scope);
   const withdraw = scope.direction === "withdraw";
   const single = wallets.length === 1 ? wallets[0] : undefined;

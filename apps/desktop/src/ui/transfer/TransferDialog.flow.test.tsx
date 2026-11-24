@@ -1,5 +1,5 @@
-import { screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import type { TransferScope } from "../../core/transfers-service";
 import { DEPOSIT, next, open } from "./transfer.testing";
 
@@ -41,5 +41,24 @@ describe("TransferDialog (EX-08, EX-09): what a transfer acts on and how its amo
     const { service } = open({ walletIds: ["w3"] }, { options: () => one });
     expect(await screen.findByText("Farm 014 · EVM")).toBeInTheDocument();
     expect(service.options.mock.calls[0]?.[0].walletIds).toEqual(["w3"]);
+  });
+
+  it("«Review transfers» hands the same transfer to the batch preview (B01)", async () => {
+    const onReview = vi.fn();
+    open({ walletIds: ["w0", "w3"], onReview }, {});
+    await screen.findByRole("dialog", { name: "Deposit to Binance" });
+    fireEvent.change(amount(), { target: { value: "0.002 - 0.15" } });
+    await waitFor(() => expect(next()).toBeEnabled());
+    fireEvent.click(next());
+    expect(onReview).toHaveBeenCalledWith({
+      direction: "deposit",
+      exchange: "binance",
+      walletIds: ["w0", "w3"],
+      accountId: null,
+      token: "ETH@evm:1",
+      amount: "0.002 - 0.15",
+      roll: 1,
+      limits: { maxUsd: "5000", maxOperations: 1000 },
+    });
   });
 });

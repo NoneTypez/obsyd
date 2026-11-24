@@ -1,6 +1,7 @@
 import type { Lang } from "../i18n/lang";
 import type { AccessPreset } from "./access-presets";
 import states from "./states.json";
+import type { BatchPreset } from "./stub-batch";
 import type { CardPreset } from "./stub-exchange-card";
 import type { ExchangesPreset } from "./stub-exchanges";
 import type { ProfilesPreset } from "./stub-profiles";
@@ -14,6 +15,8 @@ export interface ScreenSelection {
   lang: Lang;
   /** The other reference parameters (tab, target, net, freeze and so on). */
   extra: Record<string, string>;
+  /** How the batch screen opens in the reference state (B01); set by the stub core. */
+  batch?: BatchPreset | undefined;
   /** How the access screens are filled for the reference state (A01); set by the stub core. */
   access?: AccessPreset | undefined;
   /** How the exchanges screen opens in the reference state (E02); set by the stub core. */

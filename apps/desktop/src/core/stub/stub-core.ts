@@ -1,6 +1,7 @@
 import type { ActiveRun, CoreServices } from "../services";
 import { accessPreset, stubVaultStart } from "./access-presets";
 import { parseDevParams } from "./dev-params";
+import { batchPreset, createStubBatch } from "./stub-batch";
 import { createStubDeposits } from "./stub-deposits";
 import { createStubEvm } from "./stub-evm";
 import { cardPreset } from "./stub-exchange-card";
@@ -21,12 +22,14 @@ export function createStubCore(search: string): CoreServices {
   const dev = {
     ...selection,
     access: accessPreset(selection.screen, selection.state),
+    batch: batchPreset(selection),
     exchanges: exchangesPreset(selection),
     exchangeCard: cardPreset(selection),
     profiles: profilesPreset(selection),
     wallets: walletsPreset(selection),
   };
   return {
+    batch: createStubBatch(selection),
     deposits: createStubDeposits(selection),
     dev,
     evm: createStubEvm(),

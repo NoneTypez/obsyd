@@ -7,6 +7,7 @@ import { cardTitle } from "../modules/exchanges/card/card-route";
 import { ExchangePage } from "../modules/exchanges/card/ExchangePage";
 import { ExchangesPage } from "../modules/exchanges/ExchangesPage";
 import { ProfilesPage } from "../modules/profiles/ProfilesPage";
+import { BatchPage } from "../modules/wallets/batch/BatchPage";
 import { WalletsPage } from "../modules/wallets/WalletsPage";
 import { Shell } from "./Shell";
 import { isSectionId, SECTION_IDS, type SectionId, sectionPath, sectionTitleKey } from "./sections";
@@ -39,6 +40,16 @@ const EXCHANGE_CARD: RouteObject = {
     titleKey: sectionTitleKey("exchanges"),
     titleOf: cardTitle,
     parent: { titleKey: sectionTitleKey("exchanges"), path: sectionPath("exchanges") },
+  } satisfies PageHandle,
+};
+
+// The batch under the wallets section (B01): «← Wallets / Batch send».
+const BATCH: RouteObject = {
+  path: "wallets/batch",
+  element: <BatchPage />,
+  handle: {
+    titleKey: "wl.batch.title",
+    parent: { titleKey: sectionTitleKey("wallets"), path: sectionPath("wallets") },
   } satisfies PageHandle,
 };
 
@@ -93,6 +104,7 @@ function buildRoutes(dev: ScreenSelection | undefined): RouteObject[] {
             { index: true, element: <Navigate to={HOME} replace /> },
             ...SECTION_IDS.map((id) => sectionRoute(id, dev)),
             EXCHANGE_CARD,
+            BATCH,
             ...devRoutes(dev),
             { path: "*", element: <Navigate to={HOME} replace /> },
           ],
@@ -124,6 +136,7 @@ function isAccessScreen(screen: string | undefined): screen is (typeof ACCESS_SC
 export function initialRoute(dev: ScreenSelection | undefined): string {
   if (dev && isAccessScreen(dev.screen)) return `/access/${dev.screen}`;
   if (STUB && dev?.screen === "brand") return "/dev/brand";
+  if (dev?.screen === "batch") return "/wallets/batch";
   if (dev?.screen === "exchange") {
     const tab =
       dev.extra.tab === undefined || dev.extra.tab === "accounts" ? "" : `/${dev.extra.tab}`;

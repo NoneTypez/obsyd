@@ -35,6 +35,7 @@ export function CardOverlays(props: {
           start={still ? {} : undefined}
           onClose={props.onClose}
           returnFocus={() => open.opener}
+          onReview={(batch) => navigate("/wallets/batch", { state: { batch } })}
         />
       );
     case "add":
