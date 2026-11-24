@@ -6,6 +6,8 @@ const SERVICE_TIME: &str =
     "service time of the record, not data the person entered or the chain returned";
 const SEALED: &str = "encrypted record: its value goes out only through a gated column, by its id";
 const NO_COLUMN: &str = "no column in the frozen reference yet (Q43)";
+const ADDED_UP: &str =
+    "the trading and the funding account of one asset are added up into one row (E10, Q83)";
 
 /// `(table, fields, reason)`.
 pub const EXCLUDED: &[(&str, &[&str], &str)] = &[
@@ -22,6 +24,7 @@ pub const EXCLUDED: &[(&str, &[&str], &str)] = &[
     ("exchange_accounts", &["id"], SERVICE_ID),
     ("wallet_exchange_addresses", &["id"], SERVICE_ID),
     ("exchange_balances", &["id"], SERVICE_ID),
+    ("exchange_balances", &["wallet"], ADDED_UP),
     ("activity_log", &["id"], SERVICE_ID),
     ("custom_evm_chains", &["id"], SERVICE_ID),
     ("chain_sources", &["id"], SERVICE_ID),

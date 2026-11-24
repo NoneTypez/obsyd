@@ -61,6 +61,10 @@ INSERT INTO exchange_balances (id, account_id, asset, free_raw, free_decimals, l
      0),
     ('00000000-0000-0000-0000-000000000056', '00000000-0000-0000-0000-000000000051', 'PEPE', '1000', 0, '0', 0, NULL,
      NULL);
+INSERT INTO exchange_balances (id, account_id, wallet, asset, free_raw, free_decimals, locked_raw, locked_decimals,
+    usd_raw, usd_decimals) VALUES
+    ('00000000-0000-0000-0000-000000000057', '00000000-0000-0000-0000-000000000050', 'funding', 'USDT', '5', 0, '0', 0,
+     '5', 0);
 INSERT INTO exchange_reads (account_id, read_at, failed_at) VALUES
     ('00000000-0000-0000-0000-000000000050', '2026-11-22T10:00:00Z', NULL),
     ('00000000-0000-0000-0000-000000000051', '2026-11-22T09:00:00Z', '2026-11-22T10:00:00Z');

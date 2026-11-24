@@ -50,7 +50,7 @@ impl SpotHoldings {
                  b.usd_raw, b.usd_decimals, p.usd_raw, p.usd_decimals \
                  FROM exchange_balances b JOIN exchange_accounts a ON a.id = b.account_id \
                  LEFT JOIN prices p ON p.asset = b.asset AND b.usd_raw IS NOT NULL \
-                 WHERE a.exchange = ?1 AND b.asset <> ?2 \
+                 WHERE a.exchange = ?1 AND b.asset <> ?2 AND b.wallet = 'trading' \
                  ORDER BY b.asset, a.kind <> 'main', a.created_at, a.rowid",
             )?;
             let rows = query.query_map([exchange, quote], |row| {

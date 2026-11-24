@@ -38,14 +38,14 @@ fn exchange_of_account(database: &Database, account: &str) -> Result<ExchangeId,
     exchange_of(&exchange)
 }
 
-/// What the account has free of `asset` in its last read.
+/// What the trading account has free of `asset` in its last read: an order cannot use the funding account (E10).
 pub(super) fn free_of(
     database: &Database,
     account: &str,
     asset: &str,
 ) -> Result<Amount, SpotError> {
     let holdings = ExchangeBalances::new(database.clone())
-        .of_account(account)
+        .trading_of(account)
         .map_err(from_db)?;
     Ok(holdings
         .holdings

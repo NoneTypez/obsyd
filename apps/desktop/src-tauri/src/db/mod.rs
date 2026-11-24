@@ -41,7 +41,9 @@ pub use deposit_addresses::{
 pub use error::{DbError, Violation};
 pub use evm_chains::{EvmChain, EvmChains, NewEvmChain};
 pub use exchange_accounts_view::{AccountView, ExchangeAccountsView};
-pub use exchange_balances::{AccountHoldings, ExchangeAsset, ExchangeBalances, ExchangeHolding};
+pub use exchange_balances::{
+    AccountHoldings, ExchangeAsset, ExchangeBalances, ExchangeHolding, ExchangeWallet,
+};
 pub use exchange_overview::{ExchangeCounts, ExchangeOverview, ExchangeSummary};
 pub use exchanges::{
     DepositAddress, ExchangeKind, Exchanges, NewDepositAddress, NewExchangeAccount, StoredAccount,
@@ -85,11 +87,15 @@ mod evm_chains_tests;
 #[cfg(test)]
 mod exchange_balances_tests;
 #[cfg(test)]
+mod exchange_funding_tests;
+#[cfg(test)]
 mod exchanges_tests;
 #[cfg(test)]
 mod migrate_deposit_tests;
 #[cfg(test)]
 mod migrate_fee_tests;
+#[cfg(test)]
+mod migrate_funding_tests;
 #[cfg(test)]
 mod migrate_rebuild_tests;
 #[cfg(test)]
