@@ -7,9 +7,11 @@
 // from `fixtures/exchanges/public.json`; an order of the pair TIA gets the exchange's "insufficient balance"
 // answer, so that a sale has a failed order. A withdrawal (E06) of exactly 666 gets the exchange's refusal, and
 // `GET /__seen` lists the paths of the signed requests the stub answered, so a test can tell that the exchange
-// never saw a request. It prints `listening <port>` when ready.
+// never saw a request. OKX and KuCoin keep a funding account (E10, `stub-exchange/funding.ts`): a withdrawal over
+// it is refused as «insufficient balance», a transfer from trading tops it up. It prints `listening <port>` when ready.
 import { readFileSync } from "node:fs";
 import { createServer, type IncomingMessage } from "node:http";
+import { fundingAnswer } from "./stub-exchange/funding.ts";
 import {
   type ExchangeId,
   exchangeOf,
@@ -78,6 +80,8 @@ function answer(incoming: Incoming): Answer {
   if (withdrawal && refused && recorded.withdrawRejected !== undefined) {
     return recorded.withdrawRejected;
   }
+  const funding = fundingAnswer(target.id, incoming, recorded);
+  if (funding !== undefined) return funding;
   const order =
     !withdrawal &&
     incoming.method === "POST" &&

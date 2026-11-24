@@ -88,13 +88,15 @@ pub(super) const EXCHANGE_BALANCES: SetDef = SetDef {
             ],
         ),
     ],
-    query: "SELECT b.id, a.exchange, \
+    // The trading and the funding account of an asset (E10) are one row; a value only when every part has one.
+    query: "SELECT MIN(b.id), a.exchange, \
         CASE WHEN m.id IS NULL THEN a.label ELSE m.label || ' / ' || a.label END, b.asset, \
-        obsyd_decimal(b.free_raw, b.free_decimals), obsyd_decimal(b.locked_raw, b.locked_decimals), \
-        obsyd_decimal(b.usd_raw, b.usd_decimals) \
+        obsyd_decimal_sum(b.free_raw, b.free_decimals), obsyd_decimal_sum(b.locked_raw, b.locked_decimals), \
+        CASE WHEN count(b.usd_raw) = count(*) THEN obsyd_decimal_sum(b.usd_raw, b.usd_decimals) END \
         FROM exchange_balances b JOIN exchange_accounts a ON a.id = b.account_id \
         LEFT JOIN exchange_accounts m ON m.id = a.parent_id \
         WHERE (?1 IS NULL OR b.id IN (SELECT value FROM json_each(?1))) \
+        GROUP BY b.account_id, b.asset \
         ORDER BY a.exchange, COALESCE(m.label, a.label), a.kind, a.label, b.asset LIMIT ?2",
 };
 

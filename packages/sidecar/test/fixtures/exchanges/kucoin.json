@@ -1,5 +1,5 @@
 {
-  "about": "KuCoin spot API v1 (trade account), in the shape of the KuCoin API documentation; values are fictional. Withdrawal answers (E06): the shape of the documentation; the refusal codes are not confirmed against the live exchange. B01: withdrawal terms of ETH on Arbitrum and the withdrawal history (ADR 0067).",
+  "about": "KuCoin spot API v1 (trade account), in the shape of the KuCoin API documentation; values are fictional. Withdrawal answers (E06): the shape of the documentation; the refusal codes are not confirmed against the live exchange. B01: withdrawal terms of ETH on Arbitrum and the withdrawal history (ADR 0067). E10: the main (funding) account (accounts?type=main) and a transfer from trade to main (ADR 0068), in the shape of the documentation.",
   "answers": {
     "GET /api/v1/accounts": {
       "code": "200000",
@@ -108,6 +108,41 @@
           }
         ]
       }
+    },
+    "GET /api/v1/accounts?type=main": {
+      "code": "200000",
+      "data": [
+        {
+          "id": "5bd6e9286d99522a52e45901",
+          "currency": "ETH",
+          "type": "main",
+          "balance": "0.5",
+          "available": "0.5",
+          "holds": "0"
+        },
+        {
+          "id": "5bd6e9286d99522a52e45902",
+          "currency": "USDC",
+          "type": "main",
+          "balance": "200.75",
+          "available": "200.25",
+          "holds": "0.5"
+        },
+        {
+          "id": "5bd6e9286d99522a52e45903",
+          "currency": "BTC",
+          "type": "main",
+          "balance": "0",
+          "available": "0",
+          "holds": "0"
+        }
+      ]
+    },
+    "POST /api/v3/accounts/universal-transfer": {
+      "code": "200000",
+      "data": {
+        "orderId": "6705f7248c6954000733ecac"
+      }
     }
   },
   "invalidKey": {
@@ -188,6 +223,21 @@
         "status": "confirmed"
       },
       "otherId": "k01other"
+    },
+    "funding": [
+      {
+        "asset": "ETH",
+        "free": "0.5",
+        "locked": "0"
+      },
+      {
+        "asset": "USDC",
+        "free": "200.25",
+        "locked": "0.5"
+      }
+    ],
+    "transfer": {
+      "id": "6705f7248c6954000733ecac"
     }
   },
   "orderRejected": {
@@ -203,6 +253,14 @@
     "body": {
       "code": "260210",
       "msg": "Withdrawal amount exceeds the available balance"
+    }
+  },
+  "transferRoute": "POST /api/v3/accounts/universal-transfer",
+  "transferRejected": {
+    "status": 200,
+    "body": {
+      "code": "200004",
+      "msg": "Balance insufficient!"
     }
   }
 }

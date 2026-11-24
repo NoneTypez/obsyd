@@ -10,7 +10,7 @@ fn exchange_accounts_name_a_sub_account_after_its_main_one_and_point_every_gated
     assert_eq!(
         all_rows(ExportSet::Exchanges),
         [
-            "binance|Main|main|100|read trade|ok|58462|#6|#6|#6",
+            "binance|Main|main|100|read trade|ok|58467|#6|#6|#6",
             "binance|Main / Sub 1|sub|101|read|down||||"
         ]
     );
@@ -18,11 +18,12 @@ fn exchange_accounts_name_a_sub_account_after_its_main_one_and_point_every_gated
 
 #[test]
 fn exchange_balances_list_every_asset_of_every_account_with_its_value() {
+    // USDT of the main account is on its trading and its funding account (E10): one row, added up.
     assert_eq!(
         all_rows(ExportSet::ExchangeBalances),
         [
             "binance|Main|BTC|0.5|0.1|58452",
-            "binance|Main|USDT|10|0|10",
+            "binance|Main|USDT|15|0|15",
             "binance|Main / Sub 1|PEPE|1000|0|"
         ]
     );

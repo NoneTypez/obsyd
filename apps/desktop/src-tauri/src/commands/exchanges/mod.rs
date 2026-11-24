@@ -145,6 +145,8 @@ mod address_pull_tests;
 #[cfg(test)]
 mod addresses_tests;
 #[cfg(test)]
+mod balances_funding_tests;
+#[cfg(test)]
 mod balances_tests;
 #[cfg(test)]
 mod card_tests;

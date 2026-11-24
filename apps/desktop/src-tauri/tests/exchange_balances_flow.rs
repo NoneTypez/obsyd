@@ -5,7 +5,7 @@
 
 mod common;
 
-use common::exchange::{derivatives, expected};
+use common::exchange::{derivatives, expected, funding};
 use common::exchange_bench::{PASSPHRASE, bench, connect, key, node};
 use obsyd_core::commands::{
     ExchangeError, ExchangeNode, ExchangeStatus, KeyPermissions, SpotBalance,
@@ -33,6 +33,10 @@ impl<A: ExchangeNode, B: ExchangeNode> ExchangeNode for GateSilent<'_, A, B> {
             ExchangeId::Gate => self.silent.balances(id, account),
             _ => self.stub.balances(id, account),
         }
+    }
+
+    fn funding(&self, id: ExchangeId, account: &str) -> Result<Vec<SpotBalance>, ExchangeError> {
+        self.stub.funding(id, account)
     }
 }
 
@@ -81,7 +85,9 @@ fn every_exchange_stores_its_exact_balances_and_a_silent_one_keeps_them() {
                 (r.asset, free, locked)
             })
             .collect();
-        assert_eq!(got, stored_form(expected(*id).1), "{}", id.as_str());
+        // OKX and KuCoin add their funding account (E10); its assets are not on the trading account.
+        let wanted = [expected(*id).1, funding(*id)].concat();
+        assert_eq!(got, stored_form(wanted), "{}", id.as_str());
         assert_eq!(read.updated_at.as_deref(), Some(T1));
     }
 

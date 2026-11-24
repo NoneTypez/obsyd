@@ -1,4 +1,4 @@
-//! E01 and the withdrawal reads of B01 by hand on an exchange's test network (ignored; ADR 0059). The account comes from the environment, never
+//! E01, the withdrawal reads of B01 and the funding account of E10 (OKX, KuCoin) by hand on an exchange's test network (ignored; ADR 0059). The account comes from the environment, never
 //! from the code: `OBSYD_LIVE_EXCHANGE` (a ccxt id), `OBSYD_LIVE_ORIGIN` (the test network, e.g.
 //! `https://api-testnet.bybit.com`; Binance's `https://testnet.binance.vision` has no `/sapi`, so its key check
 //! fails there while its balance reads), `OBSYD_LIVE_KEY`, `OBSYD_LIVE_SECRET` and, for OKX and KuCoin,
@@ -20,7 +20,7 @@ use obsyd_core::commands::{
 };
 use obsyd_core::sidecar::Sidecar;
 use obsyd_core::signer::exchange::{
-    ExchangeId, SignError, SigningHandler, SigningPolicy, sign_request,
+    ExchangeId, SignError, SigningHandler, SigningPolicy, has_transfers, sign_request,
 };
 use obsyd_core::vault::{Clock, SystemClock, VaultState};
 use zeroize::Zeroizing;
@@ -91,4 +91,9 @@ fn a_test_network_account_checks_and_reads() {
     };
     let found = batch.lookup(&lookup);
     println!("withdrawal history: {:?}", found.map(|f| f.is_some()));
+    // E10: the funding account of OKX and KuCoin, one question.
+    if has_transfers(exchange) {
+        let funding = batch.funding_free(exchange, &account, "USDT");
+        println!("funding account: {:?}", funding.map(|_| "read"));
+    }
 }

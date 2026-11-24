@@ -11,6 +11,7 @@ mod node;
 mod prepare;
 mod queue;
 mod send;
+mod top_up;
 mod view;
 
 pub use commands::{
@@ -182,5 +183,7 @@ pub struct BatchState {
 mod testing;
 #[cfg(test)]
 mod tests_deposit;
+#[cfg(test)]
+mod tests_top_up;
 #[cfg(test)]
 mod tests_withdraw;

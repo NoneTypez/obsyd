@@ -7,6 +7,7 @@ mod finish;
 mod handler;
 mod orders;
 mod sign;
+mod top_ups;
 mod transfers;
 mod withdrawals;
 
@@ -148,6 +149,8 @@ mod tests_orders;
 mod tests_permit;
 #[cfg(test)]
 mod tests_sign;
+#[cfg(test)]
+mod tests_top_ups;
 #[cfg(test)]
 mod tests_transfers;
 #[cfg(test)]

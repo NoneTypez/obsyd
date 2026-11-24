@@ -8,6 +8,7 @@ use super::super::node::WithdrawCall;
 use super::super::scope::Events;
 use super::prepare::{PlannedOp, Route};
 use super::queue::{Batch, Runner};
+use super::top_up::{top_up_first, with_top_up};
 use super::{BatchOpError, BatchOpStatus, BatchPhase, BatchState, TransferDirection};
 use crate::commands::spot::math::{Amount, cmp, minus, parse, text};
 use crate::commands::transfer::{RunRef, SendError};
@@ -95,7 +96,11 @@ fn withdrawal_of(batch: &Batch, op: &PlannedOp) -> Result<PermittedWithdrawal, E
         client_id: takes_client_id(batch.exchange).then(|| client_id.clone()),
     };
     let permitted = PermittedWithdrawal::to_wallet(&op.wallet, payout).ok_or(Error::Unsupported)?;
-    Ok(permitted.with_cost(op.usd.plus(&op.fee_usd)))
+    with_top_up(
+        batch.exchange,
+        op,
+        permitted.with_cost(op.usd.plus(&op.fee_usd)),
+    )
 }
 
 /// One run that permits exactly the operations at `indices`.
@@ -170,6 +175,7 @@ fn send_one(
         Route::Withdraw {
             code, client_id, ..
         } => {
+            top_up_first(cx, run, op, (exchange, account, asset)).map_err(from_exchange)?;
             let call = WithdrawCall {
                 exchange,
                 account: account.to_owned(),

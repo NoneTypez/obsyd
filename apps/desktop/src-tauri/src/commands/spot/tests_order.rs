@@ -175,3 +175,27 @@ fn an_unknown_account_and_htx_have_no_orders() {
         Err(SpotError::Unsupported)
     );
 }
+
+#[test]
+fn an_order_sees_the_trading_account_only() {
+    use crate::db::{ExchangeAsset, ExchangeBalances, ExchangeWallet};
+    let bench = Bench::new();
+    let node = bench.node();
+    let trading = [ExchangeAsset::parse("ARB", "1000.55", "0").expect("amount")];
+    let funding = [ExchangeAsset::parse("ARB", "500", "0").expect("amount")];
+    ExchangeBalances::new(bench.database.clone())
+        .replace_wallets(
+            &bench.main,
+            &[
+                (ExchangeWallet::Trading, &trading[..]),
+                (ExchangeWallet::Funding, &funding[..]),
+            ],
+            "2026-11-24T10:00:00Z",
+        )
+        .expect("writes");
+    let sell = request(&bench, OrderSide::Sell, OrderType::Market, "1200", None);
+    let quote = quote_with(&bench.vault, &node, &sell).0.expect("quotes");
+    let available = text(&(quote.available.raw, quote.available.decimals));
+    assert_eq!(available, "1000.55", "the funding account is not sold from");
+    assert!(!quote.enough);
+}

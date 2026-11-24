@@ -3,6 +3,7 @@
 //! time, the accounts of one exchange one after another (no burst at an exchange). An account that answers replaces
 //! its stored assets; one that fails, or answers an amount that is not a plain number, keeps them and is marked, so
 //! its exchange reads «not responding» until a read succeeds. The value in USD comes after, with the prices.
+//! OKX and KuCoin are read twice, the trading and then the funding account (E10, ADR 0068), stored as one read.
 
 use std::thread;
 
@@ -10,8 +11,8 @@ use super::flow::{from_db, from_vault};
 use super::node::ExchangeNode;
 use super::{ExchangeError, SpotBalance};
 use crate::commands::VaultHandle;
-use crate::db::{Database, ExchangeAsset, ExchangeBalances, Exchanges};
-use crate::signer::exchange::ExchangeId;
+use crate::db::{Database, ExchangeAsset, ExchangeBalances, ExchangeWallet, Exchanges};
+use crate::signer::exchange::{ExchangeId, has_transfers};
 use crate::vault::{VaultError, VaultEvent, VaultState};
 
 /// What one refresh of exchange balances did: assets stored, the exchanges asked (in the order of `ExchangeId::ALL`)
@@ -55,6 +56,29 @@ fn assets_of(balances: &[SpotBalance]) -> Option<Vec<ExchangeAsset>> {
         .collect()
 }
 
+type Read = (Vec<ExchangeAsset>, Option<Vec<ExchangeAsset>>);
+
+/// The trading account and, on OKX and KuCoin, the funding account (E10, ADR 0068), one after the other; none when
+/// either does not answer whole.
+fn read_account(
+    node: &(dyn ExchangeNode + Sync),
+    exchange: ExchangeId,
+    account: &str,
+) -> Option<Read> {
+    let trading = node
+        .balances(exchange, account)
+        .ok()
+        .and_then(|b| assets_of(&b))?;
+    if !has_transfers(exchange) {
+        return Some((trading, None));
+    }
+    let funding = node
+        .funding(exchange, account)
+        .ok()
+        .and_then(|b| assets_of(&b))?;
+    Some((trading, Some(funding)))
+}
+
 /// Reads the accounts of one exchange in turn; `(written, every account answered)`.
 fn read_exchange(
     database: &Database,
@@ -66,13 +90,15 @@ fn read_exchange(
     let store = ExchangeBalances::new(database.clone());
     let (mut written, mut whole) = (0_u32, true);
     for account in accounts {
-        match node
-            .balances(exchange, account)
-            .ok()
-            .and_then(|b| assets_of(&b))
-        {
-            Some(assets) => {
-                let stored = store.replace(account, &assets, now).map_err(from_db)?;
+        match read_account(node, exchange, account) {
+            Some((trading, funding)) => {
+                let mut reads = vec![(ExchangeWallet::Trading, &trading[..])];
+                if let Some(funding) = &funding {
+                    reads.push((ExchangeWallet::Funding, &funding[..]));
+                }
+                let stored = store
+                    .replace_wallets(account, &reads, now)
+                    .map_err(from_db)?;
                 written += u32::try_from(stored).unwrap_or(u32::MAX);
             }
             None => {

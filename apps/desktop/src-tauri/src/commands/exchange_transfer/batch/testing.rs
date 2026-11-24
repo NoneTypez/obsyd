@@ -26,7 +26,7 @@ use crate::db::{
 };
 use crate::runs::{Claim, RunBook, SignRequest, TxKind};
 use crate::signer::evm::tx::WireTx;
-use crate::signer::exchange::{Decimal, ExchangeId, WithdrawSpec};
+use crate::signer::exchange::{Decimal, ExchangeId, WithdrawSpec, takes_client_id};
 use crate::vault::{Clock, SystemClock};
 
 pub fn now() -> u64 {
@@ -34,6 +34,7 @@ pub fn now() -> u64 {
 }
 
 pub struct Bench {
+    pub exchange: ExchangeId,
     pub fixture: Fixture,
     pub database: Database,
     pub runs: RunBook,
@@ -56,6 +57,11 @@ fn price(database: &Database, asset: &str, usd: &str) {
 
 impl Bench {
     pub fn new() -> Self {
+        Self::on(ExchangeId::Binance)
+    }
+
+    /// The same bench with its main account on `exchange`.
+    pub fn on(exchange: ExchangeId) -> Self {
         let fixture = opened();
         let database = fixture
             .call(|v| Ok(v.store_mut().database()))
@@ -73,8 +79,9 @@ impl Bench {
             .into_iter()
             .map(|wallet| wallet.id)
             .collect();
-        let main = account(&database, "binance", None, "read,spot,withdraw");
+        let main = account(&database, exchange.as_str(), None, "read,spot,withdraw");
         let bench = Self {
+            exchange,
             fixture,
             database,
             runs: RunBook::default(),
@@ -137,7 +144,7 @@ impl Bench {
     ) -> BatchRequest {
         BatchRequest {
             direction,
-            exchange: "binance".to_owned(),
+            exchange: self.exchange.as_str().to_owned(),
             wallet_ids: Some(self.wallets[..count].to_vec()),
             account_id: None,
             token: "ETH@evm:1".to_owned(),
@@ -152,7 +159,7 @@ impl Bench {
 
     pub fn runner<'a>(
         &'a self,
-        node: &'a Node<'a>,
+        node: &'a dyn BatchNode,
         progress: &'a dyn Fn(&BatchState),
     ) -> Runner<'a> {
         Runner {
@@ -317,7 +324,7 @@ impl BatchNode for Node<'_> {
             chain: "ETH".to_owned(),
             address: call.address.clone(),
             amount: Decimal::parse(&call.amount).expect("an amount"),
-            client_id: Some(call.client_id.clone()),
+            client_id: takes_client_id(self.bench.exchange).then(|| call.client_id.clone()),
         };
         let silent = {
             let mut silent = self.withdraw_silent.lock().expect("s");
@@ -336,7 +343,7 @@ impl BatchNode for Node<'_> {
                 &self.bench.database,
                 &call.run,
                 &call.account,
-                ExchangeId::Binance,
+                self.bench.exchange,
                 &spec,
                 now(),
             )

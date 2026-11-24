@@ -12,6 +12,7 @@ use std::sync::{Arc, Mutex};
 
 use super::book::{Change, guard};
 use super::orders::{ActiveOrders, limits_of};
+use super::top_ups::TopUp;
 use super::{RunBook, RunError};
 use crate::db::{
     ActivityLog, AllowKind, Allowed, Database, NewRun, RunEnd, RunStatus, Runs, Wallet, iso_utc,
@@ -38,9 +39,11 @@ pub struct Payout {
 /// One withdrawal a person allowed: a payout to a wallet of the database.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PermittedWithdrawal {
-    payout: Payout,
+    pub(super) payout: Payout,
     wallet_id: String,
     address: String,
+    /// The transfer from the trading account to the funding account the withdrawal may need first (E10).
+    pub(super) top_up: Option<TopUp>,
     /// What it counts against the spend limit: nothing for one withdrawal (E06), the amount and the fee in USD in
     /// a batch (B01).
     cost: Usd,
@@ -56,6 +59,7 @@ impl PermittedWithdrawal {
             payout,
             wallet_id: wallet.id.clone(),
             address: wallet.address.clone(),
+            top_up: None,
             cost,
         })
     }

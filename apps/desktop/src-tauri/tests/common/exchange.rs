@@ -58,6 +58,23 @@ pub fn expected(id: ExchangeId) -> (KeyPermissions, Vec<SpotBalance>) {
     (permissions, balances)
 }
 
+/// The funding account of the recording (E10: OKX and KuCoin), none elsewhere.
+pub fn funding(id: ExchangeId) -> Vec<SpotBalance> {
+    let text = |row: &Value, name: &str| row[name].as_str().expect(name).to_owned();
+    fixture(id)["expected"]["funding"]
+        .as_array()
+        .map(|rows| {
+            rows.iter()
+                .map(|row| SpotBalance {
+                    asset: text(row, "asset"),
+                    free: text(row, "free"),
+                    locked: text(row, "locked"),
+                })
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
 fn percent_encoded(text: &str) -> String {
     text.bytes()
         .map(|byte| {

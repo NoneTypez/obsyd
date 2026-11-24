@@ -12,12 +12,12 @@ function refused(): never {
   throw new RpcFailure(ErrorCode.ExchangeRefused);
 }
 
-function object(value: unknown): Json {
+export function object(value: unknown): Json {
   if (typeof value !== "object" || value === null || Array.isArray(value)) refused();
   return value as Json;
 }
 
-function list(value: unknown): unknown[] {
+export function list(value: unknown): unknown[] {
   if (!Array.isArray(value)) refused();
   return value;
 }
@@ -33,7 +33,7 @@ function flag(value: unknown): boolean {
 }
 
 /** Rows of `{asset, free, locked}` under the names an exchange uses. */
-function rows(items: unknown, asset: string, free: string, locked: string): SpotBalance[] {
+export function rows(items: unknown, asset: string, free: string, locked: string): SpotBalance[] {
   return list(items).map((item) => {
     const row = object(item);
     return { asset: text(row[asset]), free: text(row[free]), locked: text(row[locked]) };

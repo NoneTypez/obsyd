@@ -55,6 +55,23 @@ pub struct AccountHoldings {
     pub down: bool,
 }
 
+/// The account of an exchange account a balance is on (E10): trading (orders, every exchange) or funding (OKX
+/// and KuCoin pay withdrawals from it and take deposits on it).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ExchangeWallet {
+    Trading,
+    Funding,
+}
+
+impl ExchangeWallet {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Trading => "trading",
+            Self::Funding => "funding",
+        }
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct ExchangeBalances(Database);
 
@@ -67,12 +84,23 @@ impl ExchangeBalances {
         Self(database)
     }
 
-    /// Replaces the assets of the account with one read (zeros are not stored) and records its time. Returns how many
-    /// assets are stored.
+    /// Replaces the assets of the account with one read of its trading account (zeros are not stored) and records
+    /// its time. Returns how many assets are stored.
     pub fn replace(
         &self,
         account_id: &str,
         assets: &[ExchangeAsset],
+        now: &str,
+    ) -> Result<usize, DbError> {
+        self.replace_wallets(account_id, &[(ExchangeWallet::Trading, assets)], now)
+    }
+
+    /// Replaces every asset of the account with one read of its accounts (E10: trading and, on OKX and KuCoin,
+    /// funding) in one transaction and records its time. Returns how many assets are stored.
+    pub fn replace_wallets(
+        &self,
+        account_id: &str,
+        reads: &[(ExchangeWallet, &[ExchangeAsset])],
         now: &str,
     ) -> Result<usize, DbError> {
         self.0.with(|conn| {
@@ -82,22 +110,24 @@ impl ExchangeBalances {
                 [account_id],
             )?;
             let mut written = 0;
-            for asset in assets.iter().filter(|a| !a.is_zero()) {
-                written += batch.execute(
-                    "INSERT INTO exchange_balances \
-                     (id, account_id, asset, free_raw, free_decimals, locked_raw, locked_decimals) \
-                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) \
-                     ON CONFLICT (account_id, asset) DO NOTHING",
-                    (
-                        new_id(),
-                        account_id,
-                        &asset.asset,
-                        &asset.free.0,
-                        asset.free.1,
-                        &asset.locked.0,
-                        asset.locked.1,
-                    ),
-                )?;
+            for (wallet, assets) in reads {
+                for asset in assets.iter().filter(|a| !a.is_zero()) {
+                    written += batch.execute(
+                        "INSERT INTO exchange_balances (id, account_id, wallet, asset, free_raw, free_decimals, \
+                         locked_raw, locked_decimals) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8) \
+                         ON CONFLICT (account_id, wallet, asset) DO NOTHING",
+                        (
+                            new_id(),
+                            account_id,
+                            wallet.as_str(),
+                            &asset.asset,
+                            &asset.free.0,
+                            asset.free.1,
+                            &asset.locked.0,
+                            asset.locked.1,
+                        ),
+                    )?;
+                }
             }
             batch.execute(
                 "INSERT INTO exchange_reads (account_id, read_at) VALUES (?1, ?2) \
@@ -160,16 +190,31 @@ impl ExchangeBalances {
         })
     }
 
-    /// The assets of one account by symbol, with the time of its last read; a price only on a valued asset.
+    /// The assets of one account by symbol, its trading and funding accounts added up, with the time of its last
+    /// read; a price only on a valued asset.
     pub fn of_account(&self, account_id: &str) -> Result<AccountHoldings, DbError> {
+        self.holdings(account_id, None)
+    }
+
+    /// The assets of the trading account alone: what orders can use (E07).
+    pub fn trading_of(&self, account_id: &str) -> Result<AccountHoldings, DbError> {
+        self.holdings(account_id, Some(ExchangeWallet::Trading))
+    }
+
+    fn holdings(
+        &self,
+        account_id: &str,
+        wallet: Option<ExchangeWallet>,
+    ) -> Result<AccountHoldings, DbError> {
         self.0.with(|conn| {
             let mut query = conn.prepare(
                 "SELECT b.asset, b.free_raw, b.free_decimals, b.locked_raw, b.locked_decimals, \
                  b.usd_raw, b.usd_decimals, p.usd_raw, p.usd_decimals \
                  FROM exchange_balances b LEFT JOIN prices p ON p.asset = b.asset AND b.usd_raw IS NOT NULL \
-                 WHERE b.account_id = ?1 ORDER BY b.asset",
+                 WHERE b.account_id = ?1 AND (?2 IS NULL OR b.wallet = ?2) ORDER BY b.asset",
             )?;
-            let rows = query.query_map([account_id], |row| {
+            let wallet = wallet.map(ExchangeWallet::as_str);
+            let rows = query.query_map((account_id, wallet), |row| {
                 let usd = |raw: usize, decimals: usize| -> rusqlite::Result<Option<Usd>> {
                     Ok(row
                         .get::<_, Option<String>>(raw)?
@@ -184,7 +229,7 @@ impl ExchangeBalances {
                     price: usd(7, 8)?,
                 })
             })?;
-            let holdings = rows.collect::<Result<Vec<_>, _>>()?;
+            let holdings = added_up(rows.collect::<Result<Vec<_>, _>>()?);
             let read = conn.query_row(
                 &format!(
                     "SELECT r.read_at, {DOWN} FROM exchange_reads r WHERE r.account_id = ?1"
@@ -204,6 +249,43 @@ impl ExchangeBalances {
             })
         })
     }
+}
+
+fn sum(a: &(String, u32), b: &(String, u32)) -> Option<(String, u32)> {
+    let mut total = DecimalSum::default();
+    total.add(&a.0, a.1)?;
+    total.add(&b.0, b.1)?;
+    total.raw()
+}
+
+/// Rows of one asset (by symbol, in order) added up into one: free, locked and the value, which is there only when
+/// every row has one. A row the sum cannot take stays as it is.
+fn added_up(rows: Vec<ExchangeHolding>) -> Vec<ExchangeHolding> {
+    let mut out: Vec<ExchangeHolding> = Vec::with_capacity(rows.len());
+    for row in rows {
+        let Some(last) = out.last_mut().filter(|last| last.asset == row.asset) else {
+            out.push(row);
+            continue;
+        };
+        let (Some(free), Some(locked)) =
+            (sum(&last.free, &row.free), sum(&last.locked, &row.locked))
+        else {
+            out.push(row);
+            continue;
+        };
+        let usd = last.usd.as_ref().zip(row.usd.as_ref()).and_then(|(a, b)| {
+            sum(&(a.raw.clone(), a.decimals), &(b.raw.clone(), b.decimals))
+                .map(|(raw, decimals)| Usd { raw, decimals })
+        });
+        (last.free, last.locked) = (free, locked);
+        last.price = if usd.is_some() {
+            last.price.take()
+        } else {
+            None
+        };
+        last.usd = usd;
+    }
+    out
 }
 
 /// (free + locked) × price.

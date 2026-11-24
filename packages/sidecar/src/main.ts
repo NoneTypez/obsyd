@@ -8,6 +8,7 @@ import { evmCheckHandlers } from "./evm-check.ts";
 import { evmDataHandlers } from "./evm-data.ts";
 import { evmSendHandlers } from "./evm-send.ts";
 import { batchHandlers } from "./exchange/batch-handlers.ts";
+import { fundingHandlers } from "./exchange/funding-handlers.ts";
 import { exchangeHandlers } from "./exchange/handlers.ts";
 import { pricesHandlers } from "./prices.ts";
 import { LineSplitter, Peer, PROTOCOL_VERSION } from "./rpc.ts";
@@ -31,6 +32,7 @@ const peer: Peer = new Peer((line) => process.stdout.write(line), {
   ping: async () => ({ protocol: PROTOCOL_VERSION, node: process.version, pid: process.pid }),
   ...exchangeHandlers(sign),
   ...batchHandlers(sign),
+  ...fundingHandlers(sign),
   ...evmHandlers(),
   ...evmDataHandlers(),
   ...btcDataHandlers(),

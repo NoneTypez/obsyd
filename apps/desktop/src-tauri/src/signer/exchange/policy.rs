@@ -5,11 +5,13 @@
 //! - a read of v1 (the balance of the spot account, the permissions of the key and, since E05, the deposit address
 //!   of the account in one network), or a spot order the core reads from the request itself (E07, `order.rs`):
 //!   the caller signs an order only inside a permitted run (ADR 0006, 0064). The same holds for a withdrawal to
-//!   a wallet (E06, `withdraw.rs`, ADR 0065). Transfers between accounts and anything else are refused.
+//!   a wallet (E06, `withdraw.rs`, ADR 0065) and for a transfer from the trading account to the funding account
+//!   of the same account on OKX and KuCoin (E10, `transfer.rs`, ADR 0068). Anything else is refused.
 
 use super::order::{OrderSpec, parse_order};
 use super::schemes::split_url;
 use super::stamp::stamp;
+use super::transfer::{TransferSpec, is_transfer, parse_transfer};
 use super::withdraw::{WithdrawSpec, is_withdrawal, parse_withdrawal};
 use super::{ExchangeId, SignError, WireRequest};
 
@@ -28,7 +30,7 @@ const PRODUCTION: [(ExchangeId, &str); 8] = [
 ];
 
 /// The reads of v1: method and path, `{id}` standing for one segment of digits.
-const READS: [(ExchangeId, &str, &str); 35] = [
+const READS: [(ExchangeId, &str, &str); 36] = [
     (ExchangeId::Binance, "GET", "/api/v3/account"),
     (
         ExchangeId::Binance,
@@ -94,6 +96,8 @@ const READS: [(ExchangeId, &str, &str); 35] = [
         "GET",
         "/openApi/api/v3/capital/withdraw/history",
     ),
+    // The funding account of OKX (E10, ADR 0068); KuCoin reads its own on `/api/v1/accounts` (`type=main`).
+    (ExchangeId::Okx, "GET", "/api/v5/asset/balances"),
 ];
 
 /// What a request the policy lets through does.
@@ -104,6 +108,8 @@ pub enum Operation {
     Order(OrderSpec),
     /// A withdrawal to a wallet: signed only when a run admits it.
     Withdraw(WithdrawSpec),
+    /// A transfer from the trading account to the funding account (E10): signed only when a run admits it.
+    Transfer(TransferSpec),
 }
 
 /// Where the core signs for each exchange.
@@ -153,6 +159,8 @@ impl SigningPolicy {
             Operation::Read
         } else if is_withdrawal(exchange, &request.method, path) {
             Operation::Withdraw(parse_withdrawal(exchange, request)?)
+        } else if is_transfer(exchange, &request.method, path) {
+            Operation::Transfer(parse_transfer(exchange, request)?)
         } else {
             Operation::Order(parse_order(exchange, request)?)
         };
