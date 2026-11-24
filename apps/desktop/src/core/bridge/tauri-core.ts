@@ -80,6 +80,10 @@ export function createTauriCore(): {
       createGroup: (name) => commands.createProfileGroup(name),
       renameGroup: (id, name) => commands.renameProfileGroup(id, name),
       deleteGroup: (id) => commands.deleteProfileGroup(id),
+      create: (profile) => commands.createProfile(profile),
+      move: (profileIds, groupId) => commands.moveProfiles({ profileIds, groupId }),
+      deletion: (profileIds) => commands.profileDeletion(profileIds),
+      remove: (profileIds) => commands.deleteProfiles(profileIds),
     },
     spot: spotCore(),
     transfer: {
