@@ -1,5 +1,7 @@
 import type {
   GroupRow,
+  NewProfileRequest_Deserialize,
+  ProfileDeletion,
   ProfileGroups,
   ProfileRow_Serialize,
   ProxyState,
@@ -8,13 +10,16 @@ import type {
 
 /** One profile of the list as the core sends it (P01, ADR 0042): an exact value, the networks of its wallets. */
 export type ProfileRow = ProfileRow_Serialize;
-export type { GroupRow, ProfileGroups, ProxyState, TaskProgress };
+/** «New profile» (P02): a name (trimmed by the core), a group or none, a note. The proxy comes with P05. */
+export type NewProfile = NewProfileRequest_Deserialize;
+export type { GroupRow, ProfileDeletion, ProfileGroups, ProxyState, TaskProgress };
 
 /**
  * The profiles of the vault and their groups (PR-01, PR-04). The group counts are read apart from the list, so the
  * group panel stands while the list loads or fails. The list comes whole; the window filters by group,
  * searches and sorts it, and rounds the value only for the screen (`formatUsdRaw`). Deleting a group keeps its
- * profiles, without a group. A refused call rejects with a `ProfileError`.
+ * profiles, without a group. Creating, moving and deleting profiles came with P02 (ADR 0069). A refused call rejects
+ * with a `ProfileError`.
  */
 export interface ProfilesService {
   list: () => Promise<ProfileRow[]>;
@@ -24,4 +29,12 @@ export interface ProfilesService {
   createGroup: (name: string) => Promise<string>;
   renameGroup: (id: string, name: string) => Promise<null>;
   deleteGroup: (id: string) => Promise<null>;
+  /** Returns the id of the new profile (P02). */
+  create: (profile: NewProfile) => Promise<string>;
+  /** The profiles go to one group, or to none for `null`: all or none of them. */
+  move: (profileIds: string[], groupId: string | null) => Promise<null>;
+  /** What deleting the profiles takes or moves, for the confirmation. */
+  deletion: (profileIds: string[]) => Promise<ProfileDeletion>;
+  /** Deletes the profiles, all or none: their wallets go to the pool, their accounts and secrets go. */
+  remove: (profileIds: string[]) => Promise<null>;
 }

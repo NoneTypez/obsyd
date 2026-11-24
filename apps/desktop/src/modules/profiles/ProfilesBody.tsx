@@ -5,8 +5,9 @@ import { cls } from "../../ui/cls";
 import { EmptyState } from "../../ui/EmptyState";
 import { ErrorState } from "../../ui/ErrorState";
 import { Skeleton } from "../../ui/Skeleton";
+import type { SelectionStore } from "../../ui/table/selection";
 import styles from "./Profiles.module.css";
-import { ProfilesTable } from "./ProfilesTable";
+import { ProfilesTable, type SelectionHandlers } from "./ProfilesTable";
 import type { ProfilesLoad } from "./use-profiles";
 
 // The placeholder rows of the reference: nine rows, five lines in the columns of the table.
@@ -28,11 +29,11 @@ function Loading() {
   );
 }
 
-/** «New profile» opens its dialog with P02 (Q55). */
-function NewProfile(props: { primary?: boolean }) {
+/** «New profile» of an empty list or group opens its dialog (P02). */
+function NewProfile(props: { primary?: boolean; onNew: () => void }) {
   const { t } = useT();
   return (
-    <Button kind={props.primary ? "primary" : "default"} icon="plus">
+    <Button kind={props.primary ? "primary" : "default"} icon="plus" onClick={props.onNew}>
       {t("pr.action.new")}
     </Button>
   );
@@ -44,6 +45,9 @@ export function ProfilesBody(props: {
   rows: ProfileRow[];
   groups: ReadonlyMap<string, string>;
   onRetry: () => void;
+  onNew: () => void;
+  selection: SelectionStore;
+  handlers: SelectionHandlers;
   selected?: readonly string[] | undefined;
   sort?: { id: string; desc: boolean } | undefined;
 }) {
@@ -59,7 +63,7 @@ export function ProfilesBody(props: {
     );
   }
   if (load.rows.length === 0) {
-    const action = <NewProfile primary />;
+    const action = <NewProfile primary onNew={props.onNew} />;
     const text = t("pr.empty.text");
     return (
       <div className={cls(styles.pad)}>
@@ -77,10 +81,24 @@ export function ProfilesBody(props: {
     const title = t("pr.empty.group");
     return (
       <div className={cls(styles.pad)}>
-        <EmptyState center icon="folder" title={title} action={<NewProfile />} />
+        <EmptyState
+          center
+          icon="folder"
+          title={title}
+          action={<NewProfile onNew={props.onNew} />}
+        />
       </div>
     );
   }
-  const { rows, groups, selected, sort } = props;
-  return <ProfilesTable rows={rows} groups={groups} selected={selected} sort={sort} />;
+  const { rows, groups, selected, sort, selection, handlers } = props;
+  return (
+    <ProfilesTable
+      rows={rows}
+      groups={groups}
+      selection={selection}
+      handlers={handlers}
+      selected={selected}
+      sort={sort}
+    />
+  );
 }

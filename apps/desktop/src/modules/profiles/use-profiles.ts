@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { ProfileGroups, ProfileRow, ProfilesService } from "../../core/profiles-service";
+import { useAlive } from "../../ui/useAlive";
 
 export type ProfilesLoad =
   | { kind: "loading" }
@@ -13,13 +14,7 @@ export type ProfilesLoad =
 export function useProfiles(service: ProfilesService | undefined) {
   const [load, setLoad] = useState<ProfilesLoad>({ kind: "loading" });
   const [groups, setGroups] = useState<ProfileGroups | undefined>(undefined);
-  const alive = useRef(true);
-  useEffect(() => {
-    alive.current = true;
-    return () => {
-      alive.current = false;
-    };
-  }, []);
+  const alive = useAlive();
 
   const read = useCallback(async () => {
     if (!service) return;
@@ -44,5 +39,8 @@ export function useProfiles(service: ProfilesService | undefined) {
     void read();
   };
 
-  return { load, groups, retry };
+  /** After a change (P02): the list and the panel are read again; the shown list stays until the new one comes. */
+  const reload = () => void read();
+
+  return { load, groups, retry, reload };
 }

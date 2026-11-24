@@ -1,8 +1,11 @@
 //! Profile groups and profiles ([[0009]]). Their wallets, proxies and accounts have their own repositories.
 
+use rusqlite::OptionalExtension;
+
 use super::error::DbError;
 use super::handle::Database;
 use super::ids::new_id;
+use crate::vault::{SecretId, SecretKind};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NewProfile {
@@ -26,6 +29,16 @@ pub struct Profile {
 pub struct ProfileGroup {
     pub id: String,
     pub name: String,
+}
+
+/// What goes with a profile when it is deleted (P02): its wallets move to the pool; its accounts, and the secret of
+/// each, are deleted. An account's secret is a password (`AccountPassword`) or a token (any other kind).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct DeletionCounts {
+    pub wallets: u32,
+    pub accounts: u32,
+    pub passwords: u32,
+    pub tokens: u32,
 }
 
 #[derive(Debug, Clone)]
@@ -142,5 +155,67 @@ impl Profiles {
         } else {
             Ok(())
         }
+    }
+
+    pub fn group_exists(&self, id: &str) -> Result<bool, DbError> {
+        self.0.with(|conn| {
+            Ok(conn
+                .query_row("SELECT 1 FROM profile_groups WHERE id = ?1", [id], |_| {
+                    Ok(())
+                })
+                .optional()?
+                .is_some())
+        })
+    }
+
+    /// Puts the profile into a group, or into none.
+    pub fn set_group(&self, id: &str, group_id: Option<&str>) -> Result<(), DbError> {
+        let changed = self.0.with(|conn| {
+            Ok(conn.execute(
+                "UPDATE profiles SET group_id = ?2 WHERE id = ?1",
+                (id, group_id),
+            )?)
+        })?;
+        if changed == 0 {
+            Err(DbError::NotFound)
+        } else {
+            Ok(())
+        }
+    }
+
+    /// What a deletion of the profile would take or move; an unknown profile counts nothing.
+    pub fn deletion_counts(&self, id: &str) -> Result<DeletionCounts, DbError> {
+        let password = SecretKind::AccountPassword.code();
+        self.0.with(|conn| {
+            Ok(conn.query_row(
+                "SELECT (SELECT count(*) FROM wallets WHERE profile_id = ?1), \
+                        (SELECT count(*) FROM profile_accounts WHERE profile_id = ?1), \
+                        (SELECT count(*) FROM profile_accounts a JOIN secrets s ON s.id = a.secret_id \
+                         WHERE a.profile_id = ?1 AND s.kind = ?2), \
+                        (SELECT count(*) FROM profile_accounts a JOIN secrets s ON s.id = a.secret_id \
+                         WHERE a.profile_id = ?1 AND s.kind <> ?2)",
+                (id, password),
+                |row| {
+                    Ok(DeletionCounts {
+                        wallets: row.get(0)?,
+                        accounts: row.get(1)?,
+                        passwords: row.get(2)?,
+                        tokens: row.get(3)?,
+                    })
+                },
+            )?)
+        })
+    }
+
+    /// The records of the profile's accounts, which the vault deletes after the profile row (they are `RESTRICT`).
+    pub fn account_secrets(&self, id: &str) -> Result<Vec<SecretId>, DbError> {
+        self.0.with(|conn| {
+            let mut query = conn.prepare(
+                "SELECT secret_id FROM profile_accounts WHERE profile_id = ?1 AND secret_id IS NOT NULL \
+                 ORDER BY rowid",
+            )?;
+            let rows = query.query_map([id], |row| Ok(SecretId(row.get(0)?)))?;
+            Ok(rows.collect::<Result<_, _>>()?)
+        })
     }
 }

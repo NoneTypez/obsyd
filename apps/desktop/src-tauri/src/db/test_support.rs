@@ -99,3 +99,51 @@ pub fn text_of(database: &super::Database, table: &str, column: &str, id: &str) 
         })
         .expect("reads")
 }
+
+/// A fictional sealed record of a kind (its code, 1 to 6), for rows that count by kind (P02).
+pub fn add_secret_of(database: &super::Database, kind: u8) -> crate::vault::SecretId {
+    database
+        .with(|conn| {
+            conn.execute(
+                "INSERT INTO secrets (kind, nonce, ciphertext) VALUES (?1, zeroblob(12), zeroblob(48))",
+                [kind],
+            )?;
+            Ok(crate::vault::SecretId(
+                u32::try_from(conn.last_insert_rowid()).expect("small id"),
+            ))
+        })
+        .expect("adds a secret")
+}
+
+/// A fictional account of a profile with its secret, until accounts have their repository (P04).
+pub fn add_account(
+    database: &super::Database,
+    profile_id: &str,
+    login: &str,
+    secret: Option<crate::vault::SecretId>,
+) {
+    database
+        .with(|conn| {
+            conn.execute(
+                "INSERT INTO profile_accounts (id, profile_id, kind, login, secret_id) VALUES (?1, ?2, 'discord', ?3, ?4)",
+                (super::new_id(), profile_id, login, secret.map(|s| s.0)),
+            )?;
+            Ok(())
+        })
+        .expect("adds an account");
+}
+
+/// A running run of no project with one item for the profile (RN), so its deletion can be refused.
+pub fn add_running_profile_item(database: &super::Database, profile_id: &str) {
+    let run = super::new_id();
+    database
+        .with(|conn| {
+            conn.execute("INSERT INTO runs (id, status) VALUES (?1, 'running')", [&run])?;
+            conn.execute(
+                "INSERT INTO run_items (id, run_id, profile_id, status) VALUES (?1, ?2, ?3, 'queued')",
+                (super::new_id(), &run, profile_id),
+            )?;
+            Ok(())
+        })
+        .expect("adds a running item");
+}

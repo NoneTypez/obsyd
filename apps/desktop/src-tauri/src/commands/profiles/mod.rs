@@ -1,7 +1,11 @@
 //! Profiles and their groups for the profiles screen (P01, ADR 0042): the list, the groups with their counts (read
 //! apart, so the group panel stands while the list loads) and the group commands. Deleting a group keeps its profiles. The window filters, searches, sorts and rounds.
+//! Creating, moving and deleting profiles (P02) live in `manage`.
 
 mod flow;
+mod manage;
+#[cfg(test)]
+mod manage_tests;
 #[cfg(test)]
 mod tests;
 
@@ -10,6 +14,11 @@ use specta::Type;
 use tauri::{AppHandle, State};
 
 pub use flow::{create_group_with, delete_group_with, groups_with, list_with, rename_group_with};
+pub use manage::{
+    MoveProfiles, NewProfileRequest, ProfileDeletion, create_profile, create_profile_with,
+    delete_profiles, delete_profiles_with, deletion_with, move_profiles, move_profiles_with,
+    profile_deletion,
+};
 
 use crate::commands::vault::emit_events;
 use crate::commands::{AppVault, UsdAmount, VaultHandle};
@@ -78,6 +87,8 @@ pub enum ProfileError {
     /// Another group has this name.
     NameTaken,
     NotFound,
+    /// A profile has an item in a running run (P02); nothing was deleted.
+    InActiveRun,
     Storage,
 }
 
@@ -90,9 +101,9 @@ impl From<VaultError> for ProfileError {
     }
 }
 
-type Flow<T> = fn(&mut AppVault) -> Result<T, ProfileError>;
+pub(super) type Flow<T> = fn(&mut AppVault) -> Result<T, ProfileError>;
 
-fn run<T>(
+pub(super) fn run<T>(
     app: &AppHandle,
     vault: &VaultHandle,
     flow: impl FnOnce(&mut AppVault) -> Result<T, ProfileError>,

@@ -41,6 +41,21 @@ function batchCore(): BatchService {
   };
 }
 
+/** The profiles and their groups (P01, P02). */
+function profilesCore(): ProfilesService {
+  return {
+    list: () => commands.listProfiles(),
+    groups: () => commands.listProfileGroups(),
+    createGroup: (name) => commands.createProfileGroup(name),
+    renameGroup: (id, name) => commands.renameProfileGroup(id, name),
+    deleteGroup: (id) => commands.deleteProfileGroup(id),
+    create: (profile) => commands.createProfile(profile),
+    move: (profileIds, groupId) => commands.moveProfiles({ profileIds, groupId }),
+    deletion: (profileIds) => commands.profileDeletion(profileIds),
+    remove: (profileIds) => commands.deleteProfiles(profileIds),
+  };
+}
+
 /** The services of the Rust core, over the generated commands. The other contracts come with their tasks. */
 export function createTauriCore(): {
   batch: BatchService;
@@ -74,13 +89,7 @@ export function createTauriCore(): {
       chart: (network, period) => commands.portfolioChart({ network, period }),
       quotes: () => commands.portfolioQuotes(),
     },
-    profiles: {
-      list: () => commands.listProfiles(),
-      groups: () => commands.listProfileGroups(),
-      createGroup: (name) => commands.createProfileGroup(name),
-      renameGroup: (id, name) => commands.renameProfileGroup(id, name),
-      deleteGroup: (id) => commands.deleteProfileGroup(id),
-    },
+    profiles: profilesCore(),
     spot: spotCore(),
     transfer: {
       quote: (request) => commands.quoteTransfer(request),

@@ -65,6 +65,20 @@
   cursor: pointer;
 }
 
+/* a row with a quiet count at its end (prototype `.choice__text`) */
+.text {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.aside {
+  color: var(--text-secondary);
+}
+
 .choice:hover {
   background: var(--surface-hover);
 }

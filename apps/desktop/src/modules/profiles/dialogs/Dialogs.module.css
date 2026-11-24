@@ -1,0 +1,16 @@
+/* The dialogs of P02 (prototype profiles.css `.form`, `.choices`): fields one under another; a refusal line. */
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.failed {
+  color: var(--negative);
+  font-size: var(--text-sm);
+}
+
+/* The selects of the reference are native: the chevron sits over the border in the secondary colour (as W05). */
+.form button svg {
+  margin-right: calc(var(--border-width) * -1);
+  color: var(--text-secondary);
+}

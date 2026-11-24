@@ -4,7 +4,9 @@ import { I18nProvider } from "../../core/i18n/I18nProvider";
 import type { Lang } from "../../core/i18n/lang";
 import type { ProfileGroups, ProfileRow, ProfilesService } from "../../core/profiles-service";
 import { type CoreServices, ServicesProvider } from "../../core/services";
+import { parseDevParams } from "../../core/stub/dev-params";
 import { DEMO_GROUPS, demoProfiles } from "../../core/stub/profiles-demo";
+import { createStubProfiles } from "../../core/stub/stub-profiles";
 import { PageActionsSlot } from "../../ui/PageHead";
 import { ProfilesPage } from "./ProfilesPage";
 
@@ -22,7 +24,20 @@ export function fakeProfiles(
     createGroup: vi.fn(() => Promise.resolve("g1")),
     renameGroup: vi.fn(() => Promise.resolve(null)),
     deleteGroup: vi.fn(() => Promise.resolve(null)),
+    create: vi.fn(() => Promise.resolve("p1")),
+    move: vi.fn(() => Promise.resolve(null)),
+    deletion: vi.fn(() =>
+      Promise.resolve({ profiles: 0, wallets: 0, accounts: 0, passwords: 0, tokens: 0 }),
+    ),
+    remove: vi.fn(() => Promise.resolve(null)),
   };
+}
+
+/** The stand-in profiles of a reference state, stateful, with every call spied on (P02). */
+export function stubProfiles(state = "normal") {
+  const service = createStubProfiles(parseDevParams(`?screen=profiles&state=${state}`));
+  for (const key of Object.keys(service) as (keyof ProfilesService)[]) vi.spyOn(service, key);
+  return service;
 }
 
 /** The stub selection of a reference state of the profiles screen. */

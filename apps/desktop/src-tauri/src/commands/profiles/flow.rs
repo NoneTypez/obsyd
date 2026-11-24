@@ -5,7 +5,7 @@ use crate::commands::{AppVault, UsdAmount};
 use crate::db::{Database, DbError, ProfileOverview, ProfileSummary, Profiles, Violation};
 use crate::vault::VaultState;
 
-fn from_db(error: DbError) -> ProfileError {
+pub(super) fn from_db(error: DbError) -> ProfileError {
     match error {
         DbError::Closed => ProfileError::Locked,
         DbError::NotFound => ProfileError::NotFound,
@@ -15,7 +15,7 @@ fn from_db(error: DbError) -> ProfileError {
 }
 
 /// The database of an unlocked vault (an idle vault locks itself here first).
-fn open_database(vault: &mut AppVault) -> Result<Database, ProfileError> {
+pub(super) fn open_database(vault: &mut AppVault) -> Result<Database, ProfileError> {
     match vault.status().map_err(ProfileError::from)? {
         VaultState::Unlocked => Ok(vault.store_mut().database()),
         _ => Err(ProfileError::Locked),
@@ -23,7 +23,7 @@ fn open_database(vault: &mut AppVault) -> Result<Database, ProfileError> {
 }
 
 /// A group name without the spaces around it; an empty one is refused.
-fn group_name(name: &str) -> Result<&str, ProfileError> {
+pub(super) fn group_name(name: &str) -> Result<&str, ProfileError> {
     let name = name.trim();
     if name.is_empty() {
         Err(ProfileError::NameEmpty)

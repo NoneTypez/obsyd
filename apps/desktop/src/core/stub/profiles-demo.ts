@@ -89,3 +89,23 @@ export function demoProfiles(kind: "normal" | "long" | "many"): ProfileRow[] {
   if (kind === "many") return many();
   return (kind === "long" ? LONG : NORMAL).map(row);
 }
+
+/**
+ * What goes with a demo profile when it is deleted, as prototype/data.js assumes (its `CASCADE`): every account
+ * holds one secret, a password or a token; other profiles take `[1 + i % 3, i % 3]` by their place in the list.
+ */
+const CASCADE: Record<string, [number, number]> = {
+  farm014: [3, 2],
+  farm007: [3, 1],
+  farm022: [2, 1],
+  farm031: [2, 2],
+  farm009: [2, 1],
+  farm040: [1, 1],
+  farm018: [1, 1],
+  farm051: [0, 0],
+};
+
+/** The passwords and tokens of a demo profile at `index` of its list. */
+export function demoSecrets(id: string, index: number): [number, number] {
+  return CASCADE[id] ?? [1 + (index % 3), index % 3];
+}

@@ -353,6 +353,27 @@ impl Runs {
         Ok(busy)
     }
 
+    /// The profiles among `profile_ids` that a running run has an item of, in the order asked (P02).
+    pub fn busy_profiles(&self, profile_ids: &[String]) -> Result<Vec<String>, DbError> {
+        let mut busy = Vec::new();
+        for profile in profile_ids {
+            let used = self.0.with(|conn| {
+                Ok(conn
+                    .query_row(
+                        "SELECT 1 FROM run_items JOIN runs ON runs.id = run_items.run_id \
+                         WHERE run_items.profile_id = ?1 AND runs.status = 'running' LIMIT 1",
+                        [profile],
+                        |_| Ok(()),
+                    )
+                    .optional()?)
+            })?;
+            if used.is_some() {
+                busy.push(profile.clone());
+            }
+        }
+        Ok(busy)
+    }
+
     fn strings(&self, sql: &str, id: &str) -> Result<Vec<String>, DbError> {
         self.0.with(|conn| {
             let mut query = conn.prepare(sql)?;
