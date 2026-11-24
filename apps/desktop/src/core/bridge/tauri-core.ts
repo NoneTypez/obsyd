@@ -1,3 +1,4 @@
+import type { BatchService } from "../batch-service";
 import { commands, events } from "../bindings";
 import type { DepositsService } from "../deposits-service";
 import type { EvmService } from "../evm-service";
@@ -22,8 +23,27 @@ function transfersCore(): TransfersService {
   };
 }
 
+/** The batch (B01): `start` and `resume` are the only commands of the window that move money. */
+function batchCore(): BatchService {
+  return {
+    preview: (request) => commands.previewBatch(request),
+    dryRun: (request) => commands.dryRunBatch(request),
+    start: (request, typed) => commands.startBatch(request, typed),
+    resume: (typed) => commands.resumeBatch(typed),
+    cancel: () => commands.cancelBatch().then(() => undefined),
+    state: () => commands.batchState(),
+    onProgress: (listener) => {
+      const listening = events.batchProgress.listen((event) => listener(event.payload.state));
+      return () => {
+        void listening.then((stop) => stop());
+      };
+    },
+  };
+}
+
 /** The services of the Rust core, over the generated commands. The other contracts come with their tasks. */
 export function createTauriCore(): {
+  batch: BatchService;
   deposits: DepositsService;
   evm: EvmService;
   exchanges: ExchangesService;
@@ -38,6 +58,7 @@ export function createTauriCore(): {
   wallets: WalletsService;
 } {
   return {
+    batch: batchCore(),
     deposits: depositsCore(),
     evm: { add: (network) => commands.addEvmChain(network) },
     exchanges: exchangesCore(),

@@ -3,6 +3,7 @@
 //! fee fits the limits. Only then the held key signs the bytes the core built itself.
 
 use super::book::{ActiveRun, allows, chain_id_of, guard};
+use super::transfers::{Claimed, exact_slot};
 use super::{Claim, Pricing, RunBook, RunError, SignRequest, SignedTx, TxKind};
 use crate::db::{AllowKind, Database, decimal};
 use crate::limits::{self, Usd};
@@ -18,6 +19,7 @@ struct Checked {
     tx: Eip1559Tx,
     secret: SecretId,
     cost: Usd,
+    claim: Claimed,
 }
 
 impl RunBook {
@@ -35,14 +37,23 @@ impl RunBook {
         let id = request.run_id.as_str();
         // Another request may have stopped the run while this one waited for its lock.
         self.active(id)?;
-        let checked = match check(&run, pricing, request) {
-            Ok(checked) => checked,
+        let checked = check(&run, pricing, request).and_then(|checked| {
+            let slot = exact_slot(run.exact.as_ref(), request, &checked.claim)?;
+            Ok((checked, slot))
+        });
+        let (checked, slot) = match checked {
+            Ok(found) => found,
             Err(error) => {
                 self.record_refusal(database, id, refusal_reason(error), now_ms);
                 return Err(error);
             }
         };
-        if let Err(hit) = limits::check(&run.limits, &run.tally, &checked.cost, now_ms) {
+        // A batch counts the amount it sends too (B01).
+        let cost = slot.as_ref().map_or_else(
+            || checked.cost.clone(),
+            |(_, value)| checked.cost.plus(value),
+        );
+        if let Err(hit) = limits::check(&run.limits, &run.tally, &cost, now_ms) {
             self.stop(database, id, &run, hit, now_ms);
             return Err(RunError::Stopped(hit));
         }
@@ -50,14 +61,19 @@ impl RunBook {
             .keys
             .sign_prehash(checked.secret, &checked.tx.signing_hash())
             .map_err(|_| RunError::SigningFailed)?;
-        run.tally.record(&checked.cost);
+        let raw = checked.tx.signed(&signature);
+        let hash = hex(&keccak(&raw));
+        if let (Some((at, _)), Some(exact)) = (slot, run.exact.as_mut()) {
+            exact[at].1 = true;
+            self.remember_hash(id, &request.wallet_id, &hash);
+        }
+        run.tally.record(&cost);
         self.record_tally(database, id, &run.tally);
         if let Some(hit) = run.limits.exhausted(&run.tally) {
             self.stop(database, id, &run, hit, now_ms);
         }
-        let raw = checked.tx.signed(&signature);
         Ok(SignedTx {
-            hash: hex(&keccak(&raw)),
+            hash,
             raw: hex(&raw),
         })
     }
@@ -77,7 +93,7 @@ fn check(
     if tx.chain_id != chain_id {
         return Err(RunError::WrongNetwork);
     }
-    let claim = ClaimOf::read(&request.claim)?;
+    let claim = read_claim(&request.claim)?;
     let addresses = matches_claim(&tx, request.kind, &claim)?;
     for (kind, address) in addresses {
         if !allows(run, kind, &request.network, &address) {
@@ -96,32 +112,29 @@ fn check(
     )
     .ok_or(RunError::NoPrice)?;
     let cost = Usd::from_raw(&cost_raw, cost_decimals).ok_or(RunError::NoPrice)?;
-    Ok(Checked { tx, secret, cost })
+    Ok(Checked {
+        tx,
+        secret,
+        cost,
+        claim,
+    })
 }
 
 /// The claim read into addresses and a number; anything unreadable is a mismatch.
-struct ClaimOf {
-    recipient: EvmAddress,
-    amount: Uint,
-    contract: Option<EvmAddress>,
-}
-
-impl ClaimOf {
-    fn read(claim: &Claim) -> Result<Self, RunError> {
-        let address = |text: &str| EvmAddress::parse(text).map_err(|_| RunError::ClaimMismatch);
-        Ok(Self {
-            recipient: address(&claim.recipient)?,
-            amount: Uint::from_decimal(&claim.amount).ok_or(RunError::ClaimMismatch)?,
-            contract: claim.contract.as_deref().map(address).transpose()?,
-        })
-    }
+fn read_claim(claim: &Claim) -> Result<Claimed, RunError> {
+    let address = |text: &str| EvmAddress::parse(text).map_err(|_| RunError::ClaimMismatch);
+    Ok(Claimed {
+        recipient: address(&claim.recipient)?,
+        amount: Uint::from_decimal(&claim.amount).ok_or(RunError::ClaimMismatch)?,
+        contract: claim.contract.as_deref().map(address).transpose()?,
+    })
 }
 
 /// The transaction against its claim; the addresses the allow list must hold when they match.
 fn matches_claim(
     tx: &Eip1559Tx,
     kind: TxKind,
-    claim: &ClaimOf,
+    claim: &Claimed,
 ) -> Result<Vec<(AllowKind, EvmAddress)>, RunError> {
     let mismatch = Err(RunError::ClaimMismatch);
     match (kind, claim.contract) {

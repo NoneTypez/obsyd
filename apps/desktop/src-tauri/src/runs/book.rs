@@ -25,6 +25,8 @@ pub(super) struct ActiveRun {
     pub wallets: BTreeMap<String, SecretId>,
     pub allow: Vec<Allowed>,
     pub keys: HeldEvmKeys,
+    /// A batch (B01): the only transfers the run signs, each once; `None` for a run of a permit.
+    pub exact: Option<Vec<(super::transfers::PermittedTransfer, bool)>>,
 }
 
 /// A database change of a run.
@@ -65,6 +67,8 @@ pub struct RunBook {
     /// Runs that ended in this process: at a limit, or finished (`None`, W07).
     pub(super) stopped: Mutex<HashMap<String, Option<LimitHit>>>,
     waiting: Mutex<Vec<Change>>,
+    /// The hash each wallet of a batch had signed, by run (B01): kept after the run ends.
+    pub(super) signed: Mutex<HashMap<String, Vec<(String, String)>>>,
 }
 
 pub(super) fn guard<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -138,6 +142,7 @@ impl RunBook {
             wallets,
             allow,
             keys,
+            exact: None,
         };
         guard(&self.runs).insert(id.clone(), Arc::new(Mutex::new(run)));
         Ok(id)

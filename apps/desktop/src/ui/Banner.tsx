@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import styles from "./Banner.module.css";
 import { cls } from "./cls";
-import { Icon } from "./Icon";
+import { Icon, type IconName } from "./Icon";
 
 /**
  * A warning over the content: an icon, the text and an optional action (for example «Retry»). With a `title` the
@@ -15,6 +15,8 @@ export function Banner(props: {
   /** `bad`: a refusal in the negative colours, read out at once (prototype `.banner--bad`). */
   /** `ok`: a success in the positive colours with a check (prototype `.banner--ok`). */
   tone?: "caution" | "bad" | "ok";
+  /** Another icon than the tone's (the cancelled batch's «stop», B01). */
+  icon?: IconName;
 }) {
   const bad = props.tone === "bad";
   const ok = props.tone === "ok";
@@ -24,7 +26,7 @@ export function Banner(props: {
       data-tone={bad || ok ? props.tone : undefined}
       className={cls(styles.banner)}
     >
-      <Icon name={ok ? "check" : "alert"} className={styles.icon} />
+      <Icon name={props.icon ?? (ok ? "check" : "alert")} className={styles.icon} />
       {props.title === undefined ? (
         <p className={cls(styles.text)}>{props.children}</p>
       ) : (

@@ -1,6 +1,8 @@
-//! The transfers between wallets and exchanges in the bindings (E06, ADR 0065): the window names wallets by id
-//! and never an address, so it cannot ask for a payout anywhere but to a wallet of the database; and until the
-//! batch (B01) no command of the window withdraws or deposits at all. `tests/bindings.rs` keeps the rest.
+//! The transfers between wallets and exchanges in the bindings (E06, ADR 0065; B01, ADR 0067): the window names
+//! wallets by id and never an address, so it cannot ask for a payout anywhere but to a wallet of the database, nor
+//! for a deposit anywhere but to a wallet's own deposit address; the only commands of the window that move money
+//! are the batch's `startBatch` and `resumeBatch`, each confirmed by the typed number of operations.
+//! `tests/bindings.rs` keeps the rest.
 
 use std::fs;
 use std::path::Path;
@@ -102,26 +104,54 @@ fn the_row_menu_reads_its_exchanges_by_wallet_ids_and_gets_no_address() {
     }
 }
 
-#[test]
-fn no_command_of_the_window_withdraws_or_deposits_yet() {
-    let code = generated_code();
+/// The commands of the window by name, lower case.
+fn command_names(code: &str) -> Vec<String> {
     let commands = code
         .split("export const commands = {")
         .nth(1)
         .expect("the commands");
     let commands = commands.split("\n};").next().unwrap_or_default();
-    for line in commands.lines() {
-        let name = line
-            .trim()
-            .split(':')
-            .next()
-            .unwrap_or_default()
-            .to_lowercase();
+    commands
+        .lines()
+        .filter_map(|line| line.trim().split(':').next())
+        .filter(|name| name.chars().all(|c| c.is_ascii_alphanumeric()) && !name.is_empty())
+        .map(str::to_lowercase)
+        .collect()
+}
+
+#[test]
+fn no_other_command_of_the_window_withdraws_or_deposits() {
+    let code = generated_code();
+    let names = command_names(&code);
+    assert!(
+        names.contains(&"startbatch".to_owned()),
+        "the names are read"
+    );
+    for name in names {
         let reads =
             name.starts_with("list") || name.starts_with("pull") || name.contains("address");
         assert!(
             !name.contains("withdraw") && (reads || !name.contains("deposit")),
-            "`{name}` would move funds: E06 has no such command (B01 brings them)"
+            "`{name}` would move funds outside a batch"
         );
     }
+}
+
+#[test]
+fn only_the_batch_moves_money_and_its_request_names_no_address() {
+    let code = generated_code();
+    assert!(code.contains("startBatch: (request: BatchRequest_Deserialize, typed: number,"));
+    assert!(code.contains("resumeBatch: (typed: number,"));
+    for name in ["BatchRequest", "BatchLimits"] {
+        let fields = fields(&type_body(&code, name));
+        assert!(!fields.is_empty(), "{name}");
+        for banned in ADDRESS_FIELDS.into_iter().chain(["to", "from"]) {
+            assert!(
+                !fields.iter().any(|field| field == banned),
+                "{name} has no `{banned}`"
+            );
+        }
+    }
+    let request = fields(&type_body(&code, "BatchRequest"));
+    assert!(request.iter().any(|field| field == "walletIds"));
 }

@@ -1,5 +1,5 @@
 {
-  "about": "MEXC spot API v3, in the shape of the MEXC API documentation; values are fictional. Withdrawal answers (E06): the shape of the documentation; the refusal codes are not confirmed against the live exchange.",
+  "about": "MEXC spot API v3, in the shape of the MEXC API documentation; values are fictional. Withdrawal answers (E06): the shape of the documentation; the refusal codes are not confirmed against the live exchange. B01: withdrawal terms of ETH on Arbitrum and the withdrawal history (ADR 0067).",
   "answers": {
     "GET /api/v3/account": {
       "makerCommission": null,
@@ -48,7 +48,57 @@
     },
     "POST /api/v3/capital/withdraw": {
       "id": "7213fea8e94b4a5593d507237e5a555b"
-    }
+    },
+    "GET /api/v3/capital/config/getall": [
+      {
+        "coin": "ETH",
+        "name": "Ethereum",
+        "networkList": [
+          {
+            "coin": "ETH",
+            "netWork": "ETH",
+            "network": "Ethereum(ERC20)",
+            "withdrawEnable": true,
+            "withdrawFee": "0.002000000000000000",
+            "withdrawMin": "0.006",
+            "withdrawIntegerMultiple": null
+          },
+          {
+            "coin": "ETH",
+            "netWork": "ARB",
+            "network": "Arbitrum One(ARB)",
+            "withdrawEnable": true,
+            "withdrawFee": "0.000200000000000000",
+            "withdrawMin": "0.001000000000000000",
+            "withdrawIntegerMultiple": null
+          }
+        ]
+      }
+    ],
+    "GET /api/v3/capital/withdraw/history": [
+      {
+        "id": "m01other",
+        "coin": "ETH",
+        "network": "ARB",
+        "address": "0x00000000000000000000000000000000000E0602",
+        "amount": "0.5",
+        "transferType": "0",
+        "status": "4",
+        "transactionFee": "0.0002",
+        "applyTime": "1795000100000"
+      },
+      {
+        "id": "m01target",
+        "coin": "ETH",
+        "network": "ARB",
+        "address": "0x00000000000000000000000000000000000e0601",
+        "amount": "0.250000000000000000",
+        "transferType": "0",
+        "status": "7",
+        "transactionFee": "0.0002",
+        "applyTime": "1795000200000"
+      }
+    ]
   },
   "invalidKey": {
     "status": 400,
@@ -95,6 +145,31 @@
     },
     "withdrawal": {
       "id": "7213fea8e94b4a5593d507237e5a555b"
+    },
+    "withdrawTerms": {
+      "coin": "ETH",
+      "network": "ARBONE",
+      "terms": {
+        "fee": "0.0002",
+        "min": "0.001",
+        "step": null,
+        "enabled": true
+      }
+    },
+    "lookup": {
+      "query": {
+        "coin": "ETH",
+        "clientId": "wb01lookup01",
+        "address": "0x00000000000000000000000000000000000E0601",
+        "amount": "0.25",
+        "since": 1795000000000
+      },
+      "found": {
+        "found": true,
+        "id": "m01target",
+        "status": "confirmed"
+      },
+      "otherId": "m01other"
     }
   },
   "orderRejected": {

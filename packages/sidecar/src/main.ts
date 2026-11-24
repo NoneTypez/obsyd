@@ -4,8 +4,10 @@ import { btcDataHandlers } from "./btc-data.ts";
 import { coreSign } from "./core.ts";
 import { cosmosDataHandlers } from "./cosmos-data.ts";
 import { evmHandlers } from "./evm.ts";
+import { evmCheckHandlers } from "./evm-check.ts";
 import { evmDataHandlers } from "./evm-data.ts";
 import { evmSendHandlers } from "./evm-send.ts";
+import { batchHandlers } from "./exchange/batch-handlers.ts";
 import { exchangeHandlers } from "./exchange/handlers.ts";
 import { pricesHandlers } from "./prices.ts";
 import { LineSplitter, Peer, PROTOCOL_VERSION } from "./rpc.ts";
@@ -28,6 +30,7 @@ const sign = coreSign(toCore);
 const peer: Peer = new Peer((line) => process.stdout.write(line), {
   ping: async () => ({ protocol: PROTOCOL_VERSION, node: process.version, pid: process.pid }),
   ...exchangeHandlers(sign),
+  ...batchHandlers(sign),
   ...evmHandlers(),
   ...evmDataHandlers(),
   ...btcDataHandlers(),
@@ -36,6 +39,7 @@ const peer: Peer = new Peer((line) => process.stdout.write(line), {
   ...cosmosDataHandlers(),
   ...suiDataHandlers(),
   ...evmSendHandlers(toCore),
+  ...evmCheckHandlers(),
   ...pricesHandlers(),
 });
 

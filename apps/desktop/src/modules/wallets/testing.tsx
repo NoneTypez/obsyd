@@ -1,4 +1,5 @@
 import { render } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
 import { vi } from "vitest";
 import { I18nProvider } from "../../core/i18n/I18nProvider";
 import type { Lang } from "../../core/i18n/lang";
@@ -121,17 +122,19 @@ function refreshEvents(): Pick<WalletsService, "onRefresh"> & {
 /** For the tests of the wallets module: the page with the slot of the shell head, a language and services. */
 export function openWallets(services: Partial<CoreServices>, lang: Lang = "en") {
   return render(
-    <ServicesProvider services={services}>
-      <I18nProvider initial={lang}>
-        <PageActionsSlot>
-          {(slot) => (
-            <>
-              {slot}
-              <WalletsPage />
-            </>
-          )}
-        </PageActionsSlot>
-      </I18nProvider>
-    </ServicesProvider>,
+    <MemoryRouter>
+      <ServicesProvider services={services}>
+        <I18nProvider initial={lang}>
+          <PageActionsSlot>
+            {(slot) => (
+              <>
+                {slot}
+                <WalletsPage />
+              </>
+            )}
+          </PageActionsSlot>
+        </I18nProvider>
+      </ServicesProvider>
+    </MemoryRouter>,
   );
 }

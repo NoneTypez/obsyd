@@ -188,7 +188,60 @@
         "currency_pair": "ARB_USDT",
         "last": "0.8200"
       }
-    ]
+    ],
+    "GET /api/v3/currencies/ETH": {
+      "code": "200000",
+      "data": {
+        "currency": "ETH",
+        "name": "ETH",
+        "fullName": "Ethereum",
+        "precision": 8,
+        "chains": [
+          {
+            "chainName": "ERC20",
+            "chainId": "eth",
+            "withdrawalMinSize": "0.01",
+            "withdrawalMinFee": "0.0012",
+            "isWithdrawEnabled": true,
+            "withdrawPrecision": 8
+          },
+          {
+            "chainName": "ARBITRUM",
+            "chainId": "arbitrum",
+            "withdrawalMinSize": "0.001",
+            "withdrawalMinFee": "0.0001",
+            "isWithdrawEnabled": true,
+            "withdrawPrecision": 8
+          }
+        ]
+      }
+    },
+    "GET /api/v4/spot/currencies/ETH": {
+      "currency": "ETH",
+      "name": "Ethereum",
+      "delisted": false,
+      "withdraw_disabled": false,
+      "withdraw_delayed": false,
+      "deposit_disabled": false,
+      "trade_disabled": false,
+      "chain": "ETH",
+      "chains": [
+        {
+          "name": "ETH",
+          "addr": "",
+          "withdraw_disabled": false,
+          "withdraw_delayed": false,
+          "deposit_disabled": false
+        },
+        {
+          "name": "ARBEVM",
+          "addr": "",
+          "withdraw_disabled": false,
+          "withdraw_delayed": false,
+          "deposit_disabled": false
+        }
+      ]
+    }
   },
   "expected": {
     "binance": {

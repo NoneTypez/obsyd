@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router";
 import { formatNumber } from "../../core/format";
 import { useT } from "../../core/i18n/I18nProvider";
 import type { WalletMenuPreset } from "../../core/stub/wallet-menu-presets";
@@ -11,8 +12,8 @@ import { useWalletMenu, type WalletActions, type WalletMenu } from "./menu/use-w
 
 const DEFAULT_SORT = { id: "value", desc: true };
 
-/** The selection bar of the reference: the menu of the selection (W09), assign and delete (W05), export (W08);
- * batch (W10) comes later. */
+/** The selection bar of the reference: the menu of the selection (W09), assign and delete (W05), export (W08), and
+ * «Batch send», the setup of a batch of the chosen wallets (B01). */
 function SelectionActions(props: {
   selection: SelectionStore;
   actions: WalletActions;
@@ -21,6 +22,7 @@ function SelectionActions(props: {
   menuOpen: boolean;
 }) {
   const { t } = useT();
+  const navigate = useNavigate();
   const ids = [...useSelection(props.selection)];
   return (
     <>
@@ -36,7 +38,12 @@ function SelectionActions(props: {
       <Button icon="profiles" onClick={() => props.actions.onAssign(ids)}>
         {t("wl.bar.assign")}
       </Button>
-      <Button icon="exchanges">{t("wl.bar.batch")}</Button>
+      <Button
+        icon="exchanges"
+        onClick={() => navigate("/wallets/batch", { state: { walletIds: ids } })}
+      >
+        {t("wl.bar.batch")}
+      </Button>
       <Button icon="download" onClick={() => props.actions.onExport(ids)}>
         {t("wl.bar.export")}
       </Button>

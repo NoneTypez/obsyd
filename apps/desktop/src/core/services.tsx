@@ -1,4 +1,5 @@
 import { createContext, type ReactNode, useContext } from "react";
+import type { BatchService } from "./batch-service";
 import type {
   BackupFileInfo,
   IssuedRecoveryKey,
@@ -26,6 +27,7 @@ import type { WalletsService } from "./wallets-service";
  * Each feature task adds its own contract here; `dev` exists only in the stub core.
  */
 export interface CoreServices {
+  batch: BatchService;
   deposits: DepositsService;
   dev: ScreenSelection;
   evm: EvmService;

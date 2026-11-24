@@ -7,6 +7,7 @@ mod finish;
 mod handler;
 mod orders;
 mod sign;
+mod transfers;
 mod withdrawals;
 
 use serde::Deserialize;
@@ -15,6 +16,7 @@ pub use book::RunBook;
 pub use finish::RunOutcome;
 pub use handler::{METHOD as SIGN_REQUEST_METHOD, RunSigningHandler};
 pub use orders::{BookGate, OrderEnd, PermittedOrder};
+pub use transfers::{PermittedTransfer, TransferAsset};
 pub use withdrawals::{Payout, PermittedWithdrawal, WithdrawEnd};
 
 use crate::db::{Allowed, DbError};
@@ -146,5 +148,9 @@ mod tests_orders;
 mod tests_permit;
 #[cfg(test)]
 mod tests_sign;
+#[cfg(test)]
+mod tests_transfers;
+#[cfg(test)]
+mod tests_withdrawal_costs;
 #[cfg(test)]
 mod tests_withdrawals;

@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { createExchange, type ExchangeId } from "../src/exchange/create.ts";
 import { type CoreSign, delegateSigning, type WireRequest } from "../src/exchange/delegate.ts";
 import { useKucoinV3 } from "../src/exchange/deposit.ts";
+import { batchCases } from "./batch-vectors.ts";
 import { orderCases } from "./order-vectors.ts";
 import { withdrawCases } from "./withdraw-vectors.ts";
 
@@ -206,6 +207,7 @@ const CASES: Case[] = [
 
 CASES.push(...orderCases());
 CASES.push(...withdrawCases());
+CASES.push(...batchCases());
 
 class Captured extends Error {
   readonly request: WireRequest;

@@ -72,7 +72,8 @@ fn from_sidecar(error: SidecarError) -> SendError {
     }
 }
 
-fn params(call: &TransferCall) -> Value {
+/// The parameters of `evm.quote`, `evm.send` and `evm.check` that name the transfer.
+pub(crate) fn params(call: &TransferCall) -> Value {
     let mut params = json!({
         "rpcUrl": call.rpc_url,
         "from": call.from,

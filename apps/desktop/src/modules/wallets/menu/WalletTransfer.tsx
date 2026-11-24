@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { useNavigate } from "react-router";
 import type { WalletTransferPreset } from "../../../core/stub/wallet-menu-presets";
 import { TransferDialog } from "../../../ui/transfer/TransferDialog";
 import type { TransferPick } from "../../../ui/transfer/transfer-menu";
@@ -29,6 +30,7 @@ export function useWalletTransfer(preset?: WalletTransferPreset | undefined) {
  */
 export function WalletTransfer(props: { transfer: ReturnType<typeof useWalletTransfer> }) {
   const { transferring, close } = props.transfer;
+  const navigate = useNavigate();
   if (!transferring) return null;
   return (
     <TransferDialog
@@ -37,6 +39,7 @@ export function WalletTransfer(props: { transfer: ReturnType<typeof useWalletTra
       walletIds={transferring.walletIds}
       start={transferring.start}
       onClose={close}
+      onReview={(batch) => navigate("/wallets/batch", { state: { batch } })}
       {...(transferring.opener ? { returnFocus: transferring.opener } : {})}
     />
   );

@@ -1,4 +1,4 @@
-//! E01 by hand on an exchange's test network (ignored; ADR 0059). The account comes from the environment, never
+//! E01 and the withdrawal reads of B01 by hand on an exchange's test network (ignored; ADR 0059). The account comes from the environment, never
 //! from the code: `OBSYD_LIVE_EXCHANGE` (a ccxt id), `OBSYD_LIVE_ORIGIN` (the test network, e.g.
 //! `https://api-testnet.bybit.com`; Binance's `https://testnet.binance.vision` has no `/sapi`, so its key check
 //! fails there while its balance reads), `OBSYD_LIVE_KEY`, `OBSYD_LIVE_SECRET` and, for OKX and KuCoin,
@@ -15,8 +15,8 @@ use common::Scratch;
 use common::evm::opened_vault;
 use common::node::dev_sidecar;
 use obsyd_core::commands::{
-    ConnectExchange, DbAccounts, EXCHANGE_CALL_TIMEOUT, SidecarExchanges, check_key_with,
-    connect_exchange_with, spot_balances_with,
+    BatchLookup, BatchNode, ConnectExchange, DbAccounts, EXCHANGE_CALL_TIMEOUT, SidecarBatch,
+    SidecarExchanges, check_key_with, connect_exchange_with, spot_balances_with,
 };
 use obsyd_core::sidecar::Sidecar;
 use obsyd_core::signer::exchange::{
@@ -71,4 +71,24 @@ fn a_test_network_account_checks_and_reads() {
     );
     let read = spot_balances_with(&vault, &node, &account).0;
     println!("balance: {:?}", read.map(|rows| rows.len()));
+    // B01: the terms of a withdrawal and the history, one question each.
+    let batch = SidecarBatch::new(ask, Some(origin.clone()));
+    let terms = batch.terms(exchange, &account, "USDT", "ERC20");
+    println!(
+        "withdrawal terms: {:?}",
+        terms.map(|t| t.map(|t| (t.enabled, t.step.is_some())))
+    );
+    let lookup = BatchLookup {
+        exchange,
+        account: account.clone(),
+        coin: "USDT".to_owned(),
+        id: None,
+        client_id: "obsydlivenone".to_owned(),
+        // The EIP-55 example of the standard: no such withdrawal exists.
+        address: "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed".to_owned(),
+        amount: "1".to_owned(),
+        since_ms: SystemClock.now_ms() - 3_600_000,
+    };
+    let found = batch.lookup(&lookup);
+    println!("withdrawal history: {:?}", found.map(|f| f.is_some()));
 }

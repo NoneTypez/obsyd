@@ -35,8 +35,13 @@ function PageHead() {
   const match = useMatches().at(-1);
   const handle = isPageHandle(match?.handle) ? match.handle : undefined;
   if (!handle) return <PageTitle title="" />;
-  const own = handle.titleOf?.(match?.params ?? {});
   const parent = handle.parent;
+  // A sub-page names itself (an exchange card) or takes its own title key (the batch) under the way back.
+  const own = handle.titleOf
+    ? handle.titleOf(match?.params ?? {})
+    : parent
+      ? t(handle.titleKey)
+      : undefined;
   if (own === undefined || !parent) return <PageTitle title={t(handle.titleKey)} />;
   return (
     <PageTitle
