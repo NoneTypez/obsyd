@@ -6,6 +6,7 @@ import type { Lang } from "../../core/i18n/lang";
 import type { ProjectRow, ProjectsService } from "../../core/projects-service";
 import { type CoreServices, ServicesProvider } from "../../core/services";
 import { demoPlugins, demoTasks } from "../../core/stub/project-page-demo";
+import { DEMO_NOTES, demoMatrix, demoVolume } from "../../core/stub/project-progress-demo";
 import { demoProjects } from "../../core/stub/projects-demo";
 import type { ProjectsPreset } from "../../core/stub/stub-projects";
 import { PageActionsSlot } from "../../ui/PageHead";
@@ -20,11 +21,17 @@ export function fakeProjects(rows: ProjectRow[] = demoProjects("normal")): Spied
     create: vi.fn(() => Promise.resolve("pj-new")),
     update: vi.fn(() => Promise.resolve(null)),
     remove: vi.fn(() => Promise.resolve(null)),
-    page: vi.fn(() => Promise.resolve({ tasks: demoTasks("normal"), plugins: demoPlugins() })),
+    page: vi.fn(() =>
+      Promise.resolve({ tasks: demoTasks("normal"), plugins: demoPlugins(), notes: DEMO_NOTES }),
+    ),
     addTask: vi.fn(() => Promise.resolve("task-new")),
     updateTask: vi.fn(() => Promise.resolve(null)),
     removeTask: vi.fn(() => Promise.resolve(null)),
     moveTask: vi.fn(() => Promise.resolve(null)),
+    progress: vi.fn(() => Promise.resolve(demoMatrix("normal"))),
+    markDone: vi.fn(() => Promise.resolve({ added: true })),
+    volume: vi.fn(() => Promise.resolve(demoVolume("normal"))),
+    saveNotes: vi.fn(() => Promise.resolve(null)),
   } as Spied;
 }
 

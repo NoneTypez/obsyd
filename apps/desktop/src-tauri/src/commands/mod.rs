@@ -122,6 +122,10 @@ pub use profiles::{
     update_account_with, update_profile, update_profile_account, update_profile_with,
 };
 pub use projects::{
+    MarkDone, MarkResult, MarkTarget, MarkWallet, ProgressMatrix, ProgressRow, ProgressTask,
+    ProjectVolume, VolumeRow, mark_task_done, project_progress, project_volume, save_project_notes,
+};
+pub use projects::{
     NewTask, PluginChoice, ProjectPage, TaskDirection, TaskEdit, TaskRow, add_project_task,
     delete_project_task, move_project_task, project_page, update_project_task,
 };

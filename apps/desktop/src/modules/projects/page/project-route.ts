@@ -2,8 +2,8 @@
 export const PROJECT_TABS = ["checklist", "progress", "volume", "notes"] as const;
 export type ProjectTab = (typeof PROJECT_TABS)[number];
 
-/** The tabs drawn with an action: the checklist (J02); progress, volume and notes come with J03 (Q55). */
-export const LIVE_TABS: readonly ProjectTab[] = ["checklist"];
+/** Every tab has its content: the checklist (J02); progress, volume and notes (J03). */
+export const LIVE_TABS: readonly ProjectTab[] = PROJECT_TABS;
 
 /** The path of a project card on a tab. */
 export function projectPath(id: string, tab: ProjectTab = "checklist"): string {

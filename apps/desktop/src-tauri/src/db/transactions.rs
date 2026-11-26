@@ -90,7 +90,11 @@ impl TxStatus {
 const UPSERT: &str = "INSERT INTO transactions (id, wallet_id, chain_key, hash, direction, asset, amount_raw, \
     amount_decimals, fee_raw, fee_decimals, status, ts) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12) \
     ON CONFLICT (wallet_id, chain_key, hash, asset, direction) DO UPDATE SET amount_raw = excluded.amount_raw, \
-    fee_raw = excluded.fee_raw, fee_decimals = excluded.fee_decimals, status = excluded.status, ts = excluded.ts";
+    fee_raw = excluded.fee_raw, fee_decimals = excluded.fee_decimals, status = excluded.status, ts = excluded.ts, \
+    usd_raw = CASE WHEN excluded.amount_raw = amount_raw THEN usd_raw END, \
+    usd_decimals = CASE WHEN excluded.amount_raw = amount_raw THEN usd_decimals END, \
+    fee_usd_raw = CASE WHEN excluded.fee_raw IS fee_raw THEN fee_usd_raw END, \
+    fee_usd_decimals = CASE WHEN excluded.fee_raw IS fee_raw THEN fee_usd_decimals END";
 
 const READ: &str = "SELECT chain_key, hash, direction, asset, amount_raw, amount_decimals, fee_raw, fee_decimals, status, ts \
     FROM transactions WHERE wallet_id = ?1 ORDER BY ts DESC, hash, asset, direction LIMIT ?2 OFFSET ?3";
@@ -182,6 +186,10 @@ pub struct Transactions(Database);
 impl Transactions {
     pub fn new(database: Database) -> Self {
         Self(database)
+    }
+
+    pub(super) fn database(&self) -> &Database {
+        &self.0
     }
 
     /// Writes one page in one transaction; returns how many rows it wrote. A refused entry writes nothing.

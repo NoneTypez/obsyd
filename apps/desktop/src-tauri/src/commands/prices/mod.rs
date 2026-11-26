@@ -9,7 +9,7 @@ mod refresh;
 
 pub use exchange::{exchange_priced, exchange_symbols};
 pub use networks::{PricedAsset, priced_assets};
-pub use refresh::{refresh_prices, value_portfolio};
+pub use refresh::{refresh_prices, value_portfolio, value_transactions};
 
 use crate::commands::NodeError;
 

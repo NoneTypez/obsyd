@@ -187,3 +187,36 @@ fn rows_written_before_a_failure_count_in_the_report() {
         }
     );
 }
+
+#[test]
+fn new_rows_are_valued_with_the_cached_prices_of_the_last_day() {
+    let fixture = opened();
+    let ids = wallets(&fixture, 1);
+    let database = fixture
+        .call(|v| Ok(matches!(v.status()?, VaultState::Unlocked).then(|| v.store_mut().database())))
+        .0
+        .expect("call")
+        .expect("open");
+    let price = |asset: &str| crate::db::PriceUpdate {
+        asset: asset.to_owned(),
+        usd_raw: "2".to_owned(),
+        usd_decimals: 0,
+        change_24h_bp: None,
+    };
+    crate::db::Prices::new(database.clone())
+        .write(&[price("ETH"), price("USDC")], NOW)
+        .expect("writes prices");
+    refresh_history_with(
+        &fixture,
+        &FakeNode::new(1),
+        &[ethereum("http://eth")],
+        None,
+        NOW,
+    )
+    .0
+    .expect("refreshes");
+    let (valued, rows) = Transactions::new(database)
+        .valued_count(&ids[0])
+        .expect("counts");
+    assert_eq!((valued, rows), (4, 4));
+}

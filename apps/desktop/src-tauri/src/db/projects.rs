@@ -172,6 +172,24 @@ impl Projects {
         })
     }
 
+    /// The notes of the project (J03); `NotFound` for an unknown project.
+    pub fn notes(&self, id: &str) -> Result<String, DbError> {
+        self.0.with(|conn| {
+            conn.query_row("SELECT notes FROM projects WHERE id = ?1", [id], |r| {
+                r.get(0)
+            })
+            .optional()?
+            .ok_or(DbError::NotFound)
+        })
+    }
+
+    /// Replaces the notes; not an edit of the project (`updated_at` stays), as the notes of a profile (P03).
+    pub fn save_notes(&self, id: &str, notes: &str) -> Result<(), DbError> {
+        self.0.with(|conn| {
+            found(conn.execute("UPDATE projects SET notes = ?2 WHERE id = ?1", (id, notes))?)
+        })
+    }
+
     /// Takes the tasks, networks and marks with it; `NotFound` for an unknown project.
     pub fn delete(&self, id: &str) -> Result<(), DbError> {
         self.0

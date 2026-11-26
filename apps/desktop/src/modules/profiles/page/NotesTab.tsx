@@ -2,8 +2,8 @@ import { useT } from "../../../core/i18n/I18nProvider";
 import { cls } from "../../../ui/cls";
 import { Icon } from "../../../ui/Icon";
 import { Textarea } from "../../../ui/Textarea";
+import { useNotes } from "../../../ui/useNotes";
 import styles from "./Profile.module.css";
-import { useNotes } from "./use-notes";
 
 /** The line under the field: what the core holds, or that the last save was refused (Q88). */
 function SavedLine(props: { status: ReturnType<typeof useNotes>["status"] }) {

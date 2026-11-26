@@ -77,11 +77,11 @@ describe("the project card (J02)", () => {
     expect(await screen.findByText("Claim tokens")).toBeInTheDocument();
   });
 
-  it("keeps the checklist tab: the tabs of J03 have no action yet", async () => {
+  it("opens the other tabs by their path (J03)", async () => {
     const { router } = await opened();
     fireEvent.mouseDown(screen.getByRole("tab", { name: "Progress" }));
-    expect(router.state.location.pathname).toBe("/projects/nebula");
-    expect(screen.getByRole("tab", { name: "Checklist" })).toHaveAttribute("aria-selected", "true");
+    await waitFor(() => expect(router.state.location.pathname).toBe("/projects/nebula/progress"));
+    expect(screen.getByRole("tab", { name: "Progress" })).toHaveAttribute("aria-selected", "true");
   });
 
   it("goes back to the list for a project that does not exist", async () => {

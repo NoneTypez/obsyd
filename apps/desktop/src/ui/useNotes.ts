@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useAlive } from "../../../ui/useAlive";
+import { useAlive } from "./useAlive";
 
 /** How long the typing must stop before the notes are saved (the reference has no «Save» button). */
 export const NOTES_DELAY_MS = 600;
@@ -8,7 +8,7 @@ export const NOTES_DELAY_MS = 600;
 export type NotesStatus = "empty" | "saved" | "pending" | "failed";
 
 /**
- * The notes field of a profile (P03): it saves the text once the typing stops, or at once when the field is left;
+ * A notes field of a page (profile P03, project J03): it saves the text once the typing stops, or at once when the field is left;
  * only the latest text, and nothing when the text is what the core already holds.
  */
 export function useNotes(save: (notes: string) => Promise<unknown>, initial: string) {

@@ -42,11 +42,11 @@ INSERT INTO prices (id, asset, usd_raw, usd_decimals, change_24h_bp, fetched_at)
     ('00000000-0000-0000-0000-000000000030', 'ETH', '200000', 2, -125, '2026-11-10T10:00:00Z'),
     ('00000000-0000-0000-0000-000000000031', 'USDC', '100', 2, NULL, '2026-11-10T10:00:00Z');
 INSERT INTO transactions (id, wallet_id, chain_key, hash, direction, asset, amount_raw, amount_decimals,
-    fee_raw, fee_decimals, status, ts) VALUES
+    fee_raw, fee_decimals, status, ts, usd_raw, usd_decimals, fee_usd_raw, fee_usd_decimals) VALUES
     ('00000000-0000-0000-0000-000000000040', '00000000-0000-0000-0000-000000000010', 'ethereum', '0xfeed01',
-     'in', 'ETH', '250000000000000000', 18, '21000', 9, 'confirmed', '2026-11-05T12:00:00Z'),
+     'in', 'ETH', '250000000000000000', 18, '21000', 9, 'confirmed', '2026-11-05T12:00:00Z', '50000', 2, '42', 3),
     ('00000000-0000-0000-0000-000000000041', '00000000-0000-0000-0000-000000000011', 'base', '0xfeed02',
-     'out', 'ETH', '1', 18, NULL, NULL, 'pending', '2026-11-06T12:00:00Z');
+     'out', 'ETH', '1', 18, NULL, NULL, 'pending', '2026-11-06T12:00:00Z', '1', 0, NULL, NULL);
 ";
 
 const EXCHANGES: &str = "

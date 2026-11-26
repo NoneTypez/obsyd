@@ -7,9 +7,9 @@ describe("the route of a project card (J02)", () => {
     expect(projectPath("a/b", "notes")).toBe("/projects/a%2Fb/notes");
   });
 
-  it("opens the checklist for a tab without an action yet or an unknown one", () => {
+  it("opens every tab of the card (J03), and the checklist for an unknown one", () => {
     expect(tabOf(undefined)).toBe("checklist");
-    expect(tabOf("progress")).toBe("checklist");
+    expect(["progress", "volume", "notes"].map(tabOf)).toEqual(["progress", "volume", "notes"]);
     expect(tabOf("nope")).toBe("checklist");
   });
 });

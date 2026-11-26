@@ -132,7 +132,7 @@ pub const PENDING_COLUMNS: [(&str, &str, &str); 1] = [("plugins", "requests", "P
 
 /// Data sets whose table does not exist yet: `(set, task)`. They export the header only.
 #[cfg(test)]
-pub const PENDING_SETS: [(&str, &str); 1] = [("project_volume", "J03")];
+pub const PENDING_SETS: [(&str, &str); 0] = [];
 
 pub fn set_def(set: ExportSet) -> &'static SetDef {
     use super::{

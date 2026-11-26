@@ -17,7 +17,7 @@ describe("the stand-in project card (J02)", () => {
       task: "t3",
     });
     expect(projectPagePreset(card("state=normal&overlay=task-edit"))?.task).toBe("t3");
-    expect(projectPagePreset(card("state=normal&overlay=mark-done"))).toBeUndefined();
+    expect(projectPagePreset(card("state=normal&overlay=project-export"))).toBeUndefined();
     expect(projectPagePreset(parseDevParams("?screen=projects&overlay=task-add"))).toBeUndefined();
   });
 

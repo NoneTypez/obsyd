@@ -56,5 +56,11 @@ export function useProjectPage(service: ProjectsService | undefined, id: string)
     setPage({ kind: "loading" });
     void readPage();
   };
-  return { summary, page, retry, reload: readAll };
+  // The notes the core has just saved (J03): the notes tab shows them when it is opened again.
+  const keepNotes = useCallback((notes: string) => {
+    setPage((now) =>
+      now.kind === "ready" ? { kind: "ready", page: { ...now.page, notes } } : now,
+    );
+  }, []);
+  return { summary, page, retry, reload: readAll, keepNotes };
 }

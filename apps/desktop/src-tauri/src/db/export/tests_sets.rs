@@ -30,8 +30,12 @@ fn exchange_balances_list_every_asset_of_every_account_with_its_value() {
 }
 
 #[test]
-fn the_sets_without_a_table_yet_have_no_rows() {
-    assert!(all_rows(ExportSet::ProjectVolume).is_empty());
+fn project_volume_adds_the_valued_transactions_of_each_profile_in_the_projects_networks() {
+    // Aurora has no networks: every network counts. The pending transaction and Beta (no wallet) give nothing.
+    assert_eq!(
+        all_rows(ExportSet::ProjectVolume),
+        ["Aurora|Alpha|1|500|0.042", "Nebula|Alpha|1|500|0.042"]
+    );
 }
 
 #[test]

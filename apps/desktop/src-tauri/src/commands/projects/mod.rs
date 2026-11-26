@@ -4,21 +4,34 @@
 //! id, the status and counts, never a name or a description. The window filters, searches and sorts.
 
 mod flow;
+mod notes;
+mod progress;
+#[cfg(test)]
+mod progress_tests;
 mod tasks;
 #[cfg(test)]
 mod tasks_tests;
 #[cfg(test)]
 mod tests;
+mod volume;
 
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use tauri::{AppHandle, State};
 
 pub use flow::{create_with, delete_with, list_with, update_with};
+pub use notes::save_project_notes;
+pub use progress::{
+    MarkDone, MarkResult, MarkTarget, MarkWallet, ProgressMatrix, ProgressRow, ProgressTask,
+    mark_task_done, project_progress,
+};
+#[cfg(test)]
+use tasks::page_with;
 pub use tasks::{
     NewTask, PluginChoice, ProjectPage, TaskDirection, TaskEdit, TaskRow, add_project_task,
     delete_project_task, move_project_task, project_page, update_project_task,
 };
+pub use volume::{ProjectVolume, VolumeRow, project_volume};
 
 use crate::commands::AppVault;
 use crate::commands::ChainKey;
@@ -101,6 +114,8 @@ pub enum ProjectError {
     LabelEmpty,
     /// The task already stands first (moving up) or last (moving down).
     Edge,
+    /// A mark names a pool wallet: a mark belongs to a profile (J03).
+    WalletWithoutProfile,
     Storage,
 }
 

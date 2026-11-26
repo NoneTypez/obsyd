@@ -1,0 +1,19 @@
+/* «Notes» of a project (prototype profiles.css `.notes`, `.notes__saved`, as on a profile, P03). Sizes and colors
+   come from tokens only. */
+.notes {
+  display: grid;
+  gap: var(--space-2);
+  max-width: var(--modal-width-lg);
+}
+
+.notes textarea {
+  min-height: calc(var(--textarea-height) * 2);
+}
+
+.saved {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
