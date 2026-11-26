@@ -6,16 +6,12 @@ import { Dialog } from "../../../../ui/Dialog";
 import { Failed } from "../../dialogs/Failed";
 import { NONE, ProfileFields, type ProfileFieldValues } from "../../dialogs/ProfileFields";
 import { useChange } from "../../dialogs/use-change";
+import { proxyChoices, useProxyList } from "../../dialogs/use-proxy-list";
 import type { ProfileSummaryData } from "../use-profile-page";
 
-/** The proxy as the select names it until P05: `scheme://host:port`. */
-function proxyLabel(proxy: ProfilePage["proxy"]): string | undefined {
-  return proxy ? `${proxy.scheme}://${proxy.host}:${proxy.port}` : undefined;
-}
-
 /**
- * «Edit profile» (PR-02, P04): the form of «New profile» filled with the profile — name, group, note; the proxy is
- * shown and changed with P05. An empty name is refused under the field before the core is asked.
+ * «Edit profile» (PR-02, P04): the form of «New profile» filled with the profile — name, group, proxy (P05), note. An
+ * empty name is refused under the field before the core is asked.
  */
 export function EditProfileDialog(props: {
   service: ProfilesService | undefined;
@@ -30,8 +26,10 @@ export function EditProfileDialog(props: {
   const [fields, setFields] = useState<ProfileFieldValues>({
     name: row.name,
     group: row.groupId ?? NONE,
+    proxy: props.page.proxy?.id ?? NONE,
     notes: props.page.notes,
   });
+  const proxies = proxyChoices(useProxyList(), props.page.proxy);
   const [nameError, setNameError] = useState(false);
   const change = useChange();
   const set = (next: Partial<ProfileFieldValues>) => {
@@ -46,6 +44,7 @@ export function EditProfileDialog(props: {
       profileId: row.id,
       name: fields.name,
       groupId: fields.group || null,
+      proxyId: fields.proxy || null,
       notes: fields.notes,
     };
     const empty = (error: unknown) => error === "NameEmpty" && setNameError(true) === undefined;
@@ -73,7 +72,7 @@ export function EditProfileDialog(props: {
         set={set}
         nameError={nameError}
         groups={groups}
-        proxy={proxyLabel(props.page.proxy)}
+        proxies={proxies}
       />
       {change.status === "failed" ? <Failed /> : null}
     </Dialog>

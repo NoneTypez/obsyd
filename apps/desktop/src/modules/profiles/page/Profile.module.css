@@ -226,3 +226,9 @@
   align-items: center;
   height: calc(var(--control-height) + var(--space-3));
 }
+
+/* «Add a new proxy» under the list of «Proxy for this profile» (P05), centred as the reference draws it */
+.pickNew {
+  display: flex;
+  justify-content: center;
+}

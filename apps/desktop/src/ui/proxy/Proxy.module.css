@@ -1,0 +1,12 @@
+/* «New proxy» (prototype profiles.css `.form.form--2`): two columns of fields. Tokens only. */
+.form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+/* The select of the reference is native: the chevron sits over the border in the secondary colour (as W05, P02). */
+.form button[aria-haspopup] svg {
+  margin-right: calc(var(--border-width) * -1);
+  color: var(--text-secondary);
+}

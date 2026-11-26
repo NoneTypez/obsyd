@@ -1,9 +1,12 @@
 import { createContext, useCallback, useContext, useState } from "react";
 import type { ProfilePagePreset } from "../../../../core/stub/stub-profile-page";
+import type { ProxyStart } from "../../../../ui/proxy/proxy-form";
 import type { RevealStart } from "../../../../ui/useSecretReveal";
 
-/** A dialog of P04 over the page of a profile; account dialogs name their account. */
+/** A dialog of P04 or P05 over the page of a profile; account dialogs name their account. */
 export type PageDialog =
+  | { kind: "proxy-pick" }
+  | { kind: "proxy-new"; start?: ProxyStart | undefined }
   | { kind: "edit" }
   | { kind: "delete" }
   | { kind: "account-add" }
@@ -34,6 +37,10 @@ export function dialogOfPreset(preset: ProfilePagePreset | undefined): OpenPageD
       return still({ kind: "secret", accountId });
     case "secret-shown":
       return still({ kind: "secret", accountId, start: preset.shown });
+    case "proxy-pick":
+      return still({ kind: "proxy-pick" });
+    default:
+      return still({ kind: "proxy-new", start: preset.proxyStart });
   }
 }
 
@@ -50,4 +57,11 @@ export const ShowDialog = createContext<(dialog: PageDialog) => void>(() => unde
 
 export function useShowDialog() {
   return useContext(ShowDialog);
+}
+
+/** Reads the page again after a change made from inside a tab («Check» of the proxy, P05). */
+export const ReloadPage = createContext<() => void>(() => undefined);
+
+export function useReloadPage() {
+  return useContext(ReloadPage);
 }

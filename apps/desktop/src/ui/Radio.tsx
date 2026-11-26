@@ -64,12 +64,13 @@ export function RadioGroup({
   );
 }
 
-/** One option of a RadioGroup; `aside` is a quiet word at the end of the row (a count). */
+/** One option of a RadioGroup; `aside` is a quiet word at the end of the row (a count); `mono` for an address. */
 export function Radio(props: {
   value: string;
   label: string;
   disabled?: boolean;
   aside?: ReactNode;
+  mono?: boolean;
 }) {
   const group = useContext(GroupContext);
   if (!group) throw new Error("a Radio must be inside a RadioGroup");
@@ -85,10 +86,10 @@ export function Radio(props: {
       />
       <span className={cls(styles.mark)} />
       {props.aside === undefined ? (
-        <span>{props.label}</span>
+        <span className={cls(props.mono && styles.mono)}>{props.label}</span>
       ) : (
         <span className={cls(styles.text)}>
-          <span>{props.label}</span>
+          <span className={cls(props.mono && styles.mono)}>{props.label}</span>
           <span className={cls(styles.aside)}>{props.aside}</span>
         </span>
       )}
