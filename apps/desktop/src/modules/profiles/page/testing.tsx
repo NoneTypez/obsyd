@@ -1,5 +1,5 @@
 import { render } from "@testing-library/react";
-import { createMemoryRouter, RouterProvider } from "react-router";
+import { createMemoryRouter, type InitialEntry, RouterProvider } from "react-router";
 import { I18nProvider } from "../../../core/i18n/I18nProvider";
 import type { Lang } from "../../../core/i18n/lang";
 import { type CoreServices, ServicesProvider } from "../../../core/services";
@@ -14,7 +14,7 @@ function OwnTitle() {
 /** The page of a profile with the slot of the shell head, a language and services; the list is one step away. */
 export function openProfile(
   services: Partial<CoreServices>,
-  path = "/profiles/farm014",
+  path: InitialEntry = "/profiles/farm014",
   lang: Lang = "en",
 ) {
   const router = createMemoryRouter(

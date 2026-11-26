@@ -1,5 +1,4 @@
 import type { TransferDirection } from "../transfers-service";
-import type { WalletRow } from "../wallets-service";
 import type { ScreenSelection } from "./dev-params";
 
 /** The menu the reference holds open on the wallets screen (W09): of a row (`target`) or of the selection bar,
@@ -23,18 +22,23 @@ const directionOf = (text: string | undefined): TransferDirection | undefined =>
   text === "deposit" || text === "withdraw" ? text : undefined;
 
 /** The rows the reference names in `sel=`: ids, or `*` for every row of the list; none without it. */
-export function selectedOf(sel: string | undefined, rows: WalletRow[]): string[] | undefined {
+export function selectedOf(
+  sel: string | undefined,
+  rows: readonly { id: string }[],
+): string[] | undefined {
   if (!sel) return undefined;
   if (sel === "*") return rows.map((row) => row.id);
   return sel.split(",");
 }
 
-/** `overlay=wallet-menu`: on the row `target=` (the whole selection when the row is in it), or on the bar. */
+/** `overlay=wallet-menu` (`row-menu` on the profiles screen, P06): on the row `target=` (the whole selection
+ * when the row is in it), or on the bar. */
 export function walletMenuPreset(
   dev: ScreenSelection,
   selected: string[],
+  overlay = "wallet-menu",
 ): WalletMenuPreset | undefined {
-  if (dev.overlay !== "wallet-menu") return undefined;
+  if (dev.overlay !== overlay) return undefined;
   const target = dev.extra.target;
   const sub = directionOf(dev.extra.sub);
   const ids = target && !selected.includes(target) ? [target] : selected;

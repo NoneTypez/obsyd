@@ -44,9 +44,12 @@ export function dialogOfPreset(preset: ProfilePagePreset | undefined): OpenPageD
   }
 }
 
-/** Which dialog of P04 is open, and the ways to open one or close it. */
-export function usePageDialogs(preset: ProfilePagePreset | undefined) {
-  const [open, setOpen] = useState<OpenPageDialog | null>(() => dialogOfPreset(preset));
+/** Which dialog of P04 is open, and the ways to open one or close it. `edit`: the page was opened by «Edit» of the
+ * profiles menu (P06) and starts with the edit dialog. */
+export function usePageDialogs(preset: ProfilePagePreset | undefined, edit = false) {
+  const [open, setOpen] = useState<OpenPageDialog | null>(
+    () => dialogOfPreset(preset) ?? (edit ? { dialog: { kind: "edit" }, still: false } : null),
+  );
   const show = useCallback((dialog: PageDialog) => setOpen({ dialog, still: false }), []);
   const close = useCallback(() => setOpen(null), []);
   return { open, show, close };

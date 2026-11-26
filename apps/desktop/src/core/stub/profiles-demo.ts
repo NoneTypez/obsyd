@@ -13,7 +13,16 @@ function row(fixed: Fixed): ProfileRow {
   const usd = { raw: String(cents), decimals: 2 };
   // The wallets of a profile, as prototype txdata.js `T.profileWallets` names them: one per network.
   const walletIds = chains.map((chain) => `${id}:${chain}`);
-  return { id, name, groupId: group || null, chains, walletIds, proxy, usd, tasks: { done, total } };
+  return {
+    id,
+    name,
+    groupId: group || null,
+    chains,
+    walletIds,
+    proxy,
+    usd,
+    tasks: { done, total },
+  };
 }
 
 const NORMAL: Fixed[] = [

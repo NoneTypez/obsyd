@@ -6,18 +6,27 @@ import { useReadyHold } from "../../ui/ReadySignal";
 import { SearchField } from "../../ui/SearchField";
 import { ProfileDialogs } from "./dialogs/ProfileDialogs";
 import { GroupsPanel } from "./GroupsPanel";
+import { ProfileTransfer } from "./menu/ProfileTransfer";
 import styles from "./Profiles.module.css";
 import { ProfilesBody } from "./ProfilesBody";
+import { ProfilesExport } from "./ProfilesExport";
 import { useProfilesScreen } from "./use-profiles-screen";
 
-/** Search and the export (P06, drawn as the reference shows it: Q55). */
-function Toolbar(props: { query: string; onQuery: (query: string) => void }) {
+/** Search and the export of the selected profiles, or of every profile when none is selected (P06). */
+function Toolbar(props: { query: string; onQuery: (query: string) => void; onExport: () => void }) {
   const { t } = useT();
   return (
     <div className={cls(styles.toolbar)}>
       <SearchField label={t("pr.search")} value={props.query} onChange={props.onQuery} />
       <span className={cls(styles.spacer)} />
-      <Button kind="ghost" size="sm" iconOnly icon="download" aria-label={t("wl.action.export")} />
+      <Button
+        kind="ghost"
+        size="sm"
+        iconOnly
+        icon="download"
+        aria-label={t("wl.action.export")}
+        onClick={props.onExport}
+      />
     </div>
   );
 }
@@ -30,7 +39,7 @@ function Toolbar(props: { query: string; onQuery: (query: string) => void }) {
 export function ProfilesPage() {
   const { t } = useT();
   const screen = useProfilesScreen();
-  const { load, service, dev, preset, dialogs } = screen;
+  const { load, service, dev, preset, dialogs, overlays } = screen;
   const newProfile = () => dialogs.show({ kind: "profile-new" });
   // The tools wait for the list; the reference loading state never gets one, so it is shown as it is.
   useReadyHold(load.kind === "loading" && service !== undefined && dev?.state !== "loading");
@@ -53,7 +62,11 @@ export function ProfilesPage() {
           menuOpen={preset?.overlay === "group-menu"}
         />
         <section className={cls(styles.card)}>
-          <Toolbar query={screen.query} onQuery={screen.setQuery} />
+          <Toolbar
+            query={screen.query}
+            onQuery={screen.setQuery}
+            onExport={() => overlays.openExport([...screen.selection.getState().ids])}
+          />
           <ProfilesBody
             load={load}
             rows={screen.rows}
@@ -61,9 +74,10 @@ export function ProfilesPage() {
             onRetry={screen.retry}
             onNew={newProfile}
             selection={screen.selection}
-            handlers={screen.handlers}
+            actions={overlays.actions}
             selected={preset?.selected}
             sort={preset?.sort}
+            menu={preset?.menu}
           />
         </section>
       </div>
@@ -75,6 +89,10 @@ export function ProfilesPage() {
         onClose={dialogs.close}
         onDone={screen.changed}
       />
+      {overlays.exporting ? (
+        <ProfilesExport exporting={overlays.exporting} onClose={overlays.closeExport} />
+      ) : null}
+      <ProfileTransfer transfer={overlays.transfer} />
     </>
   );
 }

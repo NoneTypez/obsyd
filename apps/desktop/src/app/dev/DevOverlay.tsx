@@ -8,8 +8,9 @@ import { ExportDialog } from "../../ui/export/ExportDialog";
  */
 export function DevOverlay() {
   const dev = useService("dev");
-  // The wallets screen opens its own export (W08); the profiles (P06) and Settings ones are still here.
-  const preset = dev && dev.screen !== "wallets" ? exportPreset(dev) : undefined;
+  // The wallets (W08) and profiles (P06) screens open their own export; the Settings one is still here.
+  const own = dev?.screen === "wallets" || dev?.screen === "profiles";
+  const preset = dev && !own ? exportPreset(dev) : undefined;
   if (!preset) return null;
   return (
     <ExportDialog

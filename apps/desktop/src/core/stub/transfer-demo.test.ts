@@ -88,13 +88,17 @@ describe("the transfers of the reference (prototype txdata.js)", () => {
   it("the wallets of profiles: one per network of the profile, its value split evenly", () => {
     const sel = "farm014,farm007,farm022";
     const theirs = P.tx.selection({ src: "profiles", sel }, null).wallets;
-    const ids = sel.split(",").flatMap((id) => demoProfiles("normal").find((p) => p.id === id)?.walletIds ?? []);
+    const ids = sel
+      .split(",")
+      .flatMap((id) => demoProfiles("normal").find((p) => p.id === id)?.walletIds ?? []);
     const mine = ids.map((id) => demoWalletById(id));
     expect(mine).toEqual(
       theirs.map((w) => ({ id: w.id, chain: w.chain, label: w.label, usd: w.usd })),
     );
     expect(mine).toHaveLength(9);
-    const many = demoProfiles("many").slice(0, 5).flatMap((p) => p.walletIds);
+    const many = demoProfiles("many")
+      .slice(0, 5)
+      .flatMap((p) => p.walletIds);
     const manyTheirs = P.tx.selection({ src: "profiles", sel: "*", state: "many" }, null).wallets;
     expect(many).toEqual(manyTheirs.slice(0, many.length).map((w) => w.id));
     for (const { id } of P.data.exchanges) {

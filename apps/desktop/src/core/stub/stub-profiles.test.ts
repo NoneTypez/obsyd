@@ -99,3 +99,49 @@ describe("the reference states of the profiles screen", () => {
     });
   });
 });
+
+describe("the menu, transfer and export states of the reference (P06)", () => {
+  const SEL = "sel=farm014%2Cfarm007%2Cfarm022";
+
+  it("holds the menu of a row open, alone or for the selection it belongs to, with a submenu", () => {
+    expect(preset("?screen=profiles&state=normal&overlay=row-menu&target=farm014")?.menu).toEqual({
+      target: "farm014",
+      ids: ["farm014"],
+    });
+    const multi = preset(
+      `?screen=profiles&state=selected&overlay=row-menu&target=farm007&${SEL}&sub=deposit`,
+    );
+    expect(multi?.selected).toEqual(["farm014", "farm007", "farm022"]);
+    expect(multi?.menu).toEqual({
+      target: "farm007",
+      sub: "deposit",
+      ids: ["farm014", "farm007", "farm022"],
+    });
+  });
+
+  it("opens the transfer dialog over the wallets of the selected profiles", () => {
+    const query = `?screen=profiles&state=selected&overlay=transfer&ex=binance&${SEL}&src=profiles&dir=deposit&tok=USDC&amt=25%25`;
+    const transfer = preset(query)?.transfer;
+    expect(transfer).toMatchObject({
+      direction: "deposit",
+      exchange: "binance",
+      start: { token: "USDC", amount: "25%" },
+    });
+    expect(transfer?.walletIds).toHaveLength(9);
+    expect(transfer?.walletIds[0]).toBe("farm014:evm");
+  });
+
+  it("opens the export of the profiles at the step of the reference, narrowed to the selection", () => {
+    const plain = preset("?screen=profiles&state=normal&overlay=profile-export")?.export;
+    expect(plain).toMatchObject({ start: { sets: ["profiles"] }, submit: false });
+    expect(plain?.scope).toBeUndefined();
+    const chosen = preset(`?screen=profiles&state=selected&overlay=profile-export&${SEL}`)?.export;
+    expect(chosen?.scope).toEqual({ set: "profiles", ids: ["farm014", "farm007", "farm022"] });
+    expect(
+      preset("?screen=profiles&state=normal&overlay=profile-export-done-keys")?.export,
+    ).toMatchObject({
+      start: { secrets: true },
+      submit: true,
+    });
+  });
+});

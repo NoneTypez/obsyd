@@ -2,8 +2,8 @@ import { demoAccounts } from "./exchange-accounts-demo";
 import { demoAddresses } from "./exchange-addresses-demo";
 import { demoBalances } from "./exchange-balances-demo";
 import { demoExchanges } from "./exchanges-demo";
-import { demoWalletPanel } from "./wallet-panel-demo";
 import { demoProfiles } from "./profiles-demo";
+import { demoWalletPanel } from "./wallet-panel-demo";
 import { CHAIN_LABEL, demoWallets } from "./wallets-demo";
 
 // The transfers of the reference (prototype txdata.js and amount.js, which the test compares): what each demo

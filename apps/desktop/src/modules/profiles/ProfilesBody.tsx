@@ -1,13 +1,15 @@
 import { useT } from "../../core/i18n/I18nProvider";
 import type { ProfileRow } from "../../core/profiles-service";
+import type { WalletMenuPreset } from "../../core/stub/wallet-menu-presets";
 import { Button } from "../../ui/Button";
 import { cls } from "../../ui/cls";
 import { EmptyState } from "../../ui/EmptyState";
 import { ErrorState } from "../../ui/ErrorState";
 import { Skeleton } from "../../ui/Skeleton";
 import type { SelectionStore } from "../../ui/table/selection";
+import type { ProfileActions } from "./menu/use-profile-menu";
 import styles from "./Profiles.module.css";
-import { ProfilesTable, type SelectionHandlers } from "./ProfilesTable";
+import { ProfilesTable } from "./ProfilesTable";
 import type { ProfilesLoad } from "./use-profiles";
 
 // The placeholder rows of the reference: nine rows, five lines in the columns of the table.
@@ -47,9 +49,10 @@ export function ProfilesBody(props: {
   onRetry: () => void;
   onNew: () => void;
   selection: SelectionStore;
-  handlers: SelectionHandlers;
+  actions: ProfileActions;
   selected?: readonly string[] | undefined;
   sort?: { id: string; desc: boolean } | undefined;
+  menu?: WalletMenuPreset | undefined;
 }) {
   const { t } = useT();
   const { load } = props;
@@ -90,15 +93,17 @@ export function ProfilesBody(props: {
       </div>
     );
   }
-  const { rows, groups, selected, sort, selection, handlers } = props;
+  const { rows, groups, selected, sort, selection, actions } = props;
   return (
     <ProfilesTable
       rows={rows}
+      all={load.rows}
       groups={groups}
       selection={selection}
-      handlers={handlers}
+      actions={actions}
       selected={selected}
       sort={sort}
+      menu={props.menu}
     />
   );
 }
