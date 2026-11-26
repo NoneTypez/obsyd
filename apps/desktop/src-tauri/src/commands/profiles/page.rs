@@ -30,6 +30,8 @@ pub struct ProfileWalletRow {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct ProfileAccountRow {
+    /// The id the account commands take (P04).
+    pub id: String,
     pub kind: String,
     pub login: String,
     pub stored: bool,
@@ -93,6 +95,7 @@ fn wallet(w: ProfileWallet) -> ProfileWalletRow {
 
 fn account(a: ProfileAccount) -> ProfileAccountRow {
     ProfileAccountRow {
+        id: a.id,
         kind: a.kind,
         login: a.login,
         stored: a.stored,

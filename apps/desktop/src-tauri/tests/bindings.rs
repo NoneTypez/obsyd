@@ -43,10 +43,17 @@ const BANNED: [&str; 5] = ["private", "seed", "mnemonic", "secret", "password"];
 /// names tell what went wrong. The API secret of an exchange goes in as `apiSecret` of the requests of
 /// `connectExchange`, `addExchangeSubaccount` and `replaceExchangeKeys` (E02, E03, ADR 0060 and 0061;
 /// `tests/bindings_exchanges.rs` keeps it there). `ProfileDeletion` counts the passwords a profile deletion takes
-/// (`passwords: number`, P02, ADR 0069): a number, never a value.
+/// (`passwords: number`, P02, ADR 0069): a number, never a value. The password or token of a profile account goes in
+/// as `secret` of the requests of `addProfileAccount` and `updateProfileAccount` and comes back only through
+/// `revealAccountSecret` after the master password (P04, ADR 0071; `the_account_secret_goes_in_only_with_its_two_requests`).
 /// Everything else that carries a banned word is a failure.
-const ALLOWED: [&str; 18] = [
+const ALLOWED: [&str; 23] = [
     "apiSecret: string",
+    "secret?: string | null",
+    "secret: string | null",
+    "revealAccountSecret",
+    "reveal_account_secret",
+    "{ accountId, password }",
     "passwords: number",
     "revealSecret",
     "reveal_secret",
@@ -121,11 +128,12 @@ fn command_lines<'a>(code: &'a str, name: &str) -> Vec<&'a str> {
         .collect()
 }
 
-/// Exactly four commands return a secret (ADR 0024 item 9, ADR 0030, ADR 0031, ADR 0046): `revealSecret` (a stored
-/// secret, after the password again), `revealWalletKey` (the key of a wallet as text, after the password again),
-/// `createVault` and `recoverVault` (the recovery key, once). A fifth one is a failure.
+/// Exactly five commands return a secret (ADR 0024 item 9, ADR 0030, ADR 0031, ADR 0046, ADR 0071): `revealSecret`
+/// (a stored secret, after the password again), `revealWalletKey` (the key of a wallet as text, after the password
+/// again), `revealAccountSecret` (the password or token of a profile account, after the password again),
+/// `createVault` and `recoverVault` (the recovery key, once). A sixth one is a failure.
 #[test]
-fn exactly_four_commands_return_a_secret() {
+fn exactly_five_commands_return_a_secret() {
     let code = generated_code("bindings-reveal.ts");
     assert_eq!(
         code.matches("RevealedSecret").count(),
@@ -151,15 +159,21 @@ fn exactly_four_commands_return_a_secret() {
     }
     assert_eq!(
         code.matches("RevealedKey").count(),
-        2,
-        "type and one result"
+        3,
+        "type and two results"
     );
-    let wallet_key = command_lines(&code, "RevealedKey");
-    assert_eq!(wallet_key.len(), 1, "{wallet_key:?}");
-    assert!(wallet_key[0].contains("revealWalletKey:"), "{wallet_key:?}");
+    let shown = command_lines(&code, "RevealedKey");
+    assert_eq!(shown.len(), 2, "{shown:?}");
+    for command in ["revealWalletKey:", "revealAccountSecret:"] {
+        assert!(
+            shown.iter().any(|l| l.contains(command)),
+            "{command}: {shown:?}"
+        );
+    }
     for name in [
         "revealSecret",
         "revealWalletKey",
+        "revealAccountSecret",
         "createVault",
         "recoverVault",
     ] {
@@ -195,18 +209,19 @@ fn the_first_run_commands_take_no_path_and_no_key_from_the_interface() {
 }
 
 #[test]
-fn the_password_is_a_parameter_of_exactly_six_commands() {
+fn the_password_is_a_parameter_of_exactly_seven_commands() {
     let code = generated_code("bindings-password.ts");
     let with_password: Vec<&str> = code
         .lines()
         .filter(|l| l.contains("password: string"))
         .collect();
-    assert_eq!(with_password.len(), 6, "{with_password:?}");
+    assert_eq!(with_password.len(), 7, "{with_password:?}");
     for command in [
         "createVault",
         "unlock",
         "revealSecret",
         "revealWalletKey",
+        "revealAccountSecret",
         "restoreBackup",
         "exportData",
     ] {
@@ -387,5 +402,37 @@ fn the_dashboard_reads_take_a_period_and_return_exact_amounts() {
             .iter()
             .any(|line| line.contains("portfolioQuotes: (options?: InvokeOptions)")),
         "portfolioQuotes() takes nothing: {quotes:?}"
+    );
+}
+
+/// The password or token of a profile account is input only (P04, ADR 0071): `secret` sits in the two account
+/// requests and nowhere else; no output type carries it.
+#[test]
+fn the_account_secret_goes_in_only_with_its_two_requests() {
+    let code = generated_code("bindings-accounts.ts");
+    // specta writes each request twice: the form the window sends (`_Deserialize`) and its `_Serialize` twin.
+    assert_eq!(
+        code.matches("secret?: string | null").count(),
+        2,
+        "two requests"
+    );
+    assert_eq!(
+        code.matches("secret: string | null").count(),
+        2,
+        "their twins"
+    );
+    for request in ["NewAccountRequest", "AccountChange"] {
+        let head = format!("export type {request}_Deserialize = {{");
+        let start = code.find(&head).unwrap_or_else(|| panic!("no {request}"));
+        let body = &code[start..code[start..].find('}').map_or(code.len(), |e| start + e)];
+        assert!(body.contains("secret?: string | null"), "{body}");
+    }
+    let row = code
+        .find("export type ProfileAccountRow")
+        .expect("the account row");
+    let body = &code[row..code[row..].find('}').map_or(code.len(), |e| row + e)];
+    assert!(
+        body.contains("stored: boolean") && !body.contains("secret"),
+        "{body}"
     );
 }

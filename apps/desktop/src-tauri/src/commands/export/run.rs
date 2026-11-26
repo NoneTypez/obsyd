@@ -131,7 +131,10 @@ fn resolve(
     let pass = pass.ok_or(ExportError::ConfirmationRequired)?;
     let part = match reading {
         Reading::WalletKey => ExportPart::Text(&[SecretKind::PrivateKey, SecretKind::Seed]),
-        Reading::AccountSecret => ExportPart::Text(&[SecretKind::AccountPassword]),
+        // A password, or a token of Discord or GitHub (P04, ADR 0071).
+        Reading::AccountSecret => {
+            ExportPart::Text(&[SecretKind::AccountPassword, SecretKind::ServiceApiKey])
+        }
         Reading::ProxyPassword => ExportPart::Text(&[SecretKind::ProxyPassword]),
         Reading::ServiceApiKey => ExportPart::Text(&[SecretKind::ServiceApiKey]),
         Reading::ExchangeApiSecret => ExportPart::ExchangeSecret,
