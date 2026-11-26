@@ -4,6 +4,9 @@
 //! id, the status and counts, never a name or a description. The window filters, searches and sorts.
 
 mod flow;
+mod tasks;
+#[cfg(test)]
+mod tasks_tests;
 #[cfg(test)]
 mod tests;
 
@@ -12,6 +15,10 @@ use specta::Type;
 use tauri::{AppHandle, State};
 
 pub use flow::{create_with, delete_with, list_with, update_with};
+pub use tasks::{
+    NewTask, PluginChoice, ProjectPage, TaskDirection, TaskEdit, TaskRow, add_project_task,
+    delete_project_task, move_project_task, project_page, update_project_task,
+};
 
 use crate::commands::AppVault;
 use crate::commands::ChainKey;
@@ -88,6 +95,10 @@ pub enum ProjectError {
     NotFound,
     /// Runs belong to the project; their history keeps it.
     HasRuns,
+    /// A task label is empty once the spaces around it are cut (J02).
+    LabelEmpty,
+    /// The task already stands first (moving up) or last (moving down).
+    Edge,
     Storage,
 }
 
