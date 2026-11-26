@@ -2,11 +2,13 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
+import { demoProfiles } from "./profiles-demo";
 import { amountFor, type Draw, fitOf, parseAmount } from "./transfer-amount";
 import {
   accountTokens,
   commonTokens,
   demoTransferWallets,
+  demoWalletById,
   hasAddress,
   transferAccounts,
   walletTokens,
@@ -19,6 +21,8 @@ interface ProtoToken {
 interface ProtoWallet {
   id: string;
   label: string;
+  chain?: string;
+  usd?: number;
 }
 interface Prototype {
   data: { wallets: ProtoWallet[]; exchanges: { id: string }[] };
@@ -79,6 +83,30 @@ describe("the transfers of the reference (prototype txdata.js)", () => {
     expect(commonTokens(here).map((t) => t.sym)).toEqual(
       P.tx.commonTokens(theirs).map((t) => t.sym),
     );
+  });
+
+  it("the wallets of profiles: one per network of the profile, its value split evenly", () => {
+    const sel = "farm014,farm007,farm022";
+    const theirs = P.tx.selection({ src: "profiles", sel }, null).wallets;
+    const ids = sel
+      .split(",")
+      .flatMap((id) => demoProfiles("normal").find((p) => p.id === id)?.walletIds ?? []);
+    const mine = ids.map((id) => demoWalletById(id));
+    expect(mine).toEqual(
+      theirs.map((w) => ({ id: w.id, chain: w.chain, label: w.label, usd: w.usd })),
+    );
+    expect(mine).toHaveLength(9);
+    const many = demoProfiles("many")
+      .slice(0, 5)
+      .flatMap((p) => p.walletIds);
+    const manyTheirs = P.tx.selection({ src: "profiles", sel: "*", state: "many" }, null).wallets;
+    expect(many).toEqual(manyTheirs.slice(0, many.length).map((w) => w.id));
+    for (const { id } of P.data.exchanges) {
+      expect(
+        mine.filter((w) => w && hasAddress(w, id)).map((w) => w?.id),
+        id,
+      ).toEqual(theirs.filter((w) => P.tx.hasAddress(w, id)).map((w) => w.id));
+    }
   });
 
   it("what every account of every exchange can pay out", () => {

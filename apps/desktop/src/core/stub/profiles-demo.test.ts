@@ -35,6 +35,8 @@ const asRow = (p: PrototypeProfile) => ({
   name: p.name,
   groupId: p.group || null,
   chains: p.chains,
+  // txdata.js `T.profileWallets`: one wallet per network, `<profile>:<network>`.
+  walletIds: p.chains.map((chain) => `${p.id}:${chain}`),
   proxy: p.proxy,
   usd: { raw: String(p.usd), decimals: 2 },
   tasks: { done: p.done, total: p.total },

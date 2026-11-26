@@ -11,7 +11,18 @@ type Fixed = [string, string, string, string[], ProxyState, number, number, numb
 function row(fixed: Fixed): ProfileRow {
   const [id, name, group, chains, proxy, cents, done, total] = fixed;
   const usd = { raw: String(cents), decimals: 2 };
-  return { id, name, groupId: group || null, chains, proxy, usd, tasks: { done, total } };
+  // The wallets of a profile, as prototype txdata.js `T.profileWallets` names them: one per network.
+  const walletIds = chains.map((chain) => `${id}:${chain}`);
+  return {
+    id,
+    name,
+    groupId: group || null,
+    chains,
+    walletIds,
+    proxy,
+    usd,
+    tasks: { done, total },
+  };
 }
 
 const NORMAL: Fixed[] = [

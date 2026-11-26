@@ -5,10 +5,12 @@ import type { ProfileDialog } from "./dialogs/profile-dialogs";
 import { useProfileDialogs } from "./dialogs/profile-dialogs";
 import { filterProfiles, type GroupFilter } from "./profiles-view";
 import { useProfiles } from "./use-profiles";
+import { useProfilesOverlays } from "./use-profiles-overlays";
 
 /**
  * The state of the profiles screen: the core's list and panel, the group filter, the search, the selected rows (the
- * one store of the table, the selection bar and the dialogs) and the open dialog of P02. After a change the core is
+ * one store of the table, the selection bar, the menu and the dialogs), the open dialog of P02 and the export and
+ * transfer of P06. After a change the core is
  * read again; a move or a deletion clears the selection, a deleted current group shows every profile again.
  */
 export function useProfilesScreen() {
@@ -33,10 +35,7 @@ export function useProfilesScreen() {
     if (dialog.kind === "group-delete" && dialog.groupId === group) setGroup("all");
     reload();
   };
-  const handlers = {
-    onMove: (profileIds: string[]) => dialogs.show({ kind: "move", profileIds }),
-    onDelete: (profileIds: string[]) => dialogs.show({ kind: "delete", profileIds }),
-  };
+  const overlays = useProfilesOverlays(preset, dialogs.show);
   return {
     service,
     dev,
@@ -53,6 +52,6 @@ export function useProfilesScreen() {
     rows,
     names,
     changed,
-    handlers,
+    overlays,
   };
 }

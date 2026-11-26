@@ -137,6 +137,30 @@ fn a_profile_lists_each_network_of_its_wallets_once() {
 }
 
 #[test]
+fn a_profile_lists_the_ids_of_its_wallets_in_the_order_they_were_made() {
+    let database = memory_database();
+    let a = profile(&database, "Farm 014", None, None);
+    let first = wallet(
+        &database,
+        Some(&a),
+        "evm",
+        "0xCD2a3d9F938E13CD947Ec05AbC7FE734Df8DD826",
+    );
+    let pool = wallet(
+        &database,
+        None,
+        "evm",
+        "0x2c7536E3605D9C16a7a3D7b1898e529396a65c23",
+    );
+    let second = wallet(&database, Some(&a), "solana", "fictional-solana-address");
+    let empty = profile(&database, "Farm 051", None, None);
+    let list = ProfileOverview::new(database).list().expect("lists");
+    assert_eq!(find(&list, &a).wallet_ids, [first, second]);
+    assert!(!find(&list, &a).wallet_ids.contains(&pool));
+    assert!(find(&list, &empty).wallet_ids.is_empty());
+}
+
+#[test]
 fn the_value_is_the_exact_sum_of_the_valued_balances_of_its_wallets() {
     let database = memory_database();
     let a = profile(&database, "Farm 014", None, None);

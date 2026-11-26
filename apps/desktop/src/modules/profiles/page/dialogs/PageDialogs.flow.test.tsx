@@ -135,4 +135,16 @@ describe("the dialogs of the profile page (P04)", () => {
     fireEvent.click(inDialog("Close"));
     await closed();
   });
+
+  it("«Edit» of the profiles menu opens the page with its edit dialog (P06)", async () => {
+    openProfile(
+      { profiles: stubProfiles("normal", "profile") },
+      {
+        pathname: "/profiles/farm014",
+        state: { edit: true },
+      },
+    );
+    const shown = await screen.findByRole("dialog");
+    expect(within(shown).getByRole("heading", { name: "Edit profile" })).toBeInTheDocument();
+  });
 });

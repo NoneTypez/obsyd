@@ -79,6 +79,8 @@ pub struct ProfileRow {
     pub group_id: Option<String>,
     /// The stored network of each kind of its wallets (`evm`…), once each.
     pub chains: Vec<String>,
+    /// Its wallets by id, in the order they were made: what a transfer of the profile acts on (P06). No address.
+    pub wallet_ids: Vec<String>,
     pub proxy: ProxyState,
     /// The sum of the valued balances of its wallets; `null` before any is valued.
     pub usd: Option<UsdAmount>,

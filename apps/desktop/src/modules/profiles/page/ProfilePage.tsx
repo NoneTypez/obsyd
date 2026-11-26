@@ -1,4 +1,4 @@
-import { Navigate, useNavigate, useParams } from "react-router";
+import { Navigate, useLocation, useNavigate, useParams } from "react-router";
 import { useT } from "../../../core/i18n/I18nProvider";
 import { useService } from "../../../core/services";
 import { Button } from "../../../ui/Button";
@@ -47,7 +47,8 @@ function ProfileCard(props: { id: string }) {
   const service = useService("profiles");
   const dev = useService("dev");
   const { summary, page, retry, saveNotes, reload } = useProfilePage(service, props.id);
-  const dialogs = usePageDialogs(dev?.profilePage);
+  const entry = useLocation().state as { edit?: boolean } | null;
+  const dialogs = usePageDialogs(dev?.profilePage, entry?.edit === true);
   const navigate = useNavigate();
   // The reference loading state never answers; every other state holds the screenshot until its data is drawn.
   const waiting =

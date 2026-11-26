@@ -79,15 +79,6 @@ describe("the profiles screen: loading, failure, empty, reference states, Russia
     expect(order().slice(0, 2)).toEqual(["farm007", "farm009"]);
   });
 
-  it("draws the row menu, which opens nothing yet (P06)", async () => {
-    openProfiles({ profiles: fakeProfiles() });
-    await screen.findByText("Farm 014");
-    const more = screen.getAllByRole("button", { name: "More actions" });
-    expect(more).toHaveLength(8);
-    fireEvent.keyDown(more[0] as HTMLElement, { key: "Enter" });
-    expect(screen.queryByRole("menu")).toBeNull();
-  });
-
   it("speaks Russian", async () => {
     openProfiles({ profiles: fakeProfiles() }, "ru");
     expect(await screen.findByText("Farm 014")).toBeInTheDocument();

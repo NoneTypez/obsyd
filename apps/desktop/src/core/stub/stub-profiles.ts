@@ -1,9 +1,17 @@
 import type { GroupRow, ProfileGroups, ProfileRow, ProfilesService } from "../profiles-service";
 import type { ScreenSelection } from "./dev-params";
+import { type ExportPreset, exportPreset } from "./export-presets";
 import { DEMO_GROUPS, demoProfiles } from "./profiles-demo";
 import { createStubProfilePage } from "./stub-profile-page";
 import { createStubProfileChanges, type StubProfilesState } from "./stub-profiles-manage";
 import { StubProxyBook } from "./stub-proxies";
+import {
+  selectedOf,
+  type WalletMenuPreset,
+  type WalletTransferPreset,
+  walletMenuPreset,
+  walletTransferPreset,
+} from "./wallet-menu-presets";
 
 /** The dialogs of P02 the reference opens over the profiles screen from `overlay=`. */
 export const PROFILE_OVERLAYS = [
@@ -32,6 +40,12 @@ export interface ProfilesPreset {
   sort?: { id: string; desc: boolean };
   /** A dialog or menu of P02 open over the screen; group dialogs act on `group`. */
   overlay?: ProfilesOverlay;
+  /** The menu of a row or of the selection bar, open (P06); its `ids` are profiles. */
+  menu?: WalletMenuPreset;
+  /** The transfer dialog over the wallets of the selected profiles (P06). */
+  transfer?: WalletTransferPreset;
+  /** The export dialog of the profiles at a step of the reference (P06). */
+  export?: ExportPreset;
 }
 
 // The reference names its sort columns `name`, `usd` and `progress`; the table calls them so.
@@ -67,13 +81,27 @@ export function profilesPreset(dev: ScreenSelection): ProfilesPreset | undefined
   const sort = column && ordered ? { id: column, desc: dev.extra.sort === "desc" } : undefined;
   const picked = dev.state === "selected";
   const shown = sort ?? { id: "value", desc: true };
+  const rows = listOf(dev.state);
   const preset: ProfilesPreset = {
     group,
-    selected: picked ? firstOf(listOf(dev.state), shown, 3) : [],
+    selected: picked ? (selectedOf(dev.extra.sel, rows) ?? firstOf(rows, shown, 3)) : [],
   };
   if (sort) preset.sort = sort;
   const overlay = overlayOf(dev.overlay);
   if (overlay) preset.overlay = overlay;
+  return withP06(dev, preset, rows);
+}
+
+/** The menu, the transfer and the export of the reference (P06). */
+function withP06(dev: ScreenSelection, preset: ProfilesPreset, rows: ProfileRow[]): ProfilesPreset {
+  const menu = walletMenuPreset(dev, preset.selected, "row-menu");
+  if (menu) preset.menu = menu;
+  const chosen = new Set(preset.selected);
+  const wallets = rows.filter((row) => chosen.has(row.id)).flatMap((row) => row.walletIds);
+  const transfer = walletTransferPreset(dev, wallets);
+  if (transfer) preset.transfer = transfer;
+  const exporting = dev.overlay?.startsWith("profile-export") ? exportPreset(dev) : undefined;
+  if (exporting) preset.export = exporting;
   return preset;
 }
 

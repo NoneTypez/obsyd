@@ -20,6 +20,8 @@ pub struct ProfileSummary {
     pub group_id: Option<String>,
     /// Each stored network of its wallets once, in the order its first wallet was made.
     pub chains: Vec<String>,
+    /// The ids of its wallets in the order they were made (P06: the wallets a transfer of the profile acts on).
+    pub wallet_ids: Vec<String>,
     pub has_proxy: bool,
     /// The last check of its proxy; `None` without a proxy or before the first check (P05).
     pub proxy_check: Option<ProxyCheck>,
@@ -55,6 +57,7 @@ fn read_profile(row: &rusqlite::Row<'_>) -> rusqlite::Result<ProfileSummary> {
         label: row.get(1)?,
         group_id: row.get(2)?,
         chains: Vec::new(),
+        wallet_ids: Vec::new(),
         has_proxy: row.get(3)?,
         proxy_check: check_at(row, 6)?,
         usd: None,
@@ -76,17 +79,30 @@ fn profiles(conn: &Connection) -> Result<Vec<ProfileSummary>, DbError> {
 }
 
 fn chains(conn: &Connection) -> Result<BTreeMap<String, Vec<String>>, DbError> {
-    let mut query = conn.prepare(
+    by_profile(
+        conn,
         "SELECT profile_id, chain_key FROM wallets WHERE profile_id IS NOT NULL \
          GROUP BY profile_id, chain_key ORDER BY MIN(created_at), MIN(rowid)",
-    )?;
+    )
+}
+
+fn wallet_ids(conn: &Connection) -> Result<BTreeMap<String, Vec<String>>, DbError> {
+    by_profile(
+        conn,
+        "SELECT profile_id, id FROM wallets WHERE profile_id IS NOT NULL ORDER BY created_at, rowid",
+    )
+}
+
+/// A query of `(profile id, value)` pairs, the values of each profile in the order of the query.
+fn by_profile(conn: &Connection, sql: &str) -> Result<BTreeMap<String, Vec<String>>, DbError> {
+    let mut query = conn.prepare(sql)?;
     let rows = query.query_map([], |row| {
         Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
     })?;
     let mut map: BTreeMap<String, Vec<String>> = BTreeMap::new();
     for row in rows {
-        let (profile, chain) = row?;
-        map.entry(profile).or_default().push(chain);
+        let (profile, value) = row?;
+        map.entry(profile).or_default().push(value);
     }
     Ok(map)
 }
@@ -126,11 +142,17 @@ impl ProfileOverview {
 
     /// Every profile in the order it was made.
     pub fn list(&self) -> Result<Vec<ProfileSummary>, DbError> {
-        let (mut list, mut chains, sums) = self
-            .0
-            .with(|conn| Ok((profiles(conn)?, chains(conn)?, sums(conn)?)))?;
+        let (mut list, mut chains, mut wallets, sums) = self.0.with(|conn| {
+            Ok((
+                profiles(conn)?,
+                chains(conn)?,
+                wallet_ids(conn)?,
+                sums(conn)?,
+            ))
+        })?;
         for profile in &mut list {
             profile.chains = chains.remove(&profile.id).unwrap_or_default();
+            profile.wallet_ids = wallets.remove(&profile.id).unwrap_or_default();
             profile.usd = sums
                 .get(&profile.id)
                 .and_then(DecimalSum::raw)

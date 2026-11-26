@@ -2,8 +2,9 @@ import { demoAccounts } from "./exchange-accounts-demo";
 import { demoAddresses } from "./exchange-addresses-demo";
 import { demoBalances } from "./exchange-balances-demo";
 import { demoExchanges } from "./exchanges-demo";
+import { demoProfiles } from "./profiles-demo";
 import { demoWalletPanel } from "./wallet-panel-demo";
-import { demoWallets } from "./wallets-demo";
+import { CHAIN_LABEL, demoWallets } from "./wallets-demo";
 
 // The transfers of the reference (prototype txdata.js and amount.js, which the test compares): what each demo
 // wallet holds, which wallets have an address on which exchange, what an exchange account can pay out, and the
@@ -90,15 +91,29 @@ export function demoTransferWallets(): DemoWallet[] {
   return listed("normal");
 }
 
+/** The wallets of the reference profiles (prototype txdata.js `T.profileWallets`): one per network of the
+ * profile, named `<profile>:<network>`, the value of the profile split evenly. */
+function profileWallets(): DemoWallet[] {
+  return [...demoProfiles("normal"), ...demoProfiles("many")].flatMap((profile) => {
+    const share = Math.round(Number(profile.usd?.raw ?? 0) / Math.max(1, profile.chains.length));
+    return profile.chains.map((chain) => ({
+      id: `${profile.id}:${chain}`,
+      chain,
+      label: `${profile.name} · ${CHAIN_LABEL[chain as keyof typeof CHAIN_LABEL] ?? chain}`,
+      usd: share,
+    }));
+  });
+}
+
 let byId: Map<string, DemoWallet> | null = null;
 
-/** A wallet of any reference list (the 14, the 1 200 of `many`, the 3 of `long`) by its id. */
+/** A wallet of any reference list (the 14, the 1 200 of `many`, the 3 of `long`, the wallets of the profiles) by
+ * its id. */
 export function demoWalletById(id: string): DemoWallet | undefined {
   byId ??= new Map(
-    [...listed("normal"), ...listed("many"), ...listed("long")].map((wallet) => [
-      wallet.id,
-      wallet,
-    ]),
+    [...listed("normal"), ...listed("many"), ...listed("long"), ...profileWallets()].map(
+      (wallet) => [wallet.id, wallet],
+    ),
   );
   return byId.get(id);
 }
