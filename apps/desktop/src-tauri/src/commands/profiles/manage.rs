@@ -22,6 +22,16 @@ pub struct NewProfileRequest {
     pub notes: String,
 }
 
+/// «Edit profile» (P04): name, group and note at once. The proxy is changed on the profile (P05).
+#[derive(Debug, Clone, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct ProfileEdit {
+    pub profile_id: String,
+    pub name: String,
+    pub group_id: Option<String>,
+    pub notes: String,
+}
+
 /// Profiles for one group, or for none when `group_id` is `null`.
 #[derive(Debug, Clone, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
@@ -81,6 +91,28 @@ pub fn create_profile_with(
     audit(&database, "create", &format!("group={group}"))?;
     batch.commit().map_err(from_db)?;
     Ok(id)
+}
+
+/// Saves name, group and note; the log keeps whether there is a group and the length of the note.
+pub fn update_profile_with(vault: &mut AppVault, edit: &ProfileEdit) -> Result<(), ProfileError> {
+    let database = open_database(vault)?;
+    let name = group_name(&edit.name)?;
+    let profiles = Profiles::new(database.clone());
+    require_group(&profiles, edit.group_id.as_deref())?;
+    let batch = database.begin_batch().map_err(from_db)?;
+    profiles
+        .update(
+            &edit.profile_id,
+            name,
+            edit.group_id.as_deref(),
+            &edit.notes,
+        )
+        .map_err(from_db)?;
+    let group = if edit.group_id.is_some() { "yes" } else { "no" };
+    let chars = edit.notes.chars().count();
+    let details = format!("profile={}; group={group}; chars={chars}", edit.profile_id);
+    audit(&database, "edit", &details)?;
+    batch.commit().map_err(from_db)
 }
 
 pub fn move_profiles_with(
@@ -173,6 +205,17 @@ pub async fn create_profile(
     request: NewProfileRequest,
 ) -> Result<String, ProfileError> {
     run(&app, &vault, |v| create_profile_with(v, &request))
+}
+
+/// «Save» of «Edit profile».
+#[tauri::command]
+#[specta::specta]
+pub async fn update_profile(
+    app: AppHandle,
+    vault: State<'_, VaultHandle>,
+    request: ProfileEdit,
+) -> Result<(), ProfileError> {
+    run(&app, &vault, |v| update_profile_with(v, &request))
 }
 
 /// «Move to group»: the profiles go to one group or to none, all or none of them.

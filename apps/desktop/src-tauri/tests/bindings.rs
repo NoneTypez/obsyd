@@ -43,10 +43,16 @@ const BANNED: [&str; 5] = ["private", "seed", "mnemonic", "secret", "password"];
 /// names tell what went wrong. The API secret of an exchange goes in as `apiSecret` of the requests of
 /// `connectExchange`, `addExchangeSubaccount` and `replaceExchangeKeys` (E02, E03, ADR 0060 and 0061;
 /// `tests/bindings_exchanges.rs` keeps it there). `ProfileDeletion` counts the passwords a profile deletion takes
-/// (`passwords: number`, P02, ADR 0069): a number, never a value.
+/// (`passwords: number`, P02, ADR 0069): a number, never a value. A profile account's `secret` is input only (P04,
+/// ADR 0071; `tests/bindings_accounts.rs`).
 /// Everything else that carries a banned word is a failure.
-const ALLOWED: [&str; 18] = [
+const ALLOWED: [&str; 23] = [
     "apiSecret: string",
+    "secret?: string | null",
+    "secret: string | null",
+    "revealAccountSecret",
+    "reveal_account_secret",
+    "{ accountId, password }",
     "passwords: number",
     "revealSecret",
     "reveal_secret",
@@ -121,11 +127,10 @@ fn command_lines<'a>(code: &'a str, name: &str) -> Vec<&'a str> {
         .collect()
 }
 
-/// Exactly four commands return a secret (ADR 0024 item 9, ADR 0030, ADR 0031, ADR 0046): `revealSecret` (a stored
-/// secret, after the password again), `revealWalletKey` (the key of a wallet as text, after the password again),
-/// `createVault` and `recoverVault` (the recovery key, once). A fifth one is a failure.
+/// Exactly five commands return a secret (ADR 0024 item 9, 0030, 0031, 0046, 0071): `revealSecret`, `revealWalletKey`
+/// and `revealAccountSecret` after the password again, `createVault` and `recoverVault` (the recovery key, once).
 #[test]
-fn exactly_four_commands_return_a_secret() {
+fn exactly_five_commands_return_a_secret() {
     let code = generated_code("bindings-reveal.ts");
     assert_eq!(
         code.matches("RevealedSecret").count(),
@@ -151,15 +156,18 @@ fn exactly_four_commands_return_a_secret() {
     }
     assert_eq!(
         code.matches("RevealedKey").count(),
-        2,
-        "type and one result"
+        3,
+        "type and two results"
     );
-    let wallet_key = command_lines(&code, "RevealedKey");
-    assert_eq!(wallet_key.len(), 1, "{wallet_key:?}");
-    assert!(wallet_key[0].contains("revealWalletKey:"), "{wallet_key:?}");
+    let shown = command_lines(&code, "RevealedKey");
+    assert_eq!(shown.len(), 2, "{shown:?}");
+    for command in ["revealWalletKey:", "revealAccountSecret:"] {
+        assert!(shown.iter().any(|l| l.contains(command)), "{shown:?}");
+    }
     for name in [
         "revealSecret",
         "revealWalletKey",
+        "revealAccountSecret",
         "createVault",
         "recoverVault",
     ] {
@@ -195,18 +203,19 @@ fn the_first_run_commands_take_no_path_and_no_key_from_the_interface() {
 }
 
 #[test]
-fn the_password_is_a_parameter_of_exactly_six_commands() {
+fn the_password_is_a_parameter_of_exactly_seven_commands() {
     let code = generated_code("bindings-password.ts");
     let with_password: Vec<&str> = code
         .lines()
         .filter(|l| l.contains("password: string"))
         .collect();
-    assert_eq!(with_password.len(), 6, "{with_password:?}");
+    assert_eq!(with_password.len(), 7, "{with_password:?}");
     for command in [
         "createVault",
         "unlock",
         "revealSecret",
         "revealWalletKey",
+        "revealAccountSecret",
         "restoreBackup",
         "exportData",
     ] {

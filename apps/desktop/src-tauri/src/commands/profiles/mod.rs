@@ -2,6 +2,9 @@
 //! apart, so the group panel stands while the list loads) and the group commands. Deleting a group keeps its profiles. The window filters, searches, sorts and rounds.
 //! Creating, moving and deleting profiles (P02) live in `manage`; the page of one profile (P03) in `page`.
 
+mod accounts;
+#[cfg(test)]
+mod accounts_tests;
 mod flow;
 mod manage;
 #[cfg(test)]
@@ -9,6 +12,7 @@ mod manage_tests;
 mod page;
 #[cfg(test)]
 mod page_tests;
+mod reveal;
 #[cfg(test)]
 mod tests;
 
@@ -16,16 +20,21 @@ use serde::Serialize;
 use specta::Type;
 use tauri::{AppHandle, State};
 
+pub use accounts::{
+    AccountChange, NewAccountRequest, add_account_with, add_profile_account,
+    delete_profile_account, remove_account_with, update_account_with, update_profile_account,
+};
 pub use flow::{create_group_with, delete_group_with, groups_with, list_with, rename_group_with};
 pub use manage::{
-    MoveProfiles, NewProfileRequest, ProfileDeletion, create_profile, create_profile_with,
-    delete_profiles, delete_profiles_with, deletion_with, move_profiles, move_profiles_with,
-    profile_deletion,
+    MoveProfiles, NewProfileRequest, ProfileDeletion, ProfileEdit, create_profile,
+    create_profile_with, delete_profiles, delete_profiles_with, deletion_with, move_profiles,
+    move_profiles_with, profile_deletion, update_profile, update_profile_with,
 };
 pub use page::{
     BrowserProfileInfo, ProfileAccountRow, ProfilePage, ProfileProjectRow, ProfileProxyInfo,
     ProfileWalletRow, profile_page, profile_page_with, save_notes_with, save_profile_notes,
 };
+pub use reveal::{reveal_account_secret, reveal_account_with};
 
 use crate::commands::vault::emit_events;
 use crate::commands::{AppVault, UsdAmount, VaultHandle};
@@ -96,6 +105,14 @@ pub enum ProfileError {
     NotFound,
     /// A profile has an item in a running run (P02); nothing was deleted.
     InActiveRun,
+    /// An account login is empty once the spaces around it are cut (P04).
+    LoginEmpty,
+    /// The profile already has an account of this service with this login (P04).
+    AccountTaken,
+    /// The master password given to show a secret is wrong (P04).
+    WrongPassword,
+    /// No such account (P04).
+    UnknownAccount,
     Storage,
 }
 
@@ -103,6 +120,7 @@ impl From<VaultError> for ProfileError {
     fn from(error: VaultError) -> Self {
         match error {
             VaultError::Locked => Self::Locked,
+            VaultError::WrongPassword => Self::WrongPassword,
             _ => Self::Storage,
         }
     }

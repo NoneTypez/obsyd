@@ -1,0 +1,53 @@
+import { createContext, useCallback, useContext, useState } from "react";
+import type { ProfilePagePreset } from "../../../../core/stub/stub-profile-page";
+import type { RevealStart } from "../../../../ui/useSecretReveal";
+
+/** A dialog of P04 over the page of a profile; account dialogs name their account. */
+export type PageDialog =
+  | { kind: "edit" }
+  | { kind: "delete" }
+  | { kind: "account-add" }
+  | { kind: "account-edit" | "account-remove"; accountId: string }
+  | { kind: "secret"; accountId: string; start?: RevealStart | undefined };
+
+/** The open dialog; `still` for a reference state (no focus on the controls). */
+export interface OpenPageDialog {
+  dialog: PageDialog;
+  still: boolean;
+}
+
+/** The dialog a reference state of the page opens with. */
+export function dialogOfPreset(preset: ProfilePagePreset | undefined): OpenPageDialog | null {
+  if (!preset) return null;
+  const still = (dialog: PageDialog) => ({ dialog, still: true });
+  const { accountId } = preset;
+  switch (preset.overlay) {
+    case "profile-edit":
+      return still({ kind: "edit" });
+    case "delete-one":
+      return still({ kind: "delete" });
+    case "account-add":
+      return still({ kind: "account-add" });
+    case "account-edit":
+      return still({ kind: "account-edit", accountId });
+    case "secret-reveal":
+      return still({ kind: "secret", accountId });
+    case "secret-shown":
+      return still({ kind: "secret", accountId, start: preset.shown });
+  }
+}
+
+/** Which dialog of P04 is open, and the ways to open one or close it. */
+export function usePageDialogs(preset: ProfilePagePreset | undefined) {
+  const [open, setOpen] = useState<OpenPageDialog | null>(() => dialogOfPreset(preset));
+  const show = useCallback((dialog: PageDialog) => setOpen({ dialog, still: false }), []);
+  const close = useCallback(() => setOpen(null), []);
+  return { open, show, close };
+}
+
+/** Opens a dialog of the page from inside a tab (the accounts table); nothing outside a page. */
+export const ShowDialog = createContext<(dialog: PageDialog) => void>(() => undefined);
+
+export function useShowDialog() {
+  return useContext(ShowDialog);
+}

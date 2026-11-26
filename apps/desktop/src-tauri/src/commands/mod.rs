@@ -105,16 +105,19 @@ pub use prices::{
     value_portfolio,
 };
 pub use profiles::{
-    BrowserProfileInfo, GroupRow, MoveProfiles, NewProfileRequest, ProfileAccountRow,
-    ProfileDeletion, ProfileError, ProfileGroups, ProfilePage, ProfileProjectRow, ProfileProxyInfo,
-    ProfileRow, ProfileWalletRow, ProxyState, TaskProgress,
+    AccountChange, BrowserProfileInfo, GroupRow, MoveProfiles, NewAccountRequest,
+    NewProfileRequest, ProfileAccountRow, ProfileDeletion, ProfileEdit, ProfileError,
+    ProfileGroups, ProfilePage, ProfileProjectRow, ProfileProxyInfo, ProfileRow, ProfileWalletRow,
+    ProxyState, TaskProgress, add_account_with, add_profile_account,
     create_group_with as create_profile_group_with, create_profile, create_profile_group,
-    create_profile_with, delete_group_with as delete_profile_group_with, delete_profile_group,
-    delete_profiles, delete_profiles_with, deletion_with as profile_deletion_with,
-    groups_with as profile_groups_with, list_profile_groups, list_profiles,
-    list_with as list_profiles_with, move_profiles, move_profiles_with, profile_deletion,
-    profile_page, profile_page_with, rename_group_with as rename_profile_group_with,
-    rename_profile_group, save_notes_with as save_profile_notes_with, save_profile_notes,
+    create_profile_with, delete_group_with as delete_profile_group_with, delete_profile_account,
+    delete_profile_group, delete_profiles, delete_profiles_with,
+    deletion_with as profile_deletion_with, groups_with as profile_groups_with,
+    list_profile_groups, list_profiles, list_with as list_profiles_with, move_profiles,
+    move_profiles_with, profile_deletion, profile_page, profile_page_with, remove_account_with,
+    rename_group_with as rename_profile_group_with, rename_profile_group, reveal_account_secret,
+    reveal_account_with, save_notes_with as save_profile_notes_with, save_profile_notes,
+    update_account_with, update_profile, update_profile_account, update_profile_with,
 };
 pub use recovery::{
     IssuedRecoveryKey, SaveOutcome, create_vault, forget_recovery_key, recover_vault,

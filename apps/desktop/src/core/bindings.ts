@@ -107,6 +107,19 @@ export const commands = {
 	profilePage: (profileId: string, options?: InvokeOptions) => __TAURI_INVOKE<ProfilePage_Serialize>("profile_page", { profileId }, options),
 	/**  Replaces the notes of a profile. */
 	saveProfileNotes: (profileId: string, notes: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("save_profile_notes", { profileId, notes }, options),
+	/**  «Save» of «Edit profile». */
+	updateProfile: (request: ProfileEdit_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<null>("update_profile", { request }, options),
+	/**  «Add account»: returns the id of the new account. The secret goes into the vault only. */
+	addProfileAccount: (request: NewAccountRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<string>("add_profile_account", { request }, options),
+	/**  «Save account»: a new service and login, and a new secret when one is given. */
+	updateProfileAccount: (request: AccountChange_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<null>("update_profile_account", { request }, options),
+	/**  «Remove»: the account and its password or token go. This cannot be undone. */
+	deleteProfileAccount: (accountId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_profile_account", { accountId }, options),
+	/**
+	 *  Shows the password or token of an account after the password is entered again; `RevealExpired` with the same
+	 *  `id` hides it.
+	 */
+	revealAccountSecret: (accountId: string, password: string, options?: InvokeOptions) => __TAURI_INVOKE<RevealedKey>("reveal_account_secret", { accountId, password }, options),
 	/**
 	 *  Adds an own EVM network once its RPC reports the same chain id, then asks the connection indicator for a round
 	 *  so the network shows there at once (W06, ADR 0047).
@@ -242,6 +255,25 @@ export type AccountBalances_Serialize = {
 	rows: BalanceRow_Serialize[],
 	/**  ISO 8601 UTC of the last read; `null` before one. */
 	updatedAt: string | null,
+};
+
+/**  «Edit account»: `secret` `null` (or empty) keeps the stored one; a new one replaces it. */
+export type AccountChange = AccountChange_Serialize | AccountChange_Deserialize;
+
+/**  «Edit account»: `secret` `null` (or empty) keeps the stored one; a new one replaces it. */
+export type AccountChange_Deserialize = {
+	accountId: string,
+	kind: string,
+	login: string,
+	secret?: string | null,
+};
+
+/**  «Edit account»: `secret` `null` (or empty) keeps the stored one; a new one replaces it. */
+export type AccountChange_Serialize = {
+	accountId: string,
+	kind: string,
+	login: string,
+	secret: string | null,
 };
 
 export type AccountChoice = {
@@ -1104,6 +1136,25 @@ export type NetworkChoice = {
 	family: string,
 };
 
+/**  «Add account»: the secret is optional; an empty one stores nothing. */
+export type NewAccountRequest = NewAccountRequest_Serialize | NewAccountRequest_Deserialize;
+
+/**  «Add account»: the secret is optional; an empty one stores nothing. */
+export type NewAccountRequest_Deserialize = {
+	profileId: string,
+	kind: string,
+	login: string,
+	secret?: string | null,
+};
+
+/**  «Add account»: the secret is optional; an empty one stores nothing. */
+export type NewAccountRequest_Serialize = {
+	profileId: string,
+	kind: string,
+	login: string,
+	secret: string | null,
+};
+
 /**
  *  A network to add. `chainId` is a whole number from 1 to 2^53 − 1: a `u64` in the core and on the wire, a plain
  *  `number` in the bindings (`#[specta(type = u32)]` only names the TypeScript type; `f64` would add `| null`).
@@ -1264,6 +1315,8 @@ export type PreviewSet = {
  *  token is in the vault. Never the secret.
  */
 export type ProfileAccountRow = {
+	/**  The id the account commands take (P04). */
+	id: string,
 	kind: string,
 	login: string,
 	stored: boolean,
@@ -1281,13 +1334,40 @@ export type ProfileDeletion = {
 	tokens: number,
 };
 
+/**  «Edit profile» (P04): name, group and note at once. The proxy is changed on the profile (P05). */
+export type ProfileEdit = ProfileEdit_Serialize | ProfileEdit_Deserialize;
+
+/**  «Edit profile» (P04): name, group and note at once. The proxy is changed on the profile (P05). */
+export type ProfileEdit_Deserialize = {
+	profileId: string,
+	name: string,
+	groupId?: string | null,
+	notes: string,
+};
+
+/**  «Edit profile» (P04): name, group and note at once. The proxy is changed on the profile (P05). */
+export type ProfileEdit_Serialize = {
+	profileId: string,
+	name: string,
+	groupId: string | null,
+	notes: string,
+};
+
 export type ProfileError = "Locked" | 
 /**  A group name is empty once the spaces around it are cut. */
 "NameEmpty" | 
 /**  Another group has this name. */
 "NameTaken" | "NotFound" | 
 /**  A profile has an item in a running run (P02); nothing was deleted. */
-"InActiveRun" | "Storage";
+"InActiveRun" | 
+/**  An account login is empty once the spaces around it are cut (P04). */
+"LoginEmpty" | 
+/**  The profile already has an account of this service with this login (P04). */
+"AccountTaken" | 
+/**  The master password given to show a secret is wrong (P04). */
+"WrongPassword" | 
+/**  No such account (P04). */
+"UnknownAccount" | "Storage";
 
 /**
  *  The group panel: the groups with their counts. Read apart from the list, so the panel stands while the list

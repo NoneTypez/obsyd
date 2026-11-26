@@ -39,12 +39,18 @@ export function fakeProfiles(
     remove: vi.fn(() => Promise.resolve(null)),
     page: vi.fn(() => Promise.resolve(demoProfilePage("normal"))),
     saveNotes: vi.fn(() => Promise.resolve(null)),
+    update: vi.fn(() => Promise.resolve(null)),
+    addAccount: vi.fn(() => Promise.resolve("acc-new")),
+    updateAccount: vi.fn(() => Promise.resolve(null)),
+    removeAccount: vi.fn(() => Promise.resolve(null)),
+    revealSecret: vi.fn(() => Promise.reject("WrongPassword")),
+    onRevealExpired: vi.fn(() => () => undefined),
   };
 }
 
 /** The stand-in profiles of a reference state, stateful, with every call spied on (P02). */
-export function stubProfiles(state = "normal") {
-  const service = createStubProfiles(parseDevParams(`?screen=profiles&state=${state}`));
+export function stubProfiles(state = "normal", screen = "profiles") {
+  const service = createStubProfiles(parseDevParams(`?screen=${screen}&state=${state}`));
   for (const key of Object.keys(service) as (keyof ProfilesService)[]) vi.spyOn(service, key);
   return service;
 }

@@ -1,23 +1,33 @@
-import { Navigate, useParams } from "react-router";
+import { Navigate, useNavigate, useParams } from "react-router";
 import { useT } from "../../../core/i18n/I18nProvider";
 import { useService } from "../../../core/services";
 import { Button } from "../../../ui/Button";
 import { cls } from "../../../ui/cls";
 import { PageActions, PageOwnTitle } from "../../../ui/PageHead";
 import { useReadyHold } from "../../../ui/ReadySignal";
+import { PageDialogs } from "./dialogs/PageDialogs";
+import { ShowDialog, usePageDialogs } from "./dialogs/page-dialogs";
 import styles from "./Profile.module.css";
 import { ProfileSummary } from "./ProfileSummary";
 import { ProfileTabs } from "./ProfileTabs";
 import { tabOf } from "./profile-route";
 import { useProfilePage } from "./use-profile-page";
 
-/** «Edit» and «Delete» come with P04, «Start run» with the runs (RN); drawn as the reference shows them (Q55). */
-function HeadActions() {
+/** «Edit» and «Delete» (P04); «Start run» comes with the runs (RN), drawn as the reference shows it (Q55). */
+function HeadActions(props: { onEdit: () => void; onDelete: () => void }) {
   const { t } = useT();
   return (
     <PageActions>
-      <Button icon="edit">{t("pr.edit")}</Button>
-      <Button kind="ghost" iconOnly icon="trash" aria-label={t("pr.menu.delete")} />
+      <Button icon="edit" onClick={props.onEdit}>
+        {t("pr.edit")}
+      </Button>
+      <Button
+        kind="ghost"
+        iconOnly
+        icon="trash"
+        aria-label={t("pr.menu.delete")}
+        onClick={props.onDelete}
+      />
       <Button kind="primary" icon="runs">
         {t("pr.menu.run")}
       </Button>
@@ -36,20 +46,38 @@ function ProfileCard(props: { id: string }) {
   const tab = tabOf(useParams().tab);
   const service = useService("profiles");
   const dev = useService("dev");
-  const { summary, page, retry, saveNotes } = useProfilePage(service, props.id);
+  const { summary, page, retry, saveNotes, reload } = useProfilePage(service, props.id);
+  const dialogs = usePageDialogs(dev?.profilePage);
+  const navigate = useNavigate();
   // The reference loading state never answers; every other state holds the screenshot until its data is drawn.
   const waiting =
     summary.kind === "loading" || (page.kind === "loading" && dev?.state !== "loading");
   useReadyHold(service !== undefined && waiting);
   if (summary.kind === "gone") return <Navigate to="/profiles" replace />;
   return (
-    <div className={cls(styles.page)}>
-      <HeadActions />
-      {summary.kind === "ready" ? <PageOwnTitle title={summary.data.row.name} /> : null}
-      <section className={cls(styles.card)}>
-        <ProfileSummary load={summary} />
-        <ProfileTabs id={props.id} tab={tab} load={page} onRetry={retry} save={saveNotes} />
-      </section>
-    </div>
+    <ShowDialog.Provider value={dialogs.show}>
+      <div className={cls(styles.page)}>
+        <HeadActions
+          onEdit={() => dialogs.show({ kind: "edit" })}
+          onDelete={() => dialogs.show({ kind: "delete" })}
+        />
+        {summary.kind === "ready" ? <PageOwnTitle title={summary.data.row.name} /> : null}
+        <section className={cls(styles.card)}>
+          <ProfileSummary load={summary} />
+          <ProfileTabs id={props.id} tab={tab} load={page} onRetry={retry} save={saveNotes} />
+        </section>
+      </div>
+      {summary.kind === "ready" && page.kind === "ready" ? (
+        <PageDialogs
+          open={dialogs.open}
+          service={service}
+          summary={summary.data}
+          page={page.page}
+          onClose={dialogs.close}
+          onChanged={reload}
+          onDeleted={() => navigate("/profiles")}
+        />
+      ) : null}
+    </ShowDialog.Provider>
   );
 }

@@ -1,11 +1,18 @@
 import { useCallback, useEffect, useState } from "react";
-import type { ProfilePage, ProfileRow, ProfilesService } from "../../../core/profiles-service";
+import type {
+  GroupRow,
+  ProfilePage,
+  ProfileRow,
+  ProfilesService,
+} from "../../../core/profiles-service";
 import { useAlive } from "../../../ui/useAlive";
 
-/** The summary of the page: the profile's row of the list and the name of its group (`null`: no group). */
+/** The summary of the page: the profile's row of the list, the name of its group (`null`: no group) and every
+ * group, for «Edit profile» (P04). */
 export interface ProfileSummaryData {
   row: ProfileRow;
   group: string | null;
+  groups: GroupRow[];
 }
 
 export type SummaryLoad =
@@ -26,13 +33,13 @@ async function readSummary(service: ProfilesService, id: string): Promise<Summar
   const row = rows.find((candidate) => candidate.id === id);
   if (!row) return { kind: "gone" };
   const group = groups.groups.find((candidate) => candidate.id === row.groupId)?.name ?? null;
-  return { kind: "ready", data: { row, group } };
+  return { kind: "ready", data: { row, group, groups: groups.groups } };
 }
 
 /**
  * One profile from the core in two reads, so the summary stands while the tabs load or fail (as P01, E03): its row
  * of `list` with its group's name, and the tabs of `page`. «Retry» shows the loading state of the tabs again;
- * `saveNotes` saves the notes and keeps them in the page.
+ * `saveNotes` saves the notes and keeps them in the page; `reload` reads both again after a change (P04).
  */
 export function useProfilePage(service: ProfilesService | undefined, id: string) {
   const [summary, setSummary] = useState<SummaryLoad>({ kind: "loading" });
@@ -51,13 +58,15 @@ export function useProfilePage(service: ProfilesService | undefined, id: string)
     }
   }, [service, id]);
 
-  useEffect(() => {
+  const readAll = useCallback(() => {
     if (!service) return;
     readSummary(service, id)
       .then((load) => alive.current && setSummary(load))
       .catch(() => alive.current && setSummary({ kind: "error" }));
     void readPage();
   }, [service, id, readPage]);
+
+  useEffect(readAll, [readAll]);
 
   const retry = () => {
     setPage({ kind: "loading" });
@@ -75,5 +84,6 @@ export function useProfilePage(service: ProfilesService | undefined, id: string)
     },
     [service, id],
   );
-  return { summary, page, retry, saveNotes };
+  // After a change of P04 the summary and the tabs are read again; the old data stays on screen meanwhile.
+  return { summary, page, retry, saveNotes, reload: readAll };
 }

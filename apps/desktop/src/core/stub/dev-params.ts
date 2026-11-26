@@ -4,6 +4,7 @@ import states from "./states.json";
 import type { BatchPreset } from "./stub-batch";
 import type { CardPreset } from "./stub-exchange-card";
 import type { ExchangesPreset } from "./stub-exchanges";
+import type { ProfilePagePreset } from "./stub-profile-page";
 import type { ProfilesPreset } from "./stub-profiles";
 import type { WalletsPreset } from "./stub-wallets";
 
@@ -25,6 +26,8 @@ export interface ScreenSelection {
   exchangeCard?: CardPreset | undefined;
   /** How the profiles screen opens in the reference state (P01); set by the stub core. */
   profiles?: ProfilesPreset | undefined;
+  /** Which dialog of P04 the page of a profile opens with in the reference state; set by the stub core. */
+  profilePage?: ProfilePagePreset | undefined;
   /** How the wallets screen opens in the reference state (W01); set by the stub core. */
   wallets?: WalletsPreset | undefined;
 }

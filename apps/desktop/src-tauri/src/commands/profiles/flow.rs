@@ -10,6 +10,7 @@ pub(super) fn from_db(error: DbError) -> ProfileError {
         DbError::Closed => ProfileError::Locked,
         DbError::NotFound => ProfileError::NotFound,
         DbError::Violation(Violation::GroupNameTaken) => ProfileError::NameTaken,
+        DbError::Violation(Violation::AccountTaken) => ProfileError::AccountTaken,
         _ => ProfileError::Storage,
     }
 }

@@ -15,6 +15,8 @@ pub enum Violation {
     ChainIdTaken,
     /// A profile group with this name already exists.
     GroupNameTaken,
+    /// The profile already has an account of this service with this login (P04).
+    AccountTaken,
     /// A row points to a row that does not exist (or is still pointed to).
     ForeignKey,
     /// Any other constraint: a CHECK, a trigger, another unique index.
@@ -103,6 +105,8 @@ fn classify(error: &rusqlite::Error) -> DbError {
         Violation::ForeignKey
     } else if text.contains("wallets.profile_id") {
         Violation::ProfileChainTaken
+    } else if text.contains("profile_accounts.login") {
+        Violation::AccountTaken
     } else if text.contains("profile_groups.name") {
         Violation::GroupNameTaken
     } else if text.contains("custom_evm_chains.chain_id") {

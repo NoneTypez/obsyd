@@ -6,6 +6,7 @@ use super::test_seed::{KEY, choice, export, place, seeded, with_key};
 use super::types::{ExportError, ExportRequest};
 use crate::commands::test_fixture::PASSWORD;
 use crate::db::ExportSet;
+use crate::vault::VaultError;
 
 fn two_sets() -> ExportRequest {
     ExportRequest {
@@ -129,4 +130,44 @@ fn a_locked_vault_lists_previews_and_exports_nothing() {
     );
     assert_eq!(result, Err(ExportError::Locked));
     assert!(!file.exists());
+}
+
+#[test]
+fn an_account_token_is_exported_like_a_password() {
+    use crate::commands::{
+        NewAccountRequest, NewProfileRequest, add_account_with, create_profile_with,
+    };
+    // check:secrets-allow: a fictional token of the test
+    const TOKEN: &str = "fictional-discord-token-01";
+    let fixture = seeded();
+    fixture
+        .call(|v| {
+            let profile = NewProfileRequest {
+                name: "Farm 014".to_owned(),
+                group_id: None,
+                notes: String::new(),
+            };
+            let id = create_profile_with(v, &profile).map_err(|_| VaultError::Storage)?;
+            let account = NewAccountRequest {
+                profile_id: id,
+                kind: "discord".to_owned(),
+                login: "farm014#2210".to_owned(),
+                secret: Some(TOKEN.to_owned()),
+            };
+            add_account_with(v, account).map_err(|_| VaultError::Storage)
+        })
+        .0
+        .expect("adds an account with a token");
+    let file = fixture.dir().join("profiles.csv");
+    let picked = place(&file, false);
+    let request = ExportRequest {
+        sets: vec![choice(
+            ExportSet::Profiles,
+            Some(&["name", "account_secrets"]),
+        )],
+    };
+    let (result, _) = export(&fixture, &picked, &request, Some(PASSWORD), Some("EXPORT"));
+    result.expect("exports");
+    let text = std::fs::read_to_string(&file).expect("the file is written");
+    assert!(text.contains(TOKEN), "{text}");
 }

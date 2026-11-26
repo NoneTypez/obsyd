@@ -41,7 +41,15 @@ function batchCore(): BatchService {
   };
 }
 
-/** The profiles and their groups (P01, P02). */
+/** The core hides a shown secret (`RevealExpired`): the wallet key (W05) and the account secret (P04). */
+function revealExpiredListener(listener: (id: number) => void): () => void {
+  const listening = events.revealExpired.listen((event) => listener(event.payload.id));
+  return () => {
+    void listening.then((stop) => stop());
+  };
+}
+
+/** The profiles and their groups (P01, P02), the page of one (P03), its accounts and edit (P04). */
 function profilesCore(): ProfilesService {
   return {
     list: () => commands.listProfiles(),
@@ -55,6 +63,12 @@ function profilesCore(): ProfilesService {
     remove: (profileIds) => commands.deleteProfiles(profileIds),
     page: (profileId) => commands.profilePage(profileId),
     saveNotes: (profileId, notes) => commands.saveProfileNotes(profileId, notes),
+    update: (edit) => commands.updateProfile(edit),
+    addAccount: (account) => commands.addProfileAccount(account),
+    updateAccount: (change) => commands.updateProfileAccount(change),
+    removeAccount: (accountId) => commands.deleteProfileAccount(accountId),
+    revealSecret: (accountId, password) => commands.revealAccountSecret(accountId, password),
+    onRevealExpired: revealExpiredListener,
   };
 }
 
@@ -228,12 +242,7 @@ function walletsCore(): WalletsService {
       await commands.deleteWallets(walletIds);
     },
     revealKey: (walletId, password) => commands.revealWalletKey(walletId, password),
-    onRevealExpired: (listener) => {
-      const listening = events.revealExpired.listen((event) => listener(event.payload.id));
-      return () => {
-        void listening.then((stop) => stop());
-      };
-    },
+    onRevealExpired: revealExpiredListener,
     onRefresh: (listener) => {
       const listening = events.balancesRefresh.listen((event) => listener(event.payload.running));
       return () => {

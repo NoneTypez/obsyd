@@ -10,7 +10,7 @@
 }
 
 /* The selects of the reference are native: the chevron sits over the border in the secondary colour (as W05). */
-.form button svg {
+.form button[aria-haspopup] svg {
   margin-right: calc(var(--border-width) * -1);
   color: var(--text-secondary);
 }

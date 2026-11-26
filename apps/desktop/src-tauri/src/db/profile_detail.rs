@@ -20,6 +20,7 @@ pub struct ProfileWallet {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ProfileAccount {
+    pub id: String,
     /// The stored kind (`twitter`, `discord`… `other`).
     pub kind: String,
     pub login: String,
@@ -108,15 +109,16 @@ fn wallets(conn: &Connection, id: &str) -> Result<Vec<ProfileWallet>, DbError> {
 
 fn accounts(conn: &Connection, id: &str) -> Result<Vec<ProfileAccount>, DbError> {
     let mut query = conn.prepare(
-        "SELECT kind, login, secret_id IS NOT NULL FROM profile_accounts \
+        "SELECT id, kind, login, secret_id IS NOT NULL FROM profile_accounts \
          WHERE profile_id = ?1 ORDER BY created_at, rowid",
     )?;
     Ok(query
         .query_map([id], |row| {
             Ok(ProfileAccount {
-                kind: row.get(0)?,
-                login: row.get(1)?,
-                stored: row.get(2)?,
+                id: row.get(0)?,
+                kind: row.get(1)?,
+                login: row.get(2)?,
+                stored: row.get(3)?,
             })
         })?
         .collect::<Result<_, _>>()?)

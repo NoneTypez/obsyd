@@ -183,6 +183,27 @@ impl Profiles {
         }
     }
 
+    /// «Edit profile» (P04): name, group and notes at once; `NotFound` for an unknown profile.
+    pub fn update(
+        &self,
+        id: &str,
+        label: &str,
+        group_id: Option<&str>,
+        notes: &str,
+    ) -> Result<(), DbError> {
+        let changed = self.0.with(|conn| {
+            Ok(conn.execute(
+                "UPDATE profiles SET label = ?2, group_id = ?3, notes = ?4 WHERE id = ?1",
+                (id, label, group_id, notes),
+            )?)
+        })?;
+        if changed == 0 {
+            Err(DbError::NotFound)
+        } else {
+            Ok(())
+        }
+    }
+
     /// Replaces the notes of the profile (P03); `NotFound` for an unknown one.
     pub fn set_notes(&self, id: &str, notes: &str) -> Result<(), DbError> {
         let changed = self.0.with(|conn| {
