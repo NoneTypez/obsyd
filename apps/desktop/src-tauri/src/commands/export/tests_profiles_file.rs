@@ -78,8 +78,11 @@ fn run(
     request: &ExportRequest,
     confirmed: bool,
 ) -> (Result<(), ExportError>, Option<String>) {
-    let file = fixture.dir().join("profiles.csv");
-    let _ = std::fs::remove_file(&file);
+    // A new name for every run, so a refused run never reads the file of an earlier one (only `db` deletes
+    // files, `tests/architecture_a02.rs`).
+    static RUNS: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+    let n = RUNS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let file = fixture.dir().join(format!("profiles-{n}.csv"));
     let (password, word) = if confirmed {
         (Some(PASSWORD), Some("EXPORT"))
     } else {
