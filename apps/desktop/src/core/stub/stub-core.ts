@@ -11,6 +11,7 @@ import { createStubNet } from "./stub-net";
 import { createStubPortfolio } from "./stub-portfolio";
 import { profilePagePreset } from "./stub-profile-page";
 import { createStubProfiles, profilesPreset } from "./stub-profiles";
+import { createStubProjects, projectsPreset } from "./stub-projects";
 import { createStubProxies, StubProxyBook } from "./stub-proxies";
 import { createStubSpot } from "./stub-spot";
 import { createStubTransfer } from "./stub-transfer";
@@ -30,6 +31,7 @@ export function createStubCore(search: string): CoreServices {
     exchangeCard: cardPreset(selection),
     profiles: profilesPreset(selection),
     profilePage: profilePagePreset(selection),
+    projects: projectsPreset(selection),
     wallets: walletsPreset(selection),
   };
   return {
@@ -42,6 +44,7 @@ export function createStubCore(search: string): CoreServices {
     net: createStubNet(dev),
     portfolio: createStubPortfolio(selection),
     profiles: createStubProfiles(selection, proxyBook),
+    projects: createStubProjects(selection),
     proxies: createStubProxies(proxyBook),
     shell: {
       runsActive: DEMO_RUNS.length,

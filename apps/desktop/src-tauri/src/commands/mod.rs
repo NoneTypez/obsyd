@@ -13,6 +13,7 @@ pub(crate) mod net;
 mod portfolio;
 mod prices;
 pub(crate) mod profiles;
+mod projects;
 mod proxies;
 mod recovery;
 mod restore;
@@ -119,6 +120,12 @@ pub use profiles::{
     rename_group_with as rename_profile_group_with, rename_profile_group, reveal_account_secret,
     reveal_account_with, save_notes_with as save_profile_notes_with, save_profile_notes,
     update_account_with, update_profile, update_profile_account, update_profile_with,
+};
+pub use projects::{
+    ProjectError, ProjectInput, ProjectProgress, ProjectRow, ProjectStatus, create_project,
+    create_with as create_project_with, delete_project, delete_with as delete_project_with,
+    list_projects, list_with as list_projects_with, update_project,
+    update_with as update_project_with,
 };
 pub use proxies::{
     CHECK_TIMEOUT_MS as PROXY_CHECK_TIMEOUT_MS, CheckOutcome as ProxyCheckOutcome,

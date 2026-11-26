@@ -39,3 +39,31 @@ describe("creating, moving and deleting profiles in the real core (P02)", () => 
     await expect(createTauriCore().profiles.remove(["p1"])).rejects.toBe("InActiveRun");
   });
 });
+
+describe("the projects in the real core (J01)", () => {
+  it("sends the project and the ids to their commands", async () => {
+    const calls: { command: string; args: unknown }[] = [];
+    mockIPC((command, args) => {
+      calls.push({ command, args });
+      if (command === "list_projects") return [];
+      return command === "create_project" ? "pj1" : null;
+    });
+    const projects = createTauriCore().projects;
+    const project = {
+      name: "Nebula L2",
+      description: "",
+      chains: ["evm" as const],
+      status: "new" as const,
+    };
+    expect(await projects.list()).toEqual([]);
+    expect(await projects.create(project)).toBe("pj1");
+    await projects.update("pj1", project);
+    await projects.remove("pj1");
+    expect(calls).toEqual([
+      { command: "list_projects", args: {} },
+      { command: "create_project", args: { project } },
+      { command: "update_project", args: { id: "pj1", project } },
+      { command: "delete_project", args: { id: "pj1" } },
+    ]);
+  });
+});

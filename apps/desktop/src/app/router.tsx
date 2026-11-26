@@ -8,6 +8,7 @@ import { ExchangePage } from "../modules/exchanges/card/ExchangePage";
 import { ExchangesPage } from "../modules/exchanges/ExchangesPage";
 import { ProfilesPage } from "../modules/profiles/ProfilesPage";
 import { ProfilePage } from "../modules/profiles/page/ProfilePage";
+import { ProjectsPage } from "../modules/projects/ProjectsPage";
 import { BatchPage } from "../modules/wallets/batch/BatchPage";
 import { WalletsPage } from "../modules/wallets/WalletsPage";
 import { Shell } from "./Shell";
@@ -23,6 +24,7 @@ const STUB = import.meta.env.DEV || import.meta.env.MODE === "stub";
 const PAGES: Partial<Record<SectionId, () => React.JSX.Element>> = {
   exchanges: ExchangesPage,
   profiles: ProfilesPage,
+  projects: ProjectsPage,
   wallets: WalletsPage,
 };
 

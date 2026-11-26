@@ -23,6 +23,7 @@ mod profile_accounts;
 mod profile_detail;
 mod profile_overview;
 mod profiles;
+mod projects;
 mod proxies;
 mod runs;
 mod settings;
@@ -68,6 +69,7 @@ pub use profile_detail::{
 };
 pub use profile_overview::{GroupCounts, GroupSummary, ProfileOverview, ProfileSummary};
 pub use profiles::{DeletionCounts, NewProfile, Profile, ProfileGroup, Profiles};
+pub use projects::{NewProject, ProjectSummary, Projects};
 pub use proxies::{NewProxy, Proxies, Proxy, ProxyCheck, ProxySummary};
 pub use runs::{AllowKind, Allowed, NewRun, RunEnd, RunEvent, RunRecord, RunStatus, RunStop, Runs};
 pub use settings::{ActivityEntry, ActivityLog, Settings};
@@ -116,6 +118,8 @@ mod profile_detail_tests;
 mod profile_overview_tests;
 #[cfg(test)]
 mod profiles_tests;
+#[cfg(test)]
+mod projects_tests;
 #[cfg(test)]
 mod proxies_tests;
 #[cfg(test)]

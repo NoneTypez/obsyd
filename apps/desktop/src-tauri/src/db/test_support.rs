@@ -75,6 +75,19 @@ pub fn add_project(database: &super::Database) -> String {
     id
 }
 
+/// A finished run of the project (J01): its history keeps the project from deletion.
+pub fn add_project_run(database: &super::Database, project_id: &str) {
+    database
+        .with(|conn| {
+            conn.execute(
+                "INSERT INTO runs (id, project_id, status) VALUES (?1, ?2, 'done')",
+                (super::new_id(), project_id),
+            )?;
+            Ok(())
+        })
+        .expect("adds a run");
+}
+
 /// The number of rows of `table`, for tests outside `db` that must not hold SQL.
 pub fn count_rows(database: &super::Database, table: &str) -> i64 {
     database

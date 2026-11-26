@@ -1,0 +1,23 @@
+/* The project dialogs (prototype profiles.css .form, wallets.css .checks): fields one under another, the networks
+   three to a row; a refusal line. Tokens only. */
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.checks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-4);
+}
+
+.failed {
+  color: var(--negative);
+  font-size: var(--text-sm);
+}
+
+/* The status select of the reference is native: its chevron sits over the border in the secondary colour. */
+.form button[aria-haspopup] svg {
+  margin-right: calc(var(--border-width) * -1);
+  color: var(--text-secondary);
+}

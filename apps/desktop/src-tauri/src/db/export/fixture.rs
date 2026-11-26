@@ -79,9 +79,9 @@ const PROJECTS: &str = "
 INSERT INTO plugins (id, name, version, code_hash, enabled) VALUES
     ('00000000-0000-0000-0000-000000000060', 'swap', '1.2.0', 'abc123', 1),
     ('00000000-0000-0000-0000-000000000061', 'idle', '0.1.0', 'def456', 0);
-INSERT INTO projects (id, name, description, status, notes) VALUES
-    ('00000000-0000-0000-0000-000000000070', 'Nebula', 'L2', 'active', 'claim in Q1'),
-    ('00000000-0000-0000-0000-000000000071', 'Aurora', '', 'paused', '');
+INSERT INTO projects (id, name, description, status, notes, created_at) VALUES
+    ('00000000-0000-0000-0000-000000000070', 'Nebula', 'L2', 'active', 'claim in Q1', '2026-11-01T00:00:00Z'),
+    ('00000000-0000-0000-0000-000000000071', 'Aurora', '', 'paused', '', '2026-11-02T00:00:00Z');
 INSERT INTO project_networks (id, project_id, chain_key) VALUES
     ('00000000-0000-0000-0000-000000000072', '00000000-0000-0000-0000-000000000070', 'ethereum'),
     ('00000000-0000-0000-0000-000000000073', '00000000-0000-0000-0000-000000000070', 'base');

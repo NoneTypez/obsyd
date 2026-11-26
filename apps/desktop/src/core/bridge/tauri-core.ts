@@ -8,6 +8,7 @@ import { localDate } from "../format";
 import type { NetService } from "../net-service";
 import type { PortfolioService } from "../portfolio-service";
 import type { ProfilesService } from "../profiles-service";
+import type { ProjectsService } from "../projects-service";
 import type { ProxiesService } from "../proxies-service";
 import type { VaultService } from "../services";
 import type { SpotService } from "../spot-service";
@@ -95,6 +96,7 @@ export function createTauriCore(): {
   net: NetService;
   portfolio: PortfolioService;
   profiles: ProfilesService;
+  projects: ProjectsService;
   proxies: ProxiesService;
   spot: SpotService;
   transfer: TransferService;
@@ -120,6 +122,12 @@ export function createTauriCore(): {
       quotes: () => commands.portfolioQuotes(),
     },
     profiles: profilesCore(),
+    projects: {
+      list: () => commands.listProjects(),
+      create: (project) => commands.createProject(project),
+      update: (id, project) => commands.updateProject(id, project),
+      remove: (id) => commands.deleteProject(id),
+    },
     proxies: proxiesCore(),
     spot: spotCore(),
     transfer: {
