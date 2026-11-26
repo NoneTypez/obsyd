@@ -11,6 +11,7 @@ pub mod exchange;
 pub mod exchange_bench;
 pub mod machine;
 pub mod node;
+pub mod proxy;
 pub mod rlp;
 pub mod sol_data;
 pub mod sui_data;

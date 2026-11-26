@@ -11,6 +11,7 @@ import { batchHandlers } from "./exchange/batch-handlers.ts";
 import { fundingHandlers } from "./exchange/funding-handlers.ts";
 import { exchangeHandlers } from "./exchange/handlers.ts";
 import { pricesHandlers } from "./prices.ts";
+import { proxyHandlers } from "./proxy/check.ts";
 import { LineSplitter, Peer, PROTOCOL_VERSION } from "./rpc.ts";
 import { solDataHandlers } from "./sol-data.ts";
 import { suiDataHandlers } from "./sui-data.ts";
@@ -43,6 +44,7 @@ const peer: Peer = new Peer((line) => process.stdout.write(line), {
   ...evmSendHandlers(toCore),
   ...evmCheckHandlers(),
   ...pricesHandlers(),
+  ...proxyHandlers(),
 });
 
 const splitter = new LineSplitter();

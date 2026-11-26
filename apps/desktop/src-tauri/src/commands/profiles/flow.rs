@@ -1,6 +1,6 @@
 //! The flows behind the profile commands (P01, ADR 0042): the list for the screen and the group changes.
 
-use super::{GroupRow, ProfileError, ProfileGroups, ProfileRow, ProxyState, TaskProgress};
+use super::{GroupRow, ProfileError, ProfileGroups, ProfileRow, TaskProgress, proxy_state};
 use crate::commands::{AppVault, UsdAmount};
 use crate::db::{Database, DbError, ProfileOverview, ProfileSummary, Profiles, Violation};
 use crate::vault::VaultState;
@@ -40,12 +40,7 @@ impl From<ProfileSummary> for ProfileRow {
             name: summary.label,
             group_id: summary.group_id,
             chains: summary.chains,
-            // No check result is stored yet: a set proxy is «not checked» until the proxy check (PR-09).
-            proxy: if summary.has_proxy {
-                ProxyState::Unchecked
-            } else {
-                ProxyState::None
-            },
+            proxy: proxy_state(summary.has_proxy, summary.proxy_check),
             usd: summary.usd.map(|usd| UsdAmount {
                 raw: usd.raw,
                 decimals: usd.decimals,

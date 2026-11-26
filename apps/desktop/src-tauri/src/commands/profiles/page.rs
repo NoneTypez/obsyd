@@ -8,7 +8,7 @@ use specta::Type;
 use tauri::{AppHandle, State};
 
 use super::flow::{from_db, open_database};
-use super::{ProfileError, ProxyState, TaskProgress, run};
+use super::{ProfileError, ProxyState, TaskProgress, proxy_state, run};
 use crate::commands::{AppVault, UsdAmount, VaultHandle};
 use crate::db::{
     ActivityLog, ProfileAccount, ProfileDetail, ProfileProject, ProfileProxy, ProfileWallet,
@@ -37,10 +37,11 @@ pub struct ProfileAccountRow {
     pub stored: bool,
 }
 
-/// The proxy of the profile. No check result is stored before the proxy check (P05): `unchecked`, no reply time.
+/// The proxy of the profile with its last check (P05): `unchecked` and no reply time before the first.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct ProfileProxyInfo {
+    pub id: String,
     pub scheme: String,
     pub host: String,
     pub port: u16,
@@ -104,13 +105,14 @@ fn account(a: ProfileAccount) -> ProfileAccountRow {
 
 fn proxy(p: ProfileProxy) -> ProfileProxyInfo {
     ProfileProxyInfo {
+        id: p.id,
         scheme: p.scheme,
         host: p.host,
         port: p.port,
         login: p.login,
         stored: p.stored,
-        state: ProxyState::Unchecked,
-        reply_ms: None,
+        state: proxy_state(true, p.check),
+        reply_ms: p.check.and_then(|c| c.reply_ms),
     }
 }
 

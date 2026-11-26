@@ -8,6 +8,7 @@ use rusqlite::{Connection, OptionalExtension};
 use super::decimal::DecimalSum;
 use super::error::DbError;
 use super::handle::Database;
+use super::proxies::{ProxyCheck, check_at};
 use super::valuation::Usd;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -30,11 +31,14 @@ pub struct ProfileAccount {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ProfileProxy {
+    pub id: String,
     pub scheme: String,
     pub host: String,
     pub port: u16,
     pub login: Option<String>,
     pub stored: bool,
+    /// The last check; `None` before the first (P05).
+    pub check: Option<ProxyCheck>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -130,15 +134,18 @@ fn proxy(conn: &Connection, proxy_id: Option<&str>) -> Result<Option<ProfileProx
     };
     Ok(conn
         .query_row(
-            "SELECT scheme, host, port, login, secret_id IS NOT NULL FROM proxies WHERE id = ?1",
+            "SELECT id, scheme, host, port, login, secret_id IS NOT NULL, check_state, reply_ms \
+             FROM proxies WHERE id = ?1",
             [proxy_id],
             |row| {
                 Ok(ProfileProxy {
-                    scheme: row.get(0)?,
-                    host: row.get(1)?,
-                    port: row.get(2)?,
-                    login: row.get(3)?,
-                    stored: row.get(4)?,
+                    id: row.get(0)?,
+                    scheme: row.get(1)?,
+                    host: row.get(2)?,
+                    port: row.get(3)?,
+                    login: row.get(4)?,
+                    stored: row.get(5)?,
+                    check: check_at(row, 6)?,
                 })
             },
         )

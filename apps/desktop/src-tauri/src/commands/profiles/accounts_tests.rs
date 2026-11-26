@@ -19,6 +19,7 @@ fn profile(fixture: &Fixture) -> String {
     let request = super::NewProfileRequest {
         name: "Farm 014".to_owned(),
         group_id: None,
+        proxy_id: None,
         notes: String::new(),
     };
     let (made, _) = fixture.call(|v| Ok(create_profile_with(v, &request)));
@@ -320,6 +321,7 @@ fn a_profile_is_edited_with_a_trimmed_name_its_group_and_notes() {
         profile_id: owner.clone(),
         name: name.to_owned(),
         group_id: group.map(str::to_owned),
+        proxy_id: None,
         notes: "Season 2".to_owned(),
     };
     let (done, _) =
@@ -345,7 +347,7 @@ fn a_profile_is_edited_with_a_trimmed_name_its_group_and_notes() {
         last,
         (
             "edit".to_owned(),
-            format!("profile={owner}; group=yes; chars=8")
+            format!("profile={owner}; group=yes; proxy=no; chars=8")
         )
     );
 }

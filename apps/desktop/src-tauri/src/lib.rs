@@ -42,6 +42,10 @@ use crate::commands::{
     preview_batch, resume_batch, start_batch, transfer_options, transfer_targets,
 };
 use crate::commands::{
+    CheckedProxy, check_new_proxy, check_proxy, forget_checked_proxy, list_proxies,
+    save_checked_proxy, set_profile_proxy,
+};
+use crate::commands::{
     SaleGate, SaleProgress, place_order, preview_sale, quote_order, retry_sale, run_sale,
     spot_assets, stop_sale,
 };
@@ -77,6 +81,7 @@ fn builder() -> Builder<tauri::Wry> {
         profile_page, save_profile_notes,
         update_profile, add_profile_account, update_profile_account, delete_profile_account,
         reveal_account_secret,
+        list_proxies, check_new_proxy, save_checked_proxy, forget_checked_proxy, check_proxy, set_profile_proxy,
         add_evm_chain, list_evm_chains, evm_native_balance,
         net_status, portfolio_chart, portfolio_quotes, check_sources, refresh_balances, refresh_history,
         list_exchanges, connect_exchange, forget_exchange_account, disconnect_exchange,
@@ -154,6 +159,7 @@ pub fn run() {
             app.manage(new_vault(&data_dir));
             app.manage(PickedBackup::default());
             app.manage(PickedExport::default());
+            app.manage(CheckedProxy::default());
             app.manage(SidecarSlot::default());
             app.manage(NetMonitor::default());
             app.manage(RefreshGate::default());

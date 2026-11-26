@@ -49,6 +49,7 @@ fn the_secret_of_an_account_stays_in_the_vault_and_comes_back_only_after_the_pas
             &NewProfileRequest {
                 name: "Farm 014".to_owned(),
                 group_id: None,
+                proxy_id: None,
                 notes: String::new(),
             },
         )

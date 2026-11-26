@@ -15,6 +15,7 @@ fn make(fixture: &Fixture, notes: &str) -> String {
     let request = NewProfileRequest {
         name: "Farm 014".to_owned(),
         group_id: None,
+        proxy_id: None,
         notes: notes.to_owned(),
     };
     let (made, _) = fixture.call(|v| Ok(create_profile_with(v, &request)));
