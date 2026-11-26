@@ -116,6 +116,8 @@ mod migrate_funding_tests;
 #[cfg(test)]
 mod migrate_rebuild_tests;
 #[cfg(test)]
+mod migrate_run_items_tests;
+#[cfg(test)]
 mod portfolio_history_tests;
 #[cfg(test)]
 mod profile_accounts_tests;

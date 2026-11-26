@@ -71,6 +71,16 @@ pub const EXCLUDED: &[(&str, &[&str], &str)] = &[
         "the permit of a run (RN01a): no data set of the reference holds it; RN02 shows it with the run",
     ),
     ("run_items", &["error"], NO_COLUMN),
+    (
+        "run_items",
+        &["steps_done", "actions"],
+        "the progress of a target (RN01b): the reference export has targets, done and failed only (Q43)",
+    ),
+    (
+        "runs",
+        &["retry_of"],
+        "the run a retry repeats (RN01b): no column in the frozen reference yet (Q43)",
+    ),
     ("task_completions", &["wallet_id", "run_id"], NO_COLUMN),
     (
         "plugins",
