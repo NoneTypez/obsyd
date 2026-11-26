@@ -4,12 +4,18 @@
 
 use std::fs;
 use std::path::Path;
+use std::sync::OnceLock;
 
 /// The generated bindings without comments: comments are documentation, not data.
 fn generated_code() -> String {
-    let path = Path::new(env!("CARGO_TARGET_TMPDIR")).join("bindings-accounts.ts");
-    obsyd_core::export_bindings(&path).expect("the bindings can be generated");
-    let text = fs::read_to_string(path).expect("readable");
+    // Generated once per test binary: the tests run in parallel, and each writing the same file let one read it
+    // half-written by another.
+    static TEXT: OnceLock<String> = OnceLock::new();
+    let text = TEXT.get_or_init(|| {
+        let path = Path::new(env!("CARGO_TARGET_TMPDIR")).join("bindings-accounts.ts");
+        obsyd_core::export_bindings(&path).expect("the bindings can be generated");
+        fs::read_to_string(path).expect("readable")
+    });
     let mut code = String::new();
     let mut rest = text.as_str();
     while let Some(start) = rest.find("/*") {
