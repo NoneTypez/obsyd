@@ -3,7 +3,9 @@
 use super::{PRICE_API, PriceNode, Quote, exchange_priced, exchange_symbols, priced_assets};
 use crate::commands::iso_utc;
 use crate::db::decimal::{basis_points_of_percent, parse_decimal_text};
-use crate::db::{Database, DbError, ExchangeBalances, Portfolio, PriceUpdate, Prices};
+use crate::db::{
+    Database, DbError, ExchangeBalances, Portfolio, PriceUpdate, Prices, Transactions,
+};
 
 /// The most coins in one question (the sidecar takes at most 100).
 const CHUNK: usize = 100;
@@ -107,5 +109,24 @@ pub fn value_portfolio(database: &Database, now: &str) -> Result<usize, DbError>
     portfolio.revalue(&pairs)?;
     let written = portfolio.write_snapshot(now)?;
     ExchangeBalances::new(database.clone()).revalue(&exchange_symbols())?;
+    value_transactions(database, now)?;
     Ok(written)
+}
+
+/// Values the transactions still without a value (J03, migration 0012) with the stored prices of the last day: the
+/// amount by its (network, asset) pair, the fee by the network's coin (the first listing of each network). A row
+/// keeps the value it gets first. Returns how many rows got a value.
+pub fn value_transactions(database: &Database, now: &str) -> Result<usize, DbError> {
+    let priced = priced_assets();
+    let pairs: Vec<(String, String)> = priced
+        .iter()
+        .map(|a| (a.chain_key.clone(), a.asset.clone()))
+        .collect();
+    let mut natives: Vec<(String, String)> = Vec::new();
+    for asset in priced {
+        if !natives.iter().any(|(chain, _)| *chain == asset.chain_key) {
+            natives.push((asset.chain_key.clone(), asset.asset.clone()));
+        }
+    }
+    Transactions::new(database.clone()).value_new(&pairs, &natives, now)
 }

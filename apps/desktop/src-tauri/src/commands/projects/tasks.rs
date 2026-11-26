@@ -34,12 +34,14 @@ pub struct TaskRow {
     pub done: u32,
 }
 
-/// The tabs of a project page that J02 draws: the checklist in its order and the enabled plugins.
+/// The checklist in its order, the enabled plugins (J02) and the notes (J03).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct ProjectPage {
     pub tasks: Vec<TaskRow>,
     pub plugins: Vec<PluginChoice>,
+    /// The notes tab (J03).
+    pub notes: String,
 }
 
 /// What «New task» sends.
@@ -121,8 +123,12 @@ pub fn page_with(vault: &mut AppVault, project: &str) -> Result<ProjectPage, Pro
     {
         return Err(ProjectError::NotFound);
     }
+    let notes = Projects::new(database.clone())
+        .notes(project)
+        .map_err(from_db)?;
     let tasks = ProjectTasks::new(database);
     Ok(ProjectPage {
+        notes,
         tasks: tasks
             .list(project)
             .map_err(from_db)?

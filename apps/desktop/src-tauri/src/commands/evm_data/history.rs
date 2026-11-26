@@ -12,6 +12,7 @@ use crate::commands::VaultHandle;
 use crate::commands::btc_data::history as btc;
 use crate::commands::cosmos_data::history as atom;
 use crate::commands::net::{Source, SourceKind};
+use crate::commands::prices::value_transactions;
 use crate::commands::sol_data::history as sol;
 use crate::commands::sui_data::history as sui;
 use crate::commands::ton_data::history as ton;
@@ -180,6 +181,9 @@ fn refresh(
             Err(Stop::Silent) => report.failed.push(source.name.clone()),
             Err(Stop::Failed(error)) => return Err(error),
         }
+    }
+    if report.written > 0 {
+        value_transactions(database, now).map_err(from_db)?;
     }
     Ok(report)
 }

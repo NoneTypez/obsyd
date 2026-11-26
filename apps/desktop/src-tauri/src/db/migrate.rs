@@ -83,6 +83,12 @@ pub const MIGRATIONS: &[Migration] = &[
         sql: include_str!("migrations/0011_project_updated.sql"),
         foreign_keys_off: false,
     },
+    Migration {
+        version: 12,
+        name: "transaction_values",
+        sql: include_str!("migrations/0012_transaction_values.sql"),
+        foreign_keys_off: false,
+    },
 ];
 
 pub fn latest_version(migrations: &[Migration]) -> u32 {

@@ -138,5 +138,5 @@ fn the_columns_without_a_source_yet_are_exactly_these() {
         .iter()
         .map(|(set, task)| format!("{set}:{task}"))
         .collect();
-    assert_eq!(sets, ["project_volume:J03"]);
+    assert!(sets.is_empty());
 }

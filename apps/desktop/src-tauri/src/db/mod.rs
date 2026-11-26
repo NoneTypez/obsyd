@@ -23,7 +23,9 @@ mod profile_accounts;
 mod profile_detail;
 mod profile_overview;
 mod profiles;
+mod project_marks;
 mod project_tasks;
+mod project_volume;
 mod projects;
 mod proxies;
 mod runs;
@@ -32,6 +34,7 @@ mod snapshot;
 mod spot;
 mod store;
 mod time;
+mod transaction_values;
 mod transactions;
 mod valuation;
 mod wallet_detail;
@@ -70,7 +73,9 @@ pub use profile_detail::{
 };
 pub use profile_overview::{GroupCounts, GroupSummary, ProfileOverview, ProfileSummary};
 pub use profiles::{DeletionCounts, NewProfile, Profile, ProfileGroup, Profiles};
+pub use project_marks::{MatrixRow, MatrixTask, MatrixWallet, ProjectMarks, ProjectMatrix};
 pub use project_tasks::{ProjectTask, ProjectTasks, TaskMove, TaskPlugin};
+pub use project_volume::{ProfileVolume, ProjectVolume, ProjectVolumes};
 pub use projects::{NewProject, ProjectSummary, Projects};
 pub use proxies::{NewProxy, Proxies, Proxy, ProxyCheck, ProxySummary};
 pub use runs::{AllowKind, Allowed, NewRun, RunEnd, RunEvent, RunRecord, RunStatus, RunStop, Runs};
@@ -121,7 +126,11 @@ mod profile_overview_tests;
 #[cfg(test)]
 mod profiles_tests;
 #[cfg(test)]
+mod project_marks_tests;
+#[cfg(test)]
 mod project_tasks_tests;
+#[cfg(test)]
+mod project_volume_tests;
 #[cfg(test)]
 mod projects_tests;
 #[cfg(test)]
@@ -138,6 +147,8 @@ mod schema_tests;
 mod snapshot_compaction_tests;
 #[cfg(test)]
 mod spot_tests;
+#[cfg(test)]
+mod transaction_values_tests;
 #[cfg(test)]
 mod transactions_tests;
 #[cfg(test)]

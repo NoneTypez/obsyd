@@ -57,7 +57,8 @@ use crate::commands::{
 };
 use crate::commands::{
     add_project_task, create_project, delete_project, delete_project_task, list_projects,
-    move_project_task, project_page, update_project, update_project_task,
+    mark_task_done, move_project_task, project_page, project_progress, project_volume,
+    save_project_notes, update_project, update_project_task,
 };
 use crate::db::{Paths, SqliteStore};
 use crate::vault::{KdfPolicy, SystemClock, Vault};
@@ -87,6 +88,7 @@ fn builder() -> Builder<tauri::Wry> {
         reveal_account_secret,
         list_projects, create_project, update_project, delete_project,
         project_page, add_project_task, update_project_task, delete_project_task, move_project_task,
+        project_progress, mark_task_done, project_volume, save_project_notes,
         list_proxies, check_new_proxy, save_checked_proxy, forget_checked_proxy, check_proxy, set_profile_proxy,
         add_evm_chain, list_evm_chains, evm_native_balance,
         net_status, portfolio_chart, portfolio_quotes, check_sources, refresh_balances, refresh_history,

@@ -188,3 +188,27 @@ fn exists_tells_a_stored_project() {
         Ok(false)
     );
 }
+
+#[test]
+fn notes_are_saved_and_read_back_without_stamping_an_edit() {
+    let database = memory_database();
+    let projects = Projects::new(database.clone());
+    let id = projects
+        .create(project("Nebula", &["evm"]))
+        .expect("creates");
+    assert_eq!(projects.notes(&id).expect("reads"), "");
+    projects
+        .save_notes(&id, "Claim opens in two weeks.")
+        .expect("saves");
+    assert_eq!(
+        projects.notes(&id).expect("reads"),
+        "Claim opens in two weeks."
+    );
+    let stamped: Option<String> = database
+        .with(|conn| Ok(conn.query_row("SELECT updated_at FROM projects", [], |r| r.get(0))?))
+        .expect("reads the stamp");
+    assert_eq!(stamped, None);
+    let unknown = "00000000-0000-4000-8000-000000000999";
+    assert_eq!(projects.save_notes(unknown, "x"), Err(DbError::NotFound));
+    assert_eq!(projects.notes(unknown), Err(DbError::NotFound));
+}

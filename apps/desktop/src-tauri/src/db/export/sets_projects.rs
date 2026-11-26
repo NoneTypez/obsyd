@@ -67,17 +67,39 @@ pub(super) const PROJECT_TASKS: SetDef = SetDef {
         ORDER BY pj.name, pj.id, t.order_index LIMIT ?2",
 };
 
-/// No table yet (J03): the header only.
+/// The volume and fees of each profile in each project (J03): its wallets' transactions in the project's networks
+/// (every network when it has none), pending ones left out; transactions are distinct hashes of a wallet, volume
+/// the stored values of the confirmed movements, fees the stored values of the fees (migration 0012). A pair
+/// without a counted transaction is no row. `?1` names projects.
 pub(super) const PROJECT_VOLUME: SetDef = SetDef {
     id: "project_volume",
     columns: &[
-        text("project", &[]),
-        text("profile", &[]),
-        number("transactions", &[]),
-        number("volume_usd", &[]),
-        number("fees_usd", &[]),
+        text("project", &["projects.name"]),
+        text("profile", &["profiles.label"]),
+        number(
+            "transactions",
+            &["transactions.hash", "transactions.status"],
+        ),
+        number(
+            "volume_usd",
+            &["transactions.usd_raw", "transactions.usd_decimals"],
+        ),
+        number(
+            "fees_usd",
+            &["transactions.fee_usd_raw", "transactions.fee_usd_decimals"],
+        ),
     ],
-    query: "SELECT NULL, NULL, NULL, NULL, NULL, NULL WHERE 0 AND ?1 IS NULL LIMIT ?2",
+    query: "SELECT pj.id || ':' || p.id, pj.name, p.label, \
+        count(DISTINCT t.wallet_id || ' ' || t.chain_key || ' ' || t.hash), \
+        obsyd_decimal_sum(CASE WHEN t.status = 'confirmed' THEN t.usd_raw END, t.usd_decimals), \
+        obsyd_decimal_sum(t.fee_usd_raw, t.fee_usd_decimals) \
+        FROM projects pj JOIN profiles p JOIN wallets w ON w.profile_id = p.id \
+        JOIN transactions t ON t.wallet_id = w.id AND t.status <> 'pending' \
+        WHERE (NOT EXISTS (SELECT 1 FROM project_networks n WHERE n.project_id = pj.id) \
+            OR w.chain_key IN (SELECT n.chain_key FROM project_networks n WHERE n.project_id = pj.id)) \
+        AND (?1 IS NULL OR pj.id IN (SELECT value FROM json_each(?1))) \
+        GROUP BY pj.id, p.id \
+        ORDER BY pj.name, pj.id, p.label COLLATE NOCASE, p.created_at, p.id LIMIT ?2",
 };
 
 pub(super) const RUNS: SetDef = SetDef {

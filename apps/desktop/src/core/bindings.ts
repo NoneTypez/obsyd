@@ -138,6 +138,14 @@ export const commands = {
 	deleteProjectTask: (taskId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_project_task", { taskId }, options),
 	/**  «Move up» / «Move down»: swaps the task with its neighbour. */
 	moveProjectTask: (taskId: string, direction: TaskDirection, options?: InvokeOptions) => __TAURI_INVOKE<null>("move_project_task", { taskId, direction }, options),
+	/**  The progress tab: every profile against every task, and the wallets a mark can name. */
+	projectProgress: (projectId: string, options?: InvokeOptions) => __TAURI_INVOKE<ProgressMatrix>("project_progress", { projectId }, options),
+	/**  «Mark done»: the task done for a profile or one of its wallets, without running a plugin. */
+	markTaskDone: (request: MarkDone, options?: InvokeOptions) => __TAURI_INVOKE<MarkResult>("mark_task_done", { request }, options),
+	/**  The volume and fees of every profile of the project. */
+	projectVolume: (projectId: string, options?: InvokeOptions) => __TAURI_INVOKE<ProjectVolume_Serialize>("project_volume", { projectId }, options),
+	/**  Replaces the notes of a project. */
+	saveProjectNotes: (projectId: string, notes: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("save_project_notes", { projectId, notes }, options),
 	/**  Every proxy in the order it was added, with its last check. */
 	listProxies: (options?: InvokeOptions) => __TAURI_INVOKE<ProxyRow_Serialize[]>("list_proxies", undefined, options),
 	/**  «Check and save»: checks the proxy through the sidecar; a working one is kept in the core for «Save proxy». */
@@ -1102,6 +1110,30 @@ export type LineRefusal = "Format" | "OutOfRange" | "Duplicate" |
 /**  A key the core does not take: of the Bitcoin test network, or a Sui key of a scheme other than Ed25519 (Q71). */
 "Unsupported";
 
+/**  What «Mark done» sends. */
+export type MarkDone = {
+	taskId: string,
+	target: MarkTarget,
+};
+
+/**  `added: false`: the same mark already existed and nothing changed. */
+export type MarkResult = {
+	added: boolean,
+};
+
+export type MarkTarget = ({ profile: {
+	id: string,
+} }) & { wallet?: never } | ({ wallet: {
+	id: string,
+} }) & { profile?: never };
+
+/**  A wallet a mark can name: a profile's wallet in one of the project's networks. */
+export type MarkWallet = {
+	id: string,
+	profileId: string,
+	chain: ChainKey,
+};
+
 /**  Profiles for one group, or for none when `group_id` is `null`. */
 export type MoveProfiles = MoveProfiles_Serialize | MoveProfiles_Deserialize;
 
@@ -1554,6 +1586,25 @@ export type ProfileWalletRow_Serialize = {
 	usd: UsdAmount | null,
 };
 
+export type ProgressMatrix = {
+	tasks: ProgressTask[],
+	/**  Unfinished profiles first, then by name. */
+	rows: ProgressRow[],
+	wallets: MarkWallet[],
+};
+
+/**  One profile of the matrix: the ids of the tasks it has done, in the order of the checklist. */
+export type ProgressRow = {
+	profileId: string,
+	name: string,
+	done: string[],
+};
+
+export type ProgressTask = {
+	id: string,
+	label: string,
+};
+
 export type ProjectError = "Locked" | 
 /**  The name is empty once the spaces around it are cut. */
 "NameEmpty" | "NotFound" | 
@@ -1562,7 +1613,9 @@ export type ProjectError = "Locked" |
 /**  A task label is empty once the spaces around it are cut (J02). */
 "LabelEmpty" | 
 /**  The task already stands first (moving up) or last (moving down). */
-"Edge" | "Storage";
+"Edge" | 
+/**  A mark names a pool wallet: a mark belongs to a profile (J03). */
+"WalletWithoutProfile" | "Storage";
 
 /**  What «New project» and «Edit project» send. */
 export type ProjectInput = {
@@ -1572,19 +1625,23 @@ export type ProjectInput = {
 	status: ProjectStatus,
 };
 
-/**  The tabs of a project page that J02 draws: the checklist in its order and the enabled plugins. */
+/**  The checklist in its order, the enabled plugins (J02) and the notes (J03). */
 export type ProjectPage = ProjectPage_Serialize | ProjectPage_Deserialize;
 
-/**  The tabs of a project page that J02 draws: the checklist in its order and the enabled plugins. */
+/**  The checklist in its order, the enabled plugins (J02) and the notes (J03). */
 export type ProjectPage_Deserialize = {
 	tasks: TaskRow_Deserialize[],
 	plugins: PluginChoice[],
+	/**  The notes tab (J03). */
+	notes: string,
 };
 
-/**  The tabs of a project page that J02 draws: the checklist in its order and the enabled plugins. */
+/**  The checklist in its order, the enabled plugins (J02) and the notes (J03). */
 export type ProjectPage_Serialize = {
 	tasks: TaskRow_Serialize[],
 	plugins: PluginChoice[],
+	/**  The notes tab (J03). */
+	notes: string,
 };
 
 /**  Profiles that finished every task of the project, of every profile. */
@@ -1610,6 +1667,24 @@ export type ProjectRow = {
 };
 
 export type ProjectStatus = "new" | "active" | "claim" | "ended";
+
+export type ProjectVolume = ProjectVolume_Serialize | ProjectVolume_Deserialize;
+
+export type ProjectVolume_Deserialize = {
+	/**  Every profile, by name. */
+	rows: VolumeRow_Deserialize[],
+	transactions: number,
+	volume?: UsdAmount | null,
+	fees?: UsdAmount | null,
+};
+
+export type ProjectVolume_Serialize = {
+	/**  Every profile, by name. */
+	rows: VolumeRow_Serialize[],
+	transactions: number,
+	volume: UsdAmount | null,
+	fees: UsdAmount | null,
+};
 
 /**  The answer of a check: it worked (with the time of the reply) or it did not, whatever the reason. */
 export type ProxyCheckResult = ProxyCheckResult_Serialize | ProxyCheckResult_Deserialize;
@@ -2335,6 +2410,30 @@ export type VaultStateChanged = {
 export type VaultStatus = {
 	state: VaultState,
 	autoLockMinutes: number,
+};
+
+export type VolumeRow = VolumeRow_Serialize | VolumeRow_Deserialize;
+
+export type VolumeRow_Deserialize = {
+	profileId: string,
+	name: string,
+	transactions: number,
+	/**  `null`: none of its movements has a value. */
+	volume?: UsdAmount | null,
+	fees?: UsdAmount | null,
+	/**  ISO UTC of its latest counted transaction. */
+	last?: string | null,
+};
+
+export type VolumeRow_Serialize = {
+	profileId: string,
+	name: string,
+	transactions: number,
+	/**  `null`: none of its movements has a value. */
+	volume: UsdAmount | null,
+	fees: UsdAmount | null,
+	/**  ISO UTC of its latest counted transaction. */
+	last: string | null,
 };
 
 export type WalletChoice = {

@@ -134,7 +134,7 @@ export function createStubProjectPage(
       if (onCard && dev.state === "loading") return new Promise(() => undefined);
       if (onCard && dev.state === "error") throw "Storage";
       if (!exists(id)) throw "NotFound";
-      return { tasks: checklists.tasks(id), plugins: demoPlugins() };
+      return { tasks: checklists.tasks(id), plugins: demoPlugins(), notes: "" };
     },
     addTask: async (task) => {
       if (!exists(task.projectId)) throw "NotFound";
