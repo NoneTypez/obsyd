@@ -120,6 +120,14 @@ export const commands = {
 	 *  `id` hides it.
 	 */
 	revealAccountSecret: (accountId: string, password: string, options?: InvokeOptions) => __TAURI_INVOKE<RevealedKey>("reveal_account_secret", { accountId, password }, options),
+	/**  Every project with its networks, status, tasks and finished profiles, in the order they were made. */
+	listProjects: (options?: InvokeOptions) => __TAURI_INVOKE<ProjectRow[]>("list_projects", undefined, options),
+	/**  «Create project»: returns the id of the new project. */
+	createProject: (project: ProjectInput, options?: InvokeOptions) => __TAURI_INVOKE<string>("create_project", { project }, options),
+	/**  «Save» of «Edit project»: every field and the networks at once. */
+	updateProject: (id: string, project: ProjectInput, options?: InvokeOptions) => __TAURI_INVOKE<null>("update_project", { id, project }, options),
+	/**  «Delete project»: its tasks, networks and marks go with it; profiles, wallets and transactions stay. */
+	deleteProject: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_project", { id }, options),
 	/**  Every proxy in the order it was added, with its last check. */
 	listProxies: (options?: InvokeOptions) => __TAURI_INVOKE<ProxyRow_Serialize[]>("list_proxies", undefined, options),
 	/**  «Check and save»: checks the proxy through the sidecar; a working one is kept in the core for «Save proxy». */
@@ -1511,6 +1519,42 @@ export type ProfileWalletRow_Serialize = {
 	/**  `null` before any balance of it is valued. */
 	usd: UsdAmount | null,
 };
+
+export type ProjectError = "Locked" | 
+/**  The name is empty once the spaces around it are cut. */
+"NameEmpty" | "NotFound" | 
+/**  Runs belong to the project; their history keeps it. */
+"HasRuns" | "Storage";
+
+/**  What «New project» and «Edit project» send. */
+export type ProjectInput = {
+	name: string,
+	description: string,
+	chains: ChainKey[],
+	status: ProjectStatus,
+};
+
+/**  Profiles that finished every task of the project, of every profile. */
+export type ProjectProgress = {
+	done: number,
+	total: number,
+};
+
+/**  One project of the list. */
+export type ProjectRow = {
+	id: string,
+	name: string,
+	description: string,
+	/**  In the order they were ticked. */
+	chains: ChainKey[],
+	status: ProjectStatus,
+	tasks: number,
+	profiles: ProjectProgress,
+	/**  ISO UTC: the latest of creation, the last edit and the last task mark. */
+	updatedAt: string,
+};
+
+export type ProjectStatus = "new" | "active" | "claim" | "ended";
 
 /**  The answer of a check: it worked (with the time of the reply) or it did not, whatever the reason. */
 export type ProxyCheckResult = ProxyCheckResult_Serialize | ProxyCheckResult_Deserialize;

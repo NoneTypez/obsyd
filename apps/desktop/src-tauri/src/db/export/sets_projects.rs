@@ -1,5 +1,6 @@
 //! Data sets of projects and runs. Item statuses `done` and `failed` are the ones the runs module writes (RN01b);
-//! a project counts as done for a profile when the profile completed every task of it.
+//! a project counts as done for a profile when the profile completed every task of it. «Updated» is the latest of
+//! creation, the last edit and the last task mark, as the projects screen shows it (J01).
 
 use super::registry::{SetDef, number, text};
 
@@ -19,7 +20,14 @@ pub(super) const PROJECTS: SetDef = SetDef {
         ),
         number("done", &["task_completions.task_id"]),
         text("notes", &["projects.notes"]),
-        text("updated", &["task_completions.completed_at"]),
+        text(
+            "updated",
+            &[
+                "task_completions.completed_at",
+                "projects.created_at",
+                "projects.updated_at",
+            ],
+        ),
     ],
     query: "SELECT pj.id, pj.name, \
         (SELECT group_concat(n.chain_key, ' ' ORDER BY n.chain_key) FROM project_networks n WHERE n.project_id = pj.id), \
@@ -30,7 +38,8 @@ pub(super) const PROJECTS: SetDef = SetDef {
             GROUP BY c.profile_id HAVING count(DISTINCT c.task_id) = \
             (SELECT count(*) FROM project_tasks t WHERE t.project_id = pj.id))), \
         pj.notes, \
-        (SELECT max(c.completed_at) FROM task_completions c WHERE c.project_id = pj.id) \
+        max(pj.created_at, coalesce(pj.updated_at, ''), \
+            coalesce((SELECT max(c.completed_at) FROM task_completions c WHERE c.project_id = pj.id), '')) \
         FROM projects pj \
         WHERE (?1 IS NULL OR pj.id IN (SELECT value FROM json_each(?1))) \
         ORDER BY pj.name, pj.id LIMIT ?2",

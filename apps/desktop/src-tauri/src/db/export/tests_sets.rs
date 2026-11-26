@@ -50,7 +50,7 @@ fn projects_count_tasks_profiles_and_profiles_that_finished() {
     assert_eq!(
         all_rows(ExportSet::Projects),
         [
-            "Aurora||paused|0|0|0||",
+            "Aurora||paused|0|0|0||2026-11-02T00:00:00Z",
             "Nebula|base ethereum|active|2|2|1|claim in Q1|2026-11-12T08:00:00Z"
         ]
     );

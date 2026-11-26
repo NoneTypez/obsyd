@@ -55,6 +55,7 @@ use crate::commands::{
     portfolio_chart, portfolio_quotes, quote_transfer, refresh_exchange_balances,
     replace_exchange_keys, reveal_wallet_key, send_transfer,
 };
+use crate::commands::{create_project, delete_project, list_projects, update_project};
 use crate::db::{Paths, SqliteStore};
 use crate::vault::{KdfPolicy, SystemClock, Vault};
 
@@ -81,6 +82,7 @@ fn builder() -> Builder<tauri::Wry> {
         profile_page, save_profile_notes,
         update_profile, add_profile_account, update_profile_account, delete_profile_account,
         reveal_account_secret,
+        list_projects, create_project, update_project, delete_project,
         list_proxies, check_new_proxy, save_checked_proxy, forget_checked_proxy, check_proxy, set_profile_proxy,
         add_evm_chain, list_evm_chains, evm_native_balance,
         net_status, portfolio_chart, portfolio_quotes, check_sources, refresh_balances, refresh_history,
