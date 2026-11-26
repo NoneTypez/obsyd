@@ -9,7 +9,8 @@ const NOW = "2026-11-13T21:42:00";
 const EARLIER = "2026-11-13T20:58:00";
 const NETWORKS = ["evm", "bitcoin", "solana", "cosmos", "ton", "sui"] as const;
 type Chain = (typeof NETWORKS)[number];
-const CHAIN_LABEL: Record<Chain, string> = {
+/** The short network names of the demo wallet labels (prototype data.js `CHAIN_LABEL`). */
+export const CHAIN_LABEL: Record<Chain, string> = {
   evm: "EVM",
   bitcoin: "BTC",
   solana: "SOL",

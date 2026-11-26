@@ -116,4 +116,6 @@ mod tests_flow_more;
 #[cfg(test)]
 mod tests_place;
 #[cfg(test)]
+mod tests_profiles_file;
+#[cfg(test)]
 mod tests_wallets_file;

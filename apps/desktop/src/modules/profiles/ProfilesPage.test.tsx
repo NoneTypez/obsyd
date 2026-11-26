@@ -13,6 +13,7 @@ const fresh: ProfileRow = {
   name: "Farm 060",
   groupId: null,
   chains: [],
+  walletIds: [],
   proxy: "none",
   usd: null,
   tasks: { done: 0, total: 0 },

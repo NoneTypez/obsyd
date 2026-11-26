@@ -53,6 +53,7 @@ fn the_profiles_and_the_group_counts_are_read_apart() {
     assert_eq!((first.tasks.done, first.tasks.total), (0, 0));
     assert_eq!(first.usd, None);
     assert!(first.chains.is_empty());
+    assert!(first.wallet_ids.is_empty());
 }
 
 #[test]

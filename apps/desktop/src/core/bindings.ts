@@ -1469,6 +1469,8 @@ export type ProfileRow_Deserialize = {
 	groupId?: string | null,
 	/**  The stored network of each kind of its wallets (`evm`…), once each. */
 	chains: string[],
+	/**  Its wallets by id, in the order they were made: what a transfer of the profile acts on (P06). No address. */
+	walletIds: string[],
 	proxy: ProxyState,
 	/**  The sum of the valued balances of its wallets; `null` before any is valued. */
 	usd?: UsdAmount | null,
@@ -1483,6 +1485,8 @@ export type ProfileRow_Serialize = {
 	groupId: string | null,
 	/**  The stored network of each kind of its wallets (`evm`…), once each. */
 	chains: string[],
+	/**  Its wallets by id, in the order they were made: what a transfer of the profile acts on (P06). No address. */
+	walletIds: string[],
 	proxy: ProxyState,
 	/**  The sum of the valued balances of its wallets; `null` before any is valued. */
 	usd: UsdAmount | null,

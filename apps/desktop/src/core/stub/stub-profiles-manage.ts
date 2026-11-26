@@ -109,7 +109,7 @@ export function createStubProfileChanges(
         const tasks = { done: 0, total: 0 };
         state.rows = [
           ...state.rows,
-          { id, name, groupId, chains: [], proxy: "none", usd: null, tasks },
+          { id, name, groupId, chains: [], walletIds: [], proxy: "none", usd: null, tasks },
         ];
         state.total += 1;
         recount(state, undefined, groupId);

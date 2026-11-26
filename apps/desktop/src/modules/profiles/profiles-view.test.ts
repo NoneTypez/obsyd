@@ -7,6 +7,7 @@ const profile = (over: Partial<ProfileRow>): ProfileRow => ({
   name: "Farm 014",
   groupId: null,
   chains: [],
+  walletIds: [],
   proxy: "none",
   usd: null,
   tasks: { done: 0, total: 0 },

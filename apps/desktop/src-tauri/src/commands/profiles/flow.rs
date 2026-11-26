@@ -40,6 +40,7 @@ impl From<ProfileSummary> for ProfileRow {
             name: summary.label,
             group_id: summary.group_id,
             chains: summary.chains,
+            wallet_ids: summary.wallet_ids,
             proxy: proxy_state(summary.has_proxy, summary.proxy_check),
             usd: summary.usd.map(|usd| UsdAmount {
                 raw: usd.raw,
