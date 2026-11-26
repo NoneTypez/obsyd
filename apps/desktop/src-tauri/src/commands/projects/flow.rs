@@ -68,6 +68,7 @@ fn row_of(summary: ProjectSummary) -> Result<ProjectRow, ProjectError> {
         chains,
         status,
         tasks: summary.tasks,
+        plugins: summary.plugins,
         profiles: ProjectProgress {
             done: summary.done,
             total: summary.total,

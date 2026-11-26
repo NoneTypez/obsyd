@@ -82,6 +82,8 @@ pub struct ProjectRow {
     pub chains: Vec<ChainKey>,
     pub status: ProjectStatus,
     pub tasks: u32,
+    /// Plugins the tasks are attached to, each once (J02).
+    pub plugins: u32,
     pub profiles: ProjectProgress,
     /// ISO UTC: the latest of creation, the last edit and the last task mark.
     pub updated_at: String,

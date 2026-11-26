@@ -27,6 +27,8 @@ pub struct ProjectSummary {
     pub status: String,
     pub chains: Vec<String>,
     pub tasks: u32,
+    /// Plugins the tasks are attached to, each once (J02).
+    pub plugins: u32,
     /// Profiles that have every task of the project marked; none when it has no tasks.
     pub done: u32,
     /// Every profile (no participation table yet, ADR 0009).
@@ -43,6 +45,7 @@ const TASKS: &str = "(SELECT count(*) FROM project_tasks t WHERE t.project_id = 
 fn list_query() -> String {
     format!(
         "SELECT p.id, p.name, p.description, p.status, {TASKS}, \
+         (SELECT count(DISTINCT t.plugin_id) FROM project_tasks t WHERE t.project_id = p.id), \
          (SELECT count(*) FROM profiles pr WHERE {TASKS} > 0 AND \
             (SELECT count(DISTINCT c.task_id) FROM task_completions c \
              WHERE c.project_id = p.id AND c.profile_id = pr.id) = {TASKS}), \
@@ -120,9 +123,10 @@ impl Projects {
                     status: row.get(3)?,
                     chains: Vec::new(),
                     tasks: row.get(4)?,
-                    done: row.get(5)?,
-                    total: row.get(6)?,
-                    updated_at: row.get(7)?,
+                    plugins: row.get(5)?,
+                    done: row.get(6)?,
+                    total: row.get(7)?,
+                    updated_at: row.get(8)?,
                 })
             })?;
             let mut list: Vec<ProjectSummary> = rows.collect::<Result<_, _>>()?;

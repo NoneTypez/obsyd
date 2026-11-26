@@ -12,13 +12,18 @@ const NOW = "2026-11-13T21:42:00";
 export const DEMO_DESCRIPTION =
   "Season 2 retroactive claim. Eligibility is checked from the profile wallets; the claim window closes on 2026-12-15.";
 
+// The plugins of the reference project's checklist, each once (prototype `D.pjDetail.tasks`); the other demo
+// projects have no checklist in the reference.
+const NEBULA_PLUGINS = 7;
+
 type Fixed = [string, string, ChainKey[], ProjectStatus, number, number, number, string];
 
 function row(fixed: Fixed): ProjectRow {
   const [id, name, chains, status, done, total, tasks, updatedAt] = fixed;
   // Only the first project has its detail in the reference (prototype `D.pjDetail`).
   const description = id === "nebula" ? DEMO_DESCRIPTION : "";
-  return { id, name, description, chains, status, tasks, profiles: { done, total }, updatedAt };
+  const plugins = id === "nebula" ? NEBULA_PLUGINS : 0;
+  return { id, name, description, chains, status, tasks, plugins, profiles: { done, total }, updatedAt };
 }
 
 const NORMAL: Fixed[] = [
@@ -99,6 +104,7 @@ function many(): ProjectRow[] {
       chains,
       status,
       tasks,
+      plugins: 0,
       profiles: { done, total },
       updatedAt,
     };

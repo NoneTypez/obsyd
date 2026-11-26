@@ -282,3 +282,22 @@ fn the_project_of_a_task_is_known() {
         Ok(None)
     );
 }
+
+#[test]
+fn the_list_counts_the_plugins_of_a_project_once_each() {
+    let database = memory_database();
+    let project = add_project(&database);
+    let bridge = plugin(&database, "bridge", true);
+    let swap = plugin(&database, "swap", true);
+    let tasks = ProjectTasks::new(database.clone());
+    tasks
+        .add(&project, "Bridge in", Some(&bridge))
+        .expect("adds");
+    tasks
+        .add(&project, "Bridge out", Some(&bridge))
+        .expect("adds");
+    tasks.add(&project, "Swap", Some(&swap)).expect("adds");
+    tasks.add(&project, "Discord", None).expect("adds");
+    let listed = super::Projects::new(database).list().expect("lists");
+    assert_eq!((listed[0].tasks, listed[0].plugins), (4, 2));
+}

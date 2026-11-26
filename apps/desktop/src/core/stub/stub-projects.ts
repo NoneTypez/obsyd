@@ -60,7 +60,7 @@ function listOf(state: string | undefined): ProjectRow[] {
 // The demo vault has 52 profiles (prototype `stats.profiles`), every one counted by a project.
 const PROFILES = 52;
 
-function stored(input: ProjectInput): Omit<ProjectRow, "id" | "tasks" | "profiles"> {
+function stored(input: ProjectInput): Omit<ProjectRow, "id" | "tasks" | "plugins" | "profiles"> {
   const name = input.name.trim();
   if (!name) throw "NameEmpty";
   const chains = [...new Set(input.chains)];
@@ -91,7 +91,7 @@ export function createStubProjects(dev: ScreenSelection): ProjectsService {
     },
     create: async (input) => {
       const id = `new${next++}`;
-      rows = [...rows, { id, tasks: 0, profiles: { done: 0, total: PROFILES }, ...stored(input) }];
+      rows = [...rows, { id, tasks: 0, plugins: 0, profiles: { done: 0, total: PROFILES }, ...stored(input) }];
       return id;
     },
     update: async (id, input) => {

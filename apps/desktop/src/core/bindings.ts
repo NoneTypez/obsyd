@@ -1602,6 +1602,8 @@ export type ProjectRow = {
 	chains: ChainKey[],
 	status: ProjectStatus,
 	tasks: number,
+	/**  Plugins the tasks are attached to, each once (J02). */
+	plugins: number,
 	profiles: ProjectProgress,
 	/**  ISO UTC: the latest of creation, the last edit and the last task mark. */
 	updatedAt: string,
