@@ -39,7 +39,8 @@ describe("the demo profile page", () => {
   });
 
   it("has the accounts of the prototype, each with its secret in the vault", () => {
-    const accounts = reference.accounts.map((a) => ({
+    const accounts = reference.accounts.map((a, index) => ({
+      id: `acc${index + 1}`,
       kind: a.kind,
       login: a.login,
       stored: true,

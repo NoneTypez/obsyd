@@ -56,6 +56,12 @@ describe("the Profiles section (P01)", () => {
       remove: vi.fn(),
       page: vi.fn(),
       saveNotes: vi.fn(),
+      update: vi.fn(),
+      addAccount: vi.fn(),
+      updateAccount: vi.fn(),
+      removeAccount: vi.fn(),
+      revealSecret: vi.fn(),
+      onRevealExpired: vi.fn(),
     };
     render(
       <ServicesProvider services={{ profiles }}>

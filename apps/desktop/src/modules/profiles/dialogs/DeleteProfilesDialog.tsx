@@ -34,8 +34,13 @@ export function DeleteProfilesDialog(props: {
   const count = profileIds.length;
   const expected = String(count);
   const number = (value: number | undefined) => formatNumber(lang, value ?? 0);
+  // One profile is named, as the reference `delete-one` does; several are counted.
+  const who =
+    count === 1 && props.name !== undefined
+      ? { key: t("pr.col.profile"), value: props.name }
+      : { key: t("pr.del.sum.profiles"), value: number(count) };
   const rows = [
-    { key: t("pr.del.sum.profiles"), value: number(count) },
+    who,
     { key: t("pr.del.sum.wallets"), value: number(summary?.wallets) },
     { key: t("pr.del.sum.accounts"), value: number(summary?.accounts) },
     { key: t("pr.del.sum.passwords"), value: number(summary?.passwords) },

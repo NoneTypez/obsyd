@@ -8,6 +8,7 @@ import { ErrorState } from "../../../ui/ErrorState";
 import { Skeleton } from "../../../ui/Skeleton";
 import { Tabs } from "../../../ui/Tabs";
 import { AccountsTab } from "./AccountsTab";
+import { useShowDialog } from "./dialogs/page-dialogs";
 import { NotesTab } from "./NotesTab";
 import { OverviewTab } from "./OverviewTab";
 import styles from "./Profile.module.css";
@@ -56,6 +57,7 @@ export function ProfileTabs(props: {
 }) {
   const { t } = useT();
   const navigate = useNavigate();
+  const show = useShowDialog();
   const { load } = props;
   const body =
     load.kind === "loading" ? (
@@ -93,7 +95,9 @@ export function ProfileTabs(props: {
       />
       {addAccount ? (
         <span className={cls(styles.tabAction)}>
-          <Button icon="plus">{t("pr.acc.add")}</Button>
+          <Button icon="plus" onClick={() => show({ kind: "account-add" })}>
+            {t("pr.acc.add")}
+          </Button>
         </span>
       ) : null}
     </div>

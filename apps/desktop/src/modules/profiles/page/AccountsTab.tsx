@@ -4,6 +4,7 @@ import { Button } from "../../../ui/Button";
 import { cls } from "../../../ui/cls";
 import { EmptyState } from "../../../ui/EmptyState";
 import { Icon, type IconName } from "../../../ui/Icon";
+import { useShowDialog } from "./dialogs/page-dialogs";
 import styles from "./Profile.module.css";
 import { accountKindKey } from "./profile-route";
 
@@ -20,14 +21,19 @@ const KIND_ICON: Record<string, IconName> = {
 };
 
 /** The secret cell: dots and «In the vault» with «Show» (P04), or nothing stored. */
-function SecretCell(props: { stored: boolean }) {
+function SecretCell(props: { account: Account }) {
   const { t } = useT();
-  if (!props.stored) return <span className={cls(styles.muted)}>{t("lg.none")}</span>;
+  const show = useShowDialog();
+  if (!props.account.stored) return <span className={cls(styles.muted)}>{t("lg.none")}</span>;
   return (
     <span className={cls(styles.cell)}>
       <span className={cls(styles.mono, styles.muted)}>••••••••••</span>
       <span className={cls(styles.muted)}>{t("pr.acc.stored")}</span>
-      <Button kind="ghost" size="sm">
+      <Button
+        kind="ghost"
+        size="sm"
+        onClick={() => show({ kind: "secret", accountId: props.account.id })}
+      >
         {t("pr.acc.show")}
       </Button>
     </span>
@@ -36,6 +42,7 @@ function SecretCell(props: { stored: boolean }) {
 
 function AccountRow(props: { account: Account }) {
   const { t } = useT();
+  const show = useShowDialog();
   const { account } = props;
   return (
     <tr>
@@ -49,24 +56,39 @@ function AccountRow(props: { account: Account }) {
         <span className={cls(styles.ellipsis)}>{account.login}</span>
       </td>
       <td>
-        <SecretCell stored={account.stored} />
+        <SecretCell account={account} />
       </td>
       <td className={cls(styles.right)}>
         <span className={cls(styles.cell)}>
-          <Button kind="ghost" size="sm" iconOnly icon="edit" aria-label={t("pr.acc.edit")} />
-          <Button kind="ghost" size="sm" iconOnly icon="trash" aria-label={t("pr.acc.remove")} />
+          <Button
+            kind="ghost"
+            size="sm"
+            iconOnly
+            icon="edit"
+            aria-label={t("pr.acc.edit")}
+            onClick={() => show({ kind: "account-edit", accountId: account.id })}
+          />
+          <Button
+            kind="ghost"
+            size="sm"
+            iconOnly
+            icon="trash"
+            aria-label={t("pr.acc.remove")}
+            onClick={() => show({ kind: "account-remove", accountId: account.id })}
+          />
         </span>
       </td>
     </tr>
   );
 }
 
-/** «Accounts»: the services the profile logs in to; adding, changing, showing and removing come with P04. */
+/** «Accounts»: the services the profile logs in to; each row opens its dialogs of P04. */
 export function AccountsTab(props: { page: ProfilePage }) {
   const { t } = useT();
+  const show = useShowDialog();
   if (props.page.accounts.length === 0) {
     const add = (
-      <Button kind="primary" icon="plus">
+      <Button kind="primary" icon="plus" onClick={() => show({ kind: "account-add" })}>
         {t("pr.acc.add")}
       </Button>
     );
@@ -92,7 +114,7 @@ export function AccountsTab(props: { page: ProfilePage }) {
       </thead>
       <tbody>
         {props.page.accounts.map((account) => (
-          <AccountRow key={`${account.kind}:${account.login}`} account={account} />
+          <AccountRow key={account.id} account={account} />
         ))}
       </tbody>
     </table>

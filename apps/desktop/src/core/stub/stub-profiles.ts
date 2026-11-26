@@ -1,13 +1,7 @@
-import type {
-  GroupRow,
-  ProfileGroups,
-  ProfilePage,
-  ProfileRow,
-  ProfilesService,
-} from "../profiles-service";
+import type { GroupRow, ProfileGroups, ProfileRow, ProfilesService } from "../profiles-service";
 import type { ScreenSelection } from "./dev-params";
-import { demoProfilePage } from "./profile-page-demo";
 import { DEMO_GROUPS, demoProfiles } from "./profiles-demo";
+import { createStubProfilePage } from "./stub-profile-page";
 import { createStubProfileChanges, type StubProfilesState } from "./stub-profiles-manage";
 
 /** The dialogs of P02 the reference opens over the profiles screen from `overlay=`. */
@@ -97,26 +91,6 @@ function counts(state: StubProfilesState, empty: boolean): ProfileGroups {
   };
 }
 
-/** The read of a profile page: a demo profile of the list, never answering while loading, refused in error. */
-function pageReader(dev: ScreenSelection, state: StubProfilesState) {
-  const notes = new Map<string, string>();
-  const onPage = dev.screen === "profile";
-  return {
-    page: (id: string): Promise<ProfilePage> => {
-      if (onPage && dev.state === "loading") return new Promise<ProfilePage>(() => undefined);
-      if (onPage && dev.state === "error") return Promise.reject("Storage");
-      if (!state.rows.some((row) => row.id === id)) return Promise.reject("NotFound");
-      const page = demoProfilePage(onPage ? dev.state : "normal");
-      return Promise.resolve({ ...page, notes: notes.get(id) ?? page.notes });
-    },
-    saveNotes: (id: string, text: string): Promise<null> => {
-      if (!state.rows.some((row) => row.id === id)) return Promise.reject("NotFound");
-      notes.set(id, text);
-      return Promise.resolve(null);
-    },
-  };
-}
-
 /**
  * The stand-in profiles: the demo list of the state; its read never answers in the loading state and is refused in
  * the error state, while the group panel always answers (the reference shows it so). On the page of a profile
@@ -141,6 +115,6 @@ export function createStubProfiles(dev: ScreenSelection): ProfilesService {
     },
     groups: () => Promise.resolve(counts(state, onList && dev.state === "empty")),
     ...createStubProfileChanges(state),
-    ...pageReader(dev, state),
+    ...createStubProfilePage(dev, state),
   };
 }

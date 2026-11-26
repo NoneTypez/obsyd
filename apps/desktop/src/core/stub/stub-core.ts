@@ -9,6 +9,7 @@ import { createStubExchanges, exchangesPreset } from "./stub-exchanges";
 import { createStubExport } from "./stub-export";
 import { createStubNet } from "./stub-net";
 import { createStubPortfolio } from "./stub-portfolio";
+import { profilePagePreset } from "./stub-profile-page";
 import { createStubProfiles, profilesPreset } from "./stub-profiles";
 import { createStubSpot } from "./stub-spot";
 import { createStubTransfer } from "./stub-transfer";
@@ -26,6 +27,7 @@ export function createStubCore(search: string): CoreServices {
     exchanges: exchangesPreset(selection),
     exchangeCard: cardPreset(selection),
     profiles: profilesPreset(selection),
+    profilePage: profilePagePreset(selection),
     wallets: walletsPreset(selection),
   };
   return {

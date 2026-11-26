@@ -35,7 +35,12 @@ const NOTES =
 function normal(): ProfilePage {
   return {
     wallets: WALLETS,
-    accounts: ACCOUNTS.map(([kind, login]) => ({ kind, login, stored: true })),
+    accounts: ACCOUNTS.map(([kind, login], index) => ({
+      id: `acc${index + 1}`,
+      kind,
+      login,
+      stored: true,
+    })),
     proxy: {
       scheme: "socks5",
       host: "198.51.100.24",

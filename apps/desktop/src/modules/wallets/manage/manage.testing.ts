@@ -29,6 +29,12 @@ export function openManaged() {
     remove: vi.fn(),
     page: vi.fn(),
     saveNotes: vi.fn(),
+    update: vi.fn(),
+    addAccount: vi.fn(),
+    updateAccount: vi.fn(),
+    removeAccount: vi.fn(),
+    revealSecret: vi.fn(),
+    onRevealExpired: vi.fn(),
   };
   openWallets({ wallets, profiles });
   return wallets;
