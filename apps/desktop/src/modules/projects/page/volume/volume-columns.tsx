@@ -25,7 +25,8 @@ export function useVolumeColumns(): TableColumn<VolumeRow>[] {
       {
         id: "profile",
         header: t("pj.vol.col.profile"),
-        cell: (row) => <span className={cls(styles.ellipsis)}>{row.name}</span>,
+        cell: (row) => row.name,
+        title: (row) => row.name,
       },
       {
         id: "txs",

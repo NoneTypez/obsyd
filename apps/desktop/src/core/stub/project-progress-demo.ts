@@ -31,9 +31,15 @@ const INCOMPLETE: Record<number, string[]> = {
   51: ["t4", "t8", "t5", "t6"],
 };
 
-export type DemoSize = "normal" | "many";
+/** `long` is ours (J04): the reference draws no long profile names or notes on these tabs. */
+export type DemoSize = "normal" | "many" | "long";
 
-const farm = (num: number) => `Farm ${String(num).padStart(3, "0")}`;
+// The long state lengthens every other profile name, as the checklist lengthens every other task label.
+const LONG_NAME =
+  " · airdrop farm in the second group, Binance subaccount and its own residential proxy";
+
+const farm = (num: number, size: DemoSize = "normal") =>
+  `Farm ${String(num).padStart(3, "0")}${size === "long" && num % 2 === 1 ? LONG_NAME : ""}`;
 
 function missing(count: number, i: number, taskIds: string[]): string[] {
   if (count <= 52) return INCOMPLETE[i + 1] ?? [];
@@ -50,7 +56,7 @@ export function demoMatrix(size: DemoSize): ProgressMatrix {
     const miss = missing(count, i, ids);
     return {
       profileId: `mp${i + 1}`,
-      name: farm(i + 1),
+      name: farm(i + 1, size),
       done: ids.filter((id) => !miss.includes(id)),
     };
   });
@@ -64,14 +70,14 @@ export function demoMatrix(size: DemoSize): ProgressMatrix {
   return { tasks, rows: [...open, ...finished], wallets };
 }
 
-function volumeRow(i: number): VolumeRow {
+function volumeRow(i: number, size: DemoSize): VolumeRow {
   const r = rng(1700 + i);
   const transactions = 18 + Math.round(r() * 260);
   const volume = Math.round((40000 + r() * 2200000) * (i === 13 ? 1.8 : 1));
   const fees = Math.round(900 + r() * 14000);
   return {
     profileId: `mp${i + 1}`,
-    name: farm(i + 1),
+    name: farm(i + 1, size),
     transactions,
     volume: { raw: String(volume), decimals: 2 },
     fees: { raw: String(fees), decimals: 2 },
@@ -81,7 +87,7 @@ function volumeRow(i: number): VolumeRow {
 
 /** Every profile with its transactions, volume and fees, and the totals. */
 export function demoVolume(size: DemoSize): ProjectVolume {
-  const rows = Array.from({ length: size === "many" ? 200 : 52 }, (_, i) => volumeRow(i));
+  const rows = Array.from({ length: size === "many" ? 200 : 52 }, (_, i) => volumeRow(i, size));
   const cents = (pick: (row: VolumeRow) => string | undefined) =>
     rows.reduce((total, row) => total + BigInt(pick(row) ?? "0"), 0n);
   return {
@@ -99,3 +105,10 @@ export const MARK_DEFAULTS = { task: "t4" };
 /** The notes of the reference project (prototype `D.pjDetail.notes`). */
 export const DEMO_NOTES =
   "Claim opens in two weeks. Keep the bridge volume under the weekly cap. Farm 014 and Farm 022 need the form re-submitted after the email change.";
+
+/** A long note of the long state (ours, J04): paragraphs well past the height of the field. */
+export const DEMO_NOTES_LONG = Array.from(
+  { length: 24 },
+  (_, i) =>
+    `${i + 1}. ${DEMO_NOTES} Re-check the bridge receipts of the week and the proxy of every profile.`,
+).join("\n");
