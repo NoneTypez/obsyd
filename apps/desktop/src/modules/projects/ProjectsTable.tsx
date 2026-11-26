@@ -21,7 +21,7 @@ export function ProjectsTable(props: {
     () => props.rows.reduce((most, row) => Math.max(most, row.chains.length), 1),
     [props.rows],
   );
-  const columns = useProjectColumns(slots);
+  const columns = useProjectColumns(slots, props.actions.onOpen);
   return (
     <Table
       aria-label={t("shell.nav.projects")}

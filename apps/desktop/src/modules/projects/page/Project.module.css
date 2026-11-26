@@ -1,0 +1,122 @@
+/* The card of one project (prototype profiles.css `.pf`, `.pf__sum`, `.pf__stat`, `.pf__tabs`, `.pf__body`;
+   projects.css `.tbl--fixed`). Sizes and colors come from tokens only. */
+.page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--surface-card-lit), var(--surface-card) 60%);
+  border: var(--border-width) solid var(--border-subtle);
+  border-top-color: var(--border-card-top);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.sum {
+  display: flex;
+  gap: var(--space-10);
+  min-height: calc(var(--space-5) * 2 + var(--text-sm) + var(--space-1) + var(--control-height));
+  padding: var(--space-5) var(--space-6);
+  border-bottom: var(--border-width) solid var(--border-subtle);
+}
+
+.stat {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+  font-size: var(--text-sm);
+}
+
+.stat strong {
+  font-size: var(--text-md);
+}
+
+.stat .big {
+  font-size: var(--text-xl);
+  letter-spacing: var(--tracking-tight);
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
+.tabs {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.root {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.root > [role="tablist"] {
+  display: flex;
+  padding: var(--space-3) var(--space-6);
+  border-bottom: var(--border-width) solid var(--border-subtle);
+}
+
+/* «Add task» stands at the end of the tab row (prototype `.pf__tabs .row-actions`). */
+.tabAction {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-6);
+}
+
+/* The panel and its soft entry both take this class (ui/Tabs). */
+.panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+/* prototype `.pf__body` (16px 24px 20px): the table's own scroll keeps 20px at the sides and 16px below. */
+.table {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: var(--space-4) var(--space-1) var(--space-1);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: var(--space-4) var(--space-6) var(--space-5);
+}
+
+.ellipsis {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* prototype `.cell`: the plugin pill and its version on one line. */
+.plugin {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+}

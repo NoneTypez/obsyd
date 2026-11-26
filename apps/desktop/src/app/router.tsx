@@ -3,14 +3,11 @@ import type { ScreenSelection } from "../core/stub/dev-params";
 import { LockLayout } from "../modules/access/LockWatcher";
 import { accessRoute } from "../modules/access/routes";
 import { VaultGate } from "../modules/access/vault-state";
-import { cardTitle } from "../modules/exchanges/card/card-route";
-import { ExchangePage } from "../modules/exchanges/card/ExchangePage";
 import { ExchangesPage } from "../modules/exchanges/ExchangesPage";
 import { ProfilesPage } from "../modules/profiles/ProfilesPage";
-import { ProfilePage } from "../modules/profiles/page/ProfilePage";
 import { ProjectsPage } from "../modules/projects/ProjectsPage";
-import { BatchPage } from "../modules/wallets/batch/BatchPage";
 import { WalletsPage } from "../modules/wallets/WalletsPage";
+import { CARD_ROUTES } from "./card-routes";
 import { Shell } from "./Shell";
 import { SECTION_IDS, type SectionId, sectionPath, sectionTitleKey } from "./sections";
 
@@ -28,46 +25,7 @@ const PAGES: Partial<Record<SectionId, () => React.JSX.Element>> = {
   wallets: WalletsPage,
 };
 
-/** The head of a page that a route sets: the title key, or a title of its own with the way back (E03). */
-export interface PageHandle {
-  titleKey: string;
-  titleOf?: (params: Record<string, string | undefined>) => string | undefined;
-  /** The page names itself with `PageOwnTitle` (a profile is named by its data, P03). */
-  titleFromPage?: true;
-  parent?: { titleKey: string; path: string };
-}
-
-// The card of one exchange under the exchanges section (E03): «← Exchanges / Binance».
-const EXCHANGE_CARD: RouteObject = {
-  path: "exchanges/:exchange/:tab?",
-  element: <ExchangePage />,
-  handle: {
-    titleKey: sectionTitleKey("exchanges"),
-    titleOf: cardTitle,
-    parent: { titleKey: sectionTitleKey("exchanges"), path: sectionPath("exchanges") },
-  } satisfies PageHandle,
-};
-
-// The page of one profile under the profiles section (P03): «← All profiles / Farm 014».
-const PROFILE_PAGE: RouteObject = {
-  path: "profiles/:profile/:tab?",
-  element: <ProfilePage />,
-  handle: {
-    titleKey: sectionTitleKey("profiles"),
-    titleFromPage: true,
-    parent: { titleKey: "pr.back", path: sectionPath("profiles") },
-  } satisfies PageHandle,
-};
-
-// The batch under the wallets section (B01): «← Wallets / Batch send».
-const BATCH: RouteObject = {
-  path: "wallets/batch",
-  element: <BatchPage />,
-  handle: {
-    titleKey: "wl.batch.title",
-    parent: { titleKey: sectionTitleKey("wallets"), path: sectionPath("wallets") },
-  } satisfies PageHandle,
-};
+export type { PageHandle } from "./card-routes";
 
 // Nine sections under one shell; the title comes from the route.
 function sectionRoute(id: SectionId, dev: ScreenSelection | undefined): RouteObject {
@@ -119,9 +77,7 @@ function buildRoutes(dev: ScreenSelection | undefined): RouteObject[] {
           children: [
             { index: true, element: <Navigate to={HOME} replace /> },
             ...SECTION_IDS.map((id) => sectionRoute(id, dev)),
-            EXCHANGE_CARD,
-            PROFILE_PAGE,
-            BATCH,
+            ...CARD_ROUTES,
             ...devRoutes(dev),
             { path: "*", element: <Navigate to={HOME} replace /> },
           ],

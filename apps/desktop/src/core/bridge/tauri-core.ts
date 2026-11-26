@@ -15,6 +15,7 @@ import type { SpotService } from "../spot-service";
 import type { TransferService } from "../transfer-service";
 import type { TransfersService } from "../transfers-service";
 import { asChainKeys, type WalletsService } from "../wallets-service";
+import { projectsCore } from "./projects-core";
 
 /** The transfers with exchanges (E06, W09): three commands that only read. */
 function transfersCore(): TransfersService {
@@ -122,12 +123,7 @@ export function createTauriCore(): {
       quotes: () => commands.portfolioQuotes(),
     },
     profiles: profilesCore(),
-    projects: {
-      list: () => commands.listProjects(),
-      create: (project) => commands.createProject(project),
-      update: (id, project) => commands.updateProject(id, project),
-      remove: (id) => commands.deleteProject(id),
-    },
+    projects: projectsCore(),
     proxies: proxiesCore(),
     spot: spotCore(),
     transfer: {

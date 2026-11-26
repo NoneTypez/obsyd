@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router";
 import { useService } from "../../core/services";
 import { useProjectDialogs } from "./dialogs/project-dialogs";
+import { projectPath } from "./page/project-route";
 import type { ProjectActions } from "./project-menu";
 import { filterProjects, type StatusFilter } from "./projects-view";
 import { useProjects } from "./use-projects";
@@ -27,7 +29,10 @@ export function useProjectsScreen() {
     const row = load.kind === "ready" ? load.rows.find((r) => r.id === deleting) : undefined;
     if (row) show({ kind: "delete", row }, true);
   }, [load, deleting, show]);
+  const navigate = useNavigate();
+  const onOpen = useCallback((row: { id: string }) => navigate(projectPath(row.id)), [navigate]);
   const actions: ProjectActions = {
+    onOpen,
     onEdit: (row) => show({ kind: "edit", row }),
     onDelete: (row) => show({ kind: "delete", row }),
   };

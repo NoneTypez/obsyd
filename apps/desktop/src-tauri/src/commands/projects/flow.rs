@@ -7,7 +7,7 @@ use crate::vault::VaultState;
 
 const AUDIT_CATEGORY: &str = "projects";
 
-fn from_db(error: DbError) -> ProjectError {
+pub(super) fn from_db(error: DbError) -> ProjectError {
     match error {
         DbError::Closed => ProjectError::Locked,
         DbError::NotFound => ProjectError::NotFound,
@@ -15,14 +15,14 @@ fn from_db(error: DbError) -> ProjectError {
     }
 }
 
-fn open_database(vault: &mut AppVault) -> Result<Database, ProjectError> {
+pub(super) fn open_database(vault: &mut AppVault) -> Result<Database, ProjectError> {
     match vault.status().map_err(ProjectError::from)? {
         VaultState::Unlocked => Ok(vault.store_mut().database()),
         _ => Err(ProjectError::Locked),
     }
 }
 
-fn audit(database: &Database, action: &str, details: &str) -> Result<(), ProjectError> {
+pub(super) fn audit(database: &Database, action: &str, details: &str) -> Result<(), ProjectError> {
     ActivityLog::new(database.clone())
         .append(AUDIT_CATEGORY, action, details)
         .map(|_| ())
@@ -68,6 +68,7 @@ fn row_of(summary: ProjectSummary) -> Result<ProjectRow, ProjectError> {
         chains,
         status,
         tasks: summary.tasks,
+        plugins: summary.plugins,
         profiles: ProjectProgress {
             done: summary.done,
             total: summary.total,

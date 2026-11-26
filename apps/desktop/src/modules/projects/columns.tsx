@@ -1,19 +1,19 @@
 import { useMemo } from "react";
-import { formatNumber, formatTime } from "../../core/format";
+import { formatTime } from "../../core/format";
 import { useT } from "../../core/i18n/I18nProvider";
 import type { ProjectRow } from "../../core/projects-service";
 import { ChainStack } from "../../ui/brand/ChainStack";
 import { cls } from "../../ui/cls";
-import { Meter } from "../../ui/Meter";
 import { Pill } from "../../ui/Pill";
 import type { TableColumn } from "../../ui/table/types";
+import { ProgressCell } from "./ProgressCell";
 import styles from "./Projects.module.css";
 import { progressKey, statusPill } from "./projects-view";
 
-/** The name; it leads to the project card with J02 and has no action until then (Q55). */
-function NameCell(props: { name: string }) {
+/** The name; it leads to the project card (J02). */
+function NameCell(props: { name: string; onOpen: () => void }) {
   return (
-    <button type="button" className={cls(styles.rowlink)}>
+    <button type="button" className={cls(styles.rowlink)} onClick={props.onOpen}>
       <span className={cls(styles.ellipsis)}>{props.name}</span>
     </button>
   );
@@ -29,32 +29,19 @@ function Status(props: { row: ProjectRow }) {
   );
 }
 
-/** «45 of 52» profiles finished, over a meter of the whole percent (as the reference rounds it). */
-function Progress(props: { row: ProjectRow }) {
-  const { t, lang } = useT();
-  const { done, total } = props.row.profiles;
-  const text = t("pj.progress", {
-    done: formatNumber(lang, done),
-    total: formatNumber(lang, total),
-  });
-  return (
-    <span className={cls(styles.tasks)}>
-      <span className={cls(styles.muted)}>{text}</span>
-      <Meter value={total ? Math.round((done / total) * 100) : 0} label={text} stop={false} />
-    </span>
-  );
-}
-
 /** The columns of the projects table (PJ-01): name, networks, status, profiles finished, tasks, updated. `slots`
  * keeps room for the widest network stack of the list (the table draws a window of rows). */
-export function useProjectColumns(slots: number): TableColumn<ProjectRow>[] {
+export function useProjectColumns(
+  slots: number,
+  onOpen: (row: ProjectRow) => void,
+): TableColumn<ProjectRow>[] {
   const { t, plural, lang } = useT();
   return useMemo(
     () => [
       {
         id: "name",
         header: t("pj.col.project"),
-        cell: (row) => <NameCell name={row.name} />,
+        cell: (row) => <NameCell name={row.name} onOpen={() => onOpen(row)} />,
         sort: { kind: "text", value: (row) => row.name },
         grow: true,
       },
@@ -67,7 +54,7 @@ export function useProjectColumns(slots: number): TableColumn<ProjectRow>[] {
       {
         id: "progress",
         header: t("pj.col.progress"),
-        cell: (row) => <Progress row={row} />,
+        cell: (row) => <ProgressCell done={row.profiles.done} total={row.profiles.total} wide />,
         sort: { kind: "number", value: progressKey },
       },
       {
@@ -85,6 +72,6 @@ export function useProjectColumns(slots: number): TableColumn<ProjectRow>[] {
         sort: { kind: "number", value: (row) => Date.parse(row.updatedAt) },
       },
     ],
-    [t, plural, lang, slots],
+    [t, plural, lang, slots, onOpen],
   );
 }

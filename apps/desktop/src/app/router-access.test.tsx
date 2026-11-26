@@ -56,3 +56,19 @@ describe("initialRoute for the access screens", () => {
     expect(initialRoute(dev("unlock"))).toBe("/access/unlock");
   });
 });
+
+describe("initialRoute for the project card (J02)", () => {
+  const dev = (extra: Record<string, string>) => ({
+    screen: "project",
+    state: "normal",
+    overlay: undefined,
+    lang: "en" as const,
+    extra,
+  });
+
+  it("opens the reference project on the tab of the state", () => {
+    expect(initialRoute(dev({ tab: "checklist" }))).toBe("/projects/nebula");
+    expect(initialRoute(dev({}))).toBe("/projects/nebula");
+    expect(initialRoute(dev({ tab: "progress" }))).toBe("/projects/nebula/progress");
+  });
+});

@@ -6,6 +6,7 @@ import type { CardPreset } from "./stub-exchange-card";
 import type { ExchangesPreset } from "./stub-exchanges";
 import type { ProfilePagePreset } from "./stub-profile-page";
 import type { ProfilesPreset } from "./stub-profiles";
+import type { ProjectPagePreset } from "./stub-project-page";
 import type { ProjectsPreset } from "./stub-projects";
 import type { WalletsPreset } from "./stub-wallets";
 
@@ -29,6 +30,8 @@ export interface ScreenSelection {
   profiles?: ProfilesPreset | undefined;
   /** How the projects screen opens in the reference state (J01); set by the stub core. */
   projects?: ProjectsPreset | undefined;
+  /** Which dialog or task menu the project card opens with in the reference state (J02); set by the stub core. */
+  projectPage?: ProjectPagePreset | undefined;
   /** Which dialog of P04 the page of a profile opens with in the reference state; set by the stub core. */
   profilePage?: ProfilePagePreset | undefined;
   /** How the wallets screen opens in the reference state (W01); set by the stub core. */

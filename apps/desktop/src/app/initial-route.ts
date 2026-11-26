@@ -17,6 +17,7 @@ export function initialRoute(dev: ScreenSelection | undefined): string {
   if (STUB && dev?.screen === "brand") return "/dev/brand";
   if (dev?.screen === "batch") return "/wallets/batch";
   if (dev?.screen === "profile") return profileRoute(dev);
+  if (dev?.screen === "project") return projectRoute(dev);
   if (dev?.screen === "exchange") {
     const tab =
       dev.extra.tab === undefined || dev.extra.tab === "accounts" ? "" : `/${dev.extra.tab}`;
@@ -31,4 +32,11 @@ function profileRoute(dev: ScreenSelection): string {
   const tab =
     dev.extra.tab === undefined || dev.extra.tab === "overview" ? "" : `/${dev.extra.tab}`;
   return `/profiles/${id}${tab}`;
+}
+
+/** The reference project card: «Nebula L2» on the tab of the state (the checklist has no tab in its path). */
+function projectRoute(dev: ScreenSelection): string {
+  const tab =
+    dev.extra.tab === undefined || dev.extra.tab === "checklist" ? "" : `/${dev.extra.tab}`;
+  return `/projects/nebula${tab}`;
 }

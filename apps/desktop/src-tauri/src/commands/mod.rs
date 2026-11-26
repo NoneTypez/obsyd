@@ -122,6 +122,10 @@ pub use profiles::{
     update_account_with, update_profile, update_profile_account, update_profile_with,
 };
 pub use projects::{
+    NewTask, PluginChoice, ProjectPage, TaskDirection, TaskEdit, TaskRow, add_project_task,
+    delete_project_task, move_project_task, project_page, update_project_task,
+};
+pub use projects::{
     ProjectError, ProjectInput, ProjectProgress, ProjectRow, ProjectStatus, create_project,
     create_with as create_project_with, delete_project, delete_with as delete_project_with,
     list_projects, list_with as list_projects_with, update_project,

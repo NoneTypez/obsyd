@@ -128,6 +128,16 @@ export const commands = {
 	updateProject: (id: string, project: ProjectInput, options?: InvokeOptions) => __TAURI_INVOKE<null>("update_project", { id, project }, options),
 	/**  «Delete project»: its tasks, networks and marks go with it; profiles, wallets and transactions stay. */
 	deleteProject: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_project", { id }, options),
+	/**  The checklist of a project page and the plugins a task can be attached to. */
+	projectPage: (projectId: string, options?: InvokeOptions) => __TAURI_INVOKE<ProjectPage_Serialize>("project_page", { projectId }, options),
+	/**  «Add task»: the new task stands last; returns its id. */
+	addProjectTask: (task: NewTask_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<string>("add_project_task", { task }, options),
+	/**  «Save» of «Edit task». */
+	updateProjectTask: (task: TaskEdit_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<null>("update_project_task", { task }, options),
+	/**  «Delete task»: its marks go with it, the tasks after it move up one place. */
+	deleteProjectTask: (taskId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_project_task", { taskId }, options),
+	/**  «Move up» / «Move down»: swaps the task with its neighbour. */
+	moveProjectTask: (taskId: string, direction: TaskDirection, options?: InvokeOptions) => __TAURI_INVOKE<null>("move_project_task", { taskId, direction }, options),
 	/**  Every proxy in the order it was added, with its last check. */
 	listProxies: (options?: InvokeOptions) => __TAURI_INVOKE<ProxyRow_Serialize[]>("list_proxies", undefined, options),
 	/**  «Check and save»: checks the proxy through the sidecar; a working one is kept in the core for «Save proxy». */
@@ -1205,6 +1215,23 @@ export type NewProfileRequest_Serialize = {
 	notes: string,
 };
 
+/**  What «New task» sends. */
+export type NewTask = NewTask_Serialize | NewTask_Deserialize;
+
+/**  What «New task» sends. */
+export type NewTask_Deserialize = {
+	projectId: string,
+	label: string,
+	pluginId?: string | null,
+};
+
+/**  What «New task» sends. */
+export type NewTask_Serialize = {
+	projectId: string,
+	label: string,
+	pluginId: string | null,
+};
+
 /**  The estimate of an order before it is placed. */
 export type OrderQuote = {
 	/**  Quantity × price (the limit price, or the last one at market). */
@@ -1296,6 +1323,13 @@ export type PanelTx_Serialize = {
 /**  The exchange's answer to an order: filled at once, or placed on its book. */
 export type PlacedOrder = {
 	filled: boolean,
+};
+
+/**  A plugin a task is attached to, or one that can be chosen. */
+export type PluginChoice = {
+	id: string,
+	name: string,
+	version: string,
 };
 
 /**
@@ -1524,7 +1558,11 @@ export type ProjectError = "Locked" |
 /**  The name is empty once the spaces around it are cut. */
 "NameEmpty" | "NotFound" | 
 /**  Runs belong to the project; their history keeps it. */
-"HasRuns" | "Storage";
+"HasRuns" | 
+/**  A task label is empty once the spaces around it are cut (J02). */
+"LabelEmpty" | 
+/**  The task already stands first (moving up) or last (moving down). */
+"Edge" | "Storage";
 
 /**  What «New project» and «Edit project» send. */
 export type ProjectInput = {
@@ -1532,6 +1570,21 @@ export type ProjectInput = {
 	description: string,
 	chains: ChainKey[],
 	status: ProjectStatus,
+};
+
+/**  The tabs of a project page that J02 draws: the checklist in its order and the enabled plugins. */
+export type ProjectPage = ProjectPage_Serialize | ProjectPage_Deserialize;
+
+/**  The tabs of a project page that J02 draws: the checklist in its order and the enabled plugins. */
+export type ProjectPage_Deserialize = {
+	tasks: TaskRow_Deserialize[],
+	plugins: PluginChoice[],
+};
+
+/**  The tabs of a project page that J02 draws: the checklist in its order and the enabled plugins. */
+export type ProjectPage_Serialize = {
+	tasks: TaskRow_Serialize[],
+	plugins: PluginChoice[],
 };
 
 /**  Profiles that finished every task of the project, of every profile. */
@@ -1549,6 +1602,8 @@ export type ProjectRow = {
 	chains: ChainKey[],
 	status: ProjectStatus,
 	tasks: number,
+	/**  Plugins the tasks are attached to, each once (J02). */
+	plugins: number,
 	profiles: ProjectProgress,
 	/**  ISO UTC: the latest of creation, the last edit and the last task mark. */
 	updatedAt: string,
@@ -1913,10 +1968,52 @@ export type TargetState = "ok" |
 /**  The core has no withdrawals on this exchange (HTX). */
 "unsupported";
 
+export type TaskDirection = "up" | "down";
+
+/**  What «Edit task» sends: the label and the plugin at once. */
+export type TaskEdit = TaskEdit_Serialize | TaskEdit_Deserialize;
+
+/**  What «Edit task» sends: the label and the plugin at once. */
+export type TaskEdit_Deserialize = {
+	taskId: string,
+	label: string,
+	pluginId?: string | null,
+};
+
+/**  What «Edit task» sends: the label and the plugin at once. */
+export type TaskEdit_Serialize = {
+	taskId: string,
+	label: string,
+	pluginId: string | null,
+};
+
 export type TaskProgress = {
 	done: number,
 	/**  `0`: no tasks. */
 	total: number,
+};
+
+/**  One task of the checklist. */
+export type TaskRow = TaskRow_Serialize | TaskRow_Deserialize;
+
+/**  One task of the checklist. */
+export type TaskRow_Deserialize = {
+	id: string,
+	label: string,
+	/**  `null`: marked by hand. */
+	plugin?: PluginChoice | null,
+	/**  Profiles that marked the task, each once. */
+	done: number,
+};
+
+/**  One task of the checklist. */
+export type TaskRow_Serialize = {
+	id: string,
+	label: string,
+	/**  `null`: marked by hand. */
+	plugin: PluginChoice | null,
+	/**  Profiles that marked the task, each once. */
+	done: number,
 };
 
 /**  An exact token amount: `raw` smallest units with `decimals` of them after the point. Only the screen rounds. */
