@@ -1,8 +1,10 @@
 import type { NewTask, ProjectsService, TaskEdit, TaskRow } from "../projects-service";
 import type { ScreenSelection } from "./dev-params";
 import { DEMO_PROJECT_ID, DEMO_TASK_ID, demoPlugins, demoTasks } from "./project-page-demo";
+import { MARK_DEFAULTS } from "./project-progress-demo";
+import { cardTab, StubProgress } from "./stub-project-progress";
 
-/** The dialogs and the menu of J02 the reference opens over the checklist of a project from `overlay=`. */
+/** The dialogs and the menu of J02 and J03 the reference opens over a project card from `overlay=`. */
 export const PROJECT_PAGE_OVERLAYS = [
   "project-edit",
   "project-delete",
@@ -11,10 +13,13 @@ export const PROJECT_PAGE_OVERLAYS = [
   "task-edit",
   "task-delete",
   "task-menu",
+  "mark-done",
+  "mark-done-wallet",
 ] as const;
 export type ProjectPageOverlay = (typeof PROJECT_PAGE_OVERLAYS)[number];
 
-/** How the project card opens in a reference state: a dialog or the menu of a task (`target=`, else `t3`). */
+/** How the project card opens in a reference state: a dialog or the menu of a task (`target=`, else `t3`; «Mark
+ * done» opens on `t4`, prototype `PJ.tasks[3]`). */
 export interface ProjectPagePreset {
   overlay: ProjectPageOverlay;
   task: string;
@@ -24,17 +29,26 @@ export function projectPagePreset(dev: ScreenSelection): ProjectPagePreset | und
   if (dev.screen !== "project") return undefined;
   const overlay = PROJECT_PAGE_OVERLAYS.find((known) => known === dev.overlay);
   if (!overlay) return undefined;
-  return { overlay, task: dev.extra.target ?? DEMO_TASK_ID };
+  const mark = overlay === "mark-done" || overlay === "mark-done-wallet";
+  return { overlay, task: dev.extra.target ?? (mark ? MARK_DEFAULTS.task : DEMO_TASK_ID) };
 }
 
 type PageParts = Pick<
   ProjectsService,
-  "page" | "addTask" | "updateTask" | "removeTask" | "moveTask"
+  | "page"
+  | "addTask"
+  | "updateTask"
+  | "removeTask"
+  | "moveTask"
+  | "progress"
+  | "markDone"
+  | "volume"
+  | "saveNotes"
 >;
 
-/** The checklist the reference card starts with: none in the empty state, long labels in the long one. */
+/** The checklist the reference card starts with: none in the empty checklist, long labels in the long state. */
 function startOf(dev: ScreenSelection): TaskRow[] {
-  if (dev.screen === "project" && dev.state === "empty") return [];
+  if (cardTab(dev) === "checklist" && dev.state === "empty") return [];
   return demoTasks(dev.screen === "project" && dev.state === "long" ? "long" : "normal");
 }
 
@@ -106,6 +120,15 @@ export class StubChecklists {
     );
   }
 
+  /** One more profile has done the task (J03). */
+  count(taskId: string): void {
+    const project = this.owner(taskId);
+    const tasks = this.tasks(project).map((t) =>
+      t.id === taskId ? { ...t, done: t.done + 1 } : t,
+    );
+    this.lists.set(project, tasks);
+  }
+
   move(taskId: string, direction: "up" | "down"): void {
     const project = this.owner(taskId);
     const tasks = this.tasks(project);
@@ -119,25 +142,41 @@ export class StubChecklists {
   }
 }
 
+/** The read of a reference state's tab: it never answers while loading and is refused in the error state. */
+function gate<T>(dev: ScreenSelection, tab: string, read: () => T): Promise<T> {
+  if (cardTab(dev) === tab && dev.state === "loading") return new Promise(() => undefined);
+  if (cardTab(dev) === tab && dev.state === "error") return Promise.reject("Storage");
+  try {
+    return Promise.resolve(read());
+  } catch (error) {
+    return Promise.reject(error);
+  }
+}
+
 /**
- * The checklist part of the stand-in projects: the page of the reference card never answers in the loading state
- * and is refused in the error state; changes live in `StubChecklists`.
+ * The card part of the stand-in projects: the read of the state's tab (the page for the checklist and the notes)
+ * never answers in the loading state and is refused in the error state; changes live in `StubChecklists` and
+ * `StubProgress`.
  */
 export function createStubProjectPage(
   dev: ScreenSelection,
   checklists: StubChecklists,
   exists: (id: string) => boolean,
 ): PageParts {
-  const onCard = dev.screen === "project";
+  const progress = new StubProgress(dev);
+  const known = (id: string) => {
+    if (!exists(id)) throw "NotFound";
+  };
+  const pageTab = cardTab(dev) === "notes" ? "notes" : "checklist";
+  const emptyOn = (tab: string) => cardTab(dev) === tab && dev.state === "empty";
   return {
-    page: async (id) => {
-      if (onCard && dev.state === "loading") return new Promise(() => undefined);
-      if (onCard && dev.state === "error") throw "Storage";
-      if (!exists(id)) throw "NotFound";
-      return { tasks: checklists.tasks(id), plugins: demoPlugins(), notes: "" };
-    },
+    page: (id) =>
+      gate(dev, pageTab, () => {
+        known(id);
+        return { tasks: checklists.tasks(id), plugins: demoPlugins(), notes: progress.notesOf(id) };
+      }),
     addTask: async (task) => {
-      if (!exists(task.projectId)) throw "NotFound";
+      known(task.projectId);
       return checklists.add(task);
     },
     updateTask: async (edit) => {
@@ -150,6 +189,29 @@ export function createStubProjectPage(
     },
     moveTask: async (taskId, direction) => {
       checklists.move(taskId, direction);
+      return null;
+    },
+    progress: (id) =>
+      gate(dev, "progress", () => {
+        known(id);
+        if (emptyOn("progress")) return { tasks: [], rows: [], wallets: [] };
+        return progress.matrix(id, checklists.tasks(id));
+      }),
+    markDone: async (request) => {
+      const project = checklists.owner(request.taskId);
+      const added = progress.mark(project, request);
+      if (added) checklists.count(request.taskId);
+      return { added };
+    },
+    volume: (id) =>
+      gate(dev, "volume", () => {
+        known(id);
+        if (emptyOn("volume")) return { rows: [], transactions: 0, volume: null, fees: null };
+        return progress.volume(id);
+      }),
+    saveNotes: async (id, notes) => {
+      known(id);
+      progress.saveNotes(id, notes);
       return null;
     },
   };

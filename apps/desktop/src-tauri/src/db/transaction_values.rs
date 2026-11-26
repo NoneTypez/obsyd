@@ -125,3 +125,17 @@ impl Transactions {
         })
     }
 }
+
+#[cfg(test)]
+impl Transactions {
+    /// How many rows of a wallet have a value, and how many it has.
+    pub fn valued_count(&self, wallet_id: &str) -> Result<(u32, u32), DbError> {
+        self.database().with(|conn| {
+            Ok(conn.query_row(
+                "SELECT count(usd_raw), count(*) FROM transactions WHERE wallet_id = ?1",
+                [wallet_id],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )?)
+        })
+    }
+}

@@ -1,13 +1,13 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { NOTES_DELAY_MS, useNotes } from "./use-notes";
+import { NOTES_DELAY_MS, useNotes } from "./useNotes";
 
 function setup(initial = "", save = vi.fn(() => Promise.resolve(null))) {
   const view = renderHook(() => useNotes(save, initial), { reactStrictMode: true });
   return { save, ...view };
 }
 
-describe("the notes of a profile (P03)", () => {
+describe("notes saved as typed (P03, J03)", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 

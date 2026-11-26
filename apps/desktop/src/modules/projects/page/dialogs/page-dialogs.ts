@@ -8,7 +8,9 @@ export type PageDialog =
   | { kind: "project-delete" }
   | { kind: "task-new"; labelError?: boolean }
   | { kind: "task-edit"; task: TaskRow }
-  | { kind: "task-delete"; task: TaskRow };
+  | { kind: "task-delete"; task: TaskRow }
+  /** «Mark done manually» (J03): on a task of the menu, or on the first open one from the progress tab. */
+  | { kind: "mark"; task?: string | undefined; wallet?: boolean };
 
 /** The open dialog; `still` for a reference state (no focus on the controls). */
 export interface OpenDialog {
@@ -24,6 +26,14 @@ const AT_ONCE: Partial<Record<ProjectPagePreset["overlay"], PageDialog>> = {
   "task-add-error": { kind: "task-new", labelError: true },
 };
 
+function presetDialog(preset: ProjectPagePreset | undefined): PageDialog | undefined {
+  if (!preset) return undefined;
+  if (preset.overlay === "mark-done" || preset.overlay === "mark-done-wallet") {
+    return { kind: "mark", task: preset.task, wallet: preset.overlay === "mark-done-wallet" };
+  }
+  return AT_ONCE[preset.overlay];
+}
+
 /**
  * The dialogs of the card. A reference state opens its dialog at once, or, for a task, once the checklist holds
  * that task; `menuOpen` is the task whose menu the reference holds open.
@@ -33,7 +43,7 @@ export function usePageDialogs(
   tasks: TaskRow[] | undefined,
 ) {
   const [open, setOpen] = useState<OpenDialog | undefined>(() => {
-    const dialog = preset ? AT_ONCE[preset.overlay] : undefined;
+    const dialog = presetDialog(preset);
     return dialog ? { dialog, still: true } : undefined;
   });
   const show = useCallback((dialog: PageDialog, still = false) => setOpen({ dialog, still }), []);

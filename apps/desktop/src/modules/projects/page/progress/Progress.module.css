@@ -1,0 +1,42 @@
+/* The progress tab (prototype projects.css `.tbl--matrix`, `.mark`, `.pj__sum`, `.pf__tabs .row-actions`). Sizes
+   and colors come from tokens only. */
+.matrix th:not(:first-child):not(:last-child),
+.matrix td:not(:first-child):not(:last-child) {
+  text-align: center;
+}
+
+.matrix th {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.matrix td {
+  overflow: hidden;
+}
+
+.mark {
+  display: inline-grid;
+  place-items: center;
+}
+
+.done {
+  color: var(--positive);
+}
+
+.todo {
+  color: var(--text-secondary);
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.summary {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}

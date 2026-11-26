@@ -7,11 +7,13 @@ export interface TaskActions {
   onEdit: (task: TaskRow) => void;
   onMove: (task: TaskRow, direction: TaskDirection) => void;
   onDelete: (task: TaskRow) => void;
+  /** «Mark done manually» on this task (J03). */
+  onMark: (task: TaskRow) => void;
 }
 
 /**
  * The one list of a task's «⋯» (prototype `task-menu`): Edit, Move up, Move down, Mark done manually, Delete. The
- * first task cannot move up and the last cannot move down; «Mark done manually» comes with J03 (Q55).
+ * first task cannot move up and the last cannot move down.
  */
 export function taskMenu(
   t: (key: string) => string,
@@ -33,7 +35,7 @@ export function taskMenu(
       disabled: place.index === place.count - 1,
       onSelect: () => actions.onMove(task, "down"),
     },
-    { label: t("pj.taskmenu.done"), icon: "check" },
+    { label: t("pj.taskmenu.done"), icon: "check", onSelect: () => actions.onMark(task) },
     "separator",
     {
       label: t("pj.taskmenu.delete"),

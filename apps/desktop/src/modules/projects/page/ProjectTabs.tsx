@@ -1,22 +1,20 @@
 import type { ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { useT } from "../../../core/i18n/I18nProvider";
-import { Button } from "../../../ui/Button";
 import { cls } from "../../../ui/cls";
 import { Tabs } from "../../../ui/Tabs";
 import styles from "./Project.module.css";
-import { LIVE_TABS, PROJECT_TABS, type ProjectTab, projectPath } from "./project-route";
+import { PROJECT_TABS, type ProjectTab, projectPath, tabOf } from "./project-route";
 
 /**
- * The four tabs of a project (PJ-02); the route names the open one. Only the checklist has its content (J02): the
- * other tabs are drawn as the reference shows them and choose nothing until J03 (Q55). «Add task» stands at the
- * end of the row while the checklist is not empty and has not failed.
+ * The four tabs of a project (PJ-02, J02, J03); the route names the open one. The end of the row holds the tools
+ * of the open tab (`tools`: «Add task», or the progress filter and «Mark done manually»).
  */
 export function ProjectTabs(props: {
   id: string;
   tab: ProjectTab;
   children: ReactNode;
-  onAdd?: (() => void) | undefined;
+  tools?: ReactNode;
 }) {
   const { t } = useT();
   const navigate = useNavigate();
@@ -25,10 +23,7 @@ export function ProjectTabs(props: {
     label: t(`pj.tab.${value}`),
     content: value === props.tab ? props.children : null,
   }));
-  const choose = (value: string) => {
-    const next = LIVE_TABS.find((tab) => tab === value);
-    if (next) navigate(projectPath(props.id, next));
-  };
+  const choose = (value: string) => navigate(projectPath(props.id, tabOf(value)));
   return (
     <div className={cls(styles.tabs)}>
       <Tabs
@@ -39,13 +34,7 @@ export function ProjectTabs(props: {
         className={styles.root}
         panelClassName={styles.panel}
       />
-      {props.onAdd ? (
-        <span className={cls(styles.tabAction)}>
-          <Button icon="plus" onClick={props.onAdd}>
-            {t("pj.check.add")}
-          </Button>
-        </span>
-      ) : null}
+      {props.tools ? <span className={cls(styles.tabAction)}>{props.tools}</span> : null}
     </div>
   );
 }

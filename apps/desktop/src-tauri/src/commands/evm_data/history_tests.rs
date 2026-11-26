@@ -215,14 +215,8 @@ fn new_rows_are_valued_with_the_cached_prices_of_the_last_day() {
     )
     .0
     .expect("refreshes");
-    let (valued, rows): (u32, u32) = database
-        .with(|conn| {
-            Ok(conn.query_row(
-                "SELECT count(usd_raw), count(*) FROM transactions WHERE wallet_id = ?1",
-                [&ids[0]],
-                |r| Ok((r.get(0)?, r.get(1)?)),
-            )?)
-        })
+    let (valued, rows) = Transactions::new(database)
+        .valued_count(&ids[0])
         .expect("counts");
     assert_eq!((valued, rows), (4, 4));
 }

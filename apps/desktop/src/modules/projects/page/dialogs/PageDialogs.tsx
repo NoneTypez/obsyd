@@ -2,12 +2,13 @@ import type { ProjectPage, ProjectRow, ProjectsService } from "../../../../core/
 import { DeleteProjectDialog } from "../../dialogs/DeleteProjectDialog";
 import { ProjectFormDialog } from "../../dialogs/ProjectFormDialog";
 import { DeleteTaskDialog } from "./DeleteTaskDialog";
+import { MarkDoneDialog } from "./MarkDoneDialog";
 import type { OpenDialog } from "./page-dialogs";
 import { TaskFormDialog } from "./TaskFormDialog";
 
 /**
  * The one open dialog of a project card: the project's «Edit» and «Delete» of J01, and the task dialogs. After a
- * change the card reads its summary and checklist again; a deleted project sends the person to the list.
+ * change (J03: a mark too) the card reads its summary and its tab again; a deleted project sends the person to the list.
  */
 export function PageDialogs(props: {
   open: OpenDialog | undefined;
@@ -36,6 +37,10 @@ export function PageDialogs(props: {
         onDone={done(props.onDeleted)}
       />
     );
+  if (dialog.kind === "mark") {
+    const start = { task: dialog.task, kind: dialog.wallet ? "wallet" : "profile", still } as const;
+    return <MarkDoneDialog {...common} projectId={props.row.id} start={start} />;
+  }
   if (dialog.kind === "task-delete")
     return <DeleteTaskDialog {...common} task={dialog.task} still={still} />;
   const task = dialog.kind === "task-edit" ? dialog.task : undefined;

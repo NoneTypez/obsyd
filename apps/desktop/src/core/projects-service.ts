@@ -1,17 +1,43 @@
 import type {
   ChainKey,
+  MarkDone,
+  MarkResult,
+  MarkTarget,
+  MarkWallet,
   NewTask_Deserialize,
   PluginChoice,
+  ProgressMatrix,
+  ProgressRow,
+  ProgressTask,
   ProjectInput,
   ProjectPage_Serialize,
   ProjectRow,
   ProjectStatus,
+  ProjectVolume_Serialize,
   TaskDirection,
   TaskEdit_Deserialize,
   TaskRow_Serialize,
+  VolumeRow_Serialize,
 } from "./bindings";
 
-export type { ChainKey, PluginChoice, ProjectInput, ProjectRow, ProjectStatus, TaskDirection };
+export type {
+  ChainKey,
+  MarkDone,
+  MarkResult,
+  MarkTarget,
+  MarkWallet,
+  PluginChoice,
+  ProgressMatrix,
+  ProgressRow,
+  ProgressTask,
+  ProjectInput,
+  ProjectRow,
+  ProjectStatus,
+  TaskDirection,
+};
+/** Volume and fees of every profile of a project (J03): exact dollars, the screen rounds them. */
+export type ProjectVolume = ProjectVolume_Serialize;
+export type VolumeRow = VolumeRow_Serialize;
 /** The checklist of a project page and the plugins a task can be attached to (J02). */
 export type ProjectPage = ProjectPage_Serialize;
 export type TaskRow = TaskRow_Serialize;
@@ -26,7 +52,7 @@ export const PROJECT_STATUSES: readonly ProjectStatus[] = ["active", "claim", "n
 /**
  * The projects of the vault (PJ-01, PJ-03, J01, ADR 0074). The list comes whole; the window filters by status,
  * searches the names and sorts. «Profiles finished» counts every profile (no participation table yet). A refused
- * call rejects with a `ProjectError` (`NameEmpty`, `NotFound`, `HasRuns`…).
+ * call rejects with a `ProjectError` (`NameEmpty`, `NotFound`, `HasRuns`…). The card's tabs: J02, J03.
  */
 export interface ProjectsService {
   list: () => Promise<ProjectRow[]>;
@@ -45,4 +71,12 @@ export interface ProjectsService {
   removeTask: (taskId: string) => Promise<null>;
   /** Swaps the task with its neighbour; at the edge `Edge`. */
   moveTask: (taskId: string, direction: TaskDirection) => Promise<null>;
+  /** Every profile against every task, unfinished first, and the wallets a mark can name (J03). */
+  progress: (id: string) => Promise<ProgressMatrix>;
+  /** A task done by hand for a profile or one of its wallets; a pool wallet is `WalletWithoutProfile`. */
+  markDone: (request: MarkDone) => Promise<MarkResult>;
+  /** Transactions, volume and fees of every profile from its wallets in the project's networks (J03). */
+  volume: (id: string) => Promise<ProjectVolume>;
+  /** Replaces the notes; they are read with `page`. */
+  saveNotes: (id: string, notes: string) => Promise<null>;
 }
