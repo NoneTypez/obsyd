@@ -8,6 +8,7 @@ import { localDate } from "../format";
 import type { NetService } from "../net-service";
 import type { PortfolioService } from "../portfolio-service";
 import type { ProfilesService } from "../profiles-service";
+import type { ProxiesService } from "../proxies-service";
 import type { VaultService } from "../services";
 import type { SpotService } from "../spot-service";
 import type { TransferService } from "../transfer-service";
@@ -50,6 +51,18 @@ function revealExpiredListener(listener: (id: number) => void): () => void {
 }
 
 /** The profiles and their groups (P01, P02), the page of one (P03), its accounts and edit (P04). */
+/** The proxies of profiles (P05, ADR 0072): the password goes in once, with the draft of a check. */
+function proxiesCore(): ProxiesService {
+  return {
+    list: () => commands.listProxies(),
+    checkNew: (draft) => commands.checkNewProxy(draft),
+    saveChecked: (profileId) => commands.saveCheckedProxy(profileId),
+    forgetChecked: () => commands.forgetCheckedProxy(),
+    check: (proxyId) => commands.checkProxy(proxyId),
+    assign: (profileId, proxyId) => commands.setProfileProxy(profileId, proxyId),
+  };
+}
+
 function profilesCore(): ProfilesService {
   return {
     list: () => commands.listProfiles(),
@@ -82,6 +95,7 @@ export function createTauriCore(): {
   net: NetService;
   portfolio: PortfolioService;
   profiles: ProfilesService;
+  proxies: ProxiesService;
   spot: SpotService;
   transfer: TransferService;
   transfers: TransfersService;
@@ -106,6 +120,7 @@ export function createTauriCore(): {
       quotes: () => commands.portfolioQuotes(),
     },
     profiles: profilesCore(),
+    proxies: proxiesCore(),
     spot: spotCore(),
     transfer: {
       quote: (request) => commands.quoteTransfer(request),

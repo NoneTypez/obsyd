@@ -37,40 +37,9 @@ fn the_test_command_is_in_the_bindings_with_a_typed_result() {
     assert!(generated.contains("CoreInfo"), "no CoreInfo type");
 }
 
-const BANNED: [&str; 5] = ["private", "seed", "mnemonic", "secret", "password"];
-
-/// The explicit exceptions (K01, ADR 0023 item 4 and 0024; K03 adds two error names, ADR 0027; T00f adds one, ADR 0028). four commands return a secret (`reveal_secret`, `reveal_wallet_key`, `create_vault`, `recover_vault`: ADR 0030, 0031 and 0046); the master password goes in as a parameter of three commands and the backup password (which becomes the master password) of a fourth, `restoreBackup` (ADR 0032), and the master password again of a fifth, `exportData`, with the word (ADR 0033), and of a sixth, `revealWalletKey` (ADR 0046); the new one after a recovery is `newPassword` (and in the call objects); the error
-/// names tell what went wrong. The API secret of an exchange goes in as `apiSecret` of the requests of
-/// `connectExchange`, `addExchangeSubaccount` and `replaceExchangeKeys` (E02, E03, ADR 0060 and 0061;
-/// `tests/bindings_exchanges.rs` keeps it there). `ProfileDeletion` counts the passwords a profile deletion takes
-/// (`passwords: number`, P02, ADR 0069): a number, never a value. A profile account's `secret` is input only (P04,
-/// ADR 0071; `tests/bindings_accounts.rs`).
-/// Everything else that carries a banned word is a failure.
-const ALLOWED: [&str; 23] = [
-    "apiSecret: string",
-    "secret?: string | null",
-    "secret: string | null",
-    "revealAccountSecret",
-    "reveal_account_secret",
-    "{ accountId, password }",
-    "passwords: number",
-    "revealSecret",
-    "reveal_secret",
-    "RevealedSecret",
-    "password: string",
-    "newPassword",
-    "{ password }",
-    "{ id, password }",
-    "{ walletId, password }",
-    "{ request, password, word }",
-    "WrongPassword",
-    "UnknownSecret",
-    "PasswordTooShort",
-    "PasswordNeedsLettersAndDigits",
-    "WrongBackupPassword",
-    "BackupPasswordSameAsMaster",
-    "WrongSecretKind",
-];
+#[path = "bindings/allowed.rs"]
+mod allowed;
+use allowed::{ALLOWED, BANNED};
 
 /// Comments are documentation, not data: only code is scanned.
 fn code_without_comments(text: &str) -> String {
@@ -207,7 +176,7 @@ fn the_password_is_a_parameter_of_exactly_seven_commands() {
     let code = generated_code("bindings-password.ts");
     let with_password: Vec<&str> = code
         .lines()
-        .filter(|l| l.contains("password: string"))
+        .filter(|l| l.contains("__TAURI_INVOKE") && l.contains("password: string"))
         .collect();
     assert_eq!(with_password.len(), 7, "{with_password:?}");
     for command in [

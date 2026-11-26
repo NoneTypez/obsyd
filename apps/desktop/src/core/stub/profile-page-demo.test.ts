@@ -3,11 +3,13 @@ import { join } from "node:path";
 import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
 import { demoProfilePage } from "./profile-page-demo";
+import { createStubProxies, StubProxyBook } from "./stub-proxies";
 
 interface PrototypeDetail {
   wallets: Record<string, { addr: string; usd: number }>;
   accounts: { kind: string; login: string }[];
   proxy: { scheme: string; host: string; port: number; login: string; ms: number };
+  proxies: { id: string; label: string; status: string; ms: number }[];
   browser: { sizeMb: number; lastUsed: string };
   projects: { name: string; done: number; total: number; status: string }[];
   notes: string;
@@ -50,7 +52,9 @@ describe("the demo profile page", () => {
 
   it("has the proxy and the browser profile of the prototype", () => {
     const { scheme, host, port, login, ms } = reference.proxy;
+    // The proxy of the page is the first of the prototype's list (`proxies[0]`, the one «proxy-pick» checks).
     expect(page.proxy).toEqual({
+      id: reference.proxies[0]?.id,
       scheme,
       host,
       port,
@@ -85,5 +89,17 @@ describe("the demo profile page", () => {
       projects: [],
       notes: "",
     });
+  });
+
+  it("lists the proxies of the prototype in «Proxy for this profile» (P05)", async () => {
+    const rows = await createStubProxies(new StubProxyBook()).list();
+    expect(
+      rows.map((r) => ({
+        id: r.id,
+        label: `${r.scheme}://${r.host}:${r.port}`,
+        status: r.state,
+        ms: r.replyMs ?? 0,
+      })),
+    ).toEqual(reference.proxies);
   });
 });

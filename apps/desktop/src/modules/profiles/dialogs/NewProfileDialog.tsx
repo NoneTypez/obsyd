@@ -6,10 +6,11 @@ import { Dialog } from "../../../ui/Dialog";
 import { Failed } from "./Failed";
 import { type ProfileFieldValues as Fields, NONE, ProfileFields } from "./ProfileFields";
 import { useChange } from "./use-change";
+import { proxyChoices, useProxyList } from "./use-proxy-list";
 
 /**
- * «New profile» (PR-03, P02): a name, a group, a note. An empty name is refused under the field before the core is
- * asked (and when the core refuses it). The proxy is chosen on the profile (P05).
+ * «New profile» (PR-03, P02): a name, a group, a proxy of the vault or none (P05), a note. An empty name is refused
+ * under the field before the core is asked (and when the core refuses it).
  */
 export function NewProfileDialog(props: {
   service: ProfilesService | undefined;
@@ -20,7 +21,8 @@ export function NewProfileDialog(props: {
   onDone: () => void;
 }) {
   const { t } = useT();
-  const [fields, setFields] = useState<Fields>({ name: "", group: NONE, notes: "" });
+  const [fields, setFields] = useState<Fields>({ name: "", group: NONE, proxy: NONE, notes: "" });
+  const proxies = proxyChoices(useProxyList());
   const [nameError, setNameError] = useState(props.start?.nameError === true);
   const change = useChange();
   const set = (next: Partial<Fields>) => {
@@ -31,7 +33,12 @@ export function NewProfileDialog(props: {
     const { service } = props;
     if (!fields.name.trim()) return setNameError(true);
     if (!service) return;
-    const request = { name: fields.name, groupId: fields.group || null, notes: fields.notes };
+    const request = {
+      name: fields.name,
+      groupId: fields.group || null,
+      proxyId: fields.proxy || null,
+      notes: fields.notes,
+    };
     const empty = (error: unknown) => error === "NameEmpty" && setNameError(true) === undefined;
     void change.run(() => service.create(request), props.onDone, empty);
   };
@@ -57,6 +64,7 @@ export function NewProfileDialog(props: {
         set={set}
         nameError={nameError}
         groups={props.groups?.groups}
+        proxies={proxies}
       />
       {change.status === "failed" ? <Failed /> : null}
     </Dialog>

@@ -1,7 +1,7 @@
 //! Exchange signing as an operation of the vault (T00f, ADR 0028): the HMAC is computed here and only the
 //! signature leaves; the passphrase leaves only towards the signer. All keys are fictional.
 
-use super::*;
+use super::super::*;
 
 const PASSWORD: &str = "fictional-pass-1234";
 const EXCHANGE_SECRET: &[u8] = b"fictional-exchange-secret-0001";

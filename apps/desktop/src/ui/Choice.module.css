@@ -76,7 +76,15 @@
 }
 
 .aside {
+  display: flex;
+  align-items: center;
   color: var(--text-secondary);
+}
+
+/* an address or a proxy as the option (prototype base.css `.mono`) */
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
 }
 
 .choice:hover {

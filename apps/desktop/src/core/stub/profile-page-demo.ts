@@ -42,6 +42,7 @@ function normal(): ProfilePage {
       stored: true,
     })),
     proxy: {
+      id: "p1",
       scheme: "socks5",
       host: "198.51.100.24",
       port: 1080,

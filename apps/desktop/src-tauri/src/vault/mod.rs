@@ -17,6 +17,7 @@ mod export;
 mod held_evm;
 mod kdf;
 mod mac;
+mod proxy;
 mod recovery;
 mod recovery_key;
 mod secret;
@@ -376,8 +377,6 @@ mod tests_cosmos;
 mod tests_evm;
 #[cfg(test)]
 mod tests_evm_sign;
-#[cfg(test)]
-mod tests_exchange;
 #[cfg(test)]
 mod tests_export;
 #[cfg(test)]

@@ -18,6 +18,7 @@ fn request(name: &str, group: Option<&str>) -> NewProfileRequest {
     NewProfileRequest {
         name: name.to_owned(),
         group_id: group.map(str::to_owned),
+        proxy_id: None,
         notes: "Season 2".to_owned(),
     }
 }
@@ -81,7 +82,7 @@ fn a_profile_is_created_with_a_trimmed_name_and_its_group() {
     assert_eq!(log.len(), 1);
     assert_eq!(
         (log[0].1.as_str(), log[0].2.as_str()),
-        ("create", "group=yes")
+        ("create", "group=yes; proxy=no")
     );
 }
 
@@ -283,4 +284,55 @@ fn the_profile_changes_wait_for_an_unlocked_vault() {
     assert_eq!(summary.expect("runs").err(), Some(ProfileError::Locked));
     let (deleted, _) = fixture.call(|v| Ok(delete_profiles_with(v, &[])));
     assert_eq!(deleted.expect("runs"), Err(ProfileError::Locked));
+}
+
+#[test]
+fn a_profile_is_made_and_edited_with_a_known_proxy_or_none() {
+    use super::{ProfileEdit, update_profile_with};
+    use crate::db::{NewProxy, Profiles, Proxies};
+    let fixture = opened();
+    let (proxy, _) = fixture.call(|v| {
+        Ok(Proxies::new(v.store_mut().database()).add(NewProxy {
+            scheme: "socks5".to_owned(),
+            host: "198.51.100.24".to_owned(),
+            port: 1080,
+            login: None,
+            secret_id: None,
+        }))
+    });
+    let proxy = proxy.expect("runs").expect("adds");
+    let with = NewProfileRequest {
+        proxy_id: Some(proxy.clone()),
+        ..request("Farm 014", None)
+    };
+    let (made, _) = fixture.call(|v| Ok(create_profile_with(v, &with)));
+    let id = made.expect("runs").expect("creates");
+    let stored = |fixture: &Fixture| {
+        let (profile, _) = fixture.call(|v| Ok(Profiles::new(v.store_mut().database()).get(&id)));
+        profile.expect("runs").expect("reads").proxy_id
+    };
+    assert_eq!(stored(&fixture), Some(proxy.clone()));
+    let unknown = NewProfileRequest {
+        proxy_id: Some("missing-id".to_owned()),
+        ..request("Farm 015", None)
+    };
+    let (refused, _) = fixture.call(|v| Ok(create_profile_with(v, &unknown)));
+    assert_eq!(refused.expect("runs"), Err(ProfileError::NotFound));
+    let edit = ProfileEdit {
+        profile_id: id.clone(),
+        name: "Farm 014".to_owned(),
+        group_id: None,
+        proxy_id: None,
+        notes: String::new(),
+    };
+    let (done, _) = fixture.call(|v| Ok(update_profile_with(v, &edit)));
+    done.expect("runs").expect("edits");
+    assert_eq!(stored(&fixture), None);
+    let log = audit(&fixture);
+    // Newest first.
+    assert_eq!(
+        log[0].2,
+        format!("profile={id}; group=no; proxy=no; chars=0")
+    );
+    assert_eq!(log[1].2, "group=no; proxy=yes");
 }

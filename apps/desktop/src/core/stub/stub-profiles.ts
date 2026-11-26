@@ -3,6 +3,7 @@ import type { ScreenSelection } from "./dev-params";
 import { DEMO_GROUPS, demoProfiles } from "./profiles-demo";
 import { createStubProfilePage } from "./stub-profile-page";
 import { createStubProfileChanges, type StubProfilesState } from "./stub-profiles-manage";
+import { StubProxyBook } from "./stub-proxies";
 
 /** The dialogs of P02 the reference opens over the profiles screen from `overlay=`. */
 export const PROFILE_OVERLAYS = [
@@ -97,7 +98,10 @@ function counts(state: StubProfilesState, empty: boolean): ProfileGroups {
  * (P03) the list always answers, so the summary stands, and the tabs follow the state. Groups, notes and changes
  * live in memory; the counts belong to the demo vault of 52 profiles and follow every change.
  */
-export function createStubProfiles(dev: ScreenSelection): ProfilesService {
+export function createStubProfiles(
+  dev: ScreenSelection,
+  proxies: StubProxyBook = new StubProxyBook(),
+): ProfilesService {
   const onList = dev.screen !== "profile";
   // The page of a profile reads the reference list (the long one for the long name).
   const listState = onList ? dev.state : dev.state === "long" ? "long" : "normal";
@@ -111,10 +115,12 @@ export function createStubProfiles(dev: ScreenSelection): ProfilesService {
     list: () => {
       if (onList && dev.state === "loading") return new Promise<ProfileRow[]>(() => undefined);
       if (onList && dev.state === "error") return Promise.reject("Storage");
-      return Promise.resolve(state.rows);
+      return Promise.resolve(
+        state.rows.map((row) => ({ ...row, proxy: proxies.stateOf(row.id, row.proxy) })),
+      );
     },
     groups: () => Promise.resolve(counts(state, onList && dev.state === "empty")),
-    ...createStubProfileChanges(state),
-    ...createStubProfilePage(dev, state),
+    ...createStubProfileChanges(state, proxies),
+    ...createStubProfilePage(dev, state, proxies),
   };
 }

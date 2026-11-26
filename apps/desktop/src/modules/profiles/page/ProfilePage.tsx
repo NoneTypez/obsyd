@@ -6,7 +6,7 @@ import { cls } from "../../../ui/cls";
 import { PageActions, PageOwnTitle } from "../../../ui/PageHead";
 import { useReadyHold } from "../../../ui/ReadySignal";
 import { PageDialogs } from "./dialogs/PageDialogs";
-import { ShowDialog, usePageDialogs } from "./dialogs/page-dialogs";
+import { ReloadPage, ShowDialog, usePageDialogs } from "./dialogs/page-dialogs";
 import styles from "./Profile.module.css";
 import { ProfileSummary } from "./ProfileSummary";
 import { ProfileTabs } from "./ProfileTabs";
@@ -56,28 +56,31 @@ function ProfileCard(props: { id: string }) {
   if (summary.kind === "gone") return <Navigate to="/profiles" replace />;
   return (
     <ShowDialog.Provider value={dialogs.show}>
-      <div className={cls(styles.page)}>
-        <HeadActions
-          onEdit={() => dialogs.show({ kind: "edit" })}
-          onDelete={() => dialogs.show({ kind: "delete" })}
-        />
-        {summary.kind === "ready" ? <PageOwnTitle title={summary.data.row.name} /> : null}
-        <section className={cls(styles.card)}>
-          <ProfileSummary load={summary} />
-          <ProfileTabs id={props.id} tab={tab} load={page} onRetry={retry} save={saveNotes} />
-        </section>
-      </div>
-      {summary.kind === "ready" && page.kind === "ready" ? (
-        <PageDialogs
-          open={dialogs.open}
-          service={service}
-          summary={summary.data}
-          page={page.page}
-          onClose={dialogs.close}
-          onChanged={reload}
-          onDeleted={() => navigate("/profiles")}
-        />
-      ) : null}
+      <ReloadPage.Provider value={reload}>
+        <div className={cls(styles.page)}>
+          <HeadActions
+            onEdit={() => dialogs.show({ kind: "edit" })}
+            onDelete={() => dialogs.show({ kind: "delete" })}
+          />
+          {summary.kind === "ready" ? <PageOwnTitle title={summary.data.row.name} /> : null}
+          <section className={cls(styles.card)}>
+            <ProfileSummary load={summary} />
+            <ProfileTabs id={props.id} tab={tab} load={page} onRetry={retry} save={saveNotes} />
+          </section>
+        </div>
+        {summary.kind === "ready" && page.kind === "ready" ? (
+          <PageDialogs
+            open={dialogs.open}
+            service={service}
+            summary={summary.data}
+            page={page.page}
+            onClose={dialogs.close}
+            onShow={dialogs.show}
+            onChanged={reload}
+            onDeleted={() => navigate("/profiles")}
+          />
+        ) : null}
+      </ReloadPage.Provider>
     </ShowDialog.Provider>
   );
 }

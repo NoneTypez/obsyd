@@ -16,10 +16,20 @@ export type PasswordFieldProps = NativeProps & {
   hint?: string | undefined;
   error?: string | undefined;
   mono?: boolean;
+  /** Marked invalid without an error row (a refusal the catalog has no words for). */
+  invalid?: boolean;
 };
 
 /** A field whose value is hidden until the person shows it with the button inside the field. */
-export function PasswordField({ id, label, hint, error, mono, ...native }: PasswordFieldProps) {
+export function PasswordField({
+  id,
+  label,
+  hint,
+  error,
+  mono,
+  invalid,
+  ...native
+}: PasswordFieldProps) {
   const { t } = useT();
   const [shown, setShown] = useState(false);
 
@@ -34,6 +44,7 @@ export function PasswordField({ id, label, hint, error, mono, ...native }: Passw
           type={shown ? "text" : "password"}
           className={cls(styles.input, mono && styles.mono)}
           {...fieldAria(id, hint, error)}
+          aria-invalid={error || invalid ? true : undefined}
         />
         <span className={cls(styles.toggle)}>
           <Button

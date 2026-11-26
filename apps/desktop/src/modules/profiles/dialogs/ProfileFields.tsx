@@ -13,19 +13,21 @@ export const NONE = "";
 export interface ProfileFieldValues {
   name: string;
   group: string;
+  /** The id of the chosen proxy, or `NONE`. */
+  proxy: string;
   notes: string;
 }
 
 /**
- * The form of «New profile» (P02) and «Edit profile» (P04): name (with its error), group, proxy, note. The proxy is
- * chosen on the profile with P05: until then the select offers the current proxy (`proxy`) or «No proxy» only.
+ * The form of «New profile» (P02) and «Edit profile» (P04): name (with its error), group, proxy (the proxies of the
+ * vault or none, P05), note.
  */
 export function ProfileFields(props: {
   fields: ProfileFieldValues;
   set: (fields: Partial<ProfileFieldValues>) => void;
   nameError: boolean;
   groups: readonly GroupRow[] | undefined;
-  proxy?: string | undefined;
+  proxies: readonly { value: string; label: string }[];
 }) {
   const { t } = useT();
   const id = useId();
@@ -53,9 +55,9 @@ export function ProfileFields(props: {
       <SelectMenu
         id={`${id}-proxy`}
         label={t("pr.f.proxy")}
-        value={NONE}
-        options={[{ value: NONE, label: props.proxy ?? t("pr.f.noProxy") }]}
-        onChange={() => undefined}
+        value={fields.proxy}
+        options={[{ value: NONE, label: t("pr.f.noProxy") }, ...props.proxies]}
+        onChange={(proxy) => set({ proxy })}
       />
       <Textarea
         id={`${id}-note`}

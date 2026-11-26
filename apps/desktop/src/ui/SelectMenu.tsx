@@ -19,6 +19,8 @@ interface SelectMenuProps {
   options: SelectOption[];
   onChange: (value: string) => void;
   defaultOpen?: boolean;
+  /** Off while the form waits for the core. */
+  disabled?: boolean | undefined;
 }
 
 /** A choice field: the Select button and a menu as wide as it, the chosen option checked. */
@@ -29,7 +31,12 @@ export function SelectMenu(props: SelectMenuProps) {
   return (
     <Dropdown.Root {...(props.defaultOpen ? { defaultOpen: true } : {})} modal={false}>
       <Dropdown.Trigger asChild>
-        <Select id={props.id} label={props.label} value={chosen?.label ?? ""} />
+        <Select
+          id={props.id}
+          label={props.label}
+          value={chosen?.label ?? ""}
+          disabled={props.disabled}
+        />
       </Dropdown.Trigger>
       <Dropdown.Portal>
         <Dropdown.Content

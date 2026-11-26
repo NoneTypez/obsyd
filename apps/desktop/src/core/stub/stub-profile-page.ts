@@ -8,6 +8,7 @@ import type {
 import type { ScreenSelection } from "./dev-params";
 import { DEMO_PROFILE_ID, demoProfilePage } from "./profile-page-demo";
 import type { StubProfilesState } from "./stub-profiles-manage";
+import { type ProxyNewStart, proxyNewStart, type StubProxyBook } from "./stub-proxies";
 import { STUB_PASSWORD } from "./stub-vault";
 
 /** The dialogs of P04 the reference opens over the page of a profile from `overlay=`. */
@@ -18,13 +19,20 @@ export const PROFILE_PAGE_OVERLAYS = [
   "account-edit",
   "secret-reveal",
   "secret-shown",
+  "proxy-pick",
+  "proxy-new",
+  "proxy-checking",
+  "proxy-check-ok",
+  "proxy-check-fail",
 ] as const;
 export type ProfilePageOverlay = (typeof PROFILE_PAGE_OVERLAYS)[number];
 
-/** How the page of a profile opens in a reference state: a dialog of P04, on the first account of the demo. */
+/** How the page of a profile opens in a reference state: a dialog of P04 or P05, on the first account of the demo. */
 export interface ProfilePagePreset {
   overlay: ProfilePageOverlay;
   accountId: string;
+  /** «New proxy» (P05): the fields and the result of the reference. */
+  proxyStart?: ProxyNewStart;
   /** `secret-shown`: revealed with the stub password and standing still at the seconds the reference draws. */
   shown?: { password: string; shownFor: number };
 }
@@ -41,6 +49,8 @@ export function profilePagePreset(dev: ScreenSelection): ProfilePagePreset | und
   if (!overlay) return undefined;
   const preset: ProfilePagePreset = { overlay, accountId: FIRST_ACCOUNT };
   if (overlay === "secret-shown") preset.shown = { password: STUB_PASSWORD, shownFor: SHOWN_FOR };
+  const proxyStart = proxyNewStart(overlay);
+  if (proxyStart) preset.proxyStart = proxyStart;
   return preset;
 }
 
@@ -132,7 +142,11 @@ class Accounts {
  * refused in error; notes, accounts and edits live in memory. The secret of an account is shown only for the stub
  * password; the first account shows the sample of the reference.
  */
-export function createStubProfilePage(dev: ScreenSelection, state: StubProfilesState): PageParts {
+export function createStubProfilePage(
+  dev: ScreenSelection,
+  state: StubProfilesState,
+  proxies: StubProxyBook,
+): PageParts {
   const onPage = dev.screen === "profile";
   const demo = () => demoProfilePage(onPage ? dev.state : "normal");
   const notes = new Map<string, string>();
@@ -148,6 +162,7 @@ export function createStubProfilePage(dev: ScreenSelection, state: StubProfilesS
       return Promise.resolve({
         ...page,
         accounts: accounts.of(id),
+        proxy: proxies.proxyOf(id, page.proxy),
         notes: notes.get(id) ?? page.notes,
       });
     },
@@ -161,6 +176,9 @@ export function createStubProfilePage(dev: ScreenSelection, state: StubProfilesS
       if (!name) return Promise.reject("NameEmpty");
       if (!known(edit.profileId)) return Promise.reject("NotFound");
       const groupId = edit.groupId ?? null;
+      const proxyId = edit.proxyId ?? null;
+      if (proxyId !== null && !proxies.find(proxyId)) return Promise.reject("NotFound");
+      proxies.assign(edit.profileId, proxyId);
       state.rows = state.rows.map((row) =>
         row.id === edit.profileId ? { ...row, name, groupId } : row,
       );

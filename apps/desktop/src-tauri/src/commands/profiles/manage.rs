@@ -9,26 +9,28 @@ use tauri::{AppHandle, State};
 use super::flow::{from_db, group_name, open_database};
 use super::{ProfileError, run};
 use crate::commands::{AppVault, VaultHandle};
-use crate::db::{ActivityLog, Database, DeletionCounts, NewProfile, Profiles, Runs};
+use crate::db::{ActivityLog, Database, DeletionCounts, NewProfile, Profiles, Proxies, Runs};
 
 const AUDIT_CATEGORY: &str = "profiles";
 
-/// «New profile»: a name, a group or none, a note. The proxy is chosen on the profile (P05).
+/// «New profile»: a name, a group or none, a proxy of the list or none (P05), a note.
 #[derive(Debug, Clone, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct NewProfileRequest {
     pub name: String,
     pub group_id: Option<String>,
+    pub proxy_id: Option<String>,
     pub notes: String,
 }
 
-/// «Edit profile» (P04): name, group and note at once. The proxy is changed on the profile (P05).
+/// «Edit profile» (P04): name, group, proxy (P05) and note at once.
 #[derive(Debug, Clone, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct ProfileEdit {
     pub profile_id: String,
     pub name: String,
     pub group_id: Option<String>,
+    pub proxy_id: Option<String>,
     pub notes: String,
 }
 
@@ -66,6 +68,21 @@ fn require_group(profiles: &Profiles, group_id: Option<&str>) -> Result<(), Prof
     }
 }
 
+/// A proxy of the list, or none; an unknown one is `NotFound`.
+fn require_proxy(database: &Database, proxy_id: Option<&str>) -> Result<(), ProfileError> {
+    match proxy_id {
+        Some(id) => Proxies::new(database.clone())
+            .get(id)
+            .map(|_| ())
+            .map_err(from_db),
+        None => Ok(()),
+    }
+}
+
+fn yes_no(value: bool) -> &'static str {
+    if value { "yes" } else { "no" }
+}
+
 pub fn create_profile_with(
     vault: &mut AppVault,
     request: &NewProfileRequest,
@@ -74,21 +91,23 @@ pub fn create_profile_with(
     let name = group_name(&request.name)?;
     let profiles = Profiles::new(database.clone());
     require_group(&profiles, request.group_id.as_deref())?;
+    require_proxy(&database, request.proxy_id.as_deref())?;
     let batch = database.begin_batch().map_err(from_db)?;
     let id = profiles
         .create(NewProfile {
             label: name.to_owned(),
             group_id: request.group_id.clone(),
-            proxy_id: None,
+            proxy_id: request.proxy_id.clone(),
             notes: request.notes.clone(),
         })
         .map_err(from_db)?;
-    let group = if request.group_id.is_some() {
-        "yes"
-    } else {
-        "no"
-    };
-    audit(&database, "create", &format!("group={group}"))?;
+    let group = yes_no(request.group_id.is_some());
+    let proxy = yes_no(request.proxy_id.is_some());
+    audit(
+        &database,
+        "create",
+        &format!("group={group}; proxy={proxy}"),
+    )?;
     batch.commit().map_err(from_db)?;
     Ok(id)
 }
@@ -99,6 +118,7 @@ pub fn update_profile_with(vault: &mut AppVault, edit: &ProfileEdit) -> Result<(
     let name = group_name(&edit.name)?;
     let profiles = Profiles::new(database.clone());
     require_group(&profiles, edit.group_id.as_deref())?;
+    require_proxy(&database, edit.proxy_id.as_deref())?;
     let batch = database.begin_batch().map_err(from_db)?;
     profiles
         .update(
@@ -108,9 +128,16 @@ pub fn update_profile_with(vault: &mut AppVault, edit: &ProfileEdit) -> Result<(
             &edit.notes,
         )
         .map_err(from_db)?;
-    let group = if edit.group_id.is_some() { "yes" } else { "no" };
+    Proxies::new(database.clone())
+        .assign(&edit.profile_id, edit.proxy_id.as_deref())
+        .map_err(from_db)?;
+    let group = yes_no(edit.group_id.is_some());
+    let proxy = yes_no(edit.proxy_id.is_some());
     let chars = edit.notes.chars().count();
-    let details = format!("profile={}; group={group}; chars={chars}", edit.profile_id);
+    let details = format!(
+        "profile={}; group={group}; proxy={proxy}; chars={chars}",
+        edit.profile_id
+    );
     audit(&database, "edit", &details)?;
     batch.commit().map_err(from_db)
 }

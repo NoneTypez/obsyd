@@ -38,9 +38,10 @@ pub use reveal::{reveal_account_secret, reveal_account_with};
 
 use crate::commands::vault::emit_events;
 use crate::commands::{AppVault, UsdAmount, VaultHandle};
+use crate::db::ProxyCheck;
 use crate::vault::VaultError;
 
-/// The proxy of a profile as the list shows it. The core gives `none` or `unchecked` until the proxy check.
+/// The proxy of a profile as the list shows it: none, never checked, or the result of its last check (P05).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub enum ProxyState {
@@ -48,6 +49,16 @@ pub enum ProxyState {
     Unchecked,
     Ok,
     Fail,
+}
+
+/// The state of a profile's proxy from whether it has one and its last check.
+pub(crate) fn proxy_state(has_proxy: bool, check: Option<ProxyCheck>) -> ProxyState {
+    match (has_proxy, check) {
+        (false, _) => ProxyState::None,
+        (true, None) => ProxyState::Unchecked,
+        (true, Some(check)) if check.ok => ProxyState::Ok,
+        (true, Some(_)) => ProxyState::Fail,
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]

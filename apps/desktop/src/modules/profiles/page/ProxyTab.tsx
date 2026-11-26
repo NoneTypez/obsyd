@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { formatTime } from "../../../core/format";
 import { useT } from "../../../core/i18n/I18nProvider";
 import type { ProfilePage } from "../../../core/profiles-service";
+import { useService } from "../../../core/services";
 import { Banner } from "../../../ui/Banner";
 import { Button } from "../../../ui/Button";
 import { cls } from "../../../ui/cls";
@@ -8,18 +10,50 @@ import { EmptyState } from "../../../ui/EmptyState";
 import { KeyValue } from "../../../ui/KeyValue";
 import { Pill } from "../../../ui/Pill";
 import { Section } from "../../../ui/Section";
+import { useAlive } from "../../../ui/useAlive";
 import { ProxyStatus } from "../parts";
+import { useReloadPage, useShowDialog } from "./dialogs/page-dialogs";
 import styles from "./Profile.module.css";
 
 type Proxy = NonNullable<ProfilePage["proxy"]>;
 type Browser = NonNullable<ProfilePage["browser"]>;
 
-/** The proxy and its last check; «Check», «Change» and «Choose proxy» come with P05. */
+/** «Check» (P05): the core checks the stored proxy through the sidecar; the page is read again with the result. */
+function CheckButton(props: { proxyId: string }) {
+  const { t } = useT();
+  const service = useService("proxies");
+  const reload = useReloadPage();
+  const alive = useAlive();
+  const [busy, setBusy] = useState(false);
+  const check = () => {
+    if (!service || busy) return;
+    setBusy(true);
+    const done = () => {
+      if (!alive.current) return;
+      setBusy(false);
+      reload();
+    };
+    service.check(props.proxyId).then(done, done);
+  };
+  return (
+    <Button icon="refresh" loading={busy} onClick={check}>
+      {t("pr.px.check")}
+    </Button>
+  );
+}
+
+/** The proxy and its last check; «Choose proxy» and «Change» open the choice (P05). */
 function ProxyPart(props: { proxy: Proxy | null }) {
   const { t } = useT();
+  const show = useShowDialog();
   const { proxy } = props;
+  const pick = () => show({ kind: "proxy-pick" });
   if (!proxy) {
-    const choose = <Button kind="primary">{t("pr.px.choose")}</Button>;
+    const choose = (
+      <Button kind="primary" onClick={pick}>
+        {t("pr.px.choose")}
+      </Button>
+    );
     return (
       <EmptyState
         icon="globe"
@@ -49,8 +83,8 @@ function ProxyPart(props: { proxy: Proxy | null }) {
           <span className={cls(styles.muted)}>{t("pr.px.reply", { ms: proxy.replyMs })}</span>
         )}
         <span className={cls(styles.spacer)} />
-        <Button icon="refresh">{t("pr.px.check")}</Button>
-        <Button>{t("pr.px.change")}</Button>
+        <CheckButton proxyId={proxy.id} />
+        <Button onClick={pick}>{t("pr.px.change")}</Button>
       </div>
     </>
   );

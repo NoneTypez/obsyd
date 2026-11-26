@@ -16,6 +16,7 @@ import type { ExportService } from "./export-service";
 import type { NetService } from "./net-service";
 import type { PortfolioService } from "./portfolio-service";
 import type { ProfilesService } from "./profiles-service";
+import type { ProxiesService } from "./proxies-service";
 import type { SpotService } from "./spot-service";
 import type { ScreenSelection } from "./stub/dev-params";
 import type { TransferService } from "./transfer-service";
@@ -36,6 +37,7 @@ export interface CoreServices {
   net: NetService;
   portfolio: PortfolioService;
   profiles: ProfilesService;
+  proxies: ProxiesService;
   shell: ShellStatus;
   spot: SpotService;
   transfer: TransferService;

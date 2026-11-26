@@ -6,6 +6,7 @@ const SERVICE_TIME: &str =
     "service time of the record, not data the person entered or the chain returned";
 const SEALED: &str = "encrypted record: its value goes out only through a gated column, by its id";
 const NO_COLUMN: &str = "no column in the frozen reference yet (Q43)";
+const PROXY_CHECK: &str = "the last check of a proxy: the core's own reading, shown on the screen, no column in the reference (P05)";
 const ADDED_UP: &str =
     "the trading and the funding account of one asset are added up into one row (E10, Q83)";
 
@@ -25,6 +26,11 @@ pub const EXCLUDED: &[(&str, &[&str], &str)] = &[
     ("wallet_exchange_addresses", &["id"], SERVICE_ID),
     ("exchange_balances", &["id"], SERVICE_ID),
     ("exchange_balances", &["wallet"], ADDED_UP),
+    (
+        "proxies",
+        &["check_state", "reply_ms", "checked_at"],
+        PROXY_CHECK,
+    ),
     ("activity_log", &["id"], SERVICE_ID),
     ("custom_evm_chains", &["id"], SERVICE_ID),
     ("chain_sources", &["id"], SERVICE_ID),

@@ -82,3 +82,7 @@ impl<S: SecretStore, C: Clock> Vault<S, C> {
         mac::unpack_credentials(plain.expose()).ok_or(VaultError::Corrupt)
     }
 }
+
+#[cfg(test)]
+#[path = "tests_exchange.rs"]
+mod tests;

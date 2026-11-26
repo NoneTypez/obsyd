@@ -9,6 +9,7 @@ use rusqlite::Connection;
 use super::decimal::DecimalSum;
 use super::error::DbError;
 use super::handle::Database;
+use super::proxies::{ProxyCheck, check_at};
 use super::valuation::Usd;
 
 /// One profile as the list shows it.
@@ -20,6 +21,8 @@ pub struct ProfileSummary {
     /// Each stored network of its wallets once, in the order its first wallet was made.
     pub chains: Vec<String>,
     pub has_proxy: bool,
+    /// The last check of its proxy; `None` without a proxy or before the first check (P05).
+    pub proxy_check: Option<ProxyCheck>,
     /// `None` when no balance of its wallets is valued yet.
     pub usd: Option<Usd>,
     /// Tasks the profile finished (each task once, whatever the wallet).
@@ -53,6 +56,7 @@ fn read_profile(row: &rusqlite::Row<'_>) -> rusqlite::Result<ProfileSummary> {
         group_id: row.get(2)?,
         chains: Vec::new(),
         has_proxy: row.get(3)?,
+        proxy_check: check_at(row, 6)?,
         usd: None,
         tasks_done: row.get(4)?,
         tasks_total: row.get(5)?,
@@ -63,8 +67,8 @@ fn profiles(conn: &Connection) -> Result<Vec<ProfileSummary>, DbError> {
     let mut query = conn.prepare(
         "SELECT p.id, p.label, p.group_id, p.proxy_id IS NOT NULL, \
          (SELECT COUNT(DISTINCT task_id) FROM task_completions WHERE profile_id = p.id), \
-         (SELECT COUNT(*) FROM project_tasks) \
-         FROM profiles p ORDER BY p.created_at, p.rowid",
+         (SELECT COUNT(*) FROM project_tasks), x.check_state, x.reply_ms \
+         FROM profiles p LEFT JOIN proxies x ON x.id = p.proxy_id ORDER BY p.created_at, p.rowid",
     )?;
     Ok(query
         .query_map([], read_profile)?

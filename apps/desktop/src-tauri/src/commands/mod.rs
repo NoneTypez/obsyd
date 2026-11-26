@@ -12,7 +12,8 @@ mod export;
 pub(crate) mod net;
 mod portfolio;
 mod prices;
-mod profiles;
+pub(crate) mod profiles;
+mod proxies;
 mod recovery;
 mod restore;
 mod runs;
@@ -118,6 +119,15 @@ pub use profiles::{
     rename_group_with as rename_profile_group_with, rename_profile_group, reveal_account_secret,
     reveal_account_with, save_notes_with as save_profile_notes_with, save_profile_notes,
     update_account_with, update_profile, update_profile_account, update_profile_with,
+};
+pub use proxies::{
+    CHECK_TIMEOUT_MS as PROXY_CHECK_TIMEOUT_MS, CheckOutcome as ProxyCheckOutcome,
+    CheckTarget as ProxyCheckTarget, CheckedProxy, CheckerError as ProxyCheckerError,
+    PROXY_CHECK_URL, ProxyCheckResult, ProxyChecker, ProxyDraft, ProxyError, ProxyRow, ProxySpec,
+    SidecarChecker, assign_with as assign_proxy_with, check_new_proxy,
+    check_new_with as check_new_proxy_with, check_proxy, check_stored_with as check_proxy_with,
+    forget_checked_proxy, list_proxies, list_with as list_proxies_with, save_checked_proxy,
+    save_checked_with as save_checked_proxy_with, set_profile_proxy,
 };
 pub use recovery::{
     IssuedRecoveryKey, SaveOutcome, create_vault, forget_recovery_key, recover_vault,

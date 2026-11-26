@@ -120,6 +120,18 @@ export const commands = {
 	 *  `id` hides it.
 	 */
 	revealAccountSecret: (accountId: string, password: string, options?: InvokeOptions) => __TAURI_INVOKE<RevealedKey>("reveal_account_secret", { accountId, password }, options),
+	/**  Every proxy in the order it was added, with its last check. */
+	listProxies: (options?: InvokeOptions) => __TAURI_INVOKE<ProxyRow_Serialize[]>("list_proxies", undefined, options),
+	/**  «Check and save»: checks the proxy through the sidecar; a working one is kept in the core for «Save proxy». */
+	checkNewProxy: (draft: ProxyDraft_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<ProxyCheckResult_Serialize>("check_new_proxy", { draft }, options),
+	/**  «Save proxy»: stores the proxy that passed the check, its password in the vault, and points the profile at it. */
+	saveCheckedProxy: (profileId: string | null, options?: InvokeOptions) => __TAURI_INVOKE<string>("save_checked_proxy", { profileId }, options),
+	/**  «Cancel» or a changed field: the checked proxy and its password are dropped. */
+	forgetCheckedProxy: (options?: InvokeOptions) => __TAURI_INVOKE<null>("forget_checked_proxy", undefined, options),
+	/**  «Check» of a stored proxy; the result is kept with it. */
+	checkProxy: (proxyId: string, options?: InvokeOptions) => __TAURI_INVOKE<ProxyCheckResult_Serialize>("check_proxy", { proxyId }, options),
+	/**  «Use proxy»: the profile points at the proxy, or at none for `null`. */
+	setProfileProxy: (profileId: string, proxyId: string | null, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_profile_proxy", { profileId, proxyId }, options),
 	/**
 	 *  Adds an own EVM network once its RPC reports the same chain id, then asks the connection indicator for a round
 	 *  so the network shows there at once (W06, ADR 0047).
@@ -1166,20 +1178,22 @@ export type NewEvmNetwork = {
 	symbol: string,
 };
 
-/**  «New profile»: a name, a group or none, a note. The proxy is chosen on the profile (P05). */
+/**  «New profile»: a name, a group or none, a proxy of the list or none (P05), a note. */
 export type NewProfileRequest = NewProfileRequest_Serialize | NewProfileRequest_Deserialize;
 
-/**  «New profile»: a name, a group or none, a note. The proxy is chosen on the profile (P05). */
+/**  «New profile»: a name, a group or none, a proxy of the list or none (P05), a note. */
 export type NewProfileRequest_Deserialize = {
 	name: string,
 	groupId?: string | null,
+	proxyId?: string | null,
 	notes: string,
 };
 
-/**  «New profile»: a name, a group or none, a note. The proxy is chosen on the profile (P05). */
+/**  «New profile»: a name, a group or none, a proxy of the list or none (P05), a note. */
 export type NewProfileRequest_Serialize = {
 	name: string,
 	groupId: string | null,
+	proxyId: string | null,
 	notes: string,
 };
 
@@ -1334,22 +1348,24 @@ export type ProfileDeletion = {
 	tokens: number,
 };
 
-/**  «Edit profile» (P04): name, group and note at once. The proxy is changed on the profile (P05). */
+/**  «Edit profile» (P04): name, group, proxy (P05) and note at once. */
 export type ProfileEdit = ProfileEdit_Serialize | ProfileEdit_Deserialize;
 
-/**  «Edit profile» (P04): name, group and note at once. The proxy is changed on the profile (P05). */
+/**  «Edit profile» (P04): name, group, proxy (P05) and note at once. */
 export type ProfileEdit_Deserialize = {
 	profileId: string,
 	name: string,
 	groupId?: string | null,
+	proxyId?: string | null,
 	notes: string,
 };
 
-/**  «Edit profile» (P04): name, group and note at once. The proxy is changed on the profile (P05). */
+/**  «Edit profile» (P04): name, group, proxy (P05) and note at once. */
 export type ProfileEdit_Serialize = {
 	profileId: string,
 	name: string,
 	groupId: string | null,
+	proxyId: string | null,
 	notes: string,
 };
 
@@ -1415,11 +1431,12 @@ export type ProfileProjectRow = {
 	tasks: TaskProgress,
 };
 
-/**  The proxy of the profile. No check result is stored before the proxy check (P05): `unchecked`, no reply time. */
+/**  The proxy of the profile with its last check (P05): `unchecked` and no reply time before the first. */
 export type ProfileProxyInfo = ProfileProxyInfo_Serialize | ProfileProxyInfo_Deserialize;
 
-/**  The proxy of the profile. No check result is stored before the proxy check (P05): `unchecked`, no reply time. */
+/**  The proxy of the profile with its last check (P05): `unchecked` and no reply time before the first. */
 export type ProfileProxyInfo_Deserialize = {
+	id: string,
 	scheme: string,
 	host: string,
 	port: number,
@@ -1429,8 +1446,9 @@ export type ProfileProxyInfo_Deserialize = {
 	replyMs?: number | null,
 };
 
-/**  The proxy of the profile. No check result is stored before the proxy check (P05): `unchecked`, no reply time. */
+/**  The proxy of the profile with its last check (P05): `unchecked` and no reply time before the first. */
 export type ProfileProxyInfo_Serialize = {
+	id: string,
 	scheme: string,
 	host: string,
 	port: number,
@@ -1490,7 +1508,86 @@ export type ProfileWalletRow_Serialize = {
 	usd: UsdAmount | null,
 };
 
-/**  The proxy of a profile as the list shows it. The core gives `none` or `unchecked` until the proxy check. */
+/**  The answer of a check: it worked (with the time of the reply) or it did not, whatever the reason. */
+export type ProxyCheckResult = ProxyCheckResult_Serialize | ProxyCheckResult_Deserialize;
+
+/**  The answer of a check: it worked (with the time of the reply) or it did not, whatever the reason. */
+export type ProxyCheckResult_Deserialize = {
+	ok: boolean,
+	replyMs?: number | null,
+};
+
+/**  The answer of a check: it worked (with the time of the reply) or it did not, whatever the reason. */
+export type ProxyCheckResult_Serialize = {
+	ok: boolean,
+	replyMs: number | null,
+};
+
+/**  «New proxy»: what the person typed. `login` and `password` are `null` or empty for a proxy without one. */
+export type ProxyDraft = ProxyDraft_Serialize | ProxyDraft_Deserialize;
+
+/**  «New proxy»: what the person typed. `login` and `password` are `null` or empty for a proxy without one. */
+export type ProxyDraft_Deserialize = {
+	/**  `socks5`, `http` or `https`. */
+	scheme: string,
+	host: string,
+	port: number,
+	login?: string | null,
+	password?: string | null,
+};
+
+/**  «New proxy»: what the person typed. `login` and `password` are `null` or empty for a proxy without one. */
+export type ProxyDraft_Serialize = {
+	/**  `socks5`, `http` or `https`. */
+	scheme: string,
+	host: string,
+	port: number,
+	login: string | null,
+	password: string | null,
+};
+
+export type ProxyError = "Locked" | "InvalidScheme" | 
+/**  Empty, too long, or with a space, `/` or `@`. */
+"InvalidHost" | 
+/**  Not 1–65535. */
+"InvalidPort" | 
+/**  Longer than 255 bytes, or missing while a password is given. */
+"InvalidLogin" | 
+/**  Longer than 255 bytes. */
+"InvalidPassword" | 
+/**  «Save proxy» without a working check of the same proxy before it. */
+"NothingChecked" | "UnknownProxy" | "UnknownProfile" | 
+/**  The sidecar is not running (starting, restarting or given up). */
+"SidecarUnavailable" | "Storage";
+
+/**  A proxy of the list: no login, no password; the last check and how many profiles use it. */
+export type ProxyRow = ProxyRow_Serialize | ProxyRow_Deserialize;
+
+/**  A proxy of the list: no login, no password; the last check and how many profiles use it. */
+export type ProxyRow_Deserialize = {
+	id: string,
+	scheme: string,
+	host: string,
+	port: number,
+	/**  `unchecked`, `ok` or `fail` (never `none`). */
+	state: ProxyState,
+	replyMs?: number | null,
+	profiles: number,
+};
+
+/**  A proxy of the list: no login, no password; the last check and how many profiles use it. */
+export type ProxyRow_Serialize = {
+	id: string,
+	scheme: string,
+	host: string,
+	port: number,
+	/**  `unchecked`, `ok` or `fail` (never `none`). */
+	state: ProxyState,
+	replyMs: number | null,
+	profiles: number,
+};
+
+/**  The proxy of a profile as the list shows it: none, never checked, or the result of its last check (P05). */
 export type ProxyState = "none" | "unchecked" | "ok" | "fail";
 
 /**  How far «Pull via API» has got, in accounts. */

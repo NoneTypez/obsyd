@@ -1,5 +1,6 @@
 import type { GroupRow, ProfileRow, ProfilesService } from "../profiles-service";
 import { demoSecrets } from "./profiles-demo";
+import { StubProxyBook } from "./stub-proxies";
 
 /** What the stub profiles keep in memory: the list and the counts of the group panel. */
 export interface StubProfilesState {
@@ -90,15 +91,21 @@ function deletion(state: StubProfilesState, ids: string[]) {
 }
 
 /** The changes of the stand-in (P01 groups, P02 profiles): all or none, as the core does them. */
-export function createStubProfileChanges(state: StubProfilesState): Changes {
+export function createStubProfileChanges(
+  state: StubProfilesState,
+  proxies: StubProxyBook = new StubProxyBook(),
+): Changes {
   let next = 1;
   return {
     ...groupChanges(state),
     create: (profile) =>
       trimmedName(profile.name).then((name) => {
         if (!knownGroup(state, profile.groupId)) return Promise.reject("NotFound");
+        const proxyId = profile.proxyId ?? null;
+        if (proxyId !== null && !proxies.find(proxyId)) return Promise.reject("NotFound");
         const groupId = profile.groupId ?? null;
         const id = `new-${next++}`;
+        if (proxyId !== null) proxies.assign(id, proxyId);
         const tasks = { done: 0, total: 0 };
         state.rows = [
           ...state.rows,

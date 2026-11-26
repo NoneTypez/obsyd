@@ -34,6 +34,7 @@ describe("the profile dialogs (P02)", () => {
     expect(profiles.create).toHaveBeenCalledWith({
       name: "Farm 060",
       groupId: null,
+      proxyId: null,
       notes: "Season 3",
     });
     expect(await screen.findByText("Farm 060")).toBeInTheDocument();

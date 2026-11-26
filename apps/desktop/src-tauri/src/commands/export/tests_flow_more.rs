@@ -145,6 +145,7 @@ fn an_account_token_is_exported_like_a_password() {
             let profile = NewProfileRequest {
                 name: "Farm 014".to_owned(),
                 group_id: None,
+                proxy_id: None,
                 notes: String::new(),
             };
             let id = create_profile_with(v, &profile).map_err(|_| VaultError::Storage)?;
