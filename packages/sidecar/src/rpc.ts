@@ -30,6 +30,7 @@ export const ErrorCode = {
   OperationNotAllowed: -32026,
   ExchangeAuth: -32027,
   ExchangePermission: -32028,
+  RunPaused: -32029,
 } as const;
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
 
@@ -59,6 +60,7 @@ const MESSAGES: Record<number, string> = {
   [ErrorCode.OperationNotAllowed]: "the operation is not allowed outside a run",
   [ErrorCode.ExchangeAuth]: "the exchange refused the API key",
   [ErrorCode.ExchangePermission]: "the API key lacks a permission",
+  [ErrorCode.RunPaused]: "the run is paused",
 };
 
 /** A failure with a protocol code. Thrown by handlers, and by `request` when the core answers with an error. */

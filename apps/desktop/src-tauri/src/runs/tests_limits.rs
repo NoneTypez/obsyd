@@ -32,12 +32,18 @@ fn assert_stopped(bench: &Bench, run: &str, reason: &str, message_start: &str) {
     assert_eq!(record.stop_reason.as_deref(), Some(reason));
     assert!(record.finished_at.is_some());
     let events = runs.events(run).expect("reads");
-    let last = events.last().expect("the reason is an event");
+    let [.., reached, last] = events.as_slice() else {
+        panic!("the reason and the stop are events");
+    };
     assert_eq!(
-        (last.level.as_str(), last.step.as_str()),
+        (reached.level.as_str(), reached.step.as_str()),
         ("error", "limit")
     );
-    assert!(last.message.starts_with(message_start), "{}", last.message);
+    assert!(reached.message.starts_with(message_start), "{}", reached.message);
+    assert_eq!(
+        (last.level.as_str(), last.step.as_str(), last.message.as_str()),
+        ("info", "run", "limitStop")
+    );
 }
 
 #[test]

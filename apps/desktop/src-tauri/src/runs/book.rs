@@ -1,23 +1,21 @@
 //! The runs of this process (RN01a, ADR 0051): each with its limits, tally, wallets, allow list and held keys
 //! behind its own lock, so runs sign at the same time and are counted apart. The tally in memory is the one that
-//! counts; the database gets every change, and a change made while it is closed (the vault is locked, Q26)
-//! waits in order and is written when it opens.
+//! counts; the database gets every change through the journal (`journal.rs`), also while it is closed.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
+use super::events::{Key, Level, Line, TxHash, Var, Word};
+use super::items::Settle;
+use super::journal::Change;
 use super::{Permit, RunError};
 use crate::db::{
-    ActivityLog, AllowKind, Allowed, Database, DbError, NewRun, RunEnd, RunStatus, RunStop, Runs,
-    Wallets, iso_utc, new_id,
+    ActivityLog, AllowKind, Allowed, Database, NewRun, RunItem, RunStatus, RunStop, Runs, Wallets,
+    iso_utc, new_id,
 };
 use crate::limits::{LimitHit, RunLimits, Tally};
 use crate::signer::evm::{CHAIN_KEY, EvmAddress};
 use crate::vault::{Clock, HeldEvmKeys, SecretId, SecretStore, Vault};
-
-/// At most this many refusal events wait while the database is closed; later ones are dropped (the tally and
-/// stops always wait).
-const MAX_WAITING_EVENTS: usize = 1_000;
 
 pub(super) struct ActiveRun {
     pub limits: RunLimits,
@@ -29,36 +27,6 @@ pub(super) struct ActiveRun {
     pub exact: Option<Vec<(super::transfers::PermittedTransfer, bool)>>,
 }
 
-/// A database change of a run.
-pub(super) enum Change {
-    Tally {
-        run: String,
-        spent: (String, u32),
-        actions: u32,
-    },
-    Stop {
-        run: String,
-        stop: RunStop,
-    },
-    Event {
-        run: String,
-        ts: String,
-        message: String,
-    },
-    /// What became of one order (E07) or one withdrawal (E06) of an exchange run.
-    Order {
-        run: String,
-        ts: String,
-        level: &'static str,
-        step: &'static str,
-        message: String,
-    },
-    Finish {
-        run: String,
-        end: RunEnd,
-    },
-}
-
 #[derive(Default)]
 pub struct RunBook {
     runs: Mutex<HashMap<String, Arc<Mutex<ActiveRun>>>>,
@@ -66,10 +34,18 @@ pub struct RunBook {
     pub(super) orders: Mutex<HashMap<String, Arc<Mutex<super::orders::ActiveOrders>>>>,
     /// Runs that ended in this process: at a limit, or finished (`None`, W07).
     pub(super) stopped: Mutex<HashMap<String, Option<LimitHit>>>,
-    waiting: Mutex<Vec<Change>>,
-    /// The hash each wallet of a batch had signed, by run (B01): kept after the run ends.
-    pub(super) signed: Mutex<HashMap<String, Vec<(String, String)>>>,
+    pub(super) waiting: Mutex<Vec<Change>>,
+    /// The hash each wallet had signed, by run: kept after the run ends (B01 asks it before a retry).
+    pub(super) signed: Mutex<HashMap<String, Vec<(String, TxHash)>>>,
+    /// The items of the runs of this process (RN01b): kept after a run ends.
+    pub(super) items: Mutex<HashMap<String, Vec<RunItem>>>,
+    /// Runs the person paused (RN01b).
+    pub(super) paused: Mutex<HashSet<String>>,
+    /// Runs whose spend came close to the limit and said so once (`nearLimit`).
+    pub(super) warned: Mutex<HashSet<String>>,
 }
+
+const HOUR_MS: u64 = 3_600_000;
 
 pub(super) fn guard<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
@@ -106,6 +82,17 @@ impl RunBook {
         permit: &Permit,
         now_ms: u64,
     ) -> Result<String, RunError> {
+        self.approve_linked(vault, database, (permit, None), now_ms)
+    }
+
+    /// `approve`, the new run naming the run it retries or goes on with (RN01b).
+    pub(super) fn approve_linked<S: SecretStore, C: Clock>(
+        &self,
+        vault: &mut Vault<S, C>,
+        database: &Database,
+        (permit, retry_of): (&Permit, Option<&str>),
+        now_ms: u64,
+    ) -> Result<String, RunError> {
         let limits = RunLimits::new(&permit.limits, now_ms)?;
         if permit.wallet_ids.is_empty() {
             return Err(RunError::NoWallets);
@@ -127,6 +114,7 @@ impl RunBook {
             approved_at: iso_utc(now_ms),
             wallet_ids: permit.wallet_ids.clone(),
             allow: allow.clone(),
+            retry_of: retry_of.map(str::to_owned),
         })?;
         let details = format!(
             "limit={}; actions={}; wallets={}; allowed={}",
@@ -144,8 +132,20 @@ impl RunBook {
             keys,
             exact: None,
         };
+        self.load_items(database, &id)?;
+        self.started(database, &id, &run.limits, now_ms);
         guard(&self.runs).insert(id.clone(), Arc::new(Mutex::new(run)));
         Ok(id)
+    }
+
+    /// The first line of a run: its limits (`rn.ev.start`).
+    pub(super) fn started(&self, database: &Database, id: &str, limits: &RunLimits, now_ms: u64) {
+        let hours = limits.deadline_ms().saturating_sub(now_ms).div_ceil(HOUR_MS);
+        let line = Line::new(Level::Info, &Word::of("run"), Key::Start)
+            .with("limit", Var::usd(limits.max_usd()))
+            .with("actions", Var::count(limits.max_actions().into()))
+            .with("hours", Var::count(hours));
+        self.log(database, id, &line, now_ms);
     }
 
     /// The run if it goes on; `Stopped` if it stopped in this process, `UnknownRun` otherwise.
@@ -189,11 +189,25 @@ impl RunBook {
     ) {
         guard(&self.runs).remove(id);
         guard(&self.stopped).insert(id.to_owned(), Some(hit));
+        self.stopped_at_limit(database, id, limit_line(run, hit), (hit, now_ms));
+    }
+
+    /// Writes a stop at a limit: the targets settle, the run ends with the line that says which limit, then
+    /// `limitStop`. The run is already out of the book.
+    pub(super) fn stopped_at_limit(
+        &self,
+        database: &Database,
+        id: &str,
+        line: Line,
+        (hit, now_ms): (LimitHit, u64),
+    ) {
+        guard(&self.paused).remove(id);
+        self.settle_items(database, id, (Settle::Waiting, "limit"));
         let stop = RunStop {
             status: RunStatus::Limit,
             reason: reason(hit).to_owned(),
             at: iso_utc(now_ms),
-            message: limit_message(run, hit),
+            event: line.row(now_ms),
         };
         self.record(
             database,
@@ -202,6 +216,8 @@ impl RunBook {
                 stop,
             },
         );
+        let after = Line::new(Level::Info, &Word::of("run"), Key::LimitStop);
+        self.log(database, id, &after, now_ms);
     }
 
     /// Stops every run whose time is up, also when it asks for nothing. Returns how many stopped.
@@ -231,35 +247,6 @@ impl RunBook {
         self.record(database, change);
     }
 
-    /// A refusal of the run, without the data of the request.
-    pub(super) fn record_refusal(&self, database: &Database, id: &str, reason: &str, now_ms: u64) {
-        let message = format!("refused; reason={reason}");
-        let change = Change::Event {
-            run: id.to_owned(),
-            ts: iso_utc(now_ms),
-            message,
-        };
-        self.record(database, change);
-    }
-
-    pub(super) fn record(&self, database: &Database, change: Change) {
-        let mut waiting = guard(&self.waiting);
-        if waiting.is_empty() && write(database, &change).is_ok() {
-            return;
-        }
-        if let Change::Tally { run, .. } = &change {
-            waiting.retain(|old| !matches!(old, Change::Tally { run: other, .. } if other == run));
-        }
-        let events = waiting
-            .iter()
-            .filter(|c| matches!(c, Change::Event { .. }))
-            .count();
-        if !matches!(change, Change::Event { .. }) || events < MAX_WAITING_EVENTS {
-            waiting.push(change);
-        }
-        flush_waiting(database, &mut waiting);
-    }
-
     /// Ends a run this process allowed: its keys go (if it still went) and it signs nothing more. Returns whether
     /// the run was known here.
     pub(super) fn retire(&self, id: &str) -> bool {
@@ -270,12 +257,15 @@ impl RunBook {
         if known {
             stopped.insert(id.to_owned(), None);
         }
+        guard(&self.paused).remove(id);
         known
     }
 
-    /// Writes the changes that waited for the database, in order; stops at the first that still fails.
-    pub fn flush(&self, database: &Database) {
-        flush_waiting(database, &mut guard(&self.waiting));
+    /// A refusal of the run with its reason word, without the data of the request.
+    pub(super) fn record_refusal(&self, database: &Database, id: &str, reason: &'static str, now_ms: u64) {
+        let line = Line::new(Level::Warn, &Word::of("sign"), Key::Refused)
+            .with("reason", Var::word(&Word::of(reason)));
+        self.log_refusal(database, id, &line, now_ms);
     }
 
     /// After an unlock: writes what waited, then marks `interrupted` every run the database calls running that
@@ -292,35 +282,6 @@ impl RunBook {
     #[cfg(test)]
     pub(super) fn forget_for_test(&self, id: &str) {
         guard(&self.runs).remove(id);
-    }
-}
-
-fn flush_waiting(database: &Database, waiting: &mut Vec<Change>) {
-    let written = waiting
-        .iter()
-        .take_while(|change| write(database, change).is_ok())
-        .count();
-    waiting.drain(..written);
-}
-
-fn write(database: &Database, change: &Change) -> Result<(), DbError> {
-    let runs = Runs::new(database.clone());
-    match change {
-        Change::Tally {
-            run,
-            spent,
-            actions,
-        } => runs.record_tally(run, (&spent.0, spent.1), *actions),
-        Change::Stop { run, stop } => runs.stop(run, stop),
-        Change::Event { run, ts, message } => runs.event(run, ts, "warn", "sign", message),
-        Change::Order {
-            run,
-            ts,
-            level,
-            step,
-            message,
-        } => runs.event(run, ts, level, step, message),
-        Change::Finish { run, end } => runs.finish(run, end),
     }
 }
 
@@ -348,20 +309,18 @@ pub(super) fn reason(hit: LimitHit) -> &'static str {
     }
 }
 
-fn limit_message(run: &ActiveRun, hit: LimitHit) -> String {
-    let head = format!("limitReached; limit={}", reason(hit));
+/// `limitReached` with the limit and what was used of it.
+pub(super) fn limit_line(run: &ActiveRun, hit: LimitHit) -> Line {
+    let head = Line::new(Level::Error, &Word::of("limit"), Key::LimitReached)
+        .with("limit", Var::word(&Word::of(reason(hit))));
     match hit {
-        LimitHit::Spend => format!(
-            "{head}; spent={}; max={}",
-            run.tally.spent().to_text(),
-            run.limits.max_usd().to_text()
-        ),
-        LimitHit::Actions => format!(
-            "{head}; actions={}; max={}",
-            run.tally.actions(),
-            run.limits.max_actions()
-        ),
-        LimitHit::Deadline => format!("{head}; deadline={}", iso_utc(run.limits.deadline_ms())),
+        LimitHit::Spend => head
+            .with("spent", Var::usd(run.tally.spent()))
+            .with("max", Var::usd(run.limits.max_usd())),
+        LimitHit::Actions => head
+            .with("actions", Var::count(run.tally.actions().into()))
+            .with("max", Var::count(run.limits.max_actions().into())),
+        LimitHit::Deadline => head.with("deadline", Var::time(run.limits.deadline_ms())),
     }
 }
 

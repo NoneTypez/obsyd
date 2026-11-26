@@ -4,10 +4,10 @@
 use super::test_support::{add_project, add_secret, memory_database};
 use super::*;
 
-const T0: &str = "2026-11-21T18:00:00.000Z";
-const T1: &str = "2026-11-21T19:00:00.000Z";
+pub(super) const T0: &str = "2026-11-21T18:00:00.000Z";
+pub(super) const T1: &str = "2026-11-21T19:00:00.000Z";
 
-fn wallet(database: &Database, address: &str) -> String {
+pub(super) fn wallet(database: &Database, address: &str) -> String {
     let secret_id = add_secret(database);
     Wallets::new(database.clone())
         .insert(NewWallet {
@@ -21,7 +21,7 @@ fn wallet(database: &Database, address: &str) -> String {
         .expect("adds a wallet")
 }
 
-fn permit(project_id: &str, wallet_ids: Vec<String>) -> NewRun {
+pub(super) fn permit(project_id: &str, wallet_ids: Vec<String>) -> NewRun {
     NewRun {
         id: new_id(),
         project_id: Some(project_id.to_owned()),
@@ -30,6 +30,7 @@ fn permit(project_id: &str, wallet_ids: Vec<String>) -> NewRun {
         deadline: "2026-11-22T00:00:00.000Z".to_owned(),
         approved_at: T0.to_owned(),
         wallet_ids,
+        retry_of: None,
         allow: vec![
             Allowed {
                 kind: AllowKind::Recipient,
@@ -45,7 +46,7 @@ fn permit(project_id: &str, wallet_ids: Vec<String>) -> NewRun {
     }
 }
 
-fn setup() -> (Database, Runs, String, String) {
+pub(super) fn setup() -> (Database, Runs, String, String) {
     let database = memory_database();
     let project = add_project(&database);
     let wallet = wallet(&database, "0x00000000000000000000000000000000000000a1");
@@ -100,7 +101,7 @@ fn a_stop_keeps_its_status_reason_time_and_event() {
         status: RunStatus::Limit,
         reason: "spend".to_owned(),
         at: T1.to_owned(),
-        message: "limitReached; spent=799.5; limit=800".to_owned(),
+        event: limit_row("limitReached; spent=799.5; limit=800"),
     };
     runs.stop(&permit.id, &stop).expect("stops");
     let record = runs.get(&permit.id).expect("reads");
@@ -111,7 +112,7 @@ fn a_stop_keeps_its_status_reason_time_and_event() {
     assert_eq!(events.len(), 1);
     assert_eq!(events[0].level, "error");
     assert_eq!(events[0].step, "limit");
-    assert_eq!(events[0].message, stop.message);
+    assert_eq!(events[0].message, stop.event.message);
 }
 
 #[test]
@@ -119,8 +120,14 @@ fn a_refusal_is_an_event_of_the_run() {
     let (_, runs, project, wallet) = setup();
     let permit = permit(&project, vec![wallet]);
     runs.create(&permit).expect("writes");
-    runs.event(&permit.id, T1, "warn", "sign", "refused; reason=claim")
-        .expect("writes");
+    let row = EventRow {
+        item: None,
+        ts: T1.to_owned(),
+        level: "warn",
+        step: "sign".to_owned(),
+        message: "refused; reason=claim".to_owned(),
+    };
+    runs.event(&permit.id, &row).expect("writes");
     let events = runs.events(&permit.id).expect("reads");
     assert_eq!(events.len(), 1);
     assert_eq!(events[0].message, "refused; reason=claim");
@@ -139,7 +146,7 @@ fn running_runs_are_interrupted_after_a_restart_and_stopped_ones_stay() {
         status: RunStatus::Limit,
         reason: "actions".to_owned(),
         at: T1.to_owned(),
-        message: "limitReached".to_owned(),
+        event: limit_row("limitReached"),
     };
     runs.stop(&second.id, &stop).expect("stops");
     assert_eq!(runs.interrupt_running(T1, &[]).expect("interrupts"), 1);
@@ -165,7 +172,7 @@ fn only_wallets_of_running_runs_are_busy() {
     assert!(runs.busy_wallets(&asked).expect("reads").is_empty());
 }
 
-fn wallet_of(database: &Database) -> String {
+pub(super) fn wallet_of(database: &Database) -> String {
     wallet(database, "0x00000000000000000000000000000000000000b2")
 }
 
@@ -185,4 +192,14 @@ fn the_allow_list_and_stop_reason_are_kept_by_the_schema() {
         )?)
     });
     assert!(bad.is_err());
+}
+
+pub(super) fn limit_row(message: &str) -> EventRow {
+    EventRow {
+        item: None,
+        ts: T1.to_owned(),
+        level: "error",
+        step: "limit".to_owned(),
+        message: message.to_owned(),
+    }
 }

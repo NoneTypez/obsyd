@@ -111,7 +111,7 @@ impl Sale<'_> {
             let line = order_line(&order.symbol, spec, &outcome);
             let now = (self.now)();
             self.book
-                .order_result(self.database, run, &line, outcome.is_ok(), now);
+                .order_result(self.database, run, &line, now);
             if outcome.is_err() {
                 status = SaleStatus::Failed;
                 failed.push((*order).clone());

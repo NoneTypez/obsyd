@@ -34,12 +34,17 @@ pub fn code(error: RunError) -> ErrorCode {
         RunError::NotAllowlisted => ErrorCode::NotAllowlisted,
         RunError::NoPrice => ErrorCode::NoPrice,
         RunError::SigningFailed | RunError::Storage => ErrorCode::SigningFailed,
+        RunError::Paused => ErrorCode::RunPaused,
         RunError::Limit(_)
         | RunError::NoWallets
         | RunError::NoOrders
         | RunError::UnknownWallet
         | RunError::UnsupportedWallet
-        | RunError::BadAddress => ErrorCode::Internal,
+        | RunError::BadAddress
+        | RunError::UnknownItem
+        | RunError::ItemState
+        | RunError::StillGoing
+        | RunError::NoFollowUp => ErrorCode::Internal,
     }
 }
 

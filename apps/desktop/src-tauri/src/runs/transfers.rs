@@ -8,9 +8,10 @@
 //! A permitted transfer can only be made from a row of deposit addresses with the wallet's own address and no memo
 //! (`PermittedTransfer::to_deposit`): no caller can name an address of its own.
 
-use super::book::{Change, guard};
+use super::book::guard;
+use super::events::TxHash;
 use super::{Permit, RunBook, RunError, SignRequest, TxKind};
-use crate::db::{AllowKind, Allowed, Database, DepositRow, RunEnd, RunStatus, iso_utc};
+use crate::db::{AllowKind, Allowed, Database, DepositRow};
 use crate::limits::{LimitInput, Usd};
 use crate::signer::evm::EvmAddress;
 use crate::signer::evm::tx::Uint;
@@ -141,74 +142,30 @@ impl RunBook {
         guard(&run).exact = Some(transfers.into_iter().map(|t| (t, false)).collect());
         Ok(id)
     }
-
-    /// Ends a batch's run of this process when its queue is through: `done` when every operation went, `failed`
-    /// otherwise. Its keys go and it signs nothing more. An unknown run writes nothing.
-    pub fn finish_batch(&self, database: &Database, id: &str, ok: bool, now_ms: u64) {
-        if !self.retire(id) {
-            return;
-        }
-        let (status, level, message) = if ok {
-            (RunStatus::Done, "info", "done")
-        } else {
-            (RunStatus::Failed, "error", "failed; reason=operations")
-        };
-        let end = RunEnd {
-            status,
-            at: iso_utc(now_ms),
-            step: "batch",
-            level,
-            message: message.to_owned(),
-        };
-        self.record(
-            database,
-            Change::Finish {
-                run: id.to_owned(),
-                end,
-            },
-        );
-    }
-
-    /// Ends a run that still goes because the person cancelled it: its keys go and it signs nothing more. Returns
-    /// whether such a run was here.
-    pub fn cancel(&self, database: &Database, id: &str, now_ms: u64) -> bool {
-        if !self.is_active(id) || !self.retire(id) {
-            return false;
-        }
-        let end = RunEnd {
-            status: RunStatus::Stopped,
-            at: iso_utc(now_ms),
-            step: "batch",
-            level: "warn",
-            message: "stopped; reason=user".to_owned(),
-        };
-        self.record(
-            database,
-            Change::Finish {
-                run: id.to_owned(),
-                end,
-            },
-        );
-        true
-    }
 }
 
 impl RunBook {
-    pub(super) fn remember_hash(&self, run: &str, wallet: &str, hash: &str) {
+    pub(super) fn remember_hash(&self, run: &str, wallet: &str, hash: TxHash) {
         guard(&self.signed)
             .entry(run.to_owned())
             .or_default()
-            .push((wallet.to_owned(), hash.to_owned()));
+            .push((wallet.to_owned(), hash));
     }
 
     /// The hash of the transaction `wallet` had signed in the batch `run`, if it had one signed. A batch asks this
     /// before it sends a transfer again whose sending failed: the signed one may have reached the network.
     pub fn signed_hash(&self, run: &str, wallet: &str) -> Option<String> {
+        self.signed_tx(run, wallet).map(TxHash::to_hex)
+    }
+
+    /// The last transaction `wallet` had signed in `run`.
+    pub(super) fn signed_tx(&self, run: &str, wallet: &str) -> Option<TxHash> {
         guard(&self.signed)
             .get(run)?
             .iter()
+            .rev()
             .find(|(signed, _)| signed == wallet)
-            .map(|(_, hash)| hash.clone())
+            .map(|(_, hash)| *hash)
     }
 }
 

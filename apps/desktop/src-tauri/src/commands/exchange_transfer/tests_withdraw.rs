@@ -54,6 +54,8 @@ fn run_is_done(bench: &Bench, run: &str) {
     assert_eq!(
         events,
         vec![
+            "start; limit=0.01; actions=1; hours=1".to_owned(),
+            "signed; exchange=binance".to_owned(),
             "withdraw; asset=USDC; network=evm:42161; status=requested".to_owned(),
             "done".to_owned()
         ]

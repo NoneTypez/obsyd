@@ -6,6 +6,7 @@ use rusqlite::{OptionalExtension, params};
 use super::error::DbError;
 use super::handle::Database;
 use super::ids::new_id;
+use super::run_items::EventRow;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RunStatus {
@@ -20,10 +21,14 @@ pub enum RunStatus {
     Failed,
     /// Stopped by the person: a cancelled batch (`rn.status.stopped`, B01).
     Stopped,
+    /// Paused by the person: it holds its keys and signs nothing until it resumes (`rn.status.paused`, RN01b).
+    Paused,
+    /// Every target was through and some failed (`rn.status.doneErr`, RN01b).
+    DoneErrors,
 }
 
 impl RunStatus {
-    fn as_str(self) -> &'static str {
+    pub fn as_str(self) -> &'static str {
         match self {
             Self::Running => "running",
             Self::Limit => "limit",
@@ -31,6 +36,8 @@ impl RunStatus {
             Self::Done => "done",
             Self::Failed => "failed",
             Self::Stopped => "stopped",
+            Self::Paused => "paused",
+            Self::DoneErrors => "done_errors",
         }
     }
 
@@ -42,6 +49,8 @@ impl RunStatus {
             Self::Done,
             Self::Failed,
             Self::Stopped,
+            Self::Paused,
+            Self::DoneErrors,
         ]
         .into_iter()
         .find(|status| status.as_str() == text)
@@ -82,10 +91,13 @@ pub struct NewRun {
     pub approved_at: String,
     pub wallet_ids: Vec<String>,
     pub allow: Vec<Allowed>,
+    /// The run this one retries or goes on with (RN01b).
+    pub retry_of: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RunRecord {
+    pub project_id: Option<String>,
     pub status: RunStatus,
     pub stop_reason: Option<String>,
     pub max_usd: (String, u32),
@@ -93,6 +105,9 @@ pub struct RunRecord {
     pub spent_usd: (String, u32),
     pub actions_done: u32,
     pub finished_at: Option<String>,
+    pub approved_at: String,
+    pub deadline: String,
+    pub retry_of: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -100,34 +115,41 @@ pub struct RunStop {
     pub status: RunStatus,
     pub reason: String,
     pub at: String,
-    pub message: String,
+    /// The line that says why (written in the same transaction).
+    pub event: EventRow,
 }
 
-/// The end of a run of one action: its status, time, event level and message (W07).
+/// The end of a run: its final status, the time and the closing line (RN01b).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RunEnd {
     pub status: RunStatus,
     pub at: String,
-    /// The step of the closing event: `transfer` (W07) or `order` (E07).
-    pub step: &'static str,
-    pub level: &'static str,
-    pub message: String,
+    pub event: EventRow,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RunEvent {
+    /// The item the event is about, if any (RN01b).
+    pub item: Option<String>,
     pub ts: String,
     pub level: String,
     pub step: String,
     pub message: String,
 }
 
+/// The items of a run cut short (RN01b): a waiting target did not start; one in flight that was given a
+/// signature may have sent it, so it is failed (never run again by «resume»), one without a signature did not.
+const SETTLE_INTERRUPTED: &str = "UPDATE run_items SET \
+    status = CASE WHEN status = 'running' AND actions > 0 THEN 'failed' ELSE 'stopped' END, \
+    error = CASE WHEN status = 'running' AND actions > 0 THEN 'interrupted' ELSE error END \
+    WHERE run_id = ?1 AND status IN ('queued', 'running')";
+
 #[derive(Debug, Clone)]
-pub struct Runs(Database);
+pub struct Runs(pub(super) Database);
 
 const INSERT_RUN: &str = "INSERT INTO runs (id, project_id, status, max_usd_raw, max_usd_decimals, max_actions, \
-    deadline, spent_usd_raw, spent_usd_decimals, actions_done, approved_at, started_at) \
-    VALUES (?1, ?2, 'running', ?3, ?4, ?5, ?6, '0', 0, 0, ?7, ?7)";
+    deadline, spent_usd_raw, spent_usd_decimals, actions_done, approved_at, started_at, retry_of) \
+    VALUES (?1, ?2, 'running', ?3, ?4, ?5, ?6, '0', 0, 0, ?7, ?7, ?8)";
 
 impl Runs {
     pub fn new(database: Database) -> Self {
@@ -147,7 +169,8 @@ impl Runs {
                     run.max_usd.1,
                     run.max_actions,
                     run.deadline,
-                    run.approved_at
+                    run.approved_at,
+                    run.retry_of
                 ],
             )?;
             for wallet in &run.wallet_ids {
@@ -172,12 +195,14 @@ impl Runs {
             Ok(conn
                 .query_row(
                     "SELECT status, stop_reason, max_usd_raw, max_usd_decimals, max_actions, spent_usd_raw, \
-                     spent_usd_decimals, actions_done, finished_at FROM runs WHERE id = ?1",
+                     spent_usd_decimals, actions_done, finished_at, project_id, approved_at, deadline, retry_of \
+                     FROM runs WHERE id = ?1",
                     [id],
                     |row| {
                         Ok((
                             row.get::<_, String>(0)?,
                             RunRecord {
+                                project_id: row.get(9)?,
                                 status: RunStatus::Running,
                                 stop_reason: row.get(1)?,
                                 max_usd: (row.get(2)?, row.get(3)?),
@@ -185,6 +210,9 @@ impl Runs {
                                 spent_usd: (row.get(5)?, row.get(6)?),
                                 actions_done: row.get(7)?,
                                 finished_at: row.get(8)?,
+                                approved_at: row.get::<_, Option<String>>(10)?.unwrap_or_default(),
+                                deadline: row.get::<_, Option<String>>(11)?.unwrap_or_default(),
+                                retry_of: row.get(12)?,
                             },
                         ))
                     },
@@ -258,7 +286,7 @@ impl Runs {
                 "UPDATE runs SET status = ?2, stop_reason = ?3, finished_at = ?4 WHERE id = ?1",
                 params![id, stop.status.as_str(), stop.reason, stop.at],
             )?;
-            insert_event(&tx, id, &stop.at, "error", "limit", &stop.message)?;
+            insert_row(&tx, id, &stop.event)?;
             tx.commit()?;
             Ok(())
         })
@@ -272,40 +300,9 @@ impl Runs {
                 "UPDATE runs SET status = ?2, finished_at = ?3 WHERE id = ?1",
                 params![id, end.status.as_str(), end.at],
             )?;
-            insert_event(&tx, id, &end.at, end.level, end.step, &end.message)?;
+            insert_row(&tx, id, &end.event)?;
             tx.commit()?;
             Ok(())
-        })
-    }
-
-    pub fn event(
-        &self,
-        id: &str,
-        ts: &str,
-        level: &str,
-        step: &str,
-        message: &str,
-    ) -> Result<(), DbError> {
-        self.0.with(|conn| {
-            insert_event(conn, id, ts, level, step, message)?;
-            Ok(())
-        })
-    }
-
-    pub fn events(&self, id: &str) -> Result<Vec<RunEvent>, DbError> {
-        self.0.with(|conn| {
-            let mut query = conn.prepare(
-                "SELECT ts, level, step, message FROM run_events WHERE run_id = ?1 ORDER BY ts, rowid",
-            )?;
-            let rows = query.query_map([id], |row| {
-                Ok(RunEvent {
-                    ts: row.get(0)?,
-                    level: row.get(1)?,
-                    step: row.get(2)?,
-                    message: row.get(3)?,
-                })
-            })?;
-            Ok(rows.collect::<Result<_, _>>()?)
         })
     }
 
@@ -315,7 +312,8 @@ impl Runs {
         self.0.with(|conn| {
             let tx = conn.transaction()?;
             let mut ids: Vec<String> = {
-                let mut query = tx.prepare("SELECT id FROM runs WHERE status = 'running'")?;
+                let mut query =
+                    tx.prepare("SELECT id FROM runs WHERE status IN ('running', 'paused')")?;
                 let rows = query.query_map([], |row| row.get(0))?;
                 rows.collect::<Result<_, _>>()?
             };
@@ -326,52 +324,12 @@ impl Runs {
                      WHERE id = ?1",
                     params![id, at],
                 )?;
+                tx.execute(SETTLE_INTERRUPTED, [id])?;
+                insert_event(&tx, id, None, at, ("warn", "run"), "interrupted")?;
             }
             tx.commit()?;
             Ok(ids.len())
         })
-    }
-
-    /// The wallets among `wallet_ids` that a running run uses, in the order asked.
-    pub fn busy_wallets(&self, wallet_ids: &[String]) -> Result<Vec<String>, DbError> {
-        let mut busy = Vec::new();
-        for wallet in wallet_ids {
-            let used = self.0.with(|conn| {
-                Ok(conn
-                    .query_row(
-                        "SELECT 1 FROM run_items JOIN runs ON runs.id = run_items.run_id \
-                         WHERE run_items.wallet_id = ?1 AND runs.status = 'running' LIMIT 1",
-                        [wallet],
-                        |_| Ok(()),
-                    )
-                    .optional()?)
-            })?;
-            if used.is_some() {
-                busy.push(wallet.clone());
-            }
-        }
-        Ok(busy)
-    }
-
-    /// The profiles among `profile_ids` that a running run has an item of, in the order asked (P02).
-    pub fn busy_profiles(&self, profile_ids: &[String]) -> Result<Vec<String>, DbError> {
-        let mut busy = Vec::new();
-        for profile in profile_ids {
-            let used = self.0.with(|conn| {
-                Ok(conn
-                    .query_row(
-                        "SELECT 1 FROM run_items JOIN runs ON runs.id = run_items.run_id \
-                         WHERE run_items.profile_id = ?1 AND runs.status = 'running' LIMIT 1",
-                        [profile],
-                        |_| Ok(()),
-                    )
-                    .optional()?)
-            })?;
-            if used.is_some() {
-                busy.push(profile.clone());
-            }
-        }
-        Ok(busy)
     }
 
     fn strings(&self, sql: &str, id: &str) -> Result<Vec<String>, DbError> {
@@ -383,16 +341,28 @@ impl Runs {
     }
 }
 
+pub(super) fn insert_row(conn: &rusqlite::Connection, run_id: &str, row: &EventRow) -> rusqlite::Result<usize> {
+    insert_event(
+        conn,
+        run_id,
+        row.item.as_deref(),
+        &row.ts,
+        (row.level, &row.step),
+        &row.message,
+    )
+}
+
+/// One line of a run's log; `item` names the target it is about.
 fn insert_event(
     conn: &rusqlite::Connection,
     run_id: &str,
+    item: Option<&str>,
     ts: &str,
-    level: &str,
-    step: &str,
+    (level, step): (&str, &str),
     message: &str,
 ) -> rusqlite::Result<usize> {
     conn.execute(
-        "INSERT INTO run_events (id, run_id, ts, level, step, message) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
-        params![new_id(), run_id, ts, level, step, message],
+        "INSERT INTO run_events (id, run_id, item_id, ts, level, step, message) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+        params![new_id(), run_id, item, ts, level, step, message],
     )
 }

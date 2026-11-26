@@ -7,10 +7,11 @@
 //! nothing: the coin stays on the account, so the limits the person confirmed stay as they were.
 
 use super::RunBook;
-use super::book::{Change, guard};
+use super::book::guard;
+use super::events::{Key, Level, Line, Var, Word};
 use super::withdrawals::PermittedWithdrawal;
 use crate::db::decimal::compare_decimals;
-use crate::db::{Database, iso_utc};
+use crate::db::Database;
 use crate::limits::LimitHit;
 use crate::signer::exchange::{Decimal, ExchangeId, SignError, TransferSpec, has_transfers};
 
@@ -93,14 +94,10 @@ impl RunBook {
         if let Some(top_up) = run.withdrawals[at].0.top_up.as_mut() {
             top_up.signed = true;
         }
-        let change = Change::Order {
-            run: id.to_owned(),
-            ts: iso_utc(now_ms),
-            level: "info",
-            step: "transfer",
-            message: format!("top_up; asset={}", transfer.coin),
-        };
-        self.record(database, change);
+        let line = Line::new(Level::Info, &Word::of("transfer"), Key::TopUp)
+            .with("exchange", Var::word(&Word::of(exchange.as_str())))
+            .with("asset", Var::asset(&transfer.coin));
+        self.log(database, id, &line, now_ms);
         Ok(())
     }
 }

@@ -85,6 +85,8 @@ pub enum ErrorCode {
     ExchangeAuth,
     /// The API key lacks a permission the request needs (E01).
     ExchangePermission,
+    /// The person paused the run: nothing is signed until it resumes (RN01b).
+    RunPaused,
 }
 
 impl ErrorCode {
@@ -114,6 +116,7 @@ impl ErrorCode {
             Self::OperationNotAllowed => -32026,
             Self::ExchangeAuth => -32027,
             Self::ExchangePermission => -32028,
+            Self::RunPaused => -32029,
         }
     }
 
@@ -143,6 +146,7 @@ impl ErrorCode {
             Self::OperationNotAllowed => "the operation is not allowed outside a run",
             Self::ExchangeAuth => "the exchange refused the API key",
             Self::ExchangePermission => "the API key lacks a permission",
+            Self::RunPaused => "the run is paused",
         }
     }
 }

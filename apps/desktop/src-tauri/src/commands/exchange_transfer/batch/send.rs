@@ -14,7 +14,9 @@ use crate::commands::spot::math::{Amount, cmp, minus, parse, text};
 use crate::commands::transfer::{RunRef, SendError};
 use crate::db::{ActivityLog, Database};
 use crate::limits::LimitInput;
-use crate::runs::{Payout, PermittedTransfer, PermittedWithdrawal, RunError, TransferAsset};
+use crate::runs::{
+    Payout, PermittedTransfer, PermittedWithdrawal, RunError, TransferAsset, Word,
+};
 use crate::signer::exchange::{Decimal, ExchangeId, takes_client_id};
 
 /// How the queue ended its loop.
@@ -191,6 +193,45 @@ fn send_one(
     }
 }
 
+/// The step of an operation in its run's log.
+fn op_step(op: &PlannedOp) -> Word {
+    match op.route {
+        Route::Deposit { .. } => Word::of("deposit"),
+        Route::Withdraw { .. } => Word::of("withdraw"),
+    }
+}
+
+/// The error word of a failed operation's target.
+pub(super) fn op_error(error: BatchOpError) -> Word {
+    Word::of(match error {
+        BatchOpError::LowGas => "low_gas",
+        BatchOpError::LowBalance => "low_balance",
+        BatchOpError::Reverted => "reverted",
+        BatchOpError::Disabled => "disabled",
+        BatchOpError::Rejected => "rejected",
+        BatchOpError::Unreachable => "unreachable",
+        BatchOpError::Refused => "refused",
+        BatchOpError::Locked => "locked",
+        BatchOpError::Limit => "limit",
+    })
+}
+
+/// The target of the operation of `wallet` ends as its sending did (RN01b); a stop of the run settles it instead.
+fn end_target(cx: &Runner<'_>, database: &Database, (run, wallet): (&str, &str), sent: (&Word, Option<BatchOpError>)) {
+    let (step, failure) = sent;
+    let Some(item) = cx.runs.item_of_wallet(run, wallet) else {
+        return;
+    };
+    let now = (cx.now)();
+    if failure.is_none() {
+        cx.runs.op_sent(database, (run, wallet), step, now);
+    }
+    let word = failure.map(op_error);
+    cx.runs
+        .finish_item(database, (run, &item), (step, word.as_ref()), now)
+        .ok();
+}
+
 /// Sets the status of the operation at `at` and tells the window.
 fn update(cx: &Runner<'_>, at: usize, change: impl FnOnce(&mut super::queue::Item)) {
     let state = {
@@ -203,7 +244,7 @@ fn update(cx: &Runner<'_>, at: usize, change: impl FnOnce(&mut super::queue::Ite
 }
 
 /// Sends the operation at `at`; how the loop goes on.
-fn step(cx: &Runner<'_>, run: &str, at: usize) -> Option<End> {
+fn step(cx: &Runner<'_>, database: &Database, run: &str, at: usize) -> Option<End> {
     let (op, place) = {
         let batch = cx.batches.batch();
         let batch = batch.as_ref()?;
@@ -215,6 +256,12 @@ fn step(cx: &Runner<'_>, run: &str, at: usize) -> Option<End> {
         (batch.items[at].op.clone(), place)
     };
     let now = (cx.now)();
+    let step_word = op_step(&op);
+    if let Some(item) = cx.runs.item_of_wallet(run, &op.wallet.id) {
+        cx.runs
+            .start_item(database, (run, &item), &step_word, now)
+            .ok();
+    }
     update(cx, at, |item| {
         item.status = BatchOpStatus::Signing;
         item.error = None;
@@ -227,6 +274,10 @@ fn step(cx: &Runner<'_>, run: &str, at: usize) -> Option<End> {
         Err(BatchOpError::Refused) if !cx.runs.is_active(run) => Some(End::Limit),
         _ => None,
     };
+    if end.is_none() {
+        let failure = sent.as_ref().err().copied();
+        end_target(cx, database, (run, &op.wallet.id), (&step_word, failure));
+    }
     update(cx, at, |item| match (sent, end) {
         (Ok(id), _) => {
             item.status = BatchOpStatus::Sent;
@@ -279,7 +330,7 @@ fn close(
     (indices, end): (&[usize], End),
 ) -> Option<BatchState> {
     // What went is asked after however the queue ended.
-    super::confirm::confirm(cx);
+    super::confirm::confirm(cx, database);
     let mut batch = cx.batches.batch();
     let batch = batch.as_mut()?;
     for &at in indices {
@@ -323,6 +374,10 @@ pub(super) fn run(
 ) -> Result<BatchState, Error> {
     let run = permit(cx, database, indices, events)?;
     if let Some(batch) = cx.batches.batch().as_mut() {
+        let previous = indices.iter().find_map(|&at| batch.items[at].run.clone());
+        if let Some(previous) = previous {
+            cx.runs.link_retry(database, &run, &previous);
+        }
         batch.phase = BatchPhase::Running;
         for &at in indices {
             batch.items[at].status = BatchOpStatus::Queued;
@@ -335,7 +390,7 @@ pub(super) fn run(
             end = End::Cancelled;
             break;
         }
-        if let Some(stop) = step(cx, &run, at) {
+        if let Some(stop) = step(cx, database, &run, at) {
             end = stop;
             break;
         }

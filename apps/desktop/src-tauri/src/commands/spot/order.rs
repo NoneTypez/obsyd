@@ -10,7 +10,7 @@ use crate::commands::VaultHandle;
 use crate::commands::wallets::{TokenAmount, UsdAmount};
 use crate::db::{ActivityLog, Database, ExchangeBalances, Exchanges, new_id};
 use crate::limits::Usd;
-use crate::runs::{OrderEnd, PermittedOrder, RunBook};
+use crate::runs::{Key, Level, Line, OrderEnd, PermittedOrder, RunBook, Var, Word};
 use crate::signer::exchange::{
     Decimal, ExchangeId, OrderAmount, OrderKind, OrderSpec, Side, exchange_symbol,
 };
@@ -229,14 +229,14 @@ pub fn place_with(
             .map_err(|_| SpotError::Storage)?;
         let outcome = node.order(&call_of(p.exchange, &request.account_id, &run, &spec));
         let line = order_line(&p.symbol, &spec, &outcome);
-        book.order_result(&database, &run, &line, outcome.is_ok(), now());
+        book.order_result(&database, &run, &line, now());
         let end = if outcome.is_ok() {
             OrderEnd::Done
         } else {
             OrderEnd::Failed
         };
         book.finish_orders(&database, &run, end, now());
-        let audit = format!("exchange={}; {line}", p.exchange.as_str());
+        let audit = format!("exchange={}; {}", p.exchange.as_str(), line.message());
         let action = if outcome.is_ok() {
             "order"
         } else {
@@ -255,21 +255,23 @@ pub(super) fn order_line(
     symbol: &str,
     spec: &OrderSpec,
     outcome: &Result<bool, SpotError>,
-) -> String {
-    let side = if spec.side == Side::Buy {
-        "buy"
-    } else {
-        "sell"
-    };
+) -> Line {
+    let side = if spec.side == Side::Buy { "buy" } else { "sell" };
     let kind = if spec.kind == OrderKind::Limit {
         "limit"
     } else {
         "market"
     };
-    let status = match outcome {
-        Ok(true) => "filled".to_owned(),
-        Ok(false) => "placed".to_owned(),
-        Err(error) => format!("failed; reason={}", error.word()),
-    };
-    format!("order; symbol={symbol}; side={side}; type={kind}; status={status}")
+    let word = |text: &'static str| Var::word(&Word::of(text));
+    let line = Line::new(Level::Info, &Word::of("order"), Key::Order)
+        .with("symbol", Var::asset(symbol))
+        .with("side", word(side))
+        .with("type", word(kind));
+    match outcome {
+        Ok(true) => line.with("status", word("filled")),
+        Ok(false) => line.with("status", word("placed")),
+        Err(error) => line
+            .with("status", word("failed"))
+            .with("reason", word(error.word())),
+    }
 }

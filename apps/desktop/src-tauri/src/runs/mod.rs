@@ -1,11 +1,18 @@
 //! Runs (RN01a, ADR 0006, 0051): a permit with mandatory limits, the exact tally of each run, a stop at any limit
-//! with its reason, and `sign_request` — the one way a transaction gets signed. Items, retries and the events of
-//! every action come with RN01b.
+//! with its reason, and `sign_request` — the one way a transaction gets signed. RN01b (ADR 0078): the items of a
+//! run with their statuses and attempts, a typed line in the log for every action, pause, stop by the person,
+//! and the follow-up runs («Retry failed», «resume» of the rest).
 
 mod book;
+mod control;
+pub mod events;
 mod finish;
+mod follow_up;
 mod handler;
+mod items;
+mod journal;
 mod orders;
+mod receipts;
 mod sign;
 mod top_ups;
 mod transfers;
@@ -14,7 +21,9 @@ mod withdrawals;
 use serde::Deserialize;
 
 pub use book::RunBook;
+pub use events::{Key, Level, Line, Var, Word};
 pub use finish::RunOutcome;
+pub use items::item_error;
 pub use handler::{METHOD as SIGN_REQUEST_METHOD, RunSigningHandler};
 pub use orders::{BookGate, OrderEnd, PermittedOrder};
 pub use transfers::{PermittedTransfer, TransferAsset};
@@ -105,6 +114,15 @@ pub enum RunError {
     NoPrice,
     Storage,
     SigningFailed,
+    /// The person paused the run: it signs nothing and starts no target until it resumes (RN01b).
+    Paused,
+    UnknownItem,
+    /// The item cannot make this move from its status.
+    ItemState,
+    /// The run still goes on (a follow-up needs it ended).
+    StillGoing,
+    /// A run with no follow-up here: a single transfer, a batch or an exchange run have their own.
+    NoFollowUp,
 }
 
 impl From<LimitError> for RunError {
@@ -140,7 +158,17 @@ mod tests_finish;
 #[cfg(test)]
 mod tests_handler;
 #[cfg(test)]
+mod tests_actions;
+#[cfg(test)]
+mod tests_control;
+#[cfg(test)]
+mod tests_follow_up;
+#[cfg(test)]
+mod tests_items;
+#[cfg(test)]
 mod tests_limits;
+#[cfg(test)]
+mod tests_lines;
 #[cfg(test)]
 mod tests_lock;
 #[cfg(test)]

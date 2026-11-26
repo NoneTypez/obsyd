@@ -229,7 +229,7 @@ pub fn resume_with(cx: &Runner<'_>, typed: u32) -> (Result<BatchState, Error>, E
     let mut events = Vec::new();
     let result = Running::take(cx.batches).and_then(|_running| {
         let database = open(cx.vault, &mut events)?;
-        super::confirm::settle_unsure(cx)?;
+        super::confirm::settle_unsure(cx, &database)?;
         let left: Vec<usize> = {
             let batch = cx.batches.batch();
             let batch = batch.as_ref().ok_or(Error::NoBatch)?;

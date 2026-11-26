@@ -10,7 +10,7 @@ use crate::commands::wallets::{TokenAmount, UsdAmount};
 use crate::db::decimal::{self, DecimalSum};
 use crate::db::{ActivityLog, AllowKind, Allowed, Database};
 use crate::limits::LimitInput;
-use crate::runs::{Permit, Pricing, RunBook, RunError, RunOutcome};
+use crate::runs::{Permit, Pricing, RunBook, RunError, RunOutcome, Word};
 use crate::vault::{VaultError, VaultEvent, VaultState};
 
 type Events = Vec<VaultEvent>;
@@ -166,6 +166,11 @@ fn send_in_run(
         wallet_id: request.wallet_id.clone(),
         network: resolved.network.clone(),
     };
+    // The one target of the run starts its one step (RN01b); `finish` ends it.
+    if let Some(item) = book.item_of_wallet(&run_id, &request.wallet_id) {
+        book.start_item(&database, (&run_id, &item), &Word::of("transfer"), now())
+            .ok();
+    }
     let sent = node.send(&resolved.call, &run);
     let outcome = match &sent {
         Ok(hash) => RunOutcome::Sent { hash: hash.clone() },

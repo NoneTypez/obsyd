@@ -99,8 +99,9 @@ fn a_placed_order_is_the_one_its_run_permits() {
         .into_iter()
         .map(|e| e.message)
         .collect();
+    assert_eq!(events[1], "signed; exchange=binance");
     assert_eq!(
-        events[0],
+        events[2],
         "order; symbol=ARBUSDT; side=sell; type=market; status=filled"
     );
     assert!(!bench.book.is_active(&calls[0].run));

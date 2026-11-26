@@ -210,6 +210,7 @@ fn a_wallet_of_a_running_run_is_not_deleted() {
         approved_at: "2026-11-21T18:00:00Z".to_owned(),
         wallet_ids: vec![ids[0].clone()],
         allow: Vec::new(),
+        retry_of: None,
     };
     let runs = Runs::new(database);
     runs.create(&run).expect("writes the run");
