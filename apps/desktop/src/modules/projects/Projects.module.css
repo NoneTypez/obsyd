@@ -71,6 +71,11 @@
   font-size: var(--text-sm);
 }
 
+/* prototype profiles.css `.tasks .meter`; the list widens it (projects.css `.pj__list .tasks .meter`). */
 .tasks > [role="progressbar"] {
+  width: var(--meter-width-sm);
+}
+
+.wide > [role="progressbar"] {
   width: var(--field-width);
 }

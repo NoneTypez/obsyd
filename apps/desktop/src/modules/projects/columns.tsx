@@ -54,7 +54,7 @@ export function useProjectColumns(
       {
         id: "progress",
         header: t("pj.col.progress"),
-        cell: (row) => <ProgressCell done={row.profiles.done} total={row.profiles.total} />,
+        cell: (row) => <ProgressCell done={row.profiles.done} total={row.profiles.total} wide />,
         sort: { kind: "number", value: progressKey },
       },
       {
