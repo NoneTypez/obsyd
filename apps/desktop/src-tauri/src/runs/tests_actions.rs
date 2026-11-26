@@ -6,12 +6,18 @@
 use super::testing::{Bench, claim, request};
 
 /// The vectors on networks with a price of their coin.
-const NAMES: [&str; 3] = ["native-ethereum", "token-transfer-arbitrum", "token-approve-optimism"];
+const NAMES: [&str; 3] = [
+    "native-ethereum",
+    "token-transfer-arbitrum",
+    "token-approve-optimism",
+];
 use super::{tests_orders, tests_withdrawals};
 use crate::db::{RunEvent, Runs};
 
 fn events(bench: &Bench, run: &str) -> Vec<RunEvent> {
-    Runs::new(bench.database.clone()).events(run).expect("events")
+    Runs::new(bench.database.clone())
+        .events(run)
+        .expect("events")
 }
 
 fn signed(events: &[RunEvent]) -> Vec<&RunEvent> {
@@ -40,7 +46,11 @@ fn every_signature_of_a_permit_is_a_line_naming_its_target() {
     wrong.claim = claim(super::testing::RECIPIENT, "1", None);
     assert!(bench.sign(&wrong).is_err(), "a refusal is no action");
     let all = events(&bench, &run);
-    assert!(all[0].message.starts_with("start; limit=800; actions=150; hours=6"));
+    assert!(
+        all[0]
+            .message
+            .starts_with("start; limit=800; actions=150; hours=6")
+    );
     let lines = signed(&all);
     assert_eq!(lines.len(), NAMES.len());
     assert_eq!(lines.len(), actions_done(&bench, &run));
@@ -74,8 +84,16 @@ fn the_signature_that_uses_the_last_action_is_a_line_before_the_stop() {
     }
     let all = events(&bench, &run);
     assert_eq!(signed(&all).len(), 2);
-    let tail: Vec<&str> = all.iter().rev().take(2).map(|e| e.message.as_str()).collect();
-    assert_eq!(tail, vec!["limitStop", "limitReached; limit=actions; actions=2; max=2"]);
+    let tail: Vec<&str> = all
+        .iter()
+        .rev()
+        .take(2)
+        .map(|e| e.message.as_str())
+        .collect();
+    assert_eq!(
+        tail,
+        vec!["limitStop", "limitReached; limit=actions; actions=2; max=2"]
+    );
 }
 
 #[test]
@@ -101,7 +119,10 @@ fn every_withdrawal_the_core_lets_through_is_a_line_naming_its_wallet() {
     ];
     for (name, amount, id) in names {
         let spec = tests_withdrawals::spec(&bench, name, "ARBITRUM", amount, Some(id));
-        assert_eq!(tests_withdrawals::admit(&bench, &run, "acc-1", &spec), Ok(()));
+        assert_eq!(
+            tests_withdrawals::admit(&bench, &run, "acc-1", &spec),
+            Ok(())
+        );
     }
     let all = events(&bench, &run);
     let lines = signed(&all);

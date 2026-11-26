@@ -7,8 +7,8 @@
 use std::sync::{Arc, Mutex};
 
 use super::book::{guard, reason};
-use super::items::Settle;
 use super::events::{Key, Level, Line, Var, Word};
+use super::items::Settle;
 use super::withdrawals::PermittedWithdrawal;
 use super::{RunBook, RunError};
 use crate::db::{ActivityLog, Database, NewRun, RunStatus, Runs, iso_utc, new_id};

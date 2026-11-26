@@ -19,7 +19,8 @@ use obsyd_core::commands::{
 };
 use obsyd_core::db::{
     AddressSource, BalanceUpdate, Balances, Binding, Database, DepositAddresses, ExchangeKind,
-    Exchanges, NewAddress, NewExchangeAccount, PriceUpdate, Prices, iso_utc,
+    Exchanges, ItemStatus, NewAddress, NewExchangeAccount, PriceUpdate, Prices, RunStatus, Runs,
+    iso_utc,
 };
 use obsyd_core::runs::{RunBook, RunSigningHandler};
 use obsyd_core::sidecar::{Sidecar, SidecarError};
@@ -212,5 +213,47 @@ fn a_batch_of_deposits_pays_only_own_addresses_and_resumes_exactly_where_it_was_
     assert_eq!(bench.chain.with(|chain| chain.taken.len()), 3);
     for address in OWN {
         assert_eq!(bench.chain.balance(address), ETHER / 10, "{address}");
+    }
+    runs_say_what_happened(&bench);
+}
+
+/// RN01b: the cancelled run has one target done and two not started; the resume is a new run linked to it whose
+/// two targets are done; every transfer is `signed`, `sent` and `confirmed` in the log of its own run.
+fn runs_say_what_happened(bench: &Bench) {
+    let runs = Runs::new(database(&bench.vault));
+    let resumed = runs.latest_id().expect("reads").expect("a run");
+    let first = runs
+        .get(&resumed)
+        .expect("the run")
+        .retry_of
+        .expect("linked");
+    let statuses = |run: &str| -> Vec<ItemStatus> {
+        runs.items(run)
+            .expect("items")
+            .into_iter()
+            .map(|it| it.status)
+            .collect()
+    };
+    assert_eq!(
+        runs.get(&first).expect("the run").status,
+        RunStatus::Stopped
+    );
+    assert_eq!(
+        statuses(&first),
+        vec![ItemStatus::Done, ItemStatus::Stopped, ItemStatus::Stopped]
+    );
+    assert_eq!(runs.get(&resumed).expect("the run").status, RunStatus::Done);
+    assert_eq!(statuses(&resumed), vec![ItemStatus::Done, ItemStatus::Done]);
+    for (run, transfers) in [(&first, 1), (&resumed, 2)] {
+        let messages: Vec<String> = runs
+            .events(run)
+            .expect("events")
+            .into_iter()
+            .map(|e| e.message)
+            .collect();
+        for key in ["signed;", "sent; hash=0x", "confirmed; hash=0x"] {
+            let count = messages.iter().filter(|m| m.starts_with(key)).count();
+            assert_eq!(count, transfers, "{key} in {messages:?}");
+        }
     }
 }

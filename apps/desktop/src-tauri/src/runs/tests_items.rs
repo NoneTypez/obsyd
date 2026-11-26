@@ -37,39 +37,49 @@ fn a_target_counts_its_attempts_steps_and_retries() {
     let run = bench.approve(&bench.permit(&NAMES[..1]));
     let id = item(&bench, &run, 0).id;
     let at = (run.as_str(), id.as_str());
-    let (db, now) = (&bench.database, bench.now());
-    bench.book.start_item(db, at, &Word::of("check"), now).expect("starts");
-    bench.book.step_done(db, at, &Word::of("check"), now).expect("done");
-    bench.book.start_item(db, at, &step(), now).expect("next step");
-    let rpc = Word::of("rpc");
-    bench.book.retry_item(db, at, (&step(), &rpc), now).expect("retries");
-    bench.book.step_done(db, at, &step(), now).expect("done");
-    bench.book.finish_item(db, at, (&step(), None), now).expect("ends");
+    let (db, now, book) = (&bench.database, bench.now(), &bench.book);
+    let (check, rpc) = (Word::of("check"), Word::of("rpc"));
+    book.start_item(db, at, &check, now).expect("starts");
+    book.step_done(db, at, &check, now).expect("done");
+    book.start_item(db, at, &step(), now).expect("next step");
+    book.retry_item(db, at, (&step(), &rpc), now)
+        .expect("retries");
+    book.step_done(db, at, &step(), now).expect("done");
+    book.finish_item(db, at, (&step(), None), now)
+        .expect("ends");
     let ended = item(&bench, &run, 0);
+    let counts = (ended.status, ended.attempts, ended.steps_done);
     assert_eq!(
-        (ended.status, ended.attempts, ended.steps_done, ended.error.clone()),
-        (ItemStatus::Done, 3, 2, None)
+        (counts, ended.error.clone()),
+        ((ItemStatus::Done, 3, 2), None)
     );
     let stored = Runs::new(db.clone()).items(&run).expect("items");
     assert_eq!(stored, vec![ended]);
-    let lines: Vec<(String, String, Option<String>)> = Runs::new(db.clone())
-        .events(&run)
+    let about = Some(id);
+    let expected: Vec<(&str, &str)> = vec![
+        ("check", "itemStart"),
+        ("check", "itemDone"),
+        ("claim", "itemStart"),
+        ("claim", "retry; n=3; err=rpc"),
+        ("claim", "itemDone"),
+    ];
+    let lines = lines_after_start(&bench, &run);
+    let expected: Vec<(String, String, Option<String>)> = expected
+        .into_iter()
+        .map(|(s, m)| (s.to_owned(), m.to_owned(), about.clone()))
+        .collect();
+    assert_eq!(lines, expected);
+}
+
+/// The step, message and item of every line after `start`.
+fn lines_after_start(bench: &Bench, run: &str) -> Vec<(String, String, Option<String>)> {
+    Runs::new(bench.database.clone())
+        .events(run)
         .expect("events")
         .into_iter()
         .skip(1)
         .map(|e| (e.step, e.message, e.item))
-        .collect();
-    let about = Some(id);
-    assert_eq!(
-        lines,
-        vec![
-            ("check".to_owned(), "itemStart".to_owned(), about.clone()),
-            ("check".to_owned(), "itemDone".to_owned(), about.clone()),
-            ("claim".to_owned(), "itemStart".to_owned(), about.clone()),
-            ("claim".to_owned(), "retry; n=3; err=rpc".to_owned(), about.clone()),
-            ("claim".to_owned(), "itemDone".to_owned(), about),
-        ]
-    );
+        .collect()
 }
 
 #[test]
@@ -110,9 +120,14 @@ fn an_error_is_a_word_of_the_list_or_other() {
             (ItemStatus::Failed, Some(kept))
         );
     }
-    let last = Runs::new(bench.database.clone()).events(&run).expect("events");
+    let last = Runs::new(bench.database.clone())
+        .events(&run)
+        .expect("events");
     let last = last.last().expect("a line");
-    assert_eq!((last.level.as_str(), last.message.as_str()), ("error", "failedItem; err=other"));
+    assert_eq!(
+        (last.level.as_str(), last.message.as_str()),
+        ("error", "failedItem; err=other")
+    );
 }
 
 #[test]
@@ -122,12 +137,26 @@ fn a_stop_by_the_person_leaves_the_target_in_flight_to_its_executor() {
     start(&bench, &run, 0).expect("starts");
     bench.sign(&request(&bench, &run, NAMES[0])).expect("signs");
     assert!(bench.book.cancel(&bench.database, &run, bench.now()));
-    let statuses: Vec<ItemStatus> = bench.book.items_of(&run).iter().map(|it| it.status).collect();
-    assert_eq!(statuses, vec![ItemStatus::Running, ItemStatus::Stopped, ItemStatus::Stopped]);
+    let statuses: Vec<ItemStatus> = bench
+        .book
+        .items_of(&run)
+        .iter()
+        .map(|it| it.status)
+        .collect();
+    assert_eq!(
+        statuses,
+        vec![
+            ItemStatus::Running,
+            ItemStatus::Stopped,
+            ItemStatus::Stopped
+        ]
+    );
     finish(&bench, &run, 0, None).expect("the step in flight ends");
     assert_eq!(item(&bench, &run, 0).status, ItemStatus::Done);
     assert_eq!(start(&bench, &run, 1), Err(RunError::Finished));
-    let record = Runs::new(bench.database.clone()).get(&run).expect("the run");
+    let record = Runs::new(bench.database.clone())
+        .get(&run)
+        .expect("the run");
     assert_eq!(record.status, crate::db::RunStatus::Stopped);
 }
 
@@ -154,7 +183,13 @@ fn the_end_of_a_run_fails_a_signed_target_in_flight_and_stops_the_rest() {
         ]
     );
     let runs = Runs::new(bench.database.clone());
-    assert_eq!(runs.get(&run).expect("run").status, crate::db::RunStatus::DoneErrors);
+    assert_eq!(
+        runs.get(&run).expect("run").status,
+        crate::db::RunStatus::DoneErrors
+    );
     let last = runs.events(&run).expect("events");
-    assert_eq!(last.last().map(|e| e.message.as_str()), Some("doneErrors; n=1"));
+    assert_eq!(
+        last.last().map(|e| e.message.as_str()),
+        Some("doneErrors; n=1")
+    );
 }

@@ -20,7 +20,13 @@ impl RunBook {
     }
 
     /// The operation of `wallet` in `run` was taken by the network or the exchange.
-    pub fn op_sent(&self, database: &Database, (run, wallet): (&str, &str), step: &Word, now_ms: u64) {
+    pub fn op_sent(
+        &self,
+        database: &Database,
+        (run, wallet): (&str, &str),
+        step: &Word,
+        now_ms: u64,
+    ) {
         let line = self.op_line(run, wallet, Line::new(Level::Info, step, Key::Sent));
         self.log(database, run, &line, now_ms);
     }

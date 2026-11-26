@@ -16,7 +16,10 @@ fn a_permit_writes_a_waiting_item_per_wallet_in_order() {
     for item in &items {
         assert_eq!(item.status, ItemStatus::Queued);
         assert_eq!((item.attempts, item.steps_done, item.actions), (0, 0, 0));
-        assert_eq!((item.profile_id.as_deref(), item.error.as_deref()), (None, None));
+        assert_eq!(
+            (item.profile_id.as_deref(), item.error.as_deref()),
+            (None, None)
+        );
     }
 }
 
@@ -90,7 +93,10 @@ fn a_run_can_pause_and_end_with_errors() {
         },
     };
     runs.finish(&run.id, &end).expect("ends");
-    assert_eq!(runs.get(&run.id).expect("reads").status, RunStatus::DoneErrors);
+    assert_eq!(
+        runs.get(&run.id).expect("reads").status,
+        RunStatus::DoneErrors
+    );
 }
 
 #[test]
@@ -100,7 +106,8 @@ fn a_paused_run_still_holds_its_wallets() {
     runs.create(&run).expect("writes");
     runs.set_status(&run.id, RunStatus::Paused).expect("pauses");
     assert_eq!(
-        runs.busy_wallets(std::slice::from_ref(&wallet)).expect("reads"),
+        runs.busy_wallets(std::slice::from_ref(&wallet))
+            .expect("reads"),
         vec![wallet]
     );
 }
@@ -137,5 +144,8 @@ fn an_interrupted_run_settles_its_items_and_says_so() {
         ]
     );
     let events = runs.events(&run.id).expect("reads");
-    assert_eq!(events.last().map(|e| e.message.as_str()), Some("interrupted"));
+    assert_eq!(
+        events.last().map(|e| e.message.as_str()),
+        Some("interrupted")
+    );
 }

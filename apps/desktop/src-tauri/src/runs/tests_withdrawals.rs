@@ -50,7 +50,13 @@ pub(super) fn two_withdrawals(bench: &Bench) -> String {
         .expect("approves")
 }
 
-pub(super) fn spec(bench: &Bench, name: &str, chain: &str, amount: &str, id: Option<&str>) -> WithdrawSpec {
+pub(super) fn spec(
+    bench: &Bench,
+    name: &str,
+    chain: &str,
+    amount: &str,
+    id: Option<&str>,
+) -> WithdrawSpec {
     WithdrawSpec {
         coin: "ETH".to_owned(),
         chain: chain.to_owned(),
@@ -60,7 +66,12 @@ pub(super) fn spec(bench: &Bench, name: &str, chain: &str, amount: &str, id: Opt
     }
 }
 
-pub(super) fn admit(bench: &Bench, run: &str, account: &str, spec: &WithdrawSpec) -> Result<(), SignError> {
+pub(super) fn admit(
+    bench: &Bench,
+    run: &str,
+    account: &str,
+    spec: &WithdrawSpec,
+) -> Result<(), SignError> {
     bench.book.admit_withdrawal(
         &bench.database,
         run,

@@ -140,7 +140,10 @@ impl RunBook {
 
     /// The first line of a run: its limits (`rn.ev.start`).
     pub(super) fn started(&self, database: &Database, id: &str, limits: &RunLimits, now_ms: u64) {
-        let hours = limits.deadline_ms().saturating_sub(now_ms).div_ceil(HOUR_MS);
+        let hours = limits
+            .deadline_ms()
+            .saturating_sub(now_ms)
+            .div_ceil(HOUR_MS);
         let line = Line::new(Level::Info, &Word::of("run"), Key::Start)
             .with("limit", Var::usd(limits.max_usd()))
             .with("actions", Var::count(limits.max_actions().into()))
@@ -262,7 +265,13 @@ impl RunBook {
     }
 
     /// A refusal of the run with its reason word, without the data of the request.
-    pub(super) fn record_refusal(&self, database: &Database, id: &str, reason: &'static str, now_ms: u64) {
+    pub(super) fn record_refusal(
+        &self,
+        database: &Database,
+        id: &str,
+        reason: &'static str,
+        now_ms: u64,
+    ) {
         let line = Line::new(Level::Warn, &Word::of("sign"), Key::Refused)
             .with("reason", Var::word(&Word::of(reason)));
         self.log_refusal(database, id, &line, now_ms);

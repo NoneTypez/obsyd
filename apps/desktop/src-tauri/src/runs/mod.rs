@@ -23,8 +23,8 @@ use serde::Deserialize;
 pub use book::RunBook;
 pub use events::{Key, Level, Line, Var, Word};
 pub use finish::RunOutcome;
-pub use items::item_error;
 pub use handler::{METHOD as SIGN_REQUEST_METHOD, RunSigningHandler};
+pub use items::item_error;
 pub use orders::{BookGate, OrderEnd, PermittedOrder};
 pub use transfers::{PermittedTransfer, TransferAsset};
 pub use withdrawals::{Payout, PermittedWithdrawal, WithdrawEnd};
@@ -154,15 +154,15 @@ impl From<DbError> for RunError {
 #[cfg(test)]
 mod testing;
 #[cfg(test)]
-mod tests_finish;
-#[cfg(test)]
-mod tests_handler;
-#[cfg(test)]
 mod tests_actions;
 #[cfg(test)]
 mod tests_control;
 #[cfg(test)]
+mod tests_finish;
+#[cfg(test)]
 mod tests_follow_up;
+#[cfg(test)]
+mod tests_handler;
 #[cfg(test)]
 mod tests_items;
 #[cfg(test)]

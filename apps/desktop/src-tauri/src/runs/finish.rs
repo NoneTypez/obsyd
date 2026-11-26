@@ -4,8 +4,8 @@
 //! the same way (RN01b).
 
 use super::RunBook;
-use super::items::Settle;
 use super::events::{Key, Level, Line, Var, Word};
+use super::items::Settle;
 use crate::db::{Database, RunStatus};
 
 #[derive(Debug, Clone, PartialEq, Eq)]

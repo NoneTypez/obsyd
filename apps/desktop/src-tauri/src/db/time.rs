@@ -38,7 +38,9 @@ fn civil_from_days(days: u64) -> (u64, u64, u64) {
 pub fn ms_from_iso(text: &str) -> Option<u64> {
     let number = |range: std::ops::Range<usize>| -> Option<u64> {
         let part = text.get(range)?;
-        part.bytes().all(|b| b.is_ascii_digit()).then(|| part.parse().ok())?
+        part.bytes()
+            .all(|b| b.is_ascii_digit())
+            .then(|| part.parse().ok())?
     };
     let shape = text.len() >= 20
         && text.ends_with('Z')
@@ -52,7 +54,12 @@ pub fn ms_from_iso(text: &str) -> Option<u64> {
     }
     let (year, month, day) = (number(0..4)?, number(5..7)?, number(8..10)?);
     let (hour, minute, second) = (number(11..13)?, number(14..16)?, number(17..19)?);
-    if !(1..=12).contains(&month) || !(1..=31).contains(&day) || hour > 23 || minute > 59 || second > 59 {
+    if !(1..=12).contains(&month)
+        || !(1..=31).contains(&day)
+        || hour > 23
+        || minute > 59
+        || second > 59
+    {
         return None;
     }
     let days = days_from_civil(year, month, day)?;
@@ -61,7 +68,11 @@ pub fn ms_from_iso(text: &str) -> Option<u64> {
 
 /// Days since 1970-01-01 of a proleptic Gregorian date on or after the epoch (H. Hinnant, `days_from_civil`).
 fn days_from_civil(year: u64, month: u64, day: u64) -> Option<u64> {
-    let year = if month <= 2 { year.checked_sub(1)? } else { year };
+    let year = if month <= 2 {
+        year.checked_sub(1)?
+    } else {
+        year
+    };
     let era = year / 400;
     let year_of_era = year - era * 400;
     let shifted_month = if month > 2 { month - 3 } else { month + 9 };
@@ -79,8 +90,17 @@ mod tests {
         for ms in [0, 951_782_400_000, 1_795_000_000_000, 4_102_444_799_000] {
             assert_eq!(ms_from_iso(&iso_utc(ms)), Some(ms), "{ms}");
         }
-        assert_eq!(ms_from_iso("2026-11-21T18:00:00.123Z"), Some(1_795_284_000_000));
-        for text in ["", "2026-11-21", "2026-13-01T00:00:00Z", "2026-11-21T18:00:00", "1969-12-31T23:59:59Z"] {
+        assert_eq!(
+            ms_from_iso("2026-11-21T18:00:00.123Z"),
+            Some(1_795_284_000_000)
+        );
+        for text in [
+            "",
+            "2026-11-21",
+            "2026-13-01T00:00:00Z",
+            "2026-11-21T18:00:00",
+            "1969-12-31T23:59:59Z",
+        ] {
             assert_eq!(ms_from_iso(text), None, "{text}");
         }
     }

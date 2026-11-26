@@ -185,11 +185,9 @@ impl Runs {
         );
         let mut busy = Vec::new();
         for id in ids {
-            let used = self.0.with(|conn| {
-                Ok(conn
-                    .query_row(&sql, [id], |_| Ok(()))
-                    .optional()?)
-            })?;
+            let used = self
+                .0
+                .with(|conn| Ok(conn.query_row(&sql, [id], |_| Ok(())).optional()?))?;
             if used.is_some() {
                 busy.push(id.clone());
             }

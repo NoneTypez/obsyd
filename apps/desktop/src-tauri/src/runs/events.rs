@@ -144,7 +144,11 @@ impl TxHash {
 pub struct Var(String);
 
 fn checked(text: &str, ok: bool) -> Var {
-    Var(if ok { text.to_owned() } else { UNREADABLE.to_owned() })
+    Var(if ok {
+        text.to_owned()
+    } else {
+        UNREADABLE.to_owned()
+    })
 }
 
 impl Var {
@@ -187,7 +191,10 @@ impl Var {
             && text.bytes().all(|b| {
                 b.is_ascii_uppercase() || b.is_ascii_digit() || matches!(b, b'-' | b'_' | b'/')
             })
-            && text.bytes().next().is_some_and(|b| b.is_ascii_alphanumeric());
+            && text
+                .bytes()
+                .next()
+                .is_some_and(|b| b.is_ascii_alphanumeric());
         checked(text, ok)
     }
 

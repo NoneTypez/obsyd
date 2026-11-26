@@ -70,7 +70,10 @@ impl RunBook {
     /// The item of `wallet` in `run`.
     pub fn item_of_wallet(&self, run: &str, wallet: &str) -> Option<String> {
         let items = guard(&self.items);
-        let found = items.get(run)?.iter().find(|item| item.wallet_id.as_deref() == Some(wallet));
+        let found = items
+            .get(run)?
+            .iter()
+            .find(|item| item.wallet_id.as_deref() == Some(wallet));
         found.map(|item| item.id.clone())
     }
 
@@ -83,14 +86,19 @@ impl RunBook {
         now_ms: u64,
     ) -> Result<(), RunError> {
         self.going(run)?;
-        self.change_item(database, (run, item), |it| match it.status {
-            ItemStatus::Queued | ItemStatus::Running => {
-                it.status = ItemStatus::Running;
-                it.attempts += 1;
-                Ok(Some(Line::new(Level::Info, step, Key::ItemStart)))
-            }
-            _ => Err(RunError::ItemState),
-        }, now_ms)
+        self.change_item(
+            database,
+            (run, item),
+            |it| match it.status {
+                ItemStatus::Queued | ItemStatus::Running => {
+                    it.status = ItemStatus::Running;
+                    it.attempts += 1;
+                    Ok(Some(Line::new(Level::Info, step, Key::ItemStart)))
+                }
+                _ => Err(RunError::ItemState),
+            },
+            now_ms,
+        )
     }
 
     /// A step of a running target failed and is tried again: one more attempt.
@@ -102,17 +110,22 @@ impl RunBook {
         now_ms: u64,
     ) -> Result<(), RunError> {
         self.going(run)?;
-        self.change_item(database, (run, item), |it| {
-            if it.status != ItemStatus::Running {
-                return Err(RunError::ItemState);
-            }
-            it.attempts += 1;
-            Ok(Some(
-                Line::new(Level::Warn, step, Key::Retry)
-                    .with("n", Var::count(it.attempts.into()))
-                    .with("err", Var::word(&item_error(reason))),
-            ))
-        }, now_ms)
+        self.change_item(
+            database,
+            (run, item),
+            |it| {
+                if it.status != ItemStatus::Running {
+                    return Err(RunError::ItemState);
+                }
+                it.attempts += 1;
+                Ok(Some(
+                    Line::new(Level::Warn, step, Key::Retry)
+                        .with("n", Var::count(it.attempts.into()))
+                        .with("err", Var::word(&item_error(reason))),
+                ))
+            },
+            now_ms,
+        )
     }
 
     /// A step of a running target is done.
@@ -123,13 +136,18 @@ impl RunBook {
         step: &Word,
         now_ms: u64,
     ) -> Result<(), RunError> {
-        self.change_item(database, (run, item), |it| {
-            if it.status != ItemStatus::Running {
-                return Err(RunError::ItemState);
-            }
-            it.steps_done += 1;
-            Ok(Some(Line::new(Level::Info, step, Key::ItemDone)))
-        }, now_ms)
+        self.change_item(
+            database,
+            (run, item),
+            |it| {
+                if it.status != ItemStatus::Running {
+                    return Err(RunError::ItemState);
+                }
+                it.steps_done += 1;
+                Ok(Some(Line::new(Level::Info, step, Key::ItemDone)))
+            },
+            now_ms,
+        )
     }
 
     /// A running target ends: done (a target that finished no step yet finishes this one), or failed with a
@@ -141,29 +159,39 @@ impl RunBook {
         (step, failure): (&Word, Option<&Word>),
         now_ms: u64,
     ) -> Result<(), RunError> {
-        self.change_item(database, (run, item), |it| {
-            if it.status != ItemStatus::Running {
-                return Err(RunError::ItemState);
-            }
-            let Some(reason) = failure else {
-                it.status = ItemStatus::Done;
-                if it.steps_done > 0 {
-                    return Ok(None);
+        self.change_item(
+            database,
+            (run, item),
+            |it| {
+                if it.status != ItemStatus::Running {
+                    return Err(RunError::ItemState);
                 }
-                it.steps_done = 1;
-                return Ok(Some(Line::new(Level::Info, step, Key::ItemDone)));
-            };
-            let word = item_error(reason);
-            it.status = ItemStatus::Failed;
-            it.error = Some(word.as_str().to_owned());
-            Ok(Some(
-                Line::new(Level::Error, step, Key::FailedItem).with("err", Var::word(&word)),
-            ))
-        }, now_ms)
+                let Some(reason) = failure else {
+                    it.status = ItemStatus::Done;
+                    if it.steps_done > 0 {
+                        return Ok(None);
+                    }
+                    it.steps_done = 1;
+                    return Ok(Some(Line::new(Level::Info, step, Key::ItemDone)));
+                };
+                let word = item_error(reason);
+                it.status = ItemStatus::Failed;
+                it.error = Some(word.as_str().to_owned());
+                Ok(Some(
+                    Line::new(Level::Error, step, Key::FailedItem).with("err", Var::word(&word)),
+                ))
+            },
+            now_ms,
+        )
     }
 
     /// Counts a signature given to the target of `wallet`; returns its item.
-    pub(super) fn count_action(&self, database: &Database, run: &str, wallet: &str) -> Option<String> {
+    pub(super) fn count_action(
+        &self,
+        database: &Database,
+        run: &str,
+        wallet: &str,
+    ) -> Option<String> {
         let item = {
             let mut items = guard(&self.items);
             let item = items
@@ -182,10 +210,17 @@ impl RunBook {
     /// through, or its plugin is gone) a target in flight ends too: not started, unless it was given a signature —
     /// then it may have gone, so it is failed with `reason` and «resume» never repeats it. With `Settle::Waiting` (a
     /// limit, or the person stopped it) a target in flight finishes its step and its executor ends it.
-    pub(super) fn settle_items(&self, database: &Database, run: &str, (settle, reason): (Settle, &'static str)) {
+    pub(super) fn settle_items(
+        &self,
+        database: &Database,
+        run: &str,
+        (settle, reason): (Settle, &'static str),
+    ) {
         let changed: Vec<RunItem> = {
             let mut items = guard(&self.items);
-            let Some(items) = items.get_mut(run) else { return };
+            let Some(items) = items.get_mut(run) else {
+                return;
+            };
             items
                 .iter_mut()
                 .filter(|it| match settle {
@@ -211,7 +246,10 @@ impl RunBook {
     /// How many targets of a run failed.
     pub(super) fn failed_items(&self, run: &str) -> usize {
         guard(&self.items).get(run).map_or(0, |items| {
-            items.iter().filter(|it| it.status == ItemStatus::Failed).count()
+            items
+                .iter()
+                .filter(|it| it.status == ItemStatus::Failed)
+                .count()
         })
     }
 

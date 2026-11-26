@@ -10,8 +10,8 @@ use super::RunBook;
 use super::book::guard;
 use super::events::{Key, Level, Line, Var, Word};
 use super::withdrawals::PermittedWithdrawal;
-use crate::db::decimal::compare_decimals;
 use crate::db::Database;
+use crate::db::decimal::compare_decimals;
 use crate::limits::LimitHit;
 use crate::signer::exchange::{Decimal, ExchangeId, SignError, TransferSpec, has_transfers};
 

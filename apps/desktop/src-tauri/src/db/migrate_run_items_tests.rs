@@ -72,7 +72,10 @@ fn an_item_takes_only_the_statuses_of_the_reference_and_an_error_word() {
         format!("UPDATE run_items SET status = 'paused' WHERE id = '{QUEUED}'"),
         format!("UPDATE run_items SET error = 'Nonce too low' WHERE id = '{QUEUED}'"),
         format!("UPDATE run_items SET error = '' WHERE id = '{QUEUED}'"),
-        format!("UPDATE run_items SET error = '{}' WHERE id = '{QUEUED}'", "a".repeat(33)),
+        format!(
+            "UPDATE run_items SET error = '{}' WHERE id = '{QUEUED}'",
+            "a".repeat(33)
+        ),
         format!("UPDATE run_items SET steps_done = -1 WHERE id = '{QUEUED}'"),
         format!("UPDATE run_items SET actions = -1 WHERE id = '{QUEUED}'"),
     ];
@@ -90,16 +93,19 @@ fn a_retry_points_to_its_run_and_loses_the_link_when_that_run_goes() {
     let retry = "00000000-0000-0000-0000-000000000300";
     assert!(set(
         &conn,
-        &format!("INSERT INTO runs (id, status, retry_of) VALUES ('{retry}', 'running', '{DONE_RUN}')")
+        &format!(
+            "INSERT INTO runs (id, status, retry_of) VALUES ('{retry}', 'running', '{DONE_RUN}')"
+        )
     ));
     assert!(!set(
         &conn,
-        &format!(
-            "INSERT INTO runs (id, status, retry_of) VALUES ('00000000-0000-0000-0000-000000000301', \
-             'running', '00000000-0000-0000-0000-000000000999')"
-        )
+        "INSERT INTO runs (id, status, retry_of) VALUES ('00000000-0000-0000-0000-000000000301', \
+         'running', '00000000-0000-0000-0000-000000000999')"
     ));
-    assert!(set(&conn, &format!("DELETE FROM runs WHERE id = '{DONE_RUN}'")));
+    assert!(set(
+        &conn,
+        &format!("DELETE FROM runs WHERE id = '{DONE_RUN}'")
+    ));
     let link: Option<String> = conn
         .query_row("SELECT retry_of FROM runs WHERE id = ?1", [retry], |row| {
             row.get(0)

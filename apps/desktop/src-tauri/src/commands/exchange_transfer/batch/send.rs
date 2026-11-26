@@ -8,15 +8,14 @@ use super::super::node::WithdrawCall;
 use super::super::scope::Events;
 use super::prepare::{PlannedOp, Route};
 use super::queue::{Batch, Runner};
+use super::targets::{end_target, op_step, start_target};
 use super::top_up::{top_up_first, with_top_up};
 use super::{BatchOpError, BatchOpStatus, BatchPhase, BatchState, TransferDirection};
 use crate::commands::spot::math::{Amount, cmp, minus, parse, text};
 use crate::commands::transfer::{RunRef, SendError};
 use crate::db::{ActivityLog, Database};
 use crate::limits::LimitInput;
-use crate::runs::{
-    Payout, PermittedTransfer, PermittedWithdrawal, RunError, TransferAsset, Word,
-};
+use crate::runs::{Payout, PermittedTransfer, PermittedWithdrawal, RunError, TransferAsset};
 use crate::signer::exchange::{Decimal, ExchangeId, takes_client_id};
 
 /// How the queue ended its loop.
@@ -193,45 +192,6 @@ fn send_one(
     }
 }
 
-/// The step of an operation in its run's log.
-fn op_step(op: &PlannedOp) -> Word {
-    match op.route {
-        Route::Deposit { .. } => Word::of("deposit"),
-        Route::Withdraw { .. } => Word::of("withdraw"),
-    }
-}
-
-/// The error word of a failed operation's target.
-pub(super) fn op_error(error: BatchOpError) -> Word {
-    Word::of(match error {
-        BatchOpError::LowGas => "low_gas",
-        BatchOpError::LowBalance => "low_balance",
-        BatchOpError::Reverted => "reverted",
-        BatchOpError::Disabled => "disabled",
-        BatchOpError::Rejected => "rejected",
-        BatchOpError::Unreachable => "unreachable",
-        BatchOpError::Refused => "refused",
-        BatchOpError::Locked => "locked",
-        BatchOpError::Limit => "limit",
-    })
-}
-
-/// The target of the operation of `wallet` ends as its sending did (RN01b); a stop of the run settles it instead.
-fn end_target(cx: &Runner<'_>, database: &Database, (run, wallet): (&str, &str), sent: (&Word, Option<BatchOpError>)) {
-    let (step, failure) = sent;
-    let Some(item) = cx.runs.item_of_wallet(run, wallet) else {
-        return;
-    };
-    let now = (cx.now)();
-    if failure.is_none() {
-        cx.runs.op_sent(database, (run, wallet), step, now);
-    }
-    let word = failure.map(op_error);
-    cx.runs
-        .finish_item(database, (run, &item), (step, word.as_ref()), now)
-        .ok();
-}
-
 /// Sets the status of the operation at `at` and tells the window.
 fn update(cx: &Runner<'_>, at: usize, change: impl FnOnce(&mut super::queue::Item)) {
     let state = {
@@ -257,11 +217,7 @@ fn step(cx: &Runner<'_>, database: &Database, run: &str, at: usize) -> Option<En
     };
     let now = (cx.now)();
     let step_word = op_step(&op);
-    if let Some(item) = cx.runs.item_of_wallet(run, &op.wallet.id) {
-        cx.runs
-            .start_item(database, (run, &item), &step_word, now)
-            .ok();
-    }
+    start_target(cx, database, (run, &op.wallet.id), &step_word);
     update(cx, at, |item| {
         item.status = BatchOpStatus::Signing;
         item.error = None;
@@ -278,7 +234,17 @@ fn step(cx: &Runner<'_>, database: &Database, run: &str, at: usize) -> Option<En
         let failure = sent.as_ref().err().copied();
         end_target(cx, database, (run, &op.wallet.id), (&step_word, failure));
     }
-    update(cx, at, |item| match (sent, end) {
+    update(cx, at, |item| mark(item, (sent, end), now));
+    end
+}
+
+/// The status of an operation after its sending, or after the run's end stopped it.
+fn mark(
+    item: &mut super::queue::Item,
+    (sent, end): (Result<String, BatchOpError>, Option<End>),
+    now: u64,
+) {
+    match (sent, end) {
         (Ok(id), _) => {
             item.status = BatchOpStatus::Sent;
             item.sent = Some((id, now));
@@ -295,8 +261,7 @@ fn step(cx: &Runner<'_>, database: &Database, run: &str, at: usize) -> Option<En
             item.status = BatchOpStatus::Failed;
             item.error = Some(error);
         }
-    });
-    end
+    }
 }
 
 fn audit(database: &Database, action: &str, batch: &Batch) {
@@ -374,7 +339,13 @@ pub(super) fn run(
 ) -> Result<BatchState, Error> {
     let run = permit(cx, database, indices, events)?;
     if let Some(batch) = cx.batches.batch().as_mut() {
-        let previous = indices.iter().find_map(|&at| batch.items[at].run.clone());
+        // The run of the batch's last pass: what is left now was left by it.
+        let previous = batch
+            .items
+            .iter()
+            .filter(|item| item.run.as_deref().is_some_and(|other| other != run))
+            .max_by_key(|item| item.tried)
+            .and_then(|item| item.run.clone());
         if let Some(previous) = previous {
             cx.runs.link_retry(database, &run, &previous);
         }

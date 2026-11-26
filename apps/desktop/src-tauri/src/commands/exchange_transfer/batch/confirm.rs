@@ -12,7 +12,6 @@ use super::queue::{Item, Runner};
 use super::{BatchOpError, BatchOpStatus};
 use crate::commands::spot::math::text;
 use crate::db::Database;
-use crate::runs::Word;
 
 /// What the network or the exchange says of a sent operation now; none when it does not answer.
 fn outcome(cx: &Runner<'_>, item: &Item, sent: &str) -> Option<Outcome> {
@@ -70,18 +69,21 @@ fn sent_items(cx: &Runner<'_>) -> Vec<(usize, Item)> {
 /// Writes into the item's run what a receipt or the history said (RN01b): it went, or not; still pending says
 /// nothing yet.
 fn settled(cx: &Runner<'_>, database: &Database, item: &Item, found: Outcome) {
-    let Some(run) = item.run.as_deref() else { return };
-    let step = match item.op.route {
-        Route::Deposit { .. } => Word::of("deposit"),
-        Route::Withdraw { .. } => Word::of("withdraw"),
+    let Some(run) = item.run.as_deref() else {
+        return;
     };
+    let step = super::targets::op_step(&item.op);
     let went = match found {
         Outcome::Pending => return,
         Outcome::Confirmed => true,
         Outcome::Failed => false,
     };
-    cx.runs
-        .op_settled(database, (run, &item.op.wallet.id), (&step, went), (cx.now)());
+    cx.runs.op_settled(
+        database,
+        (run, &item.op.wallet.id),
+        (&step, went),
+        (cx.now)(),
+    );
 }
 
 /// Asks after every sent operation, up to `confirm_rounds` times with `pause` between the rounds.

@@ -13,7 +13,12 @@ fn start(bench: &Bench, id: &str) {
     let item = bench.book.items_of(id)[0].id.clone();
     bench
         .book
-        .start_item(&bench.database, (id, &item), &Word::of("transfer"), bench.now())
+        .start_item(
+            &bench.database,
+            (id, &item),
+            &Word::of("transfer"),
+            bench.now(),
+        )
         .expect("starts");
 }
 

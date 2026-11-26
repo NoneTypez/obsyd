@@ -341,7 +341,11 @@ impl Runs {
     }
 }
 
-pub(super) fn insert_row(conn: &rusqlite::Connection, run_id: &str, row: &EventRow) -> rusqlite::Result<usize> {
+pub(super) fn insert_row(
+    conn: &rusqlite::Connection,
+    run_id: &str,
+    row: &EventRow,
+) -> rusqlite::Result<usize> {
     insert_event(
         conn,
         run_id,

@@ -11,8 +11,8 @@
 use std::sync::{Arc, Mutex};
 
 use super::book::guard;
-use super::items::Settle;
 use super::events::{Key, Level, Line, Word};
+use super::items::Settle;
 use super::orders::failed;
 use super::orders::{ActiveOrders, limits_of};
 use super::top_ups::TopUp;

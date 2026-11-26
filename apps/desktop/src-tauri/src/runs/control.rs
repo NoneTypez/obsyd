@@ -79,7 +79,8 @@ impl RunBook {
         if !self.retire(id) {
             return false;
         }
-        let line = Line::new(Level::Error, &Word::of("run"), Key::Crash).with("plugin", Var::word(plugin));
+        let line =
+            Line::new(Level::Error, &Word::of("run"), Key::Crash).with("plugin", Var::word(plugin));
         self.settle_items(database, id, (Settle::All, "crash"));
         self.end(database, id, (RunStatus::Failed, line), now_ms);
         true
@@ -107,13 +108,24 @@ impl RunBook {
         );
     }
 
-    fn set_going(&self, database: &Database, id: &str, (status, key): (RunStatus, Key), now_ms: u64) {
+    fn set_going(
+        &self,
+        database: &Database,
+        id: &str,
+        (status, key): (RunStatus, Key),
+        now_ms: u64,
+    ) {
         let change = Change::Status {
             run: id.to_owned(),
             status,
         };
         self.record(database, change);
-        self.log(database, id, &Line::new(Level::Info, &Word::of("run"), key), now_ms);
+        self.log(
+            database,
+            id,
+            &Line::new(Level::Info, &Word::of("run"), key),
+            now_ms,
+        );
     }
 }
 

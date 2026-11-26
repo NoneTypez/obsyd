@@ -39,9 +39,17 @@ fn assert_stopped(bench: &Bench, run: &str, reason: &str, message_start: &str) {
         (reached.level.as_str(), reached.step.as_str()),
         ("error", "limit")
     );
-    assert!(reached.message.starts_with(message_start), "{}", reached.message);
+    assert!(
+        reached.message.starts_with(message_start),
+        "{}",
+        reached.message
+    );
     assert_eq!(
-        (last.level.as_str(), last.step.as_str(), last.message.as_str()),
+        (
+            last.level.as_str(),
+            last.step.as_str(),
+            last.message.as_str()
+        ),
         ("info", "run", "limitStop")
     );
 }

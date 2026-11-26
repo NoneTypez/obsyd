@@ -71,7 +71,8 @@ impl RunBook {
         }
         match &change {
             Change::Tally { run, .. } => {
-                waiting.retain(|old| !matches!(old, Change::Tally { run: other, .. } if other == run));
+                waiting
+                    .retain(|old| !matches!(old, Change::Tally { run: other, .. } if other == run));
             }
             Change::Item(item) => {
                 waiting.retain(|old| !matches!(old, Change::Item(other) if other.id == item.id));

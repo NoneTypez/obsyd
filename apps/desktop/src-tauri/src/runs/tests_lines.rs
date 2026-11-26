@@ -57,11 +57,7 @@ fn a_key_a_signature_a_password_or_an_address_is_unreadable_in_any_value() {
         "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4".to_owned(),
     ];
     for secret in &secrets {
-        for var in [
-            Var::id(secret),
-            Var::network(secret),
-            Var::asset(secret),
-        ] {
+        for var in [Var::id(secret), Var::network(secret), Var::asset(secret)] {
             assert_eq!(shown(var), "unreadable", "{secret}");
         }
         assert!(Word::parse(secret).is_none(), "{secret}");
@@ -73,8 +69,18 @@ fn a_key_a_signature_a_password_or_an_address_is_unreadable_in_any_value() {
 #[test]
 fn a_word_is_short_lower_case_and_starts_with_a_letter() {
     assert_eq!(Word::of("claim").as_str(), "claim");
-    assert_eq!(Word::parse("step_2").map(|w| w.as_str().to_owned()), Some("step_2".to_owned()));
-    for text in ["", "Claim", "2fa", "a b", "x".repeat(33).as_str(), "nonce-too-low"] {
+    assert_eq!(
+        Word::parse("step_2").map(|w| w.as_str().to_owned()),
+        Some("step_2".to_owned())
+    );
+    for text in [
+        "",
+        "Claim",
+        "2fa",
+        "a b",
+        "x".repeat(33).as_str(),
+        "nonce-too-low",
+    ] {
         assert!(Word::parse(text).is_none(), "{text}");
     }
     assert_eq!(Word::of("Not a word").as_str(), "unreadable");

@@ -40,7 +40,12 @@ pub(super) fn two_orders(bench: &Bench) -> String {
         .expect("approves")
 }
 
-pub(super) fn admit(bench: &Bench, run: &str, account: &str, order: &OrderSpec) -> Result<(), SignError> {
+pub(super) fn admit(
+    bench: &Bench,
+    run: &str,
+    account: &str,
+    order: &OrderSpec,
+) -> Result<(), SignError> {
     bench.book.admit_order(
         &bench.database,
         run,

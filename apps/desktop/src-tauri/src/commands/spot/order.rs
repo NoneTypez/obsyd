@@ -256,7 +256,11 @@ pub(super) fn order_line(
     spec: &OrderSpec,
     outcome: &Result<bool, SpotError>,
 ) -> Line {
-    let side = if spec.side == Side::Buy { "buy" } else { "sell" };
+    let side = if spec.side == Side::Buy {
+        "buy"
+    } else {
+        "sell"
+    };
     let kind = if spec.kind == OrderKind::Limit {
         "limit"
     } else {
