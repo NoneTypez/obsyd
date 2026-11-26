@@ -1,0 +1,21 @@
+/* prototype .stack: network logos overlapping. Room for --slots logos: each is --logo-size with a border on both
+   sides, overlapping the previous by --space-1. Sizes and colors come from tokens only. */
+.stack {
+  display: inline-flex;
+  min-width: calc(
+    (var(--logo-size) + var(--border-width) * 2) *
+    var(--slots) -
+    var(--space-1) *
+    (var(--slots) - 1)
+  );
+}
+
+.stack > * {
+  box-sizing: content-box;
+  margin-left: calc(var(--space-1) * -1);
+  border: var(--border-width) solid var(--surface-card);
+}
+
+.stack > :first-child {
+  margin-left: 0;
+}
