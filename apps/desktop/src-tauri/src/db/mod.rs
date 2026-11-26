@@ -28,6 +28,7 @@ mod project_tasks;
 mod project_volume;
 mod projects;
 mod proxies;
+mod run_items;
 mod runs;
 mod settings;
 mod snapshot;
@@ -78,11 +79,12 @@ pub use project_tasks::{ProjectTask, ProjectTasks, TaskMove, TaskPlugin};
 pub use project_volume::{ProfileVolume, ProjectVolume, ProjectVolumes};
 pub use projects::{NewProject, ProjectSummary, Projects};
 pub use proxies::{NewProxy, Proxies, Proxy, ProxyCheck, ProxySummary};
+pub use run_items::{EventRow, ItemStatus, RunItem};
 pub use runs::{AllowKind, Allowed, NewRun, RunEnd, RunEvent, RunRecord, RunStatus, RunStop, Runs};
 pub use settings::{ActivityEntry, ActivityLog, Settings};
 pub use spot::{SpotAsset, SpotHoldings, SpotLot};
 pub use store::{Paths, SqliteStore};
-pub use time::iso_utc;
+pub use time::{iso_utc, ms_from_iso};
 pub use transactions::{Fee, NewTransaction, Transaction, Transactions, TxDirection, TxStatus};
 pub use valuation::{Portfolio, PortfolioTotals, Snapshot, Usd};
 pub use wallet_detail::{HeldAsset, WalletDetail};
@@ -116,6 +118,8 @@ mod migrate_funding_tests;
 #[cfg(test)]
 mod migrate_rebuild_tests;
 #[cfg(test)]
+mod migrate_run_items_tests;
+#[cfg(test)]
 mod portfolio_history_tests;
 #[cfg(test)]
 mod profile_accounts_tests;
@@ -137,6 +141,8 @@ mod projects_tests;
 mod proxies_tests;
 #[cfg(test)]
 mod repo_tests;
+#[cfg(test)]
+mod run_items_tests;
 #[cfg(test)]
 mod runs_tests;
 #[cfg(test)]

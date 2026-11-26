@@ -10,13 +10,15 @@
 
 use std::sync::{Arc, Mutex};
 
-use super::book::{Change, guard};
+use super::book::guard;
+use super::events::{Key, Level, Line, Word};
+use super::items::Settle;
+use super::orders::failed;
 use super::orders::{ActiveOrders, limits_of};
 use super::top_ups::TopUp;
 use super::{RunBook, RunError};
 use crate::db::{
-    ActivityLog, AllowKind, Allowed, Database, NewRun, RunEnd, RunStatus, Runs, Wallet, iso_utc,
-    new_id,
+    ActivityLog, AllowKind, Allowed, Database, NewRun, RunStatus, Runs, Wallet, iso_utc, new_id,
 };
 use crate::limits::{LimitInput, RunLimits, Usd, check};
 use crate::signer::deposit::family_of;
@@ -122,6 +124,7 @@ fn new_run(id: &str, run: &ActiveOrders, now_ms: u64) -> NewRun {
         approved_at: iso_utc(now_ms),
         wallet_ids,
         allow,
+        retry_of: None,
     }
 }
 
@@ -169,6 +172,8 @@ impl RunBook {
         Runs::new(database.clone()).create(&new_run(&id, &run, now_ms))?;
         let details = format!("exchange={}; withdrawals={count}", exchange.as_str());
         ActivityLog::new(database.clone()).append("exchanges", "withdraw_permit", &details)?;
+        self.load_items(database, &id)?;
+        self.started(database, &id, &run.limits, now_ms);
         guard(&self.orders).insert(id.clone(), Arc::new(Mutex::new(run)));
         Ok(id)
     }
@@ -209,26 +214,15 @@ impl RunBook {
         run.tally.record(&cost);
         let tally = run.tally.clone();
         self.record_tally(database, id, &tally);
+        let wallet = run.withdrawals[at].0.wallet_id.clone();
+        let item = self.count_action(database, id, &wallet);
+        self.exchange_signed(database, (id, item), (exchange, "withdraw"), now_ms);
         Ok(())
     }
 
     /// One line in the run's log about one withdrawal: the asset, the network and what came of it.
-    pub fn withdrawal_result(
-        &self,
-        database: &Database,
-        id: &str,
-        message: &str,
-        ok: bool,
-        now_ms: u64,
-    ) {
-        let change = Change::Order {
-            run: id.to_owned(),
-            ts: iso_utc(now_ms),
-            level: if ok { "info" } else { "error" },
-            step: "withdraw",
-            message: message.to_owned(),
-        };
-        self.record(database, change);
+    pub fn withdrawal_result(&self, database: &Database, id: &str, line: &Line, now_ms: u64) {
+        self.log(database, id, line, now_ms);
     }
 
     /// Ends a run of withdrawals of this process: it signs nothing more. An unknown run writes nothing.
@@ -236,23 +230,15 @@ impl RunBook {
         if !self.retire(id) {
             return;
         }
-        let (status, level, message) = match end {
-            WithdrawEnd::Done => (RunStatus::Done, "info", "done"),
-            WithdrawEnd::Failed => (RunStatus::Failed, "error", "failed; reason=withdrawals"),
+        let step = Word::of("withdraw");
+        let (status, line) = match end {
+            WithdrawEnd::Done => (RunStatus::Done, Line::new(Level::Info, &step, Key::Done)),
+            WithdrawEnd::Failed => (
+                RunStatus::Failed,
+                failed(&step, Level::Error, "withdrawals"),
+            ),
         };
-        let end = RunEnd {
-            status,
-            at: iso_utc(now_ms),
-            step: "withdraw",
-            level,
-            message: message.to_owned(),
-        };
-        self.record(
-            database,
-            Change::Finish {
-                run: id.to_owned(),
-                end,
-            },
-        );
+        self.settle_items(database, id, (Settle::All, "stopped"));
+        self.end(database, id, (status, line), now_ms);
     }
 }

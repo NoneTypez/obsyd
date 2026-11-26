@@ -11,6 +11,7 @@ mod node;
 mod prepare;
 mod queue;
 mod send;
+mod targets;
 mod top_up;
 mod view;
 

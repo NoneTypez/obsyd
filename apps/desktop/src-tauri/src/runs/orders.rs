@@ -6,10 +6,12 @@
 
 use std::sync::{Arc, Mutex};
 
-use super::book::{Change, guard, reason};
+use super::book::{guard, reason};
+use super::events::{Key, Level, Line, Var, Word};
+use super::items::Settle;
 use super::withdrawals::PermittedWithdrawal;
 use super::{RunBook, RunError};
-use crate::db::{ActivityLog, Database, NewRun, RunEnd, RunStatus, RunStop, Runs, iso_utc, new_id};
+use crate::db::{ActivityLog, Database, NewRun, RunStatus, Runs, iso_utc, new_id};
 use crate::limits::{LimitHit, LimitInput, RunLimits, Tally, Usd, check};
 use crate::signer::exchange::{
     ExchangeId, OrderSpec, RunGate, SignError, TransferSpec, WithdrawSpec,
@@ -107,6 +109,7 @@ impl RunBook {
             approved_at: iso_utc(now_ms),
             wallet_ids: Vec::new(),
             allow: Vec::new(),
+            retry_of: None,
         })?;
         let details = format!(
             "exchange={}; orders={}; limit={}",
@@ -121,6 +124,7 @@ impl RunBook {
             orders: orders.into_iter().map(|order| (order, false)).collect(),
             withdrawals: Vec::new(),
         };
+        self.started(database, &id, &run.limits, now_ms);
         guard(&self.orders).insert(id.clone(), Arc::new(Mutex::new(run)));
         Ok(id)
     }
@@ -172,6 +176,7 @@ impl RunBook {
         run.tally.record(&fee);
         let tally = run.tally.clone();
         self.record_tally(database, id, &tally);
+        self.exchange_signed(database, (id, None), (exchange, "order"), now_ms);
         Ok(())
     }
 
@@ -185,42 +190,31 @@ impl RunBook {
     ) {
         guard(&self.orders).remove(id);
         guard(&self.stopped).insert(id.to_owned(), Some(hit));
-        let stop = RunStop {
-            status: RunStatus::Limit,
-            reason: reason(hit).to_owned(),
-            at: iso_utc(now_ms),
-            message: format!(
-                "limitReached; limit={}; actions={}",
-                reason(hit),
-                run.tally.actions()
-            ),
-        };
-        self.record(
-            database,
-            Change::Stop {
-                run: id.to_owned(),
-                stop,
-            },
-        );
+        let line = Line::new(Level::Error, &Word::of("limit"), Key::LimitReached)
+            .with("limit", Var::word(&Word::of(reason(hit))))
+            .with("actions", Var::count(run.tally.actions().into()));
+        self.stopped_at_limit(database, id, line, (hit, now_ms));
     }
 
-    /// One line in the run's log about one order: names, statuses and counts only.
-    pub fn order_result(
+    /// The line of an exchange write the core let through (an action): the exchange and what it was.
+    pub(super) fn exchange_signed(
         &self,
         database: &Database,
-        id: &str,
-        message: &str,
-        ok: bool,
+        (id, item): (&str, Option<String>),
+        (exchange, step): (ExchangeId, &'static str),
         now_ms: u64,
     ) {
-        let change = Change::Order {
-            run: id.to_owned(),
-            ts: iso_utc(now_ms),
-            level: if ok { "info" } else { "error" },
-            step: "order",
-            message: message.to_owned(),
-        };
-        self.record(database, change);
+        let mut line = Line::new(Level::Info, &Word::of(step), Key::Signed)
+            .with("exchange", Var::word(&Word::of(exchange.as_str())));
+        if let Some(item) = item {
+            line = line.about(&item);
+        }
+        self.log(database, id, &line, now_ms);
+    }
+
+    /// One line in the run's log about one order: names, statuses and counts only (`Line` takes nothing else).
+    pub fn order_result(&self, database: &Database, id: &str, line: &Line, now_ms: u64) {
+        self.log(database, id, line, now_ms);
     }
 
     /// Ends an order run of this process: it signs nothing more. An unknown run writes nothing.
@@ -228,34 +222,20 @@ impl RunBook {
         if !self.retire(id) {
             return;
         }
-        let (status, level, message) = match end {
-            OrderEnd::Done => (RunStatus::Done, "info", "done".to_owned()),
-            OrderEnd::Failed => (
-                RunStatus::Failed,
-                "error",
-                "failed; reason=orders".to_owned(),
-            ),
-            OrderEnd::Stopped => (
-                RunStatus::Failed,
-                "warn",
-                "failed; reason=stopped".to_owned(),
-            ),
+        let step = Word::of("order");
+        let (status, line) = match end {
+            OrderEnd::Done => (RunStatus::Done, Line::new(Level::Info, &step, Key::Done)),
+            OrderEnd::Failed => (RunStatus::Failed, failed(&step, Level::Error, "orders")),
+            OrderEnd::Stopped => (RunStatus::Failed, failed(&step, Level::Warn, "stopped")),
         };
-        let end = RunEnd {
-            status,
-            at: iso_utc(now_ms),
-            step: "order",
-            level,
-            message,
-        };
-        self.record(
-            database,
-            Change::Finish {
-                run: id.to_owned(),
-                end,
-            },
-        );
+        self.settle_items(database, id, (Settle::All, "stopped"));
+        self.end(database, id, (status, line), now_ms);
     }
+}
+
+/// `failed; reason=…`, the closing line of an exchange run that did not go through.
+pub(super) fn failed(step: &Word, level: Level, reason: &'static str) -> Line {
+    Line::new(level, step, Key::Failed).with("reason", Var::word(&Word::of(reason)))
 }
 
 /// The gate of the signer over the book of this process and its database (E07).

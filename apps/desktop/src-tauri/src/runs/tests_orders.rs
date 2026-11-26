@@ -10,7 +10,7 @@ use crate::signer::exchange::{
     Decimal, ExchangeId, OrderAmount, OrderKind, OrderSpec, Side, SignError,
 };
 
-fn sell(symbol: &str, qty: &str) -> OrderSpec {
+pub(super) fn sell(symbol: &str, qty: &str) -> OrderSpec {
     OrderSpec {
         symbol: symbol.to_owned(),
         side: Side::Sell,
@@ -29,7 +29,7 @@ fn permitted(account: &str, order: OrderSpec, fee: &str) -> PermittedOrder {
     }
 }
 
-fn two_orders(bench: &Bench) -> String {
+pub(super) fn two_orders(bench: &Bench) -> String {
     let orders = vec![
         permitted("acc-1", sell("ARBUSDT", "1000"), "0.82"),
         permitted("acc-2", sell("ARBUSDT", "500"), "0.41"),
@@ -40,7 +40,12 @@ fn two_orders(bench: &Bench) -> String {
         .expect("approves")
 }
 
-fn admit(bench: &Bench, run: &str, account: &str, order: &OrderSpec) -> Result<(), SignError> {
+pub(super) fn admit(
+    bench: &Bench,
+    run: &str,
+    account: &str,
+    order: &OrderSpec,
+) -> Result<(), SignError> {
     bench.book.admit_order(
         &bench.database,
         run,
@@ -137,13 +142,12 @@ fn a_finished_run_signs_nothing_and_says_how_it_ended() {
         admit(&bench, &run, "acc-1", &sell("ARBUSDT", "1000")),
         Ok(())
     );
-    bench.book.order_result(
-        &bench.database,
-        &run,
-        "order; symbol=ARBUSDT; status=filled",
-        true,
-        bench.now(),
-    );
+    let line = Line::new(Level::Info, &Word::of("order"), Key::Order)
+        .with("symbol", Var::asset("ARBUSDT"))
+        .with("status", Var::word(&Word::of("filled")));
+    bench
+        .book
+        .order_result(&bench.database, &run, &line, bench.now());
     bench
         .book
         .finish_orders(&bench.database, &run, OrderEnd::Stopped, bench.now());
@@ -163,6 +167,8 @@ fn a_finished_run_signs_nothing_and_says_how_it_ended() {
     assert_eq!(
         messages,
         vec![
+            "start; limit=1.23; actions=2; hours=1".to_owned(),
+            "signed; exchange=binance".to_owned(),
             "order; symbol=ARBUSDT; status=filled".to_owned(),
             "failed; reason=stopped".to_owned()
         ]

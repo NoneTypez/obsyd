@@ -8,6 +8,7 @@ use super::super::node::WithdrawCall;
 use super::super::scope::Events;
 use super::prepare::{PlannedOp, Route};
 use super::queue::{Batch, Runner};
+use super::targets::{end_target, op_step, start_target};
 use super::top_up::{top_up_first, with_top_up};
 use super::{BatchOpError, BatchOpStatus, BatchPhase, BatchState, TransferDirection};
 use crate::commands::spot::math::{Amount, cmp, minus, parse, text};
@@ -203,7 +204,7 @@ fn update(cx: &Runner<'_>, at: usize, change: impl FnOnce(&mut super::queue::Ite
 }
 
 /// Sends the operation at `at`; how the loop goes on.
-fn step(cx: &Runner<'_>, run: &str, at: usize) -> Option<End> {
+fn step(cx: &Runner<'_>, database: &Database, run: &str, at: usize) -> Option<End> {
     let (op, place) = {
         let batch = cx.batches.batch();
         let batch = batch.as_ref()?;
@@ -215,6 +216,8 @@ fn step(cx: &Runner<'_>, run: &str, at: usize) -> Option<End> {
         (batch.items[at].op.clone(), place)
     };
     let now = (cx.now)();
+    let step_word = op_step(&op);
+    start_target(cx, database, (run, &op.wallet.id), &step_word);
     update(cx, at, |item| {
         item.status = BatchOpStatus::Signing;
         item.error = None;
@@ -227,7 +230,21 @@ fn step(cx: &Runner<'_>, run: &str, at: usize) -> Option<End> {
         Err(BatchOpError::Refused) if !cx.runs.is_active(run) => Some(End::Limit),
         _ => None,
     };
-    update(cx, at, |item| match (sent, end) {
+    if end.is_none() {
+        let failure = sent.as_ref().err().copied();
+        end_target(cx, database, (run, &op.wallet.id), (&step_word, failure));
+    }
+    update(cx, at, |item| mark(item, (sent, end), now));
+    end
+}
+
+/// The status of an operation after its sending, or after the run's end stopped it.
+fn mark(
+    item: &mut super::queue::Item,
+    (sent, end): (Result<String, BatchOpError>, Option<End>),
+    now: u64,
+) {
+    match (sent, end) {
         (Ok(id), _) => {
             item.status = BatchOpStatus::Sent;
             item.sent = Some((id, now));
@@ -244,8 +261,7 @@ fn step(cx: &Runner<'_>, run: &str, at: usize) -> Option<End> {
             item.status = BatchOpStatus::Failed;
             item.error = Some(error);
         }
-    });
-    end
+    }
 }
 
 fn audit(database: &Database, action: &str, batch: &Batch) {
@@ -279,7 +295,7 @@ fn close(
     (indices, end): (&[usize], End),
 ) -> Option<BatchState> {
     // What went is asked after however the queue ended.
-    super::confirm::confirm(cx);
+    super::confirm::confirm(cx, database);
     let mut batch = cx.batches.batch();
     let batch = batch.as_mut()?;
     for &at in indices {
@@ -323,6 +339,16 @@ pub(super) fn run(
 ) -> Result<BatchState, Error> {
     let run = permit(cx, database, indices, events)?;
     if let Some(batch) = cx.batches.batch().as_mut() {
+        // The run of the batch's last pass: what is left now was left by it.
+        let previous = batch
+            .items
+            .iter()
+            .filter(|item| item.run.as_deref().is_some_and(|other| other != run))
+            .max_by_key(|item| item.tried)
+            .and_then(|item| item.run.clone());
+        if let Some(previous) = previous {
+            cx.runs.link_retry(database, &run, &previous);
+        }
         batch.phase = BatchPhase::Running;
         for &at in indices {
             batch.items[at].status = BatchOpStatus::Queued;
@@ -335,7 +361,7 @@ pub(super) fn run(
             end = End::Cancelled;
             break;
         }
-        if let Some(stop) = step(cx, &run, at) {
+        if let Some(stop) = step(cx, database, &run, at) {
             end = stop;
             break;
         }

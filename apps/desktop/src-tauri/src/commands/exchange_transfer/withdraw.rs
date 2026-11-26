@@ -17,7 +17,7 @@ use crate::db::{
     ActivityLog, Database, DbError, ExchangeAccountsView, ExchangeBalances, Exchanges, Wallet,
     Wallets, new_id,
 };
-use crate::runs::{Payout, PermittedWithdrawal, RunBook, WithdrawEnd};
+use crate::runs::{Key, Level, Line, Payout, PermittedWithdrawal, RunBook, Var, WithdrawEnd, Word};
 use crate::signer::exchange::{Decimal, ExchangeId, has_withdrawals, takes_client_id};
 
 /// What to withdraw: from an exchange account, to a stored wallet, an asset in a network of the core
@@ -130,15 +130,17 @@ pub(super) fn client_id() -> String {
     format!("w{id}")
 }
 
-fn line(request: &WithdrawRequest, outcome: &Result<String, Error>) -> String {
-    let status = match outcome {
-        Ok(_) => "requested".to_owned(),
-        Err(error) => format!("failed; reason={}", error.word()),
-    };
-    format!(
-        "asset={}; network={}; status={status}",
-        request.asset, request.network
-    )
+fn line(request: &WithdrawRequest, outcome: &Result<String, Error>) -> Line {
+    let word = |text: &'static str| Var::word(&Word::of(text));
+    let line = Line::new(Level::Info, &Word::of("withdraw"), Key::Withdraw)
+        .with("asset", Var::asset(&request.asset))
+        .with("network", Var::network(&request.network));
+    match outcome {
+        Ok(_) => line.with("status", word("requested")),
+        Err(error) => line
+            .with("status", word("failed"))
+            .with("reason", word(error.word())),
+    }
 }
 
 fn withdraw_in_run(
@@ -173,13 +175,7 @@ fn withdraw_in_run(
         client_id: id,
     });
     let line = line(request, &outcome);
-    book.withdrawal_result(
-        database,
-        &run,
-        &format!("withdraw; {line}"),
-        outcome.is_ok(),
-        now(),
-    );
+    book.withdrawal_result(database, &run, &line, now());
     let end = if outcome.is_ok() {
         WithdrawEnd::Done
     } else {
@@ -191,7 +187,12 @@ fn withdraw_in_run(
     } else {
         "withdraw_failed"
     };
-    let details = format!("exchange={}; {line}", p.exchange.as_str());
+    let message = line.message();
+    let details = format!(
+        "exchange={}; {}",
+        p.exchange.as_str(),
+        message.trim_start_matches("withdraw; ")
+    );
     // The exchange took the request or not regardless of the log; a failed log line does not change the answer.
     ActivityLog::new(database.clone())
         .append("exchanges", action, &details)

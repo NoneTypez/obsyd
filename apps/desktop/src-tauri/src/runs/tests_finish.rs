@@ -3,10 +3,24 @@
 
 use super::testing::{Bench, request};
 use super::*;
-use crate::db::{RunStatus, Runs};
+use crate::db::{ItemStatus, RunStatus, Runs};
 use crate::limits::LimitInput;
 
 const HASH: &str = "0x9c4e000000000000000000000000000000000000000000000000000000071ab";
+
+/// The run's one target starts its step, as the transfer flow does before it asks the sidecar.
+fn start(bench: &Bench, id: &str) {
+    let item = bench.book.items_of(id)[0].id.clone();
+    bench
+        .book
+        .start_item(
+            &bench.database,
+            (id, &item),
+            &Word::of("transfer"),
+            bench.now(),
+        )
+        .expect("starts");
+}
 
 fn one_off(bench: &Bench, name: &str) -> Permit {
     Permit {
@@ -24,7 +38,8 @@ fn one_off(bench: &Bench, name: &str) -> Permit {
 fn a_run_without_a_project_signs_its_one_action_and_ends_done_with_the_hash() {
     let mut bench = Bench::new();
     let id = bench.approve(&one_off(&bench, "native-ethereum"));
-    bench
+    start(&bench, &id);
+    let signed = bench
         .sign(&request(&bench, &id, "native-ethereum"))
         .expect("signs");
     assert!(!bench.book.is_active(&id), "the one action stops the run");
@@ -49,13 +64,21 @@ fn a_run_without_a_project_signs_its_one_action_and_ends_done_with_the_hash() {
         (last.level.as_str(), last.step.as_str()),
         ("info", "transfer")
     );
-    assert_eq!(last.message, format!("sent; hash={HASH}"));
+    // The hash the core computed when it signed, not the one the sidecar reported.
+    assert_eq!(last.message, format!("sent; hash={}", signed.hash));
+    let item = &Runs::new(bench.database.clone()).items(&id).expect("items")[0];
+    assert_eq!(
+        (item.status, item.attempts, item.steps_done, item.actions),
+        (ItemStatus::Done, 1, 1, 1)
+    );
+    assert_eq!(last.item.as_deref(), Some(item.id.as_str()));
 }
 
 #[test]
 fn a_run_that_failed_before_its_signature_drops_its_keys_and_ends_failed() {
     let mut bench = Bench::new();
     let id = bench.approve(&one_off(&bench, "native-ethereum"));
+    start(&bench, &id);
     let now = bench.now();
     bench.book.finish(
         &bench.database,
@@ -73,6 +96,11 @@ fn a_run_that_failed_before_its_signature_drops_its_keys_and_ends_failed() {
     assert_eq!(
         (last.level.as_str(), last.message.as_str()),
         ("error", "failed; reason=network")
+    );
+    let item = &Runs::new(bench.database.clone()).items(&id).expect("items")[0];
+    assert_eq!(
+        (item.status, item.error.as_deref()),
+        (ItemStatus::Failed, Some("network"))
     );
     let late = bench.sign(&request(&bench, &id, "native-ethereum"));
     assert_eq!(late, Err(RunError::Finished));

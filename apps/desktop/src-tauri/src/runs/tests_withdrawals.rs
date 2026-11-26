@@ -8,8 +8,8 @@ use crate::db::{AllowKind, RunStatus, Runs, Wallet, Wallets};
 use crate::signer::exchange::{Decimal, ExchangeId, SignError, WithdrawSpec};
 
 const ARBITRUM: &str = "evm:42161";
-const FIRST: &str = "native-ethereum";
-const SECOND: &str = "native-large-value";
+pub(super) const FIRST: &str = "native-ethereum";
+pub(super) const SECOND: &str = "native-large-value";
 
 fn wallet(bench: &Bench, name: &str) -> Wallet {
     Wallets::new(bench.database.clone())
@@ -39,7 +39,7 @@ fn permitted(
     PermittedWithdrawal::to_wallet(&wallet(bench, name), payout).expect("a wallet of the network")
 }
 
-fn two_withdrawals(bench: &Bench) -> String {
+pub(super) fn two_withdrawals(bench: &Bench) -> String {
     let withdrawals = vec![
         permitted(bench, "acc-1", FIRST, "0.25", "w1"),
         permitted(bench, "acc-1", SECOND, "0.5", "w2"),
@@ -50,7 +50,13 @@ fn two_withdrawals(bench: &Bench) -> String {
         .expect("approves")
 }
 
-fn spec(bench: &Bench, name: &str, chain: &str, amount: &str, id: Option<&str>) -> WithdrawSpec {
+pub(super) fn spec(
+    bench: &Bench,
+    name: &str,
+    chain: &str,
+    amount: &str,
+    id: Option<&str>,
+) -> WithdrawSpec {
     WithdrawSpec {
         coin: "ETH".to_owned(),
         chain: chain.to_owned(),
@@ -60,7 +66,12 @@ fn spec(bench: &Bench, name: &str, chain: &str, amount: &str, id: Option<&str>) 
     }
 }
 
-fn admit(bench: &Bench, run: &str, account: &str, spec: &WithdrawSpec) -> Result<(), SignError> {
+pub(super) fn admit(
+    bench: &Bench,
+    run: &str,
+    account: &str,
+    spec: &WithdrawSpec,
+) -> Result<(), SignError> {
     bench.book.admit_withdrawal(
         &bench.database,
         run,
@@ -234,10 +245,14 @@ fn a_finished_run_signs_nothing_and_says_how_it_ended() {
     let run = two_withdrawals(&bench);
     let first = spec(&bench, FIRST, "ARBITRUM", "0.25", Some("w1"));
     assert_eq!(admit(&bench, &run, "acc-1", &first), Ok(()));
-    let line = "withdraw; asset=ETH; network=evm:42161; status=requested";
+    let line = Line::new(Level::Info, &Word::of("withdraw"), Key::Withdraw)
+        .with("asset", Var::asset("ETH"))
+        .with("network", Var::network("evm:42161"))
+        .with("status", Var::word(&Word::of("requested")));
     bench
         .book
-        .withdrawal_result(&bench.database, &run, line, true, bench.now());
+        .withdrawal_result(&bench.database, &run, &line, bench.now());
+    let line = line.message();
     bench
         .book
         .finish_withdrawals(&bench.database, &run, WithdrawEnd::Failed, bench.now());
@@ -256,7 +271,9 @@ fn a_finished_run_signs_nothing_and_says_how_it_ended() {
     assert_eq!(
         lines,
         vec![
-            ("withdraw", line),
+            ("run", "start; limit=0.01; actions=2; hours=1"),
+            ("withdraw", "signed; exchange=binance"),
+            ("withdraw", line.as_str()),
             ("withdraw", "failed; reason=withdrawals")
         ]
     );

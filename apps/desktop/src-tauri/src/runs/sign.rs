@@ -3,12 +3,13 @@
 //! fee fits the limits. Only then the held key signs the bytes the core built itself.
 
 use super::book::{ActiveRun, allows, chain_id_of, guard};
+use super::events::{Key, Level, Line, TxHash, Var, Word};
 use super::transfers::{Claimed, exact_slot};
 use super::{Claim, Pricing, RunBook, RunError, SignRequest, SignedTx, TxKind};
 use crate::db::{AllowKind, Database, decimal};
 use crate::limits::{self, Usd};
 use crate::signer::evm::EvmAddress;
-use crate::signer::evm::tx::{Eip1559Tx, TokenCall, Uint, decode_token_call, keccak};
+use crate::signer::evm::tx::{Eip1559Tx, TokenCall, Uint, decode_token_call};
 use crate::vault::SecretId;
 
 /// The decimals of the native coin of every EVM network.
@@ -37,6 +38,10 @@ impl RunBook {
         let id = request.run_id.as_str();
         // Another request may have stopped the run while this one waited for its lock.
         self.active(id)?;
+        if self.is_paused(id) {
+            self.record_refusal(database, id, "paused", now_ms);
+            return Err(RunError::Paused);
+        }
         let checked = check(&run, pricing, request).and_then(|checked| {
             let slot = exact_slot(run.exact.as_ref(), request, &checked.claim)?;
             Ok((checked, slot))
@@ -62,20 +67,68 @@ impl RunBook {
             .sign_prehash(checked.secret, &checked.tx.signing_hash())
             .map_err(|_| RunError::SigningFailed)?;
         let raw = checked.tx.signed(&signature);
-        let hash = hex(&keccak(&raw));
+        let hash = TxHash::of_signed(&raw);
         if let (Some((at, _)), Some(exact)) = (slot, run.exact.as_mut()) {
             exact[at].1 = true;
-            self.remember_hash(id, &request.wallet_id, &hash);
         }
+        self.remember_hash(id, &request.wallet_id, hash);
         run.tally.record(&cost);
         self.record_tally(database, id, &run.tally);
+        self.signed_line(database, (id, request), (hash, &cost), now_ms);
+        self.near_limit(database, id, &run, now_ms);
         if let Some(hit) = run.limits.exhausted(&run.tally) {
             self.stop(database, id, &run, hit, now_ms);
         }
         Ok(SignedTx {
-            hash,
+            hash: hash.to_hex(),
             raw: hex(&raw),
         })
+    }
+
+    /// The line of a signature (an action, criterion 1): the target, the network, the kind, the hash the core
+    /// computed and the cost counted. No address, amount or byte of the transaction.
+    fn signed_line(
+        &self,
+        database: &Database,
+        (id, request): (&str, &SignRequest),
+        (hash, cost): (TxHash, &Usd),
+        now_ms: u64,
+    ) {
+        let item = self.count_action(database, id, &request.wallet_id);
+        let kind = match request.kind {
+            TxKind::Native => "native",
+            TxKind::Token => "token",
+            TxKind::Approve => "approve",
+        };
+        let mut line = Line::new(Level::Info, &Word::of("sign"), Key::Signed)
+            .with("network", Var::network(&request.network))
+            .with("kind", Var::word(&Word::of(kind)))
+            .with("hash", Var::hash(hash))
+            .with("cost", Var::usd(cost));
+        if let Some(item) = item {
+            line = line.about(&item);
+        }
+        self.log(database, id, &line, now_ms);
+    }
+
+    /// `nearLimit` once, when the spend reaches 90 % of the limit.
+    fn near_limit(&self, database: &Database, id: &str, run: &ActiveRun, now_ms: u64) {
+        let (spent, max) = (run.tally.spent(), run.limits.max_usd());
+        let tenfold = |usd: &Usd, times: &str| {
+            let (raw, decimals) = usd.raw();
+            decimal::multiply(raw, decimals, times, 0)
+                .and_then(|(raw, decimals)| Usd::from_raw(&raw, decimals))
+        };
+        let (Some(spent10), Some(max9)) = (tenfold(spent, "10"), tenfold(max, "9")) else {
+            return;
+        };
+        if max9.exceeds(&spent10) || !guard(&self.warned).insert(id.to_owned()) {
+            return;
+        }
+        let line = Line::new(Level::Warn, &Word::of("limit"), Key::NearLimit)
+            .with("spent", Var::usd(spent))
+            .with("limit", Var::usd(max));
+        self.log(database, id, &line, now_ms);
     }
 }
 
