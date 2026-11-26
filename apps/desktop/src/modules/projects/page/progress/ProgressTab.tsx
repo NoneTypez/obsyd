@@ -39,7 +39,8 @@ function useColumns(matrix: ProgressMatrix): TableColumn<ProgressRow>[] {
       {
         id: "profile",
         header: t("pj.prog.col.profile"),
-        cell: (row) => <span className={cls(styles.ellipsis)}>{row.name}</span>,
+        cell: (row) => row.name,
+        title: (row) => row.name,
         width: "18%",
       },
       ...matrix.tasks.map((task) => ({

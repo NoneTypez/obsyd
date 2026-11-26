@@ -73,4 +73,16 @@ describe("the stand-in progress, volume and notes of a project (J03)", () => {
     expect((await projects.page("nebula")).notes).toBe("Re-check the form.");
     await expect(projects.saveNotes("unknown", "x")).rejects.toBe("NotFound");
   });
+
+  it("draws long profile names and a long note in the long state, which the reference does not draw (J04)", async () => {
+    const projects = createStubProjects(card("tab=progress&state=long"));
+    const names = (await projects.progress("nebula")).rows.map((row) => row.name);
+    expect(names).toHaveLength(52);
+    expect(names.filter((name) => name.length > 80).length).toBe(26);
+    const volume = await createStubProjects(card("tab=volume&state=long")).volume("nebula");
+    expect(volume.rows.filter((row) => row.name.length > 80)).toHaveLength(26);
+    const notes = (await createStubProjects(card("tab=notes&state=long")).page("nebula")).notes;
+    expect(notes.length).toBeGreaterThan(2000);
+    expect(notes.split("\n").length).toBeGreaterThan(20);
+  });
 });

@@ -16,8 +16,12 @@
   z-index: var(--z-modal);
 }
 
+/* A long menu (200 profiles to mark, J04) is never taller than the window less its two edges (2 × --space-1 each,
+   as `useFloatingGaps`): `useKeepInWindow` moves it in and its items scroll inside. A shorter menu is unchanged. */
 .menu {
   min-width: var(--menu-width);
+  max-height: calc(100vh - var(--space-1) * 4);
+  overflow-y: auto;
   padding: var(--space-1);
 }
 
@@ -34,8 +38,12 @@
   color: var(--text-secondary);
 }
 
+/* A choice field's list stays under its field, no taller than the room left down to the window edge, and scrolls
+   inside (J04). Moved up over its field by `useKeepInWindow`, a click on the field put a choice under the pointer
+   and Radix took the release of the button as that choice. */
 .fill {
   width: var(--radix-dropdown-menu-trigger-width);
+  max-height: calc(var(--radix-dropdown-menu-content-available-height) - var(--space-1) * 2);
 }
 
 .item {

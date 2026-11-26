@@ -45,4 +45,13 @@ describe("«Mark done manually» (J03)", () => {
     expect(markChoices(demo, "t4", "profile")[0]?.label).toBe("Farm 014");
     expect(markChoices(demo, "t4", "wallet")[0]?.label).toBe("Farm 014 · EVM");
   });
+
+  it("offers every one of 200 profiles that has not done the task, in the core's order (J04)", () => {
+    const many = demoMatrix("many");
+    const open = many.rows.filter((row) => !row.done.includes("t4"));
+    const choices = markChoices(many, "t4", "profile");
+    expect(choices.map((c) => c.value)).toEqual(open.map((row) => row.profileId));
+    expect(choices.length).toBeGreaterThan(20);
+    expect(markChoices(many, "t4", "wallet")).toHaveLength(open.length);
+  });
 });

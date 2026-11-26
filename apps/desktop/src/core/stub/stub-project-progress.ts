@@ -1,7 +1,13 @@
 import type { MarkDone, ProgressMatrix, ProjectVolume, TaskRow } from "../projects-service";
 import type { ScreenSelection } from "./dev-params";
 import { DEMO_PROJECT_ID } from "./project-page-demo";
-import { DEMO_NOTES, type DemoSize, demoMatrix, demoVolume } from "./project-progress-demo";
+import {
+  DEMO_NOTES,
+  DEMO_NOTES_LONG,
+  type DemoSize,
+  demoMatrix,
+  demoVolume,
+} from "./project-progress-demo";
 
 /** The tab of the card a reference state is about (the checklist has no `tab=`). */
 export function cardTab(dev: ScreenSelection): string | undefined {
@@ -10,7 +16,8 @@ export function cardTab(dev: ScreenSelection): string | undefined {
 }
 
 function sizeOf(dev: ScreenSelection): DemoSize {
-  return dev.state === "many" ? "many" : "normal";
+  if (dev.state === "many" || dev.state === "long") return dev.state;
+  return "normal";
 }
 
 /**
@@ -33,7 +40,8 @@ export class StubProgress {
       this.marks.set(`${DEMO_PROJECT_ID}/${row.profileId}`, new Set(row.done));
     this.volumes = demoVolume(size);
     const empty = cardTab(dev) === "notes" && dev.state === "empty";
-    this.notes.set(DEMO_PROJECT_ID, empty ? "" : DEMO_NOTES);
+    const long = cardTab(dev) === "notes" && dev.state === "long";
+    this.notes.set(DEMO_PROJECT_ID, empty ? "" : long ? DEMO_NOTES_LONG : DEMO_NOTES);
   }
 
   /** Every profile against the tasks of the checklist, unfinished first. */
