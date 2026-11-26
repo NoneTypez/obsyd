@@ -1,6 +1,24 @@
-import type { ChainKey, ProjectInput, ProjectRow, ProjectStatus } from "./bindings";
+import type {
+  ChainKey,
+  NewTask_Deserialize,
+  PluginChoice,
+  ProjectInput,
+  ProjectPage_Serialize,
+  ProjectRow,
+  ProjectStatus,
+  TaskDirection,
+  TaskEdit_Deserialize,
+  TaskRow_Serialize,
+} from "./bindings";
 
-export type { ChainKey, ProjectInput, ProjectRow, ProjectStatus };
+export type { ChainKey, PluginChoice, ProjectInput, ProjectRow, ProjectStatus, TaskDirection };
+/** The checklist of a project page and the plugins a task can be attached to (J02). */
+export type ProjectPage = ProjectPage_Serialize;
+export type TaskRow = TaskRow_Serialize;
+/** «New task»: the label (trimmed by the core) and the plugin, `null` for a task marked by hand. */
+export type NewTask = NewTask_Deserialize;
+/** «Edit task»: the label and the plugin at once. */
+export type TaskEdit = TaskEdit_Deserialize;
 
 /** The statuses of a project in the order of the reference (the status filter and the form list them so). */
 export const PROJECT_STATUSES: readonly ProjectStatus[] = ["active", "claim", "new", "ended"];
@@ -18,4 +36,13 @@ export interface ProjectsService {
   update: (id: string, project: ProjectInput) => Promise<null>;
   /** Its tasks, networks and marks go with it; a project with runs is refused (`HasRuns`). */
   remove: (id: string) => Promise<null>;
+  /** The checklist of the project page (J02); the summary is the project's row of `list`. */
+  page: (id: string) => Promise<ProjectPage>;
+  /** A task at the end of the checklist; an empty label is `LabelEmpty`. Returns its id. */
+  addTask: (task: NewTask) => Promise<string>;
+  updateTask: (task: TaskEdit) => Promise<null>;
+  /** Its marks go with it; the tasks after it move up one place. */
+  removeTask: (taskId: string) => Promise<null>;
+  /** Swaps the task with its neighbour; at the edge `Edge`. */
+  moveTask: (taskId: string, direction: TaskDirection) => Promise<null>;
 }

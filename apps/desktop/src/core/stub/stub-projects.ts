@@ -2,6 +2,7 @@ import type { ProjectInput, ProjectRow, ProjectStatus, ProjectsService } from ".
 import { PROJECT_STATUSES } from "../projects-service";
 import type { ScreenSelection } from "./dev-params";
 import { demoProjects } from "./projects-demo";
+import { createStubProjectPage, StubChecklists } from "./stub-project-page";
 
 /** The dialogs and the menu of J01 the reference opens over the projects screen from `overlay=`. */
 export const PROJECT_OVERLAYS = [
@@ -51,7 +52,10 @@ export function projectsPreset(dev: ScreenSelection): ProjectsPreset | undefined
   return preset;
 }
 
-function listOf(state: string | undefined): ProjectRow[] {
+function listOf(dev: ScreenSelection): ProjectRow[] {
+  const { state } = dev;
+  // The card's summary stands in every state of its tab: the list of the long state names the long project.
+  if (dev.screen === "project") return demoProjects(state === "long" ? "long" : "normal");
   if (state === "empty") return [];
   if (state === "long" || state === "many") return demoProjects(state);
   return demoProjects("normal");
@@ -75,23 +79,31 @@ function stored(input: ProjectInput): Omit<ProjectRow, "id" | "tasks" | "plugins
 
 /**
  * The stand-in projects: the demo list of the state; its read never answers in the loading state and is refused in
- * the error state. Changes live in memory.
+ * the error state (on the project card the state is the checklist's, J02). Changes live in memory; a known
+ * checklist gives its project's tasks and plugins.
  */
 export function createStubProjects(dev: ScreenSelection): ProjectsService {
-  let rows = listOf(dev.state);
+  let rows = listOf(dev);
   let next = 1;
+  const checklists = new StubChecklists(dev);
+  const exists = (id: string) => rows.some((row) => row.id === id);
   const find = (id: string) => {
-    if (!rows.some((row) => row.id === id)) throw "NotFound";
+    if (!exists(id)) throw "NotFound";
   };
+  const counted = (row: ProjectRow) => ({ ...row, ...checklists.counts(row.id) });
+  const listed = dev.screen === "project" ? undefined : dev.state;
   return {
     list: () => {
-      if (dev.state === "loading") return new Promise<ProjectRow[]>(() => undefined);
-      if (dev.state === "error") return Promise.reject("Storage");
-      return Promise.resolve(rows.map((row) => ({ ...row })));
+      if (listed === "loading") return new Promise<ProjectRow[]>(() => undefined);
+      if (listed === "error") return Promise.reject("Storage");
+      return Promise.resolve(rows.map(counted));
     },
     create: async (input) => {
       const id = `new${next++}`;
-      rows = [...rows, { id, tasks: 0, plugins: 0, profiles: { done: 0, total: PROFILES }, ...stored(input) }];
+      rows = [
+        ...rows,
+        { id, tasks: 0, plugins: 0, profiles: { done: 0, total: PROFILES }, ...stored(input) },
+      ];
       return id;
     },
     update: async (id, input) => {
@@ -105,5 +117,6 @@ export function createStubProjects(dev: ScreenSelection): ProjectsService {
       rows = rows.filter((row) => row.id !== id);
       return null;
     },
+    ...createStubProjectPage(dev, checklists, exists),
   };
 }

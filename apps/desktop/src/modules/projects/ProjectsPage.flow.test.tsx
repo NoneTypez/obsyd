@@ -13,6 +13,18 @@ async function rowMenu(project: string) {
   return screen.findByRole("menu");
 }
 
+describe("opening a project (J02)", () => {
+  it("opens the card from the name and from «Open» of the menu", async () => {
+    const { router } = openProjects({ projects: fakeProjects() });
+    fireEvent.click(await screen.findByRole("button", { name: "Orbit Bridge" }));
+    expect(router.state.location.pathname).toBe("/projects/orbit");
+    await router.navigate("/projects");
+    const menu = await rowMenu("Nebula L2");
+    fireEvent.click(within(menu).getByRole("menuitem", { name: "Open" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/projects/nebula"));
+  });
+});
+
 describe("creating, editing and deleting projects (J01)", () => {
   it("refuses an empty name under the field, then creates the project and reads the list again", async () => {
     const projects = fakeProjects();

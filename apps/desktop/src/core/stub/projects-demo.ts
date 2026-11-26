@@ -23,7 +23,17 @@ function row(fixed: Fixed): ProjectRow {
   // Only the first project has its detail in the reference (prototype `D.pjDetail`).
   const description = id === "nebula" ? DEMO_DESCRIPTION : "";
   const plugins = id === "nebula" ? NEBULA_PLUGINS : 0;
-  return { id, name, description, chains, status, tasks, plugins, profiles: { done, total }, updatedAt };
+  return {
+    id,
+    name,
+    description,
+    chains,
+    status,
+    tasks,
+    plugins,
+    profiles: { done, total },
+    updatedAt,
+  };
 }
 
 const NORMAL: Fixed[] = [

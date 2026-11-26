@@ -4,27 +4,16 @@ import { Button } from "../../ui/Button";
 import { cls } from "../../ui/cls";
 import { EmptyState } from "../../ui/EmptyState";
 import { ErrorState } from "../../ui/ErrorState";
-import { Skeleton } from "../../ui/Skeleton";
 import styles from "./Projects.module.css";
 import { ProjectsTable } from "./ProjectsTable";
 import type { ProjectActions } from "./project-menu";
+import { SkeletonRows } from "./SkeletonRows";
 import type { ProjectsLoad } from "./use-projects";
-
-// The placeholder rows of the reference: eight rows, five lines in the columns of the table.
-const SKELETON_ROWS = 8;
-const SKELETON_LINES = ["34%", "14%", "20%", "12%", "10%"];
 
 function Loading() {
   return (
     <div className={cls(styles.pad)}>
-      {Array.from({ length: SKELETON_ROWS }, (_, row) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: identical placeholder rows
-        <div key={row} className={cls(styles.skelrow)}>
-          {SKELETON_LINES.map((width) => (
-            <Skeleton key={width} width={width} />
-          ))}
-        </div>
-      ))}
+      <SkeletonRows />
     </div>
   );
 }

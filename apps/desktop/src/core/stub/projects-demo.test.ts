@@ -16,7 +16,7 @@ interface PrototypeProject {
 }
 interface PrototypeData {
   projectsList: Record<string, PrototypeProject[]>;
-  pjDetail: { id: string; desc: string };
+  pjDetail: { id: string; desc: string; tasks: { plugin: string }[] };
 }
 
 // The prototype builds its demo projects itself (data.js); the stub must give the very same rows.
@@ -33,6 +33,7 @@ describe("the demo projects of the reference (J01)", () => {
   const data = prototypeData();
 
   it.each(["normal", "long", "many"] as const)("gives the %s list of the prototype", (kind) => {
+    const plugins = new Set(data.pjDetail.tasks.map((x) => x.plugin).filter(Boolean)).size;
     const asRow = (p: PrototypeProject) => ({
       id: p.id,
       name: p.name,
@@ -40,6 +41,8 @@ describe("the demo projects of the reference (J01)", () => {
       chains: p.nets,
       status: p.status,
       tasks: p.tasks,
+      // Only the reference project has a checklist (J02): its plugins, each once.
+      plugins: p.id === data.pjDetail.id ? plugins : 0,
       profiles: { done: p.done, total: p.total },
       updatedAt: p.upd.replace(/Z$/, ""),
     });
