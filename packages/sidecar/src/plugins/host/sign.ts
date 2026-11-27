@@ -7,9 +7,10 @@ import type { SentTransaction } from "@obsyd/plugin-sdk";
 import type { CoreRequest } from "../../core.ts";
 import { SIGN_TIMEOUT_MS } from "../../core.ts";
 import { buildCall, fromNode, signedOf } from "../../evm-send.ts";
-import { ErrorCode, RpcFailure } from "../../rpc.ts";
 import { addressOf, hexOf, nodeOf, type Rpc } from "./chain.ts";
-import { fieldsOf, Refused, refuse } from "./refusal.ts";
+import { coreRefusal, fieldsOf, refuse } from "./refusal.ts";
+
+export { coreRefusal } from "./refusal.ts";
 
 const DIGITS = /^(0|[1-9][0-9]{0,77})$/;
 
@@ -19,26 +20,6 @@ export interface SignScope {
   readonly wallet: { readonly id: string; readonly address: string } | null;
   readonly rpc: Rpc;
   readonly core: CoreRequest;
-}
-
-/** A refusal of the core as the plugin's code. */
-export function coreRefusal(error: unknown): Refused {
-  if (error instanceof Refused) return error;
-  const code = error instanceof RpcFailure ? error.code : undefined;
-  switch (code) {
-    case ErrorCode.RunStopped:
-    case ErrorCode.RunPaused:
-      return new Refused("stopped");
-    case ErrorCode.RunLimit:
-      return new Refused("limit");
-    case ErrorCode.ClaimMismatch:
-    case ErrorCode.NotAllowlisted:
-    case ErrorCode.RunNotAllowed:
-    case ErrorCode.NoPrice:
-      return new Refused("notAllowed");
-    default:
-      return new Refused("network");
-  }
 }
 
 function amountOf(value: unknown): bigint {

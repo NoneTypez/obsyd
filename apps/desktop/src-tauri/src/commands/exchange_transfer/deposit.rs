@@ -13,7 +13,9 @@ use crate::commands::VaultHandle;
 use crate::commands::transfer::{
     TransferError, TransferNode, TransferRequest, TransferSent, send_with,
 };
-use crate::db::{ActivityLog, Database, DepositAddresses, ExchangeAccountsView, ExchangeKind};
+use crate::db::{
+    ActivityLog, Database, DepositAddresses, DepositRow, ExchangeAccountsView, ExchangeKind,
+};
 use crate::runs::RunBook;
 use crate::signer::exchange::ExchangeId;
 
@@ -43,26 +45,36 @@ pub(super) fn from_transfer(error: TransferError) -> Error {
     }
 }
 
-/// The wallet's own deposit address on the exchange in `network`: the one on the main account first.
-fn own_address(database: &Database, request: &DepositRequest) -> Result<String, Error> {
-    let exchange = ExchangeId::parse(&request.exchange).ok_or(Error::UnknownExchange)?;
-    let accounts = ExchangeAccountsView::new(database.clone())
-        .read(exchange.as_str())
-        .map_err(from_db)?;
+/// The wallet's own binding with an address on the exchange in `network`: the one on the main account first. Only
+/// the wallet's own rows count; the address of another wallet, or of the account, is never its own (E05). Shared
+/// with the plugins' `ctx.exchange.depositAddress` (PL07).
+pub fn own_deposit(
+    database: &Database,
+    exchange: ExchangeId,
+    wallet_id: &str,
+    network: &str,
+) -> Result<Option<DepositRow>, crate::db::DbError> {
+    let accounts = ExchangeAccountsView::new(database.clone()).read(exchange.as_str())?;
     let main = accounts
         .iter()
         .find(|account| account.kind == ExchangeKind::Main)
         .map(|account| account.id.clone());
-    let rows = DepositAddresses::new(database.clone())
-        .list(exchange.as_str())
-        .map_err(from_db)?;
+    let rows = DepositAddresses::new(database.clone()).list(exchange.as_str())?;
     let mut own: Vec<_> = rows
         .into_iter()
-        .filter(|row| row.wallet_id == request.wallet_id && row.network == request.network)
+        .filter(|row| row.wallet_id == wallet_id && row.network == network)
         .filter(|row| row.address.is_some())
         .collect();
     own.sort_by_key(|row| Some(&row.account_id) != main.as_ref());
-    let row = own.into_iter().next().ok_or(Error::NoAddress)?;
+    Ok(own.into_iter().next())
+}
+
+/// The wallet's own deposit address on the exchange in `network`: the one on the main account first.
+fn own_address(database: &Database, request: &DepositRequest) -> Result<String, Error> {
+    let exchange = ExchangeId::parse(&request.exchange).ok_or(Error::UnknownExchange)?;
+    let row = own_deposit(database, exchange, &request.wallet_id, &request.network)
+        .map_err(from_db)?
+        .ok_or(Error::NoAddress)?;
     if row.memo.is_some() {
         return Err(Error::Unsupported);
     }

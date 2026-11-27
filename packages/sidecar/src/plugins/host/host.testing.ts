@@ -30,15 +30,22 @@ async function listen(server: Server | HttpsServer): Promise<number> {
   return (server.address() as AddressInfo).port;
 }
 
-/** `api.example.org` on the loopback: every request gets 200 and `body`. Returns its port and the paths asked. */
-export async function site(body: string): Promise<{ port: number; paths: string[] }> {
+/**
+ * `api.example.org` on the loopback: every request gets 200 and `body`. Returns its port, the paths asked and the
+ * `Authorization` of each request (none: `undefined`).
+ */
+export async function site(
+  body: string,
+): Promise<{ port: number; paths: string[]; auth: (string | undefined)[] }> {
   const paths: string[] = [];
+  const auth: (string | undefined)[] = [];
   const server = createHttps({ key: SITE_KEY, cert: SITE_CERT }, (request, response) => {
     paths.push(request.url ?? "");
+    auth.push(request.headers.authorization);
     response.writeHead(200, { "content-type": "application/json" });
     response.end(body);
   });
-  return { port: await listen(server), paths };
+  return { port: await listen(server), paths, auth };
 }
 
 /** A SOCKS5 proxy without a login that carries any host to `127.0.0.1:port`; returns its port. */

@@ -158,37 +158,41 @@ fn error_codes_are_the_standard_ones_and_ours_from_minus_32010() {
     assert_eq!(MAX_FRAME_BYTES, 1 << 20);
 }
 
+/// Every code of protocol v1, in the order of `rpc.ts`.
+const OUR_CODES: [ErrorCode; 27] = [
+    ErrorCode::ParseError,
+    ErrorCode::InvalidRequest,
+    ErrorCode::MethodNotFound,
+    ErrorCode::InvalidParams,
+    ErrorCode::Internal,
+    ErrorCode::Locked,
+    ErrorCode::UnknownAccount,
+    ErrorCode::ExchangeMismatch,
+    ErrorCode::MalformedRequest,
+    ErrorCode::UnsupportedExchange,
+    ErrorCode::SigningFailed,
+    ErrorCode::ExchangeRefused,
+    ErrorCode::Busy,
+    ErrorCode::NetworkUnavailable,
+    ErrorCode::RunNotAllowed,
+    ErrorCode::RunStopped,
+    ErrorCode::ClaimMismatch,
+    ErrorCode::NotAllowlisted,
+    ErrorCode::NoPrice,
+    ErrorCode::HostNotAllowed,
+    ErrorCode::StaleTimestamp,
+    ErrorCode::OperationNotAllowed,
+    ErrorCode::ExchangeAuth,
+    ErrorCode::ExchangePermission,
+    ErrorCode::RunPaused,
+    ErrorCode::RunLimit,
+    ErrorCode::NotFound,
+];
+
 #[test]
 fn the_sidecar_uses_the_same_codes_and_texts() {
     let source = include_str!("../../../../../packages/sidecar/src/rpc.ts");
-    let codes = [
-        ErrorCode::ParseError,
-        ErrorCode::InvalidRequest,
-        ErrorCode::MethodNotFound,
-        ErrorCode::InvalidParams,
-        ErrorCode::Internal,
-        ErrorCode::Locked,
-        ErrorCode::UnknownAccount,
-        ErrorCode::ExchangeMismatch,
-        ErrorCode::MalformedRequest,
-        ErrorCode::UnsupportedExchange,
-        ErrorCode::SigningFailed,
-        ErrorCode::ExchangeRefused,
-        ErrorCode::Busy,
-        ErrorCode::NetworkUnavailable,
-        ErrorCode::RunNotAllowed,
-        ErrorCode::RunStopped,
-        ErrorCode::ClaimMismatch,
-        ErrorCode::NotAllowlisted,
-        ErrorCode::NoPrice,
-        ErrorCode::HostNotAllowed,
-        ErrorCode::StaleTimestamp,
-        ErrorCode::OperationNotAllowed,
-        ErrorCode::ExchangeAuth,
-        ErrorCode::ExchangePermission,
-        ErrorCode::RunPaused,
-        ErrorCode::RunLimit,
-    ];
+    let codes = OUR_CODES;
     for code in codes {
         let name = format!("{code:?}");
         assert!(

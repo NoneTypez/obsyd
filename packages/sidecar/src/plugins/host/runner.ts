@@ -13,6 +13,7 @@ import { packageHash } from "../package/hash.ts";
 import { checkManifest } from "../package/manifest.ts";
 import { BOOT_PATH, sandboxArgs, sandboxEnv } from "../sandbox.ts";
 import type { ConsoleLog } from "./console.ts";
+import type { ReadBalances } from "./exchange.ts";
 import { Target } from "./process.ts";
 import type { Installed, TargetSpec } from "./spec.ts";
 
@@ -32,6 +33,10 @@ export interface RunnerOptions {
   readonly ca?: string;
   /** How long an aborted process may take to end before it is killed. */
   readonly graceMs?: number;
+  /** Test seam: every line written to or read from a plugin process (PL07: no secret may be in one). */
+  readonly tap?: (line: string) => void;
+  /** Test seam: the read of an exchange account's balances. */
+  readonly readBalances?: ReadBalances;
 }
 
 const BROKEN: Outcome = { outcome: "broken", code: null };

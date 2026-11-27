@@ -77,6 +77,26 @@ impl ProfileAccounts {
         })
     }
 
+    /// The accounts of one service of a profile, in the order they were added (PL07: the token of a plugin's request).
+    pub fn of_service(&self, profile_id: &str, kind: &str) -> Result<Vec<Account>, DbError> {
+        self.0.with(|conn| {
+            let mut statement = conn.prepare(
+                "SELECT id, profile_id, kind, login, secret_id FROM profile_accounts \
+                 WHERE profile_id = ?1 AND kind = ?2 ORDER BY rowid",
+            )?;
+            let rows = statement.query_map([profile_id, kind], |row| {
+                Ok(Account {
+                    id: row.get(0)?,
+                    profile_id: row.get(1)?,
+                    kind: row.get(2)?,
+                    login: row.get(3)?,
+                    secret_id: row.get::<_, Option<u32>>(4)?.map(SecretId),
+                })
+            })?;
+            Ok(rows.collect::<Result<Vec<_>, _>>()?)
+        })
+    }
+
     /// A new service and login; the record stays.
     pub fn update(&self, id: &str, kind: &str, login: &str) -> Result<(), DbError> {
         changed(self.0.with(|conn| {

@@ -20,3 +20,22 @@ pub fn plugin_step_handler(app: AppHandle) -> PluginStepHandler {
         plugin_step_with((&book, &pins), &database, params, SystemClock.now_ms())
     })
 }
+
+/// The calls of plugins the core serves (PL07), with the vault, the run book and the pins of this process.
+pub fn plugin_call_handler(app: AppHandle) -> super::ctx::PluginCallHandler {
+    super::ctx::PluginCallHandler::new(move |method, params| {
+        let (vault, book, pins) = (
+            app.state::<VaultHandle>(),
+            app.state::<RunBook>(),
+            app.state::<PluginPins>(),
+        );
+        let scope = super::ctx::CallScope {
+            vault: &vault,
+            book: &book,
+            pins: &pins,
+            now_ms: SystemClock.now_ms(),
+            exchange_url: None,
+        };
+        super::ctx::plugin_call_with(&scope, method, params)
+    })
+}

@@ -1,12 +1,15 @@
 // The `ctx` calls of one plugin process (PL02, ADR 0082): each method of the channel is judged against the manifest
 // (`requests`, `hosts`, `steps`) before anything happens, then served by the host: steps go to the core's run log,
-// requests and chain reads leave from the sidecar, signatures are asked from the core. What v1 does not serve is
-// refused: `sign.evmMessage`, `exchange.*` and `http` with `auth` wait for PL07, `browser.*` for PL03.
+// requests and chain reads leave from the sidecar, signatures are asked from the core. PL07 adds message signatures,
+// the token of an account in a request and the exchange reads, each served by the core for the target it named.
+// What v1 does not serve is refused: `browser.*` waits for PL03.
 import type { PluginRequest } from "@obsyd/plugin-sdk";
 import type { CoreRequest } from "../../core.ts";
 import { ErrorCode, RpcFailure } from "../../rpc.ts";
 import { chainRead } from "./chain.ts";
-import { httpFetch } from "./http.ts";
+import { depositAddress, exchangeBalances, type ReadBalances } from "./exchange.ts";
+import { httpFetch, type TokenAsk } from "./http.ts";
+import { signMessage } from "./message.ts";
 import { fieldsOf, Refused, refuse } from "./refusal.ts";
 import { signEvm } from "./sign.ts";
 import type { Installed } from "./spec.ts";
@@ -19,6 +22,8 @@ export interface CallScope extends Installed {
   readonly core: CoreRequest;
   /** Test seam: a certificate the requests trust besides the system ones. */
   readonly ca?: string | undefined;
+  /** Test seam: the read of an exchange account's balances. */
+  readonly readBalances?: ReadBalances | undefined;
 }
 
 function needs(scope: CallScope, request: PluginRequest): void {
@@ -43,9 +48,26 @@ async function step(params: unknown, scope: CallScope): Promise<null> {
   return null;
 }
 
-function later(scope: CallScope, request: PluginRequest): never {
-  needs(scope, request);
-  return refuse("notAllowed");
+const HEADER = /^[\x21-\x7e]+( [\x21-\x7e]+)?$/;
+
+/** The `Authorization` of an account's token, asked from the core for one request. */
+function tokenOf(scope: CallScope) {
+  return async (ask: TokenAsk): Promise<string> => {
+    const { runId, itemId } = scope.spec;
+    const reply = await scope.core("account_token", { runId, itemId, ...ask }, STEP_TIMEOUT_MS);
+    const header = (reply as { header?: unknown } | null)?.header;
+    if (typeof header !== "string" || !HEADER.test(header)) throw new Refused("network");
+    return header;
+  };
+}
+
+function exchangeCall(method: string, params: unknown, scope: CallScope): Promise<unknown> {
+  needs(scope, "exchange");
+  const { runId, itemId } = scope.spec;
+  const place = { runId, itemId, core: scope.core, readBalances: scope.readBalances };
+  if (method === "exchange.balances") return exchangeBalances(params, place);
+  if (method === "exchange.depositAddress") return depositAddress(params, place);
+  return refuse("invalid");
 }
 
 /** Serves one call of the plugin; resolves with its answer or rejects with a `Refused`. */
@@ -64,6 +86,7 @@ export async function dispatch(
       proxy: scope.spec.proxy,
       signal: scope.signal,
       ca: scope.ca,
+      token: tokenOf(scope),
     });
   }
   if (method.startsWith("chain.evm.")) {
@@ -75,8 +98,15 @@ export async function dispatch(
     const { runId, wallet, rpc } = scope.spec;
     return signEvm(params, { runId, wallet, rpc, core: scope.core });
   }
-  if (method === "sign.evmMessage") return later(scope, "signing");
-  if (method.startsWith("exchange.")) return later(scope, "exchange");
-  if (method.startsWith("browser.")) return later(scope, "browser");
+  if (method === "sign.evmMessage") {
+    needs(scope, "signing");
+    const { runId, itemId } = scope.spec;
+    return signMessage(params, { runId, itemId, core: scope.core });
+  }
+  if (method.startsWith("exchange.")) return exchangeCall(method, params, scope);
+  if (method.startsWith("browser.")) {
+    needs(scope, "browser");
+    return refuse("notAllowed");
+  }
   return refuse("invalid");
 }

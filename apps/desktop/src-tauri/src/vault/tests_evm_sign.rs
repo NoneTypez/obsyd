@@ -135,3 +135,22 @@ fn held_keys_show_nothing_in_debug() {
     assert_eq!(shown, "HeldEvmKeys(1 keys, <redacted>)");
     assert!(!shown.contains(&case.key[2..10]));
 }
+
+#[test]
+fn held_keys_sign_every_message_vector_exactly_as_viem() {
+    use crate::signer::evm::message::{Message, signature_hex};
+    use crate::signer::evm::tests_message::message_vectors;
+    let mut vault = open_vault();
+    for vector in message_vectors() {
+        let id = stored(&mut vault, &vector.key);
+        let held = vault.hold_evm_keys(&[id]).expect("holds");
+        let message = Message::parse(&vector.text).expect("a message");
+        let signature = held.sign_prehash(id, &message.hash()).expect("signs");
+        assert_eq!(
+            signature_hex(&signature),
+            vector.signature,
+            "{}",
+            vector.name
+        );
+    }
+}

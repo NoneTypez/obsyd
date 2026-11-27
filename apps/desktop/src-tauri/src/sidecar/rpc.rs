@@ -89,6 +89,8 @@ pub enum ErrorCode {
     RunPaused,
     /// The run stopped at its spend, action or time limit (PL02: a plugin tells it from a stop).
     RunLimit,
+    /// Nothing of the kind is stored for the target of a plugin's call: no account, token or connection (PL07).
+    NotFound,
 }
 
 impl ErrorCode {
@@ -120,6 +122,7 @@ impl ErrorCode {
             Self::ExchangePermission => -32028,
             Self::RunPaused => -32029,
             Self::RunLimit => -32030,
+            Self::NotFound => -32031,
         }
     }
 
@@ -151,6 +154,7 @@ impl ErrorCode {
             Self::ExchangePermission => "the API key lacks a permission",
             Self::RunPaused => "the run is paused",
             Self::RunLimit => "the run reached a limit",
+            Self::NotFound => "nothing of the kind is stored",
         }
     }
 }

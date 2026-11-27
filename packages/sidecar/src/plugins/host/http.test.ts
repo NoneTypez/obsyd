@@ -143,7 +143,7 @@ describe("httpFetch", () => {
     ).toBe("invalid");
   });
 
-  it("does not put an account's token in: auth is not in this version", async () => {
+  it("refuses an account's token when the host has no way to ask the core for it", async () => {
     const port = await site();
     const request = { url: `https://localhost:${port}/`, auth: { account: "discord" } };
     expect(await refusalOf(httpFetch(request, scope()))).toBe("notAllowed");

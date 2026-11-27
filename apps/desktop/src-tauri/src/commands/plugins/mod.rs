@@ -4,6 +4,7 @@
 //! targets and decides when an old version may go. Window commands: `window` (PL04).
 
 mod app;
+pub mod ctx;
 mod install;
 mod pins;
 mod runner;
@@ -17,7 +18,7 @@ use serde_json::Value;
 
 use crate::sidecar::SidecarError;
 
-pub use app::plugin_step_handler;
+pub use app::{plugin_call_handler, plugin_step_handler};
 pub use install::{
     InstallRequest, InstallResult, ManifestRule, PackageProblem, PluginError, ProblemCode,
     install_plugin_with,

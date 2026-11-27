@@ -15,10 +15,12 @@ export interface HttpRequest {
   readonly timeoutMs?: number;
   /**
    * The host puts the token of the target's account of that service into the `Authorization` header,
-   * only for the service's own hosts (a table of the core: `discord` → discord.com, `github` → api.github.com).
-   * The plugin never sees the token.
+   * only for the service's own hosts (a table of the core: `discord` → discord.com as it is, `github` →
+   * api.github.com as `Bearer`); any other host is refused with `hostNotAllowed`. `login` chooses among
+   * several accounts of the service. The plugin never sees the token: it may not write `Authorization`
+   * itself then, and a reply that carries the token back fails with `invalid`.
    */
-  readonly auth?: { readonly account: AccountService };
+  readonly auth?: { readonly account: AccountService; readonly login?: string };
 }
 
 export interface HttpReply {

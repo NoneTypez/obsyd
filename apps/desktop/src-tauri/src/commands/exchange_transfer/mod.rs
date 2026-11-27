@@ -20,7 +20,7 @@ mod targets;
 mod withdraw;
 
 pub use commands::{plan_transfer, transfer_options, transfer_targets};
-pub use deposit::{DepositRequest, deposit_with};
+pub use deposit::{DepositRequest, deposit_with, own_deposit};
 pub use node::{SidecarWithdraw, WITHDRAW_CALL_TIMEOUT, WithdrawCall, WithdrawNode};
 pub use options::options_with;
 pub use plan::plan_with;

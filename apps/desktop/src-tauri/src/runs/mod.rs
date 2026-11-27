@@ -13,6 +13,7 @@ mod follow_up;
 mod handler;
 mod items;
 mod journal;
+mod messages;
 mod orders;
 mod plugin_items;
 mod receipts;
@@ -182,6 +183,8 @@ mod tests_limits;
 mod tests_lines;
 #[cfg(test)]
 mod tests_lock;
+#[cfg(test)]
+mod tests_messages;
 #[cfg(test)]
 mod tests_orders;
 #[cfg(test)]

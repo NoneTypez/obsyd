@@ -4,9 +4,10 @@
 //! pause interrupted goes back to the queue, unless it was given a signature: that one may have gone, so it fails
 //! `stopped` and only «Retry failed» repeats it (ADR 0078).
 
+use super::book::guard;
 use super::events::{Key, Level, Line, Var, Word};
 use super::{RunBook, RunError};
-use crate::db::{Database, ItemStatus};
+use crate::db::{Database, ItemStatus, RunItem};
 
 /// How a step of a plugin ended for its target (`StepResult` of the SDK).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -28,6 +29,24 @@ impl StepResult {
 }
 
 impl RunBook {
+    /// The target `item` of a going, unpaused `run` while it is in flight: what the core asks of a plugin's call
+    /// (PL07) is about this target only — its wallet, its profile — never one the call names.
+    pub fn item_in_flight(&self, run: &str, item: &str) -> Result<RunItem, RunError> {
+        self.active(run)?;
+        if self.is_paused(run) {
+            return Err(RunError::Paused);
+        }
+        let items = guard(&self.items);
+        let found = items
+            .get(run)
+            .and_then(|items| items.iter().find(|it| it.id == item))
+            .ok_or(RunError::UnknownItem)?;
+        if found.status != ItemStatus::Running {
+            return Err(RunError::ItemState);
+        }
+        Ok(found.clone())
+    }
+
     /// A step the plugin reported for its running target.
     pub fn plugin_step(
         &self,

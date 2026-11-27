@@ -80,7 +80,10 @@ export class Target {
         this.#child.kill("SIGKILL");
         return;
       }
-      for (const line of lines) this.#receive(line);
+      for (const line of lines) {
+        this.#options.tap?.(line);
+        this.#receive(line);
+      }
     });
     this.#child.stderr.setEncoding("utf8");
     this.#child.stderr.on("data", (chunk: string) => this.#log(chunk));
@@ -117,8 +120,8 @@ export class Target {
   }
 
   #scope(): CallScope {
-    const { core, ca } = this.#options;
-    return { ...this.#version, signal: this.#abort.signal, core, ca };
+    const { core, ca, readBalances } = this.#options;
+    return { ...this.#version, signal: this.#abort.signal, core, ca, readBalances };
   }
 
   #refuse(id: number, refusal: RefusalCode): void {
@@ -127,7 +130,9 @@ export class Target {
   }
 
   #send(message: object): void {
-    if (this.#child.stdin.writable) this.#child.stdin.write(`${JSON.stringify(message)}\n`);
+    const line = JSON.stringify(message);
+    this.#options.tap?.(line);
+    if (this.#child.stdin.writable) this.#child.stdin.write(`${line}\n`);
   }
 
   #outcome(status: number | null): Outcome {

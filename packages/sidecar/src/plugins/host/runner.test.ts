@@ -19,12 +19,17 @@ import { PluginRunner } from "./runner.ts";
 
 function runner(core = recordingCore(), graceMs = 5_000) {
   const log = new ConsoleLog();
+  const lines: string[] = [];
+  const tap = (line: string) => lines.push(line);
   return {
-    runner: new PluginRunner({ core: core.core, console: log, ca: SITE_CERT, graceMs }),
+    runner: new PluginRunner({ core: core.core, console: log, ca: SITE_CERT, graceMs, tap }),
     log,
     core,
+    lines,
   };
 }
+
+const TOKEN = "fictional-discord-token-5b9e";
 
 const proxyAt = (port: number) =>
   ({ scheme: "socks5", host: "127.0.0.1", port, login: null, password: null }) as const;
@@ -99,5 +104,32 @@ describe("PluginRunner", () => {
     const place = await installed("bad-step");
     expect(await host.run(specOf(place))).toEqual({ outcome: "failed", code: "invalid" });
     expect(core.asked).toEqual([]);
+  });
+
+  it("puts an account's token into the request only: no line to or from the plugin holds it", async () => {
+    const page = await site('{"id":"1"}');
+    const proxy = await forwarder(page.port);
+    const core = recordingCore(({ method }) =>
+      method === "account_token" ? { header: TOKEN } : null,
+    );
+    const { runner: host, log, lines } = runner(core);
+    const place = await installed("token-peek");
+    const accounts = [{ service: "discord", login: "farm014" }] as const;
+    const outcome = await host.run(specOf(place, { proxy: proxyAt(proxy), accounts }));
+    expect(outcome).toEqual({ outcome: "done", code: null });
+    expect(page.auth).toEqual([TOKEN]);
+    const asked = core.asked.find((call) => call.method === "account_token");
+    expect(asked?.params).toEqual({
+      runId: RUN,
+      itemId: ITEM,
+      service: "discord",
+      login: null,
+      host: "api.example.org",
+    });
+    expect(lines.length).toBeGreaterThan(4);
+    for (const line of lines) expect(line).not.toContain(TOKEN);
+    const printed = log.of(RUN).flatMap((target) => target.lines);
+    expect(printed).toContain("refused invalid");
+    for (const line of printed) expect(line).not.toContain(TOKEN);
   });
 });

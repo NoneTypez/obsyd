@@ -8,14 +8,16 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use obsyd_core::commands::{
-    InstallRequest, InstallResult, PluginError, PluginPins, PluginRunner, PluginStepHandler,
-    STEP_METHOD, install_plugin_with, plugin_step_with, run_plugin_with,
+    InstallRequest, InstallResult, PLUGIN_CALL_METHODS, PluginCallHandler, PluginCallScope,
+    PluginError, PluginPins, PluginRunner, PluginStepHandler, STEP_METHOD, install_plugin_with,
+    plugin_call_with, plugin_step_with, run_plugin_with,
 };
 use obsyd_core::db::{Allowed, Database, Plugins, RunPlugin, Runs};
 use obsyd_core::limits::LimitInput;
 use obsyd_core::runs::{Permit, RunSigningHandler, SIGN_REQUEST_METHOD};
 use obsyd_core::sidecar::rpc::{ErrorCode, RpcError};
 use obsyd_core::sidecar::{Handler, Sidecar, SidecarCommand, SidecarError, Tap};
+use obsyd_core::signer::exchange::{SIGN_METHOD, SigningHandler};
 use obsyd_core::vault::{Clock, SystemClock};
 use serde_json::Value;
 
@@ -23,20 +25,49 @@ use super::Scratch;
 use super::node::{node_path, repository, sidecar_main};
 use super::transfer::{Bench, bench, serve_ethereum, signing};
 
-/// What the application routes: signatures and plugin steps reach the run book.
+/// What the application routes: signatures and plugin steps reach the run book, the plugins' calls the core (PL07),
+/// and, with a stub exchange, the exchange signing of its reads.
 struct Router {
     runs: RunSigningHandler,
     steps: PluginStepHandler,
+    calls: PluginCallHandler,
+    exchange: Option<SigningHandler>,
 }
 
 impl Handler for Router {
     fn handle(&self, method: &str, params: Value) -> Result<Value, RpcError> {
-        match method {
-            SIGN_REQUEST_METHOD => self.runs.handle(method, params),
-            STEP_METHOD => self.steps.handle(method, params),
+        match (method, &self.exchange) {
+            (SIGN_REQUEST_METHOD, _) => self.runs.handle(method, params),
+            (STEP_METHOD, _) => self.steps.handle(method, params),
+            (SIGN_METHOD, Some(exchange)) => exchange.handle(method, params),
+            _ if PLUGIN_CALL_METHODS.contains(&method) => self.calls.handle(method, params),
             _ => Err(RpcError::new(ErrorCode::MethodNotFound)),
         }
     }
+}
+
+/// A stub exchange the bench signs reads for: its origin and the signing handler with a policy that names it.
+pub struct ExchangeSide {
+    pub origin: String,
+    pub signing: SigningHandler,
+}
+
+fn calls(bench: &Bench, pins: &Arc<PluginPins>, origin: Option<String>) -> PluginCallHandler {
+    let (vault, book, pins) = (
+        Arc::clone(&bench.vault),
+        Arc::clone(&bench.book),
+        Arc::clone(pins),
+    );
+    PluginCallHandler::new(move |method, params| {
+        let scope = PluginCallScope {
+            vault: &vault,
+            book: &book,
+            pins: &pins,
+            now_ms: SystemClock.now_ms(),
+            exchange_url: origin.as_deref(),
+        };
+        plugin_call_with(&scope, method, params)
+    })
 }
 
 pub struct PluginBench {
@@ -65,7 +96,16 @@ fn command(trusting: bool) -> SidecarCommand {
 }
 
 pub fn plugin_bench(trusting: bool) -> PluginBench {
+    plugin_bench_with(trusting, |_| None)
+}
+
+/// The bench with a stub exchange made from its vault and book (`exchange`), when given.
+pub fn plugin_bench_with(
+    trusting: bool,
+    exchange: impl FnOnce(&Bench) -> Option<ExchangeSide>,
+) -> PluginBench {
     let bench = bench();
+    let exchange = exchange(&bench);
     let pins = Arc::new(PluginPins::default());
     let steps = {
         let (vault, book) = (Arc::clone(&bench.vault), Arc::clone(&bench.book));
@@ -78,9 +118,12 @@ pub fn plugin_bench(trusting: bool) -> PluginBench {
             plugin_step_with((&book, &pins), &database, params, SystemClock.now_ms())
         })
     };
+    let origin = exchange.as_ref().map(|side| side.origin.clone());
     let router = Router {
         runs: signing(&bench, None),
         steps,
+        calls: calls(&bench, &pins, origin),
+        exchange: exchange.map(|side| side.signing),
     };
     let tap: Tap = Arc::new(std::sync::Mutex::new(Vec::new()));
     let sidecar =
