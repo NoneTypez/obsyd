@@ -8,6 +8,7 @@ import { cardPreset } from "./stub-exchange-card";
 import { createStubExchanges, exchangesPreset } from "./stub-exchanges";
 import { createStubExport } from "./stub-export";
 import { createStubNet } from "./stub-net";
+import { createStubPlugins, pluginsPreset } from "./stub-plugins";
 import { createStubPortfolio } from "./stub-portfolio";
 import { profilePagePreset } from "./stub-profile-page";
 import { createStubProfiles, profilesPreset } from "./stub-profiles";
@@ -30,6 +31,7 @@ export function createStubCore(search: string): CoreServices {
     batch: batchPreset(selection),
     exchanges: exchangesPreset(selection),
     exchangeCard: cardPreset(selection),
+    plugins: pluginsPreset(selection),
     profiles: profilesPreset(selection),
     profilePage: profilePagePreset(selection),
     projects: projectsPreset(selection),
@@ -44,6 +46,7 @@ export function createStubCore(search: string): CoreServices {
     exchanges: createStubExchanges(selection),
     export: createStubExport(selection.state),
     net: createStubNet(dev),
+    plugins: createStubPlugins(selection),
     portfolio: createStubPortfolio(selection),
     profiles: createStubProfiles(selection, proxyBook),
     projects: createStubProjects(selection),

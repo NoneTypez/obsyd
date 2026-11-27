@@ -6,7 +6,8 @@ import styles from "./Layout.module.css";
 
 export interface TabData {
   value: string;
-  label: string;
+  /** The name of the tab; it may hold a count beside the word (the plugins tabs, PL04). */
+  label: ReactNode;
   content: ReactNode;
 }
 

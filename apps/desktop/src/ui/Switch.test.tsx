@@ -34,4 +34,9 @@ describe("Switch", () => {
     expect(onChange).not.toHaveBeenCalled();
     expect(screen.getByRole("switch")).toBeDisabled();
   });
+
+  it("may be named apart from the word it shows (prototype `.switch` with aria-label, PL04)", () => {
+    render(<Switch label="Enabled" name="Disable bridge" checked onChange={() => undefined} />);
+    expect(screen.getByRole("switch", { name: "Disable bridge" })).toHaveTextContent("Enabled");
+  });
 });

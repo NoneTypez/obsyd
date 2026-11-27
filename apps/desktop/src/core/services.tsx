@@ -22,6 +22,7 @@ import type { SpotService } from "./spot-service";
 import type { ScreenSelection } from "./stub/dev-params";
 import type { TransferService } from "./transfer-service";
 import type { TransfersService } from "./transfers-service";
+import type { PluginsService } from "./plugins-service";
 import type { WalletsService } from "./wallets-service";
 
 /**
@@ -36,6 +37,7 @@ export interface CoreServices {
   exchanges: ExchangesService;
   export: ExportService;
   net: NetService;
+  plugins: PluginsService;
   portfolio: PortfolioService;
   profiles: ProfilesService;
   projects: ProjectsService;

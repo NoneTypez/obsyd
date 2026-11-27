@@ -6,6 +6,7 @@ import { cls } from "../ui/cls";
 import { PageActionsSlot, useOwnTitle } from "../ui/PageHead";
 import { PageTitle } from "../ui/PageTitle";
 import { ReadySignal, useReadyHold } from "../ui/ReadySignal";
+import { ToastProvider } from "../ui/Toasts";
 import { Rail } from "./Rail";
 import type { PageHandle } from "./router";
 import styles from "./Shell.module.css";
@@ -59,7 +60,7 @@ function PageHead() {
 /**
  * The frame of every screen: the rail, the page head (title and the actions a page puts there), the page body
  * and the status bar. A new screen enters softly once: the head and the body are new blocks per screen (C06); a
- * tab of a card is the same screen (`screenKey`).
+ * tab of a card is the same screen (`screenKey`). Toasts of every page stand over the status bar (PL04).
  */
 export function Shell() {
   const dev = useService("dev");
@@ -67,37 +68,39 @@ export function Shell() {
   const screen = screenKey(pathname, useMatches().at(-1)?.params ?? {});
 
   return (
-    <div className={cls(styles.app)}>
-      <Rail forcedTip={dev?.overlay === "rail-tip" ? "runs" : undefined} />
-      <PageActionsSlot>
-        {(actions) => (
-          <div className={cls(styles.page)}>
-            <header
-              key={`head-${screen}`}
-              className={cls(styles.head, styles.entering)}
-              data-entering=""
-            >
-              <PageHead />
-              {actions}
-            </header>
-            <main
-              key={`body-${screen}`}
-              className={cls(styles.body, styles.entering)}
-              data-entering=""
-            >
-              <StaleBanner />
-              <Outlet />
-            </main>
-            <StatusBar />
-          </div>
-        )}
-      </PageActionsSlot>
-      {DevOverlay && dev?.overlay ? (
-        <Suspense fallback={<Holding />}>
-          <DevOverlay />
-        </Suspense>
-      ) : null}
-      <ReadySignal />
-    </div>
+    <ToastProvider>
+      <div className={cls(styles.app)}>
+        <Rail forcedTip={dev?.overlay === "rail-tip" ? "runs" : undefined} />
+        <PageActionsSlot>
+          {(actions) => (
+            <div className={cls(styles.page)}>
+              <header
+                key={`head-${screen}`}
+                className={cls(styles.head, styles.entering)}
+                data-entering=""
+              >
+                <PageHead />
+                {actions}
+              </header>
+              <main
+                key={`body-${screen}`}
+                className={cls(styles.body, styles.entering)}
+                data-entering=""
+              >
+                <StaleBanner />
+                <Outlet />
+              </main>
+              <StatusBar />
+            </div>
+          )}
+        </PageActionsSlot>
+        {DevOverlay && dev?.overlay ? (
+          <Suspense fallback={<Holding />}>
+            <DevOverlay />
+          </Suspense>
+        ) : null}
+        <ReadySignal />
+      </div>
+    </ToastProvider>
   );
 }
