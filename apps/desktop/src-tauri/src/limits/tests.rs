@@ -163,3 +163,19 @@ fn usd_amounts_keep_every_digit_as_text() {
     assert_eq!(usd("800").raw(), ("800", 0));
     assert_eq!(usd("12.340").raw(), ("1234", 2));
 }
+
+#[test]
+fn a_settled_action_counts_what_it_paid_in_place_of_its_worst_case() {
+    let mut tally = Tally::default();
+    tally.record(&usd("0.1386"));
+    tally.record(&usd("2"));
+    tally.settle(&usd("0.1386"), &usd("0.12600504"));
+    assert_eq!(tally.spent(), &usd("2.12600504"));
+    assert_eq!(tally.actions(), 2);
+    // A fee above the worst case (an L1 data fee) counts as paid.
+    tally.settle(&usd("2"), &usd("2.5"));
+    assert_eq!(tally.spent(), &usd("2.62600504"));
+    // A worst case the tally does not hold changes nothing.
+    tally.settle(&usd("10"), &usd("0"));
+    assert_eq!(tally.spent(), &usd("2.62600504"));
+}

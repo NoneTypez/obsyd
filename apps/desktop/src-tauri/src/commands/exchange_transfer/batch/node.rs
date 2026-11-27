@@ -11,7 +11,11 @@ use super::super::ExchangeTransferError as Error;
 use super::super::node::{SidecarWithdraw, WithdrawCall, WithdrawNode, from_sidecar};
 use crate::commands::evm_chains::SidecarNode;
 use crate::commands::spot::math::{Amount, parse};
-use crate::commands::transfer::{RunRef, SendError, TransferCall, TransferNode, transfer_params};
+use crate::commands::transfer::{
+    Receipt, RunRef, SendError, TransferCall, TransferNode, read_receipt, receipt_params,
+    transfer_params,
+};
+use crate::runs::GasPaid;
 use crate::sidecar::SidecarError;
 use crate::signer::exchange::ExchangeId;
 
@@ -74,7 +78,8 @@ pub struct TopUpCall {
 pub trait BatchNode: Sync {
     fn check(&self, call: &TransferCall, chain_id: u64) -> Result<Checked, Error>;
     fn send(&self, call: &TransferCall, run: &RunRef) -> Result<String, SendError>;
-    fn receipt(&self, rpc_url: &str, hash: &str) -> Result<Outcome, Error>;
+    /// What became of a sent transfer, with the gas it paid once mined (W07b).
+    fn receipt(&self, rpc_url: &str, hash: &str) -> Result<(Outcome, Option<GasPaid>), Error>;
     fn terms(
         &self,
         exchange: ExchangeId,
@@ -198,9 +203,13 @@ impl<F: Fn(&str, Value) -> Result<Value, SidecarError> + Sync> BatchNode for Sid
         SidecarNode(&self.ask).send(call, run)
     }
 
-    fn receipt(&self, rpc_url: &str, hash: &str) -> Result<Outcome, Error> {
-        let reply = self.ask("evm.receipt", json!({ "rpcUrl": rpc_url, "hash": hash }))?;
-        outcome(reply["status"].as_str())
+    fn receipt(&self, rpc_url: &str, hash: &str) -> Result<(Outcome, Option<GasPaid>), Error> {
+        let reply = self.ask("evm.receipt", receipt_params(rpc_url, hash, None))?;
+        match read_receipt(&reply).ok_or(Error::Unreachable)? {
+            Receipt::Pending { .. } => Ok((Outcome::Pending, None)),
+            Receipt::Mined { went: true, paid } => Ok((Outcome::Confirmed, Some(paid))),
+            Receipt::Mined { went: false, paid } => Ok((Outcome::Failed, Some(paid))),
+        }
     }
 
     fn terms(

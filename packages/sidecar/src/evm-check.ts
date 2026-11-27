@@ -50,20 +50,57 @@ async function check(params: unknown) {
   };
 }
 
-async function receipt(params: unknown) {
+const ADDRESS = /^0x[0-9a-fA-F]{40}$/;
+const QUANTITY = /^0x[0-9a-fA-F]{1,64}$/;
+
+/** A JSON-RPC quantity as decimal digits, exactly (never a float); anything else is a node failure. */
+function digitsOf(value: unknown): string {
+  if (typeof value !== "string" || !QUANTITY.test(value)) {
+    throw new RpcFailure(ErrorCode.NetworkUnavailable);
+  }
+  return BigInt(value).toString();
+}
+
+/** What a mined receipt says: the status, the gas used, its price and, on an OP-stack chain, the L1 data fee. */
+function minedOf(found: Record<string, unknown>) {
+  const status = { "0x1": "confirmed", "0x0": "reverted" }[String(found.status)];
+  if (!status) throw new RpcFailure(ErrorCode.NetworkUnavailable);
+  const paid = {
+    status,
+    gasUsed: digitsOf(found.gasUsed),
+    effectiveGasPrice: digitsOf(found.effectiveGasPrice),
+  };
+  return found.l1Fee === undefined || found.l1Fee === null
+    ? paid
+    : { ...paid, l1Fee: digitsOf(found.l1Fee) };
+}
+
+function readReceipt(params: unknown) {
   if (typeof params !== "object" || params === null) throw invalid();
-  const { rpcUrl, hash } = params as Record<string, unknown>;
+  const { rpcUrl, hash, from } = params as Record<string, unknown>;
   const valid = typeof rpcUrl === "string" && RPC_URL.test(rpcUrl);
   if (!valid || typeof hash !== "string" || !HASH.test(hash)) throw invalid();
+  if (from !== undefined && (typeof from !== "string" || !ADDRESS.test(from))) throw invalid();
+  return { rpcUrl, hash: hash as `0x${string}`, from: from as `0x${string}` | undefined };
+}
+
+// What became of a sent transaction (B01; W07b, ADR 0079). Pending with the sender asked: its mined nonce too, so
+// the core can tell a transaction the network may still take from one another transaction replaced.
+async function receipt(params: unknown) {
+  const { rpcUrl, hash, from } = readReceipt(params);
   const node = client(rpcUrl);
   const found = await fromNode(() =>
-    node.request({ method: "eth_getTransactionReceipt", params: [hash as `0x${string}`] }),
+    node.request({ method: "eth_getTransactionReceipt", params: [hash] }),
   );
-  if (found === null) return { status: "pending" };
-  const status = (found as { status?: unknown }).status;
-  if (status === "0x1") return { status: "confirmed" };
-  if (status === "0x0") return { status: "reverted" };
-  throw new RpcFailure(ErrorCode.NetworkUnavailable);
+  if (found !== null && typeof found === "object") {
+    return minedOf(found as Record<string, unknown>);
+  }
+  if (found !== null) throw new RpcFailure(ErrorCode.NetworkUnavailable);
+  if (from === undefined) return { status: "pending" };
+  const count = await fromNode(() =>
+    node.request({ method: "eth_getTransactionCount", params: [from, "latest"] }),
+  );
+  return { status: "pending", nonce: digitsOf(count) };
 }
 
 export function evmCheckHandlers(): Record<string, Handler> {

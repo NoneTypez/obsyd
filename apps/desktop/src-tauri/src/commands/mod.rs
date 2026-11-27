@@ -165,6 +165,7 @@ pub use transfer::{
     TransferQuote, TransferRequest, TransferSent, quote_transfer, quote_with, send_transfer,
     send_with,
 };
+pub use transfer::{Looked, Receipt, Watch, send_watched, watch_with};
 pub use wallets::{AssignWallets, RevealedKey, assign_wallets, delete_wallets, reveal_wallet_key};
 pub use wallets::{
     ChainKey, CreatedWallet, GenerateBatch, GenerateWallets, GenerationCancel, GenerationProgress,

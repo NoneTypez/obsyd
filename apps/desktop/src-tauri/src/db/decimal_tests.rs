@@ -3,7 +3,7 @@
 use std::cmp::Ordering;
 
 use super::decimal::{
-    DecimalSum, basis_points_of_percent, compare_decimals, multiply, parse_decimal_text,
+    DecimalSum, basis_points_of_percent, compare_decimals, multiply, parse_decimal_text, subtract,
 };
 
 fn pair(raw: &str, scale: u32) -> Option<(String, u32)> {
@@ -97,4 +97,17 @@ fn decimals_of_different_scales_compare_exactly() {
         compare_decimals(("123456789012345678901234567890", 18), ("123456789012", 0)),
         Ordering::Greater
     );
+}
+
+#[test]
+fn a_difference_is_exact_across_scales_and_never_below_zero() {
+    // 0.1386 $ worst case less 0.12600504 $ paid (W07b).
+    assert_eq!(subtract(("1386", 4), ("12600504", 8)), pair("1259496", 8));
+    assert_eq!(subtract(("5", 0), ("5", 0)), pair("0", 0));
+    assert_eq!(
+        subtract(("100000000000000000000001", 0), ("1", 0)),
+        pair("100000000000000000000000", 0)
+    );
+    assert_eq!(subtract(("1", 2), ("2", 2)), None);
+    assert_eq!(subtract(("1x", 0), ("1", 0)), None);
 }

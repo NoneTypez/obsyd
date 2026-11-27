@@ -12,9 +12,11 @@ use super::queue::{Item, Runner};
 use super::{BatchOpError, BatchOpStatus};
 use crate::commands::spot::math::text;
 use crate::db::Database;
+use crate::runs::GasPaid;
 
-/// What the network or the exchange says of a sent operation now; none when it does not answer.
-fn outcome(cx: &Runner<'_>, item: &Item, sent: &str) -> Option<Outcome> {
+/// What the network or the exchange says of a sent operation now, and the gas a mined transfer paid; none when it
+/// does not answer.
+fn outcome(cx: &Runner<'_>, item: &Item, sent: &str) -> Option<(Outcome, Option<GasPaid>)> {
     let lookup = match &item.op.route {
         Route::Deposit { call, .. } => return cx.node.receipt(&call.rpc_url, sent).ok(),
         Route::Withdraw { client_id, .. } => {
@@ -36,7 +38,7 @@ fn outcome(cx: &Runner<'_>, item: &Item, sent: &str) -> Option<Outcome> {
         .lookup(&lookup)
         .ok()
         .flatten()
-        .map(|(_, found)| found)
+        .map(|(_, found)| (found, None))
 }
 
 fn apply(item: &mut Item, found: Outcome) {
@@ -68,7 +70,12 @@ fn sent_items(cx: &Runner<'_>) -> Vec<(usize, Item)> {
 
 /// Writes into the item's run what a receipt or the history said (RN01b): it went, or not; still pending says
 /// nothing yet.
-fn settled(cx: &Runner<'_>, database: &Database, item: &Item, found: Outcome) {
+fn settled(
+    cx: &Runner<'_>,
+    database: &Database,
+    item: &Item,
+    (found, paid): (Outcome, Option<&GasPaid>),
+) {
     let Some(run) = item.run.as_deref() else {
         return;
     };
@@ -82,6 +89,7 @@ fn settled(cx: &Runner<'_>, database: &Database, item: &Item, found: Outcome) {
         database,
         (run, &item.op.wallet.id),
         (&step, went),
+        paid,
         (cx.now)(),
     );
 }
@@ -98,10 +106,10 @@ pub(super) fn confirm(cx: &Runner<'_>, database: &Database) {
         }
         for (at, item) in sent {
             let Some((id, _)) = &item.sent else { continue };
-            let Some(found) = outcome(cx, &item, id) else {
+            let Some((found, paid)) = outcome(cx, &item, id) else {
                 continue;
             };
-            settled(cx, database, &item, found);
+            settled(cx, database, &item, (found, paid.as_ref()));
             let state = {
                 let mut batch = cx.batches.batch();
                 let Some(batch) = batch.as_mut() else { return };
@@ -133,7 +141,7 @@ fn unsure(cx: &Runner<'_>) -> Vec<(usize, Item)> {
 
 /// What the network or the exchange knows of an operation that may have gone: its id and outcome, none when it did
 /// not go. An unanswered question is an error: nothing is sent again that the core cannot tell went or not.
-fn find(cx: &Runner<'_>, item: &Item) -> Result<Option<(String, Outcome)>, Error> {
+fn find(cx: &Runner<'_>, item: &Item) -> Result<Option<(String, Outcome, Option<GasPaid>)>, Error> {
     let place = {
         let batch = cx.batches.batch();
         let batch = batch.as_ref().ok_or(Error::NoBatch)?;
@@ -149,9 +157,9 @@ fn find(cx: &Runner<'_>, item: &Item) -> Result<Option<(String, Outcome)>, Error
             let Some(hash) = cx.runs.signed_hash(run, &item.op.wallet.id) else {
                 return Ok(None);
             };
-            let found = cx.node.receipt(&call.rpc_url, &hash)?;
+            let (found, paid) = cx.node.receipt(&call.rpc_url, &hash)?;
             // A signed transfer the network does not hold yet may still be taken: it is not sent again.
-            Ok((found != Outcome::Failed).then_some((hash, found)))
+            Ok((found != Outcome::Failed).then_some((hash, found, paid)))
         }
         Route::Withdraw { client_id, .. } => {
             let lookup = Lookup {
@@ -167,7 +175,8 @@ fn find(cx: &Runner<'_>, item: &Item) -> Result<Option<(String, Outcome)>, Error
             Ok(cx
                 .node
                 .lookup(&lookup)?
-                .filter(|(_, found)| *found != Outcome::Failed))
+                .filter(|(_, found)| *found != Outcome::Failed)
+                .map(|(id, found)| (id, found, None)))
         }
     }
 }
@@ -175,10 +184,10 @@ fn find(cx: &Runner<'_>, item: &Item) -> Result<Option<(String, Outcome)>, Error
 /// Before a resume: every operation that may have gone is looked up, and the ones that went are not sent again.
 pub(super) fn settle_unsure(cx: &Runner<'_>, database: &Database) -> Result<(), Error> {
     for (at, item) in unsure(cx) {
-        let Some((id, found)) = find(cx, &item)? else {
+        let Some((id, found, paid)) = find(cx, &item)? else {
             continue;
         };
-        settled(cx, database, &item, found);
+        settled(cx, database, &item, (found, paid.as_ref()));
         let mut batch = cx.batches.batch();
         let Some(batch) = batch.as_mut() else {
             return Err(Error::NoBatch);

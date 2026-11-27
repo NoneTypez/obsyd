@@ -6,14 +6,19 @@
 
 mod flow;
 mod node;
+mod receipt;
 mod resolve;
+mod watch;
 
-pub use flow::{quote_with, send_with};
+pub use flow::{quote_with, send_watched, send_with};
 pub(crate) use node::params as transfer_params;
 pub use node::{FeeEstimate, RunRef, SEND_CALL_TIMEOUT, SendError, TransferCall, TransferNode};
+pub use receipt::Receipt;
+pub(crate) use receipt::{read_receipt, receipt_params};
 #[cfg(test)]
 use resolve::base_units;
 pub(crate) use resolve::resolve;
+pub use watch::{Looked, Watch, watch_with};
 
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -123,6 +128,7 @@ pub async fn quote_transfer(
 }
 
 /// «Sign and send»: a run of one action signs the transfer in the core; the hash of the sent transaction comes back.
+/// What became of it (the receipt, W07b) is asked afterwards on a thread of its own, so the dialog does not wait.
 #[tauri::command]
 #[specta::specta]
 pub async fn send_transfer(
@@ -133,19 +139,51 @@ pub async fn send_transfer(
         app,
         Box::new(move |app, node| {
             let now = || SystemClock.now_ms();
-            send_with(
+            let after = |watch: Watch| spawn_watch(app.clone(), watch);
+            send_watched(
                 &app.state::<VaultHandle>(),
                 &app.state::<RunBook>(),
                 node,
                 &request,
                 &now,
+                &after,
             )
         }),
     )
     .await
 }
 
+/// Follows a signed transfer until the network tells what became of it, with the sidecar of the application.
+fn spawn_watch(app: AppHandle, watch: Watch) {
+    let started = std::thread::Builder::new()
+        .name("obsyd-transfer-receipt".to_owned())
+        .spawn(move || {
+            let supervisor = app.state::<SidecarSlot>().current();
+            let node = SidecarNode(|method: &str, params| match &supervisor {
+                Some(supervisor) => supervisor.call(method, params, NODE_CALL_TIMEOUT),
+                None => Err(SidecarError::NotRunning),
+            });
+            let (database, events) = app
+                .state::<VaultHandle>()
+                .call(|v| Ok(v.store_mut().database()));
+            emit_events(&app, events);
+            let Ok(database) = database else { return };
+            let now = || SystemClock.now_ms();
+            watch_with(
+                &app.state::<RunBook>(),
+                &database,
+                &node,
+                &watch,
+                watch.pace(),
+                &now,
+            );
+        });
+    drop(started);
+}
+
 #[cfg(test)]
 pub(in crate::commands) mod tests;
+#[cfg(test)]
+mod tests_receipt;
 #[cfg(test)]
 pub(in crate::commands) mod tests_send;

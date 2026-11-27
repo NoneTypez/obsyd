@@ -28,6 +28,20 @@ pub struct Taken {
     pub from: String,
     pub hash: String,
     pub raw: String,
+    /// What it paid (W07b): the gas it used and the price of one, `min(maxFee, base + tip)`.
+    pub gas_used: u128,
+    pub gas_price: u128,
+}
+
+/// How the chain answers `eth_sendRawTransaction` (W07b).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Sending {
+    #[default]
+    Answer,
+    /// Takes the transaction and closes the connection without an answer.
+    TakeSilently,
+    /// Keeps the transaction aside without a receipt (a mempool) and closes without an answer; `mine` takes it.
+    HoldSilently,
 }
 
 #[derive(Default)]
@@ -39,6 +53,9 @@ pub struct ChainState {
     pub taken: Vec<Taken>,
     /// Every request body, in order.
     pub requests: Vec<String>,
+    pub sending: Sending,
+    /// Transactions held aside (`Sending::HoldSilently`).
+    pub held: Vec<String>,
 }
 
 pub struct LocalChain {
@@ -93,6 +110,29 @@ impl LocalChain {
         self.with(|state| state.tokens.get(&key).copied().unwrap_or(0))
     }
 
+    pub fn set_sending(&self, sending: Sending) {
+        self.with(|state| state.sending = sending);
+    }
+
+    /// Takes every held transaction, as a block would.
+    pub fn mine(&self, chain_id: u64) {
+        self.with(|state| {
+            for raw in std::mem::take(&mut state.held) {
+                take(state, &raw, chain_id).expect("a held transaction is valid");
+            }
+        });
+    }
+
+    /// Another transaction of `address` took the next nonce.
+    pub fn bump_nonce(&self, address: &str) {
+        self.with(|state| {
+            *state
+                .nonces
+                .entry(address.to_ascii_lowercase())
+                .or_insert(0) += 1
+        });
+    }
+
     pub fn taken(&self) -> Vec<Taken> {
         self.with(|state| state.taken.clone())
     }
@@ -138,6 +178,17 @@ fn serve(stream: &mut TcpStream, state: &Mutex<ChainState>, chain_id: u64) {
     let reply = {
         let mut state = state.lock().unwrap_or_else(PoisonError::into_inner);
         state.requests.push(body);
+        let sending = request["method"] == "eth_sendRawTransaction";
+        if sending && state.sending != Sending::Answer {
+            let raw = param(&request, 0);
+            if state.sending == Sending::TakeSilently {
+                take(&mut state, &raw, chain_id).ok();
+            } else {
+                state.held.push(raw);
+            }
+            // The connection closes without an answer.
+            return;
+        }
         let outcome = answer(&mut state, &request, chain_id);
         match outcome {
             Ok(result) => json!({ "jsonrpc": "2.0", "id": request["id"], "result": result }),
@@ -194,10 +245,12 @@ fn answer(state: &mut ChainState, request: &Value, chain_id: u64) -> Result<Valu
         }
         "eth_getTransactionReceipt" => {
             let hash = param(request, 0);
-            if state.taken.iter().any(|taken| taken.hash == hash) {
-                Ok(json!({ "transactionHash": hash, "status": "0x1", "blockNumber": "0x11" }))
-            } else {
-                Ok(Value::Null)
+            match state.taken.iter().find(|taken| taken.hash == hash) {
+                Some(taken) => Ok(json!({
+                    "transactionHash": hash, "status": "0x1", "blockNumber": "0x11",
+                    "gasUsed": hex(taken.gas_used), "effectiveGasPrice": hex(taken.gas_price),
+                })),
+                None => Ok(Value::Null),
             }
         }
         "eth_sendRawTransaction" => {
@@ -275,7 +328,8 @@ fn take(state: &mut ChainState, raw_hex: &str, chain_id: u64) -> Result<String, 
     } else {
         TOKEN_GAS
     };
-    let fee = gas_used * max_fee.min(BASE_FEE + tip);
+    let gas_price = max_fee.min(BASE_FEE + tip);
+    let fee = gas_used * gas_price;
     let funds = state.balances.get(&from).copied().unwrap_or(0);
     if funds < value + fee {
         return Err("insufficient funds".to_owned());
@@ -291,6 +345,8 @@ fn take(state: &mut ChainState, raw_hex: &str, chain_id: u64) -> Result<String, 
         from,
         hash: hash.clone(),
         raw: raw_hex.to_owned(),
+        gas_used,
+        gas_price,
     });
     Ok(hash)
 }

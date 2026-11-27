@@ -12,7 +12,7 @@ use super::journal::Change;
 use crate::db::{Database, ItemStatus, RunItem, Runs};
 
 /// The words an item's error may be: the reference's (`rn.err.*`) and the core's own. Any other is `other`.
-const ITEM_ERRORS: [&str; 22] = [
+const ITEM_ERRORS: [&str; 23] = [
     "rpc",
     "gas",
     "captcha",
@@ -28,6 +28,7 @@ const ITEM_ERRORS: [&str; 22] = [
     "low_gas",
     "low_balance",
     "reverted",
+    "dropped",
     "limit",
     "locked",
     "stopped",

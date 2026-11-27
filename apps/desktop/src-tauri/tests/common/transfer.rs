@@ -5,9 +5,9 @@
 use std::sync::{Arc, Mutex};
 
 use obsyd_core::commands::{
-    CachedPricing, ChainKey, GenerateWallets, NODE_CALL_TIMEOUT, NewEvmNetwork, SEND_CALL_TIMEOUT,
-    SidecarNode, TransferError, TransferRequest, VaultHandle, add_chain_with, generate_with,
-    send_with,
+    CachedPricing, ChainKey, GenerateWallets, Looked, NODE_CALL_TIMEOUT, NewEvmNetwork,
+    SEND_CALL_TIMEOUT, SidecarNode, TransferError, TransferRequest, VaultHandle, Watch,
+    add_chain_with, generate_with, send_watched, send_with, watch_with,
 };
 use obsyd_core::db::{ActivityLog, PriceUpdate, Prices, RunStatus, Runs, iso_utc};
 use obsyd_core::runs::{Pricing, RunBook, RunSigningHandler};
@@ -158,6 +158,53 @@ pub fn send(
     send_with(&bench.vault, &bench.book, &node(sidecar), request, &now)
         .0
         .map(|sent| sent.hash)
+}
+
+/// `send`, keeping what the core asked to watch afterwards (W07b).
+pub fn send_watching(
+    bench: &Bench,
+    sidecar: &Sidecar,
+    request: &TransferRequest,
+) -> (Result<String, TransferError>, Vec<Watch>) {
+    let now = || SystemClock.now_ms();
+    let watches = Mutex::new(Vec::new());
+    let after = |watch: Watch| watches.lock().expect("watches").push(watch);
+    let sent = send_watched(
+        &bench.vault,
+        &bench.book,
+        &node(sidecar),
+        request,
+        &now,
+        &after,
+    )
+    .0;
+    let watches = watches.into_inner().expect("watches");
+    (sent.map(|sent| sent.hash), watches)
+}
+
+/// Follows `watch` a few rounds without a pause, as the command's thread does.
+pub fn watch(bench: &Bench, sidecar: &Sidecar, watch: &Watch) -> Looked {
+    let database = bench
+        .vault
+        .call(|v| Ok(v.store_mut().database()))
+        .0
+        .expect("database");
+    let now = || SystemClock.now_ms();
+    let pace = (3, std::time::Duration::ZERO);
+    watch_with(&bench.book, &database, &node(sidecar), watch, pace, &now)
+}
+
+/// What the last run spent, as decimal text.
+pub fn last_spent(bench: &Bench) -> String {
+    let database = bench
+        .vault
+        .call(|v| Ok(v.store_mut().database()))
+        .0
+        .expect("database");
+    let runs = Runs::new(database);
+    let id = runs.latest_id().expect("reads").expect("a run");
+    let (raw, decimals) = runs.get(&id).expect("the run").spent_usd;
+    obsyd_core::db::decimal::format_decimal(&raw, decimals).expect("digits")
 }
 
 pub fn last_run(bench: &Bench) -> (RunStatus, Vec<String>) {

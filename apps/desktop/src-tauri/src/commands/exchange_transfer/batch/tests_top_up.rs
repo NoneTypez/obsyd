@@ -61,7 +61,11 @@ impl BatchNode for Funding<'_> {
         self.inner.send(call, run)
     }
 
-    fn receipt(&self, rpc_url: &str, hash: &str) -> Result<Outcome, Error> {
+    fn receipt(
+        &self,
+        rpc_url: &str,
+        hash: &str,
+    ) -> Result<(Outcome, Option<crate::runs::GasPaid>), Error> {
         self.inner.receipt(rpc_url, hash)
     }
 

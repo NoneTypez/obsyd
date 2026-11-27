@@ -4,8 +4,10 @@
 //! the same way (RN01b).
 
 use super::RunBook;
+use super::book::guard;
 use super::events::{Key, Level, Line, Var, Word};
 use super::items::Settle;
+use super::journal::Change;
 use crate::db::{Database, RunStatus};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -19,6 +21,7 @@ pub enum RunOutcome {
 impl RunBook {
     /// Ends the run `id` of this process with `outcome`. An unknown run writes nothing.
     pub fn finish(&self, database: &Database, id: &str, outcome: RunOutcome, now_ms: u64) {
+        guard(&self.awaiting).remove(id);
         if !self.retire(id) {
             return;
         }
@@ -51,5 +54,31 @@ impl RunBook {
         }
         self.settle_items(database, id, (Settle::All, "stopped"));
         self.end(database, id, (status, line), now_ms);
+    }
+}
+
+impl RunBook {
+    /// The sending of the run's one signed transaction went silent and the network may still take it (W07b): the
+    /// run goes on as `running`, its target in flight, signing nothing, until `finish` says how it ended. An
+    /// unlock does not call it interrupted meanwhile; a restart does (nothing watches it then).
+    pub fn awaiting_receipt(&self, database: &Database, id: &str) {
+        if !self.retire(id) {
+            return;
+        }
+        guard(&self.awaiting).insert(id.to_owned());
+        let change = Change::Status {
+            run: id.to_owned(),
+            status: RunStatus::Running,
+        };
+        self.record(database, change);
+    }
+
+    /// The single transfer of `id`, ended `done`, reverted on chain: the run failed after all (W07b).
+    pub fn transfer_reverted(&self, database: &Database, id: &str) {
+        let change = Change::Status {
+            run: id.to_owned(),
+            status: RunStatus::Failed,
+        };
+        self.record(database, change);
     }
 }

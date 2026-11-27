@@ -3,6 +3,7 @@
 
 use super::node::{FeeEstimate, RunRef, SendError, TransferNode};
 use super::resolve::{NATIVE_DECIMALS, Resolved, resolve};
+use super::watch::{Looked, Watch, look};
 use super::{TransferError, TransferQuote, TransferRequest, TransferSent};
 use crate::commands::VaultHandle;
 use crate::commands::runs::CachedPricing;
@@ -140,15 +141,28 @@ pub fn send_with(
     request: &TransferRequest,
     now: &dyn Fn() -> u64,
 ) -> (Result<TransferSent, TransferError>, Events) {
+    send_watched(vault, book, node, request, now, &|_| {})
+}
+
+/// `send_with`, handing `after` what is left to watch (W07b): the receipt of an answered transfer, or a silent one
+/// the network may still take. The command watches it on a thread of its own.
+pub fn send_watched(
+    vault: &VaultHandle,
+    book: &RunBook,
+    node: &dyn TransferNode,
+    request: &TransferRequest,
+    now: &dyn Fn() -> u64,
+    after: &dyn Fn(Watch),
+) -> (Result<TransferSent, TransferError>, Events) {
     let mut events = Vec::new();
-    let result = send_in_run(vault, book, node, request, now, &mut events);
+    let result = send_in_run(vault, book, (node, after), request, now, &mut events);
     (result, events)
 }
 
 fn send_in_run(
     vault: &VaultHandle,
     book: &RunBook,
-    node: &dyn TransferNode,
+    (node, after): (&dyn TransferNode, &dyn Fn(Watch)),
     request: &TransferRequest,
     now: &dyn Fn() -> u64,
     events: &mut Events,
@@ -172,22 +186,65 @@ fn send_in_run(
             .ok();
     }
     let sent = node.send(&resolved.call, &run);
-    let outcome = match &sent {
-        Ok(hash) => RunOutcome::Sent { hash: hash.clone() },
-        Err(error) => RunOutcome::Failed {
-            reason: reason(*error),
-        },
-    };
-    book.finish(&database, &run_id, outcome, now());
+    let (result, word) = settle_send(book, &database, (node, after), (&run, &resolved), sent, now);
     let details = format!(
-        "network={}; asset={}; result={}",
-        resolved.network,
-        resolved.asset,
-        if sent.is_ok() { "sent" } else { "failed" }
+        "network={}; asset={}; result={word}",
+        resolved.network, resolved.asset
     );
     // The transfer happened or not regardless of the log; a failed log line does not change the answer.
     ActivityLog::new(database)
         .append("wallets", "send", &details)
         .ok();
-    sent.map(|hash| TransferSent { hash }).map_err(from_send)
+    result.map(|hash| TransferSent { hash }).map_err(from_send)
+}
+
+/// Ends the run by what `evm.send` answered. A transaction the core signed whose sending went silent may have gone:
+/// it is looked up by the core's hash and written failed only once it can no longer go (W07b).
+fn settle_send(
+    book: &RunBook,
+    database: &Database,
+    (node, after): (&dyn TransferNode, &dyn Fn(Watch)),
+    (run, resolved): (&RunRef, &Resolved),
+    sent: Result<String, SendError>,
+    now: &dyn Fn() -> u64,
+) -> (Result<String, SendError>, &'static str) {
+    let signed = book.signed_hash(&run.run_id, &run.wallet_id);
+    let watch = |hash: &str, unsure| Watch {
+        run_id: run.run_id.clone(),
+        wallet_id: run.wallet_id.clone(),
+        rpc_url: resolved.call.rpc_url.clone(),
+        from: resolved.call.from.clone(),
+        hash: hash.to_owned(),
+        unsure,
+    };
+    let error = match (sent, signed) {
+        (Ok(hash), _) => {
+            book.finish(
+                database,
+                &run.run_id,
+                RunOutcome::Sent { hash: hash.clone() },
+                now(),
+            );
+            after(watch(&hash, false));
+            return (Ok(hash), "sent");
+        }
+        (Err(error), None) => error,
+        (Err(error), Some(hash)) => {
+            let unsure = watch(&hash, true);
+            match look(book, database, node, &unsure, now) {
+                Looked::Mined => return (Ok(hash), "sent"),
+                Looked::Dropped => return (Err(error), "failed"),
+                Looked::Unknown => {
+                    book.awaiting_receipt(database, &run.run_id);
+                    after(unsure);
+                    return (Err(error), "pending");
+                }
+            }
+        }
+    };
+    let outcome = RunOutcome::Failed {
+        reason: reason(error),
+    };
+    book.finish(database, &run.run_id, outcome, now());
+    (Err(error), "failed")
 }

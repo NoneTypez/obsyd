@@ -31,7 +31,7 @@ fn usd(text: &str) -> Usd {
 }
 
 /// 0.01 ETH of `wallet` on Ethereum to `to`, worth $30.
-fn eth(bench: &Bench, wallet: &str, to: &str) -> PermittedTransfer {
+pub(super) fn eth(bench: &Bench, wallet: &str, to: &str) -> PermittedTransfer {
     let row = row(&bench.wallet(wallet), "evm:1", Some(to), None);
     let asset = TransferAsset {
         contract: None,
@@ -49,7 +49,11 @@ fn limits(max_usd: &str, actions: u32) -> LimitInput {
     }
 }
 
-fn approve(bench: &mut Bench, transfers: Vec<PermittedTransfer>, max_usd: &str) -> String {
+pub(super) fn approve(
+    bench: &mut Bench,
+    transfers: Vec<PermittedTransfer>,
+    max_usd: &str,
+) -> String {
     let count = u32::try_from(transfers.len()).expect("few");
     let now = bench.now();
     bench

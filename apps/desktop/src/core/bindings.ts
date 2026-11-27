@@ -84,7 +84,10 @@ export const commands = {
 	revealWalletKey: (walletId: string, password: string, options?: InvokeOptions) => __TAURI_INVOKE<RevealedKey>("reveal_wallet_key", { walletId, password }, options),
 	/**  The fee and the total of a transfer before it is signed. */
 	quoteTransfer: (request: TransferRequest, options?: InvokeOptions) => __TAURI_INVOKE<TransferQuote_Serialize>("quote_transfer", { request }, options),
-	/**  «Sign and send»: a run of one action signs the transfer in the core; the hash of the sent transaction comes back. */
+	/**
+	 *  «Sign and send»: a run of one action signs the transfer in the core; the hash of the sent transaction comes back.
+	 *  What became of it (the receipt, W07b) is asked afterwards on a thread of its own, so the dialog does not wait.
+	 */
 	sendTransfer: (request: TransferRequest, options?: InvokeOptions) => __TAURI_INVOKE<TransferSent>("send_transfer", { request }, options),
 	/**  Every profile with its group, networks, proxy, value and task progress, in the order they were made. */
 	listProfiles: (options?: InvokeOptions) => __TAURI_INVOKE<ProfileRow_Serialize[]>("list_profiles", undefined, options),

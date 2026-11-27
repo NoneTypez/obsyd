@@ -6,6 +6,7 @@
 mod book;
 mod control;
 pub mod events;
+mod fees;
 mod finish;
 mod follow_up;
 mod handler;
@@ -22,6 +23,7 @@ use serde::Deserialize;
 
 pub use book::RunBook;
 pub use events::{Key, Level, Line, Var, Word};
+pub use fees::GasPaid;
 pub use finish::RunOutcome;
 pub use handler::{METHOD as SIGN_REQUEST_METHOD, RunSigningHandler};
 pub use items::item_error;
@@ -175,6 +177,8 @@ mod tests_lock;
 mod tests_orders;
 #[cfg(test)]
 mod tests_permit;
+#[cfg(test)]
+mod tests_receipts;
 #[cfg(test)]
 mod tests_sign;
 #[cfg(test)]
