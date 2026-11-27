@@ -1,6 +1,43 @@
-import type { RunControlError, RunRow_Serialize, RunState } from "./bindings";
+import type {
+  PlannedTarget,
+  RunControlError,
+  RunDraft_Serialize,
+  RunGroupOption,
+  RunLimitsInput_Deserialize,
+  RunOptions,
+  RunPlan,
+  RunPluginOption,
+  RunProjectOption,
+  RunRequest_Deserialize,
+  RunRow_Serialize,
+  RunState,
+  SkippedTarget,
+  StartRunError,
+  TargetSkip,
+  TargetsOn,
+} from "./bindings";
 
-export type { RunControlError, RunState };
+export type {
+  PlannedTarget,
+  RunControlError,
+  RunGroupOption,
+  RunOptions,
+  RunPlan,
+  RunPluginOption,
+  RunProjectOption,
+  RunState,
+  SkippedTarget,
+  StartRunError,
+  TargetSkip,
+  TargetsOn,
+};
+
+/** The choices of a new run (RN03): project, plugin, profiles or pool wallets, a group, how many. */
+export type RunRequest = RunRequest_Deserialize;
+/** The three limits as typed: the spend as plain decimal text in USD, the actions, the hours. */
+export type RunLimitsInput = RunLimitsInput_Deserialize;
+/** «New run like this»: the project, the plugin and the limits of a run. */
+export type RunDraft = RunDraft_Serialize;
 
 /** One run of a project (RN02): names, status, the exact tally against its limits, its times and targets. */
 export type RunRow = RunRow_Serialize;
@@ -18,4 +55,12 @@ export interface RunsService {
   resume: (runId: string) => Promise<null>;
   /** Hears every change of a run's status; returns the way to stop hearing. */
   onChange: (listener: (runId: string, status: RunState) => void) => () => void;
+  /** The projects, the task plugins (a disabled one cannot be chosen) and the groups of a new run (RN03). */
+  options: () => Promise<RunOptions>;
+  /** The targets of a new run and the skipped ones with their reason. */
+  plan: (request: RunRequest) => Promise<RunPlan>;
+  /** «Start run»: the typed number of targets confirms (ADR 0020); the run's id. */
+  start: (request: RunRequest, limits: RunLimitsInput, typed: number) => Promise<string>;
+  /** «New run like this». */
+  like: (runId: string) => Promise<RunDraft>;
 }

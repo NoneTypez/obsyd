@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useNavigate } from "react-router";
 import { useT } from "../../core/i18n/I18nProvider";
 import { useService } from "../../core/services";
 import { Button } from "../../ui/Button";
@@ -14,9 +15,8 @@ import { filterHistory, type RunFilter, splitRuns } from "./runs-view";
 import { type RunsLoad, useRuns } from "./use-runs";
 
 /** No runs at all, or a list that could not be read: one card in place of both. */
-function Bare(props: { load: RunsLoad; onRetry: () => void }) {
+function Bare(props: { load: RunsLoad; onRetry: () => void; onNew: () => void }) {
   const { t } = useT();
-  // «New run» is RN03: drawn as the reference draws it, without an action until then (Q55).
   const body =
     props.load.kind === "error" ? (
       <ErrorState
@@ -32,7 +32,7 @@ function Bare(props: { load: RunsLoad; onRetry: () => void }) {
         title={t("rn.empty.title")}
         text={t("rn.empty.text")}
         action={
-          <Button kind="primary" icon="plus">
+          <Button kind="primary" icon="plus" onClick={props.onNew}>
             {t("rn.new")}
           </Button>
         }
@@ -49,8 +49,8 @@ function Bare(props: { load: RunsLoad; onRetry: () => void }) {
 
 /**
  * The runs screen (RN-01, RN02): the runs that go on as cards with «Pause»/«Resume», the history with search,
- * status filter, sorting and a menu per row. «Export CSV» (O02), «New run» (RN03), the run card (RN04) and the log
- * (L01) have no action until their tasks (Q55).
+ * status filter, sorting and a menu per row; «New run» opens the wizard (RN03). «Export CSV» (O02), the run card
+ * (RN04) and the log (L01) have no action until their tasks (Q55).
  */
 export function RunsPage() {
   const { t } = useT();
@@ -67,17 +67,19 @@ export function RunsPage() {
     () => (split ? filterHistory(split.history, filter, query) : undefined),
     [split, filter, query],
   );
+  const navigate = useNavigate();
+  const openNew = () => navigate("/runs/new");
   const bare = load.kind === "error" || (load.kind === "ready" && load.rows.length === 0);
   return (
     <>
       <PageActions>
         <Button icon="download">{t("ex2.btn")}</Button>
-        <Button kind="primary" icon="plus">
+        <Button kind="primary" icon="plus" onClick={openNew}>
           {t("rn.new")}
         </Button>
       </PageActions>
       {bare ? (
-        <Bare load={load} onRetry={retry} />
+        <Bare load={load} onRetry={retry} onNew={openNew} />
       ) : (
         <>
           <ActiveRuns rows={split?.active} onControl={(row) => void control(row)} />

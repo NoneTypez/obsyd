@@ -1,0 +1,187 @@
+/* The new-run wizard (prototype wallets.css `.bt`, `.bt__cols`, `.bt__skipbox`, `.rejects`, `.reject--stack`;
+   profiles.css `.split`, `.pf__sum`, `.pf__stat`, `.pf__big`, `.sec__title`; runs.css `.rn__proj`, `.rn__sum`,
+   `.rn__intro`, `.rn__limits-form`, `.rn__gauge`, `.rn__more`, `.rn__permit`, `.rn__summary`, `.rn__kv`).
+   Sizes and colors come from tokens only. */
+.card {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--surface-card-lit), var(--surface-card) 60%);
+  border: var(--border-width) solid var(--border-subtle);
+  border-top-color: var(--border-card-top);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.body {
+  display: grid;
+  flex: 1;
+  gap: var(--space-4);
+  align-content: start;
+  min-height: 0;
+  padding: var(--space-5) var(--space-6);
+  overflow: auto;
+}
+
+.foot {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: flex-end;
+  padding: var(--space-4) var(--space-6);
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+
+.split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-10);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+}
+
+.muted {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.proj {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.sum {
+  display: flex;
+  gap: var(--space-10);
+}
+
+.skipbox .sum {
+  gap: var(--space-8);
+}
+
+.stat {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+  font-size: var(--text-sm);
+}
+
+.big {
+  font-size: var(--text-xl);
+  letter-spacing: var(--tracking-tight);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+}
+
+.skipbox {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+  padding: var(--space-4);
+  background: var(--surface-sunken);
+  border-radius: var(--radius-md);
+}
+
+.rejects {
+  display: grid;
+  max-height: calc(var(--textarea-height) * 2);
+  overflow: auto;
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+
+.reject {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2) 0;
+  border-bottom: var(--border-width) solid var(--border-subtle);
+  font-size: var(--text-sm);
+}
+
+.narrow {
+  display: grid;
+  gap: var(--space-5);
+  max-width: var(--field-width);
+}
+
+.permit {
+  display: grid;
+  gap: var(--space-4);
+  max-width: var(--field-width);
+}
+
+.gauge {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.gauge p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th {
+  padding: var(--space-3) var(--space-3) var(--space-2) 0;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  text-align: left;
+}
+
+.table td {
+  height: var(--row-height);
+  padding: var(--space-1) var(--space-3) var(--space-1) 0;
+  vertical-align: middle;
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+
+.table tbody tr:first-child td {
+  border-top: 0;
+}
+
+.table td:last-child,
+.table th:last-child {
+  padding-right: 0;
+  text-align: right;
+}
+
+.address {
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.more {
+  margin: 0;
+  padding: var(--space-3) 0 0;
+  color: var(--text-secondary);
+}
+
+.summary {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--surface-sunken);
+  border-radius: var(--radius-md);
+}
+
+.kv {
+  display: grid;
+  gap: var(--space-1);
+}

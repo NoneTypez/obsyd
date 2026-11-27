@@ -16,6 +16,7 @@ export function initialRoute(dev: ScreenSelection | undefined): string {
   if (dev && isAccessScreen(dev.screen)) return `/access/${dev.screen}`;
   if (STUB && dev?.screen === "brand") return "/dev/brand";
   if (dev?.screen === "batch") return "/wallets/batch";
+  if (dev?.screen === "run-new") return "/runs/new";
   if (dev?.screen === "profile") return profileRoute(dev);
   if (dev?.screen === "project") return projectRoute(dev);
   if (dev?.screen === "plugin") return `/plugins/${dev.extra.target ?? "claim"}`;

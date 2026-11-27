@@ -96,4 +96,19 @@ describe("the runs screen (RN02)", () => {
     await waitFor(() => expect(failing.list).toHaveBeenCalledTimes(2));
     expect(await screen.findByText("Kite DEX · swap")).toBeInTheDocument();
   });
+
+  it("«New run» opens the wizard and «New run like this» opens it with that run (RN03)", async () => {
+    openRuns({ runs: fakeRuns().service });
+    fireEvent.click(await screen.findByRole("button", { name: "New run" }));
+    expect(await screen.findByText("the wizard null")).toBeInTheDocument();
+  });
+
+  it("«New run like this» of a row passes the run to the wizard (RN03)", async () => {
+    openRuns({
+      runs: fakeRuns().service,
+      dev: devState("normal", { filter: "all", menuOpen: "h2" }),
+    });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "New run like this" }));
+    expect(await screen.findByText('the wizard {"like":"h2"}')).toBeInTheDocument();
+  });
 });

@@ -12,6 +12,7 @@ pub mod exchange_bench;
 pub mod machine;
 pub mod node;
 pub mod plugin;
+pub mod plugin_profile;
 pub mod plugin_site;
 pub mod proxy;
 pub mod rlp;

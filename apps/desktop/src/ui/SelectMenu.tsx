@@ -21,6 +21,8 @@ interface SelectMenuProps {
   defaultOpen?: boolean;
   /** Off while the form waits for the core. */
   disabled?: boolean | undefined;
+  /** A quiet line under the field. */
+  hint?: string | undefined;
 }
 
 /** A choice field: the Select button and a menu as wide as it, the chosen option checked. */
@@ -36,6 +38,7 @@ export function SelectMenu(props: SelectMenuProps) {
           label={props.label}
           value={chosen?.label ?? ""}
           disabled={props.disabled}
+          hint={props.hint}
         />
       </Dropdown.Trigger>
       <Dropdown.Portal>

@@ -5,11 +5,17 @@
 mod app;
 mod pricing;
 mod router;
+mod start;
 mod window;
 
 pub use app::{recover_runs, run_signing_handler, spawn_run_watch};
 pub use pricing::CachedPricing;
 pub use router::CoreRequests;
+pub use start::{
+    PlannedTarget, RunDraft, RunGroupOption, RunLimitsInput, RunOptions, RunPlan, RunPluginOption,
+    RunProjectOption, RunRequest, SkippedTarget, StartRun, StartRunError, TargetSkip, TargetsOn,
+    like_with, new_run_options, options_with, plan_run, plan_with, run_like, start_run, start_with,
+};
 pub use window::{
     RunActions, RunControlError, RunRow, RunState, RunsChanged, list_runs, listen_runs, pause_run,
     resume_run,

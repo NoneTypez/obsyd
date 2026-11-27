@@ -2,6 +2,7 @@ import type { RunRow, RunState, RunsService } from "../runs-service";
 import { GOING } from "../runs-service";
 import type { ScreenSelection } from "./dev-params";
 import { type DemoRunList, demoActive, demoHistory } from "./runs-demo";
+import { stubNewRun } from "./stub-run-new";
 
 export type RunFilter = "all" | "done" | "stopped" | "failed";
 const FILTERS: readonly RunFilter[] = ["all", "done", "stopped", "failed"];
@@ -61,7 +62,12 @@ export function createStubRuns(dev: ScreenSelection): RunsService {
     tell(runId, to);
     return null;
   };
+  const fresh = stubNewRun(dev, (row) => {
+    rows = [row, ...rows];
+    tell(row.id, row.status);
+  });
   return {
+    ...fresh,
     list: () => {
       if (dev.state === "loading") return new Promise<RunRow[]>(() => undefined);
       if (dev.state === "error") return Promise.reject("Storage");

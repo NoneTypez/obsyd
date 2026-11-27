@@ -62,3 +62,32 @@ fn no_run_type_of_the_window_carries_an_address_a_key_or_an_event_text() {
         }
     }
 }
+
+/// RN03 (ADR 0087): the plan of a new run names a target and the wallet that signs it by its public address only;
+/// the start takes the choices, the limits and the typed number, and no type of a new run carries a key, a proxy or
+/// a secret.
+#[test]
+fn a_new_run_carries_no_secret_and_starts_with_the_typed_number() {
+    assert!(
+        command_line("startRun")
+            .contains("startRun: (run: StartRun_Deserialize, options?: InvokeOptions)")
+    );
+    assert!(type_block("StartRun_Deserialize").contains("typed: number"));
+    for name in [
+        "RunPlan",
+        "PlannedTarget",
+        "SkippedTarget",
+        "RunRequest",
+        "StartRun",
+        "RunLimitsInput",
+        "RunDraft",
+    ] {
+        let block = type_block(name).to_lowercase();
+        for banned in ["key", "secret", "password", "proxy", "signature", "hash"] {
+            assert!(
+                !block.contains(banned),
+                "{name} carries «{banned}»: {block}"
+            );
+        }
+    }
+}

@@ -1,10 +1,11 @@
 import { render } from "@testing-library/react";
-import { createMemoryRouter, RouterProvider } from "react-router";
+import { createMemoryRouter, RouterProvider, useLocation } from "react-router";
 import { vi } from "vitest";
 import { I18nProvider } from "../../core/i18n/I18nProvider";
 import type { Lang } from "../../core/i18n/lang";
 import type { RunRow, RunState, RunsService } from "../../core/runs-service";
 import { type CoreServices, ServicesProvider } from "../../core/services";
+import { DEMO_RUN_OPTIONS, DEMO_RUN_PLAN } from "../../core/stub/run-new-demo";
 import { demoActive, demoHistory } from "../../core/stub/runs-demo";
 import type { RunsPreset } from "../../core/stub/stub-runs";
 import { PageActionsSlot } from "../../ui/PageHead";
@@ -25,6 +26,18 @@ export function fakeRuns(rows: RunRow[] = demoRuns()) {
     list: vi.fn(() => Promise.resolve(rows)),
     pause: vi.fn(() => Promise.resolve(null)),
     resume: vi.fn(() => Promise.resolve(null)),
+    options: vi.fn(() => Promise.resolve(DEMO_RUN_OPTIONS)),
+    plan: vi.fn((request: { count: number }) =>
+      Promise.resolve({ ...DEMO_RUN_PLAN, targets: DEMO_RUN_PLAN.targets.slice(0, request.count) }),
+    ),
+    start: vi.fn(() => Promise.resolve("new-run")),
+    like: vi.fn(() =>
+      Promise.resolve({
+        projectId: "helix",
+        pluginId: "daily",
+        limits: { maxUsd: "250.5", maxActions: 40, hours: 3 },
+      }),
+    ),
     onChange: vi.fn((listener: (runId: string, status: RunState) => void) => {
       listeners.add(listener);
       return () => listeners.delete(listener);
@@ -41,11 +54,21 @@ export function devState(state: string, runs: RunsPreset = { filter: "all" }): C
   return { screen: "runs", state, overlay: undefined, lang: "en", extra: {}, runs };
 }
 
+/** The wizard's place in these tests: what it was opened with. */
+function Opened() {
+  const location = useLocation();
+  return <p>the wizard {JSON.stringify(location.state)}</p>;
+}
+
 /** The runs page with the slot of the shell head, toasts, a language and services. */
 export function openRuns(services: Partial<CoreServices>, lang: Lang = "en") {
-  const router = createMemoryRouter([{ path: "/runs", element: <RunsPage /> }], {
-    initialEntries: ["/runs"],
-  });
+  const router = createMemoryRouter(
+    [
+      { path: "/runs", element: <RunsPage /> },
+      { path: "/runs/new", element: <Opened /> },
+    ],
+    { initialEntries: ["/runs"] },
+  );
   return render(
     <ServicesProvider services={services}>
       <I18nProvider initial={lang}>

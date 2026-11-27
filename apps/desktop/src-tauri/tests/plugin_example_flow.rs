@@ -6,56 +6,19 @@
 
 mod common;
 
-use common::plugin::{PluginBench, fixture, plugin_bench};
+use common::plugin::{fixture, plugin_bench};
+use common::plugin_profile::{PROXY_LOGIN, PROXY_PASSWORD};
 use common::plugin_site::site;
 use common::proxy::socks5_to;
-use obsyd_core::db::{
-    AllowKind, Allowed, NewProfile, NewProxy, Profiles, Proxies, RunStatus, Runs, Wallets,
-};
-use obsyd_core::vault::SecretBytes;
+use obsyd_core::db::{AllowKind, Allowed, RunStatus, Runs};
 
 const DROP: &str = "0x000000000000000000000000000000000000e0a1";
-const PROXY_LOGIN: &str = "user14";
-const PROXY_PASSWORD: &str = "harbor-lamp-42";
-
-/// Puts the bench's wallet into a profile behind a SOCKS5 proxy with a login and a password in the vault.
-fn profile_behind(bench: &PluginBench, proxy_port: u16) {
-    let password = SecretBytes::new(PROXY_PASSWORD.as_bytes().to_vec());
-    let secret = bench
-        .bench
-        .vault
-        .call(|v| v.put_proxy_password(password))
-        .0
-        .expect("stores the password");
-    let database = bench.database();
-    let proxy = Proxies::new(database.clone())
-        .add(NewProxy {
-            scheme: "socks5".to_owned(),
-            host: "127.0.0.1".to_owned(),
-            port: proxy_port,
-            login: Some(PROXY_LOGIN.to_owned()),
-            secret_id: Some(secret),
-        })
-        .expect("a proxy");
-    let profile = Profiles::new(database.clone())
-        .create(NewProfile {
-            label: "Farm 001".to_owned(),
-            group_id: None,
-            proxy_id: Some(proxy),
-            notes: String::new(),
-        })
-        .expect("a profile");
-    Wallets::new(database)
-        .assign(&bench.bench.wallet, Some(&profile))
-        .expect("assigns");
-}
-
 #[test]
 fn the_example_installs_while_the_sidecar_runs_and_the_runner_carries_out_both_steps() {
     let bench = plugin_bench(true);
     let page = site(r#"{"eligible":true}"#);
     let (proxy_port, seen) = socks5_to(PROXY_LOGIN, PROXY_PASSWORD, Some(page.port));
-    profile_behind(&bench, proxy_port);
+    bench.profile_behind(proxy_port);
     bench.bench.chain.allow_calls(DROP);
     let installed = bench.install(&fixture("example"), None).expect("installs");
     bench.enable(&installed);
