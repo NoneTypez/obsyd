@@ -38,7 +38,8 @@ export function PluginTools(props: {
  */
 export function PluginTabs(props: {
   tab: PluginsTab;
-  counts: Record<PluginsTab, number>;
+  /** The rows of each tab; none until the list is read. */
+  counts: Record<PluginsTab, number> | undefined;
   onTab: (tab: PluginsTab) => void;
   tools: ReactNode;
   children: ReactNode;
@@ -48,7 +49,13 @@ export function PluginTabs(props: {
     value,
     label: (
       <>
-        {t(`pl.tab.${value}`)} <span className={cls(styles.count)}>{props.counts[value]}</span>
+        {t(`pl.tab.${value}`)}
+        {props.counts ? (
+          <>
+            {" "}
+            <span className={cls(styles.count)}>{props.counts[value]}</span>
+          </>
+        ) : null}
       </>
     ),
     content: value === props.tab ? props.children : null,

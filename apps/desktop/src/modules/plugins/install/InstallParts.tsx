@@ -7,6 +7,7 @@ import type {
 import { Banner } from "../../../ui/Banner";
 import { cls } from "../../../ui/cls";
 import { Icon } from "../../../ui/Icon";
+import { KeyValue } from "../../../ui/KeyValue";
 import { Pill } from "../../../ui/Pill";
 import { Spinner } from "../../../ui/Spinner";
 import styles from "./Install.module.css";
@@ -72,20 +73,17 @@ export function Problems(props: { problems: PackageProblem[]; folder: string; ch
   );
 }
 
-/** The entered and the computed hash side by side, whole (prototype `.pl__cmp`). */
+/** The entered and the computed hash, whole (prototype `.kv.pl__cmp`). */
 export function Hashes(props: { entered: string; computed: string }) {
   const { t } = useT();
+  const value = (hash: string) => <span className={cls(styles.mono, styles.anywhere)}>{hash}</span>;
   return (
-    <dl className={cls(styles.compare)}>
-      <div>
-        <dt>{t("pl.inst.err.expected")}</dt>
-        <dd className={cls(styles.mono)}>{props.entered}</dd>
-      </div>
-      <div>
-        <dt>{t("pl.inst.err.computed")}</dt>
-        <dd className={cls(styles.mono)}>{props.computed}</dd>
-      </div>
-    </dl>
+    <KeyValue
+      rows={[
+        { key: t("pl.inst.err.expected"), value: value(props.entered) },
+        { key: t("pl.inst.err.computed"), value: value(props.computed) },
+      ]}
+    />
   );
 }
 
@@ -103,9 +101,7 @@ export function Passed(props: { package: CheckedPackage }) {
       </Banner>
       <dl className={cls(styles.manifest)}>
         <div>
-          <dt className={cls(styles.muted)}>
-            {t(pkg.kind === "adapter" ? "pl.col.adapter" : "pl.col.plugin")}
-          </dt>
+          <dt className={cls(styles.muted)}>{t("pl.col.plugin")}</dt>
           <dd className={cls(styles.mono)}>{`${pkg.name} v${pkg.version}`}</dd>
         </div>
         <div>

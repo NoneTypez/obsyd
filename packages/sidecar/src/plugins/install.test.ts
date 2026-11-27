@@ -142,7 +142,10 @@ describe("inspectForInstall", () => {
     expect(result.ok).toBe(false);
     expect(result.problems.map((problem) => problem.code)).toEqual(["hashMismatch"]);
     expect(result.hash).toBe(hash);
-    const upper = await inspectForInstall({ source: EXAMPLE, expectedHash: hash?.toUpperCase() });
+    const upper = await inspectForInstall({
+      source: EXAMPLE,
+      expectedHash: hash?.toUpperCase() ?? "",
+    });
     expect(upper.ok).toBe(true);
   });
 

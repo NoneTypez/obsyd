@@ -106,6 +106,13 @@
   border-bottom: var(--border-width) solid var(--border-subtle);
 }
 
+/* prototype plugins.css `.dialog .steps` */
+.dialogSteps {
+  gap: var(--space-6);
+  padding: 0 0 var(--space-3);
+  border-bottom: none;
+}
+
 .step {
   display: flex;
   align-items: center;

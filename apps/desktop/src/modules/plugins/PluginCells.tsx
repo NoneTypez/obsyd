@@ -24,8 +24,7 @@ export function NameCell(props: { row: PluginRow }) {
       <span className={cls(styles.ellipsis, styles.desc)}>{row.description}</span>
     </>
   );
-  if (row.kind === "adapter")
-    return <span className={cls(styles.name, styles.static)}>{inner}</span>;
+  if (row.kind === "adapter") return <span className={cls(styles.name)}>{inner}</span>;
   return (
     <button type="button" className={cls(styles.rowlink, styles.name)}>
       {inner}

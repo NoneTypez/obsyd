@@ -92,11 +92,13 @@ export function PluginsPage() {
     show({ kind: "success", title: t("pl.toast.installed.title", { name }), text });
   };
   const any = tabCount(screen.all, tab) > 0;
-  const bare = load.kind !== "ready" || !any;
-  const counts = {
-    plugins: tabCount(screen.all, "plugins"),
-    adapters: tabCount(screen.all, "adapters"),
-  };
+  // The reference hides the tools only for no plugins and for a failed read.
+  const bare = load.kind === "error" || (load.kind === "ready" && !any);
+  // No number before the list is read (the reference shows its demo count there: Q97).
+  const counts =
+    load.kind === "ready"
+      ? { plugins: tabCount(screen.all, "plugins"), adapters: tabCount(screen.all, "adapters") }
+      : undefined;
   const tools =
     tab === "plugins" && !bare ? (
       <PluginTools

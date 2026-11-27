@@ -14,6 +14,7 @@ import type { EvmService } from "./evm-service";
 import type { ExchangesService } from "./exchanges-service";
 import type { ExportService } from "./export-service";
 import type { NetService } from "./net-service";
+import type { PluginsService } from "./plugins-service";
 import type { PortfolioService } from "./portfolio-service";
 import type { ProfilesService } from "./profiles-service";
 import type { ProjectsService } from "./projects-service";
@@ -22,7 +23,6 @@ import type { SpotService } from "./spot-service";
 import type { ScreenSelection } from "./stub/dev-params";
 import type { TransferService } from "./transfer-service";
 import type { TransfersService } from "./transfers-service";
-import type { PluginsService } from "./plugins-service";
 import type { WalletsService } from "./wallets-service";
 
 /**

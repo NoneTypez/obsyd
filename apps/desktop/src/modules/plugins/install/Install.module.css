@@ -2,7 +2,7 @@
    .pl__chks, .pl__chk, .pl__man, .pl__hash, .pl__pills, .pl__cmp). Tokens only. */
 .stack {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 
 .hint {
@@ -86,14 +86,17 @@
   font-size: var(--text-sm);
 }
 
-.manifest,
-.compare {
+.manifest {
   display: grid;
   margin: 0;
 }
 
-.manifest > div,
-.compare > div {
+/* prototype `.pl__man--sm` */
+.manifest {
+  padding-top: var(--space-2);
+}
+
+.manifest > div {
   display: grid;
   grid-template-columns: var(--stat-min) minmax(0, 1fr);
   gap: var(--space-3);
@@ -102,16 +105,15 @@
 }
 
 .manifest dt,
-.manifest dd,
-.compare dt,
-.compare dd {
+.manifest dd {
   min-width: 0;
   margin: 0;
 }
 
-.compare dd {
+/* A whole hash in a value of `KeyValue`: its own line box, so it sits as the reference's `dd.mono`. */
+.anywhere {
+  display: block;
   overflow-wrap: anywhere;
-  text-align: right;
 }
 
 .hash {

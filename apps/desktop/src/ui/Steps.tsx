@@ -7,10 +7,16 @@ export interface StepData {
   state: "done" | "current" | "todo";
 }
 
-/** The steps of a wizard: done ones get a check, the current one is marked for assistive technology. */
-export function Steps(props: { label: string; steps: StepData[] }) {
+/**
+ * The steps of a wizard: done ones get a check, the current one is marked for assistive technology. Inside a
+ * dialog they stand closer, without the line under them (prototype `.dialog .steps`, PL04).
+ */
+export function Steps(props: { label: string; steps: StepData[]; inDialog?: boolean }) {
   return (
-    <ol aria-label={props.label} className={cls(styles.steps)}>
+    <ol
+      aria-label={props.label}
+      className={cls(styles.steps, props.inDialog && styles.dialogSteps)}
+    >
       {props.steps.map((step, index) => (
         <li
           key={step.label}

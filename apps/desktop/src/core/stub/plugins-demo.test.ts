@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
-import { runPrototype } from "../../ui/prototype.testing";
 import { DEMO_ADAPTERS, DEMO_INSTALL, demoPlugins } from "./plugins-demo";
 
 interface PrototypePlugin {
@@ -28,7 +30,9 @@ interface PrototypeData {
 
 // The prototype builds its demo plugins itself (data.js, `hex64` over its generator): the stub gives the same rows.
 function prototypeData(): PrototypeData {
-  const context = runPrototype("data.js", { window: {} as { OBSYD?: { data: PrototypeData } } });
+  const file = join(import.meta.dirname, "..", "..", "..", "..", "..", "prototype", "data.js");
+  const context: { window: { OBSYD?: { data: PrototypeData } } } = { window: {} };
+  runInNewContext(readFileSync(file, "utf8"), context);
   const data = context.window.OBSYD?.data;
   if (!data) throw new Error("the prototype has no data");
   return data;

@@ -4,14 +4,8 @@ import type { InstallKind } from "../../../core/stub/stub-plugins";
 import { Button } from "../../../ui/Button";
 import { Dialog } from "../../../ui/Dialog";
 import { useReadyHold } from "../../../ui/ReadySignal";
-import {
-  type Ctx,
-  checkingView,
-  chooseView,
-  confirmView,
-  refusedView,
-  type View,
-} from "./InstallViews";
+import { type Ctx, checkingView, chooseView, type View } from "./InstallViews";
+import { confirmView, refusedView } from "./ResultViews";
 import { reached, type Start, useInstall, useStart } from "./use-install";
 
 function viewOf(ctx: Ctx): View {

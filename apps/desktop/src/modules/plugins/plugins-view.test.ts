@@ -6,9 +6,7 @@ const rows = [...demoPlugins("normal"), ...DEMO_ADAPTERS];
 
 describe("the plugins list (PL04)", () => {
   it("shortens a hash to its first eight and last four digits, as a caption only", () => {
-    expect(shortHash("cb113a6e0000000000000000000000000000000000000000000000000000e52f")).toBe(
-      "cb113a6e…e52f",
-    );
+    expect(shortHash(`cb113a6e${"0".repeat(52)}e52f`)).toBe("cb113a6e…e52f");
   });
 
   it("keeps each tab to its kind and filters by status", () => {

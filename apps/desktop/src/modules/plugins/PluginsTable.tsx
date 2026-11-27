@@ -59,7 +59,10 @@ export function PluginsTable(props: { tab: PluginsTab; rows: PluginRow[]; action
               <NameCell row={row} />
             </td>
             <td>
-              <span className={cls(styles.mono, styles.ellipsis)}>v{row.version}</span>
+              {/* An adapter's version is inline as the reference draws it (`.mono` without `.ellipsis`). */}
+              <span className={cls(styles.mono, row.kind === "task" && styles.ellipsis)}>
+                v{row.version}
+              </span>
             </td>
             <td>
               <HashCell hash={row.hash} />
