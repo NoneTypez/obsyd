@@ -11,6 +11,7 @@
     "viem": "2.57.19"
   },
   "devDependencies": {
+    "@obsyd/plugin-sdk": "workspace:*",
     "vite": "8.3.8"
   }
 }
