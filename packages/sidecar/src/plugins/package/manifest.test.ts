@@ -35,6 +35,17 @@ describe("checkManifest", () => {
     }
   });
 
+  it("names the rule a field broke: missing, unknown or invalid", () => {
+    const { version, ...noVersion } = GOOD;
+    const rules = (value: unknown) =>
+      checkManifest(value, FILES).problems.map((problem) => [problem.field, problem.rule]);
+    expect(rules(noVersion)).toEqual([["version", "missing"]]);
+    expect(rules({ ...GOOD, author: "x" })).toEqual([["author", "unknown"]]);
+    expect(rules({ ...GOOD, kind: "adapter" })).toEqual([["kind", "invalid"]]);
+    expect(rules({ ...GOOD, requests: ["signing"] })).toEqual([["hosts", "invalid"]]);
+    expect(checkManifest(null, FILES).problems[0]?.rule).toBeUndefined();
+  });
+
   it("refuses an unknown field and a missing one", () => {
     expect(fieldsOf({ ...GOOD, author: "x" })).toEqual(["author"]);
     const { version, ...noVersion } = GOOD;

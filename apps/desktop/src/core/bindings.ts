@@ -266,6 +266,20 @@ export const commands = {
 	cancelBatch: (options?: InvokeOptions) => __TAURI_INVOKE<null>("cancel_batch", undefined, options),
 	/**  The batch of this process as it stands (none before the first one). */
 	batchState: (options?: InvokeOptions) => __TAURI_INVOKE<BatchState_Serialize | null>("batch_state", undefined, options),
+	/**  Every installed plugin, by name. */
+	listPlugins: (options?: InvokeOptions) => __TAURI_INVOKE<PluginRow_Serialize[]>("list_plugins", undefined, options),
+	/**  «Choose a plugin folder»: the system dialog; `null` when it was closed (nothing changes). */
+	pickPluginFolder: (options?: InvokeOptions) => __TAURI_INVOKE<PluginFolderInfo | null>("pick_plugin_folder", undefined, options),
+	/**  «Check the package»: the check of the chosen folder, with the hash the person expects (whole, either case). */
+	checkPluginFolder: (expectedHash: string | null, options?: InvokeOptions) => __TAURI_INVOKE<PluginCheck_Serialize>("check_plugin_folder", { expectedHash }, options),
+	/**  «Install plugin» after the trust: installs exactly the code whose hash passed the check. */
+	installPlugin: (options?: InvokeOptions) => __TAURI_INVOKE<PluginInstalled>("install_plugin", undefined, options),
+	/**  Closing the wizard: the core forgets the folder and its check. */
+	forgetPluginFolder: (options?: InvokeOptions) => __TAURI_INVOKE<void>("forget_plugin_folder", undefined, options),
+	/**  The switch of a plugin: only an enabled plugin can be chosen for a new run (RN03). */
+	setPluginEnabled: (pluginId: string, enabled: boolean, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_plugin_enabled", { pluginId, enabled }, options),
+	/**  «Delete plugin»: its tasks and past runs stay without it; refused while a going run holds it. */
+	deletePlugin: (pluginId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_plugin", { pluginId }, options),
 };
 
 /** Events */
@@ -722,6 +736,20 @@ export type ChartRequest_Serialize = {
 	period: ChartPeriod,
 };
 
+/**  A package that passed the check: what the confirmation shows, the hash whole. */
+export type CheckedPackage = {
+	key: string,
+	name: string,
+	version: string,
+	description: string,
+	kind: PluginKind,
+	requests: PluginRequest[],
+	hash: string,
+	files: number,
+	/**  The person entered an expected hash and it matched. */
+	expected: boolean,
+};
+
 /**  A column as the dialog lists it; `gated` means it needs the master password and the word. */
 export type ColumnInfo = {
 	key: string,
@@ -1113,6 +1141,9 @@ export type LineRefusal = "Format" | "OutOfRange" | "Duplicate" |
 /**  A key the core does not take: of the Bitcoin test network, or a Sui key of a scheme other than Ed25519 (Q71). */
 "Unsupported";
 
+/**  Which rule a manifest field broke. */
+export type ManifestRule = "missing" | "unknown" | "invalid";
+
 /**  What «Mark done» sends. */
 export type MarkDone = {
 	taskId: string,
@@ -1309,6 +1340,36 @@ export type OrderSide = "buy" | "sell";
 
 export type OrderType = "market" | "limit";
 
+/**
+ *  What is wrong with a package, as the check of PL06 reports it: a code PL04 maps to the catalog, and where. `file`
+ *  is a file inside the package (`src/index.ts`; the sidecar names it `path`), never a place on the disk.
+ */
+export type PackageProblem = PackageProblem_Serialize | PackageProblem_Deserialize;
+
+/**
+ *  What is wrong with a package, as the check of PL06 reports it: a code PL04 maps to the catalog, and where. `file`
+ *  is a file inside the package (`src/index.ts`; the sidecar names it `path`), never a place on the disk.
+ */
+export type PackageProblem_Deserialize = {
+	code: ProblemCode,
+	rule?: ManifestRule | null,
+	file?: string | null,
+	line?: number | null,
+	field?: string | null,
+};
+
+/**
+ *  What is wrong with a package, as the check of PL06 reports it: a code PL04 maps to the catalog, and where. `file`
+ *  is a file inside the package (`src/index.ts`; the sidecar names it `path`), never a place on the disk.
+ */
+export type PackageProblem_Serialize = {
+	code: ProblemCode,
+	rule: ManifestRule | null,
+	file: string | null,
+	line: number | null,
+	field: string | null,
+};
+
 export type PanelToken = PanelToken_Serialize | PanelToken_Deserialize;
 
 export type PanelToken_Deserialize = {
@@ -1360,11 +1421,123 @@ export type PlacedOrder = {
 	filled: boolean,
 };
 
+/**  The three answers of the check: passed, refused with its problems, or a hash that is not the entered one. */
+export type PluginCheck = PluginCheck_Serialize | PluginCheck_Deserialize;
+
+/**  The three answers of the check: passed, refused with its problems, or a hash that is not the entered one. */
+export type PluginCheck_Deserialize = ({ Passed: CheckedPackage }) & { Mismatch?: never; Refused?: never } | ({ Refused: {
+	problems: PackageProblem_Deserialize[],
+	files: number,
+} }) & { Mismatch?: never; Passed?: never } | ({ Mismatch: {
+	computed: string,
+	files: number,
+} }) & { Passed?: never; Refused?: never };
+
+/**  The three answers of the check: passed, refused with its problems, or a hash that is not the entered one. */
+export type PluginCheck_Serialize = ({ Passed: CheckedPackage }) & { Mismatch?: never; Refused?: never } | ({ Refused: {
+	problems: PackageProblem_Serialize[],
+	files: number,
+} }) & { Mismatch?: never; Passed?: never } | ({ Mismatch: {
+	computed: string,
+	files: number,
+} }) & { Passed?: never; Refused?: never };
+
 /**  A plugin a task is attached to, or one that can be chosen. */
 export type PluginChoice = {
 	id: string,
 	name: string,
 	version: string,
+};
+
+/**  Why an install, a check or a run of a plugin did not happen. No variant carries a value of the package or a path. */
+export type PluginError = PluginError_Serialize | PluginError_Deserialize;
+
+/**  Why an install, a check or a run of a plugin did not happen. No variant carries a value of the package or a path. */
+export type PluginError_Deserialize = 
+/**  The package was refused: every problem the check found (a hash that is not the expected one is one). */
+{ Package: PackageProblem_Deserialize[] } | "NoSidecar" | 
+/**  The sidecar answered with something that is not a result. */
+"Malformed" | "Locked" | "Storage" | "UnknownPlugin" | 
+/**  The run is not a run of a plugin. */
+"NotAPluginRun" | 
+/**  No folder was chosen, or none passed the check (PL04). */
+"NoFolder" | 
+/**  The expected hash is not 1 to 64 hexadecimal digits (PL04). */
+"BadExpectedHash" | 
+/**  The folder changed between the check and the install: nothing was installed (PL04). */
+"Changed" | 
+/**  A going or paused run is a run of this plugin, so it is not deleted (PL04). */
+"InActiveRun";
+
+/**  Why an install, a check or a run of a plugin did not happen. No variant carries a value of the package or a path. */
+export type PluginError_Serialize = 
+/**  The package was refused: every problem the check found (a hash that is not the expected one is one). */
+{ Package: PackageProblem_Serialize[] } | "NoSidecar" | 
+/**  The sidecar answered with something that is not a result. */
+"Malformed" | "Locked" | "Storage" | "UnknownPlugin" | 
+/**  The run is not a run of a plugin. */
+"NotAPluginRun" | 
+/**  No folder was chosen, or none passed the check (PL04). */
+"NoFolder" | 
+/**  The expected hash is not 1 to 64 hexadecimal digits (PL04). */
+"BadExpectedHash" | 
+/**  The folder changed between the check and the install: nothing was installed (PL04). */
+"Changed" | 
+/**  A going or paused run is a run of this plugin, so it is not deleted (PL04). */
+"InActiveRun";
+
+/**  The chosen folder as the window shows it: its name and its regular files (hidden ones left out, as the check does). */
+export type PluginFolderInfo = {
+	name: string,
+	files: number,
+};
+
+export type PluginInstalled = {
+	id: string,
+	name: string,
+	enabled: boolean,
+};
+
+export type PluginKind = "task" | "adapter";
+
+/**  What a plugin asks the host for (ADR 0080 p. 4). */
+export type PluginRequest = "network" | "browser" | "signing" | "exchange";
+
+/**  One plugin of the list: the whole code hash, what the manifest says, and the projects whose tasks use it. */
+export type PluginRow = PluginRow_Serialize | PluginRow_Deserialize;
+
+/**  One plugin of the list: the whole code hash, what the manifest says, and the projects whose tasks use it. */
+export type PluginRow_Deserialize = {
+	id: string,
+	key: string,
+	name: string,
+	description: string,
+	version: string,
+	hash: string,
+	kind: PluginKind,
+	requests: PluginRequest[],
+	enabled: boolean,
+	usedIn: number,
+	installedAt: string,
+	/**  The last adapter test: none until E09. */
+	testedAt?: string | null,
+};
+
+/**  One plugin of the list: the whole code hash, what the manifest says, and the projects whose tasks use it. */
+export type PluginRow_Serialize = {
+	id: string,
+	key: string,
+	name: string,
+	description: string,
+	version: string,
+	hash: string,
+	kind: PluginKind,
+	requests: PluginRequest[],
+	enabled: boolean,
+	usedIn: number,
+	installedAt: string,
+	/**  The last adapter test: none until E09. */
+	testedAt: string | null,
 };
 
 /**
@@ -1400,6 +1573,12 @@ export type PreviewSet = {
 	rows: ((string | null)[])[],
 	total: number,
 };
+
+/**
+ *  What the check of PL06 found wrong with a package (ADR 0081 p. 3), plus `hashMismatch` of the install. The window
+ *  maps each code to a line of the catalog (PL04).
+ */
+export type ProblemCode = "manifest" | "unreadable" | "link" | "hardLink" | "notFile" | "badName" | "caseClash" | "tooManyFiles" | "tooLarge" | "syntax" | "forbiddenImport" | "importOutside" | "missingImport" | "sdkValue" | "dynamicImport" | "forbiddenGlobal" | "hashMismatch";
 
 /**
  *  An account of the profile: its kind as stored (`twitter`… `other`), its login and whether its password or

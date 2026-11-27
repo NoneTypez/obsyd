@@ -1,7 +1,8 @@
-// The install of a plugin (PL02, ADR 0082): `plugin.install` and `plugin.remove` of protocol v1. The core chose the
-// folder with the system dialog and keeps its path; it names the folder of installed plugins (`root`). The package
-// check of PL06 reads each file once; exactly those bytes go into a hidden folder of the plugin, which is renamed
-// to `<root>/<id>/<hash>/` at the end, so a half-written version never has a hash name. Files are read-only.
+// The install of a plugin (PL02, ADR 0082): `plugin.install`, `plugin.remove` and (PL04) `plugin.inspect` of
+// protocol v1. The core chose the folder with the system dialog and keeps its path; it names the folder of installed
+// plugins (`root`). The package check of PL06 reads each file once; exactly those bytes go into a hidden folder of
+// the plugin, which is renamed to `<root>/<id>/<hash>/` at the end, so a half-written version never has a hash name.
+// Files are read-only. `plugin.inspect` is the same check, written nowhere, for the window to show before the trust.
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { chmod, mkdir, readdir, rename, rm, rmdir, stat, writeFile } from "node:fs/promises";
@@ -91,10 +92,47 @@ function mismatch(expected: string | undefined, hash: string): Problem[] {
   return [{ code: "hashMismatch", detail: "the code hash is not the expected one" }];
 }
 
+export interface InspectRequest {
+  readonly source: string;
+  readonly expectedHash?: string;
+}
+
+/** What an install of the folder would write, written nowhere (PL04: the check before the person trusts the code).
+ * A mismatch keeps the computed hash beside it, so the window can show both. */
+export interface InspectResult {
+  readonly ok: boolean;
+  readonly problems: Problem[];
+  readonly manifest: PluginManifest | null;
+  readonly hash: string | null;
+  readonly files: number;
+  readonly size: number;
+}
+
+function expectedOf(expected: string | undefined): string | undefined {
+  if (expected !== undefined && !ANY_CASE_HASH.test(expected)) throw invalid();
+  return expected;
+}
+
+export async function inspectForInstall(request: InspectRequest): Promise<InspectResult> {
+  if (!isAbsolute(request.source)) throw invalid();
+  const expected = expectedOf(request.expectedHash);
+  const report = await inspectPackage(request.source);
+  const problems =
+    report.ok && report.hash !== null ? mismatch(expected, report.hash) : report.problems;
+  const ok = report.ok && problems.length === 0;
+  return {
+    ok,
+    problems,
+    manifest: ok ? report.manifest : null,
+    hash: report.hash,
+    files: report.files.length,
+    size: report.size,
+  };
+}
+
 export async function installPackage(request: InstallRequest): Promise<InstallResult> {
   if (!isAbsolute(request.source) || !isAbsolute(request.root)) throw invalid();
-  const expected = request.expectedHash;
-  if (expected !== undefined && !ANY_CASE_HASH.test(expected)) throw invalid();
+  const expected = expectedOf(request.expectedHash);
   const report = await inspectPackage(request.source);
   if (!report.ok || report.manifest === null || report.hash === null) {
     return { ok: false, problems: report.problems };
@@ -152,6 +190,14 @@ export function installHandlers(): Record<string, Handler> {
       return installPackage({
         source: text(p.source),
         root: text(p.root),
+        ...(expected === undefined ? {} : { expectedHash: expected }),
+      });
+    },
+    "plugin.inspect": (params) => {
+      const p = fields(params);
+      const expected = p.expectedHash === undefined ? undefined : text(p.expectedHash);
+      return inspectForInstall({
+        source: text(p.source),
         ...(expected === undefined ? {} : { expectedHash: expected }),
       });
     },

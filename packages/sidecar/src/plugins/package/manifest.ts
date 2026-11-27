@@ -2,7 +2,7 @@
 // missing field is a problem, and a manifest with any problem installs nothing.
 import type { PluginManifest } from "@obsyd/plugin-sdk";
 import { isAddress } from "viem";
-import type { Problem } from "./problems.ts";
+import type { ManifestRule, Problem } from "./problems.ts";
 import { hasExtension } from "./rules.ts";
 
 type Rule = (value: unknown, files: ReadonlySet<string>) => string | null;
@@ -104,14 +104,14 @@ const RULES: Readonly<Record<keyof PluginManifest, Rule>> = {
 
 const OPTIONAL = new Set(["name", "hosts", "contracts", "steps"]);
 
-function fieldProblem(field: string, detail: string): Problem {
-  return { code: "manifest", path: "manifest.json", field, detail };
+function fieldProblem(field: string, detail: string, rule: ManifestRule = "invalid"): Problem {
+  return { code: "manifest", path: "manifest.json", field, rule, detail };
 }
 
 function hostsProblem(manifest: Record<string, unknown>): Problem | null {
   const network = Array.isArray(manifest.requests) && manifest.requests.includes("network");
   if (network && manifest.hosts === undefined) {
-    return fieldProblem("hosts", "required with the network request");
+    return fieldProblem("hosts", "required with the network request", "missing");
   }
   if (!network && manifest.hosts !== undefined) {
     return fieldProblem("hosts", "only with the network request");
@@ -133,11 +133,11 @@ export function checkManifest(
   const fields = value as Record<string, unknown>;
   const problems: Problem[] = [];
   for (const field of Object.keys(fields).filter((key) => !(key in RULES))) {
-    problems.push(fieldProblem(field, "not a field of the manifest"));
+    problems.push(fieldProblem(field, "not a field of the manifest", "unknown"));
   }
   for (const [field, rule] of Object.entries(RULES)) {
     const present = fields[field] !== undefined;
-    if (!present && !OPTIONAL.has(field)) problems.push(fieldProblem(field, "required"));
+    if (!present && !OPTIONAL.has(field)) problems.push(fieldProblem(field, "required", "missing"));
     const problem = present ? rule(fields[field], files) : null;
     if (problem !== null) problems.push(fieldProblem(field, problem));
   }

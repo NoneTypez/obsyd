@@ -60,6 +60,10 @@ use crate::commands::{
     mark_task_done, move_project_task, project_page, project_progress, project_volume,
     save_project_notes, update_project, update_project_task,
 };
+use crate::commands::{
+    check_plugin_folder, delete_plugin, forget_plugin_folder, install_plugin, list_plugins,
+    pick_plugin_folder, set_plugin_enabled,
+};
 use crate::db::{Paths, SqliteStore};
 use crate::vault::{KdfPolicy, SystemClock, Vault};
 
@@ -101,6 +105,8 @@ fn builder() -> Builder<tauri::Wry> {
         spot_assets, quote_order, place_order, preview_sale, run_sale, retry_sale, stop_sale,
         transfer_options, plan_transfer, transfer_targets,
         preview_batch, dry_run_batch, start_batch, resume_batch, cancel_batch, batch_state,
+        list_plugins, pick_plugin_folder, check_plugin_folder, install_plugin, forget_plugin_folder,
+        set_plugin_enabled, delete_plugin,
     ]);
     with_events(builder)
 }
@@ -154,6 +160,30 @@ pub fn run_sidecar_self_test(log: &Path) -> i32 {
     sidecar::self_test(command, log)
 }
 
+/// The state every command may ask for, made once at start.
+fn manage_states(app: &tauri::App, data_dir: &std::path::Path) {
+    app.manage(new_vault(data_dir));
+    app.manage(PickedBackup::default());
+    app.manage(PickedExport::default());
+    app.manage(CheckedProxy::default());
+    app.manage(SidecarSlot::default());
+    app.manage(NetMonitor::default());
+    app.manage(RefreshGate::default());
+    app.manage(AutoRefresh::default());
+    app.manage(GenerationCancel::default());
+    app.manage(PickedKeyFile::default());
+    app.manage(ImportCancel::default());
+    app.manage(PickedAddressFile::default());
+    app.manage(AddressImportCancel::default());
+    app.manage(PullGate::default());
+    app.manage(SaleGate::default());
+    app.manage(BatchBook::default());
+    app.manage(crate::runs::RunBook::default());
+    app.manage(crate::commands::PluginPins::default());
+    app.manage(crate::commands::PickedPlugin::default());
+    app.manage(crate::commands::PluginRoot(data_dir.join("plugins")));
+}
+
 /// Starts the application window with the core behind it.
 pub fn run() {
     let builder = builder();
@@ -164,24 +194,7 @@ pub fn run() {
         .setup(move |app| {
             let data_dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&data_dir)?;
-            app.manage(new_vault(&data_dir));
-            app.manage(PickedBackup::default());
-            app.manage(PickedExport::default());
-            app.manage(CheckedProxy::default());
-            app.manage(SidecarSlot::default());
-            app.manage(NetMonitor::default());
-            app.manage(RefreshGate::default());
-            app.manage(AutoRefresh::default());
-            app.manage(GenerationCancel::default());
-            app.manage(PickedKeyFile::default());
-            app.manage(ImportCancel::default());
-            app.manage(PickedAddressFile::default());
-            app.manage(AddressImportCancel::default());
-            app.manage(PullGate::default());
-            app.manage(SaleGate::default());
-            app.manage(BatchBook::default());
-            app.manage(crate::runs::RunBook::default());
-            app.manage(crate::commands::PluginPins::default());
+            manage_states(app, &data_dir);
             builder.mount_events(app);
             commands::spawn_ticker(app.handle().clone());
             spawn_sidecar(app.handle().clone());

@@ -6,7 +6,7 @@
 mod common;
 
 use common::plugin::{fixture, manifest, plugin_bench, template};
-use obsyd_core::commands::PluginError;
+use obsyd_core::commands::{PluginError, ProblemCode};
 use obsyd_core::db::{InstallKind, Plugins, RunStatus, Runs};
 
 const STEADY: &str = "import type { PluginContext } from \"@obsyd/plugin-sdk\";\n\
@@ -23,8 +23,8 @@ fn a_package_whose_hash_is_not_the_expected_one_is_refused_and_nothing_is_writte
         panic!("refused as a package problem: {refused:?}");
     };
     assert_eq!(
-        problems.iter().map(|p| p.code.as_str()).collect::<Vec<_>>(),
-        ["hashMismatch"]
+        problems.iter().map(|p| p.code).collect::<Vec<_>>(),
+        [ProblemCode::HashMismatch]
     );
     assert!(
         Plugins::new(bench.database())

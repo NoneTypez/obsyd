@@ -21,6 +21,13 @@ pub struct InstalledPlugin {
     pub updated_at: Option<String>,
 }
 
+/// A plugin of the window's list (PL04): the row and the number of projects with a task bound to it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PluginSummary {
+    pub plugin: InstalledPlugin,
+    pub used_in: u32,
+}
+
 /// What an install writes.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PluginInstall {
@@ -153,5 +160,49 @@ impl Plugins {
             return Err(DbError::NotFound);
         }
         Ok(())
+    }
+
+    /// Every plugin, by name, with the projects whose tasks use it (PL04).
+    pub fn overview(&self) -> Result<Vec<PluginSummary>, DbError> {
+        let plugins = self.list()?;
+        self.0.with(|conn| {
+            let mut query = conn.prepare(
+                "SELECT count(DISTINCT project_id) FROM project_tasks WHERE plugin_id = ?1",
+            )?;
+            let mut rows = Vec::with_capacity(plugins.len());
+            for plugin in plugins {
+                let used_in = query.query_row([&plugin.id], |row| row.get(0))?;
+                rows.push(PluginSummary { plugin, used_in });
+            }
+            Ok(rows)
+        })
+    }
+
+    /// Whether a run that is going or paused is a run of this plugin: such a plugin is not removed.
+    pub fn held_by_run(&self, id: &str) -> Result<bool, DbError> {
+        self.0.with(|conn| {
+            Ok(conn.query_row(
+                "SELECT EXISTS (SELECT 1 FROM runs WHERE plugin_id = ?1 AND status IN ('running', 'paused'))",
+                [id],
+                |row| row.get(0),
+            )?)
+        })
+    }
+
+    /// Removes the row; its tasks and past runs stay without a plugin (`ON DELETE SET NULL`). Returns the tasks
+    /// that lost it; `NotFound` for an unknown plugin.
+    pub fn remove(&self, id: &str) -> Result<u32, DbError> {
+        self.0.with(|conn| {
+            let tasks: u32 = conn.query_row(
+                "SELECT count(*) FROM project_tasks WHERE plugin_id = ?1",
+                [id],
+                |row| row.get(0),
+            )?;
+            let removed = conn.execute("DELETE FROM plugins WHERE id = ?1", [id])?;
+            if removed == 0 {
+                return Err(DbError::NotFound);
+            }
+            Ok(tasks)
+        })
     }
 }
