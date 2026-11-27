@@ -18,6 +18,7 @@ export function initialRoute(dev: ScreenSelection | undefined): string {
   if (dev?.screen === "batch") return "/wallets/batch";
   if (dev?.screen === "profile") return profileRoute(dev);
   if (dev?.screen === "project") return projectRoute(dev);
+  if (dev?.screen === "plugin") return `/plugins/${dev.extra.target ?? "claim"}`;
   if (dev?.screen === "exchange") {
     const tab =
       dev.extra.tab === undefined || dev.extra.tab === "accounts" ? "" : `/${dev.extra.tab}`;

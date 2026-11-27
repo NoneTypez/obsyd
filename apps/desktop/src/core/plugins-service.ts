@@ -7,8 +7,12 @@ import type {
   PluginFolderInfo,
   PluginInstalled,
   PluginKind,
+  PluginPage_Serialize,
+  PluginProject,
   PluginRequest,
   PluginRow_Serialize,
+  PluginRun_Serialize,
+  PluginRunStatus,
   ProblemCode,
 } from "./bindings";
 
@@ -18,11 +22,17 @@ export type {
   PluginFolderInfo,
   PluginInstalled,
   PluginKind,
+  PluginProject,
   PluginRequest,
+  PluginRunStatus,
   ProblemCode,
 };
 /** One installed plugin: the whole code hash, what its manifest says, the projects whose tasks use it. */
 export type PluginRow = PluginRow_Serialize;
+/** The page of one plugin (PL05): the manifest's entry, the projects that use it, its five newest runs. */
+export type PluginPage = PluginPage_Serialize;
+/** One run of the plugin: its project, start, status and signatures against the limit of actions. */
+export type PluginRun = PluginRun_Serialize;
 /** A problem of the package check (ADR 0081 p. 3): `file` is a file inside the package, never a place on the disk. */
 export type PackageProblem = PackageProblem_Serialize;
 /** Passed (the manifest and the whole hash), refused with its problems, or a hash that is not the entered one. */
@@ -37,6 +47,8 @@ export type PluginError = PluginError_Serialize;
  */
 export interface PluginsService {
   list: () => Promise<PluginRow[]>;
+  /** The rest of the card of one plugin; `UnknownPlugin` for one that is gone. */
+  page: (pluginId: string) => Promise<PluginPage>;
   /** The system dialog; `null` when it was closed (nothing changes). A new folder drops an earlier check. */
   pickFolder: () => Promise<PluginFolderInfo | null>;
   /** The check of the chosen folder (nothing written), with the hash the person expects, compared whole. */

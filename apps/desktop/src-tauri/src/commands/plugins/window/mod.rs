@@ -6,11 +6,14 @@
 mod check;
 mod commands;
 mod manage;
+mod page;
 mod pick;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
 mod tests_manage;
+#[cfg(test)]
+mod tests_page;
 
 use std::path::PathBuf;
 
@@ -22,9 +25,10 @@ use super::PackageProblem;
 pub use check::{check_with, install_with};
 pub use commands::{
     check_plugin_folder, delete_plugin, forget_plugin_folder, install_plugin, list_plugins,
-    pick_plugin_folder, set_plugin_enabled,
+    pick_plugin_folder, plugin_page, set_plugin_enabled,
 };
 pub use manage::{delete_with, list_with, set_enabled_with};
+pub use page::{PluginPage, page_with};
 pub use pick::{PickedPlugin, pick_with};
 
 /// The folder of installed plugins, `<app data>/plugins` (ADR 0080 p. 7).

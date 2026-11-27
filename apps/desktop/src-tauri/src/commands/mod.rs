@@ -109,7 +109,8 @@ pub use plugins::{
     ProblemCode, RUN_STEP, STEP_METHOD, SidecarCall, check_plugin_folder, check_with,
     delete_plugin, delete_with, forget_plugin_folder, install_plugin, install_plugin_with,
     install_with, list_plugins, list_with as list_plugins_with, pick_plugin_folder, pick_with,
-    plugin_step_with, run_plugin_with, set_enabled_with, set_plugin_enabled, target_of,
+    plugin_page, plugin_step_with, run_plugin_with, set_enabled_with, set_plugin_enabled,
+    target_of,
 };
 pub use portfolio::{
     AssetQuote, ChartPeriod, ChartPoint, ChartRequest, MAX_QUOTES, PortfolioChart, PortfolioError,

@@ -7,16 +7,17 @@ import { Switch } from "../../ui/Switch";
 import styles from "./Plugins.module.css";
 import { shortHash } from "./plugins-view";
 
-/** What the rows can do: the switch and the menu items (Open leads to the plugin card of PL05: no action yet). */
+/** What the rows can do: open the plugin card (PL05), the switch and the menu items. */
 export interface RowActions {
+  onOpen: (row: PluginRow) => void;
   onToggle: (row: PluginRow, on: boolean) => void;
   onDelete: (row: PluginRow) => void;
   /** The row whose menu a reference state holds open. */
   menuOpen?: string | undefined;
 }
 
-/** The name and the description: a link to the plugin card for a plugin (PL05, Q55), plain for an adapter. */
-export function NameCell(props: { row: PluginRow }) {
+/** The name and the description: a link to the plugin card for a plugin (PL05), plain for an adapter (E09). */
+export function NameCell(props: { row: PluginRow; onOpen: (row: PluginRow) => void }) {
   const { row } = props;
   const inner = (
     <>
@@ -26,7 +27,11 @@ export function NameCell(props: { row: PluginRow }) {
   );
   if (row.kind === "adapter") return <span className={cls(styles.name)}>{inner}</span>;
   return (
-    <button type="button" className={cls(styles.rowlink, styles.name)}>
+    <button
+      type="button"
+      className={cls(styles.rowlink, styles.name)}
+      onClick={() => props.onOpen(row)}
+    >
       {inner}
     </button>
   );
@@ -70,7 +75,11 @@ export function MenuCell(props: { row: PluginRow; actions: RowActions }) {
         icon: "check" as const,
         onSelect: () => actions.onToggle(row, true),
       };
-  const open = { label: t("pl.menu.open"), icon: "plugins" as const };
+  const open = {
+    label: t("pl.menu.open"),
+    icon: "plugins" as const,
+    onSelect: () => actions.onOpen(row),
+  };
   const remove = {
     label: t("pl.menu.delete"),
     icon: "trash" as const,

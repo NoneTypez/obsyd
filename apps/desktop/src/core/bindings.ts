@@ -280,6 +280,8 @@ export const commands = {
 	setPluginEnabled: (pluginId: string, enabled: boolean, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_plugin_enabled", { pluginId, enabled }, options),
 	/**  «Delete plugin»: its tasks and past runs stay without it; refused while a going run holds it. */
 	deletePlugin: (pluginId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_plugin", { pluginId }, options),
+	/**  The page of one plugin (PL05): its entry, the projects that use it and its newest runs. */
+	pluginPage: (pluginId: string, options?: InvokeOptions) => __TAURI_INVOKE<PluginPage_Serialize>("plugin_page", { pluginId }, options),
 };
 
 /** Events */
@@ -1500,6 +1502,30 @@ export type PluginInstalled = {
 
 export type PluginKind = "task" | "adapter";
 
+export type PluginPage = PluginPage_Serialize | PluginPage_Deserialize;
+
+export type PluginPage_Deserialize = {
+	/**  The entry of the manifest, as the check accepted it (`src/index.ts`). */
+	entry: string,
+	used: PluginProject[],
+	runs: PluginRun_Deserialize[],
+};
+
+export type PluginPage_Serialize = {
+	/**  The entry of the manifest, as the check accepted it (`src/index.ts`). */
+	entry: string,
+	used: PluginProject[],
+	runs: PluginRun_Serialize[],
+};
+
+/**  A project that uses the plugin: the labels of its tasks bound to it (none when only a run names the plugin). */
+export type PluginProject = {
+	projectId: string,
+	name: string,
+	status: ProjectStatus,
+	tasks: string[],
+};
+
 /**  What a plugin asks the host for (ADR 0080 p. 4). */
 export type PluginRequest = "network" | "browser" | "signing" | "exchange";
 
@@ -1538,6 +1564,30 @@ export type PluginRow_Serialize = {
 	installedAt: string,
 	/**  The last adapter test: none until E09. */
 	testedAt: string | null,
+};
+
+/**  One run of the plugin, newest first; `project` is `null` for a run without one. */
+export type PluginRun = PluginRun_Serialize | PluginRun_Deserialize;
+
+/**  The status of a run as the window names it (`rn.status.*`; `interrupted` has no word of its own yet, Q98). */
+export type PluginRunStatus = "running" | "paused" | "stopped" | "limit" | "done" | "doneErrors" | "failed" | "interrupted";
+
+/**  One run of the plugin, newest first; `project` is `null` for a run without one. */
+export type PluginRun_Deserialize = {
+	runId: string,
+	project?: string | null,
+	startedAt: string,
+	status: PluginRunStatus,
+	actions: RunActions_Deserialize,
+};
+
+/**  One run of the plugin, newest first; `project` is `null` for a run without one. */
+export type PluginRun_Serialize = {
+	runId: string,
+	project: string | null,
+	startedAt: string,
+	status: PluginRunStatus,
+	actions: RunActions_Serialize,
 };
 
 /**
@@ -2027,6 +2077,21 @@ export type RevealedKey = {
 export type RevealedSecret = {
 	value: string,
 	hideAfterMs: number,
+};
+
+/**  The signatures a run gave against its limit of actions. */
+export type RunActions = RunActions_Serialize | RunActions_Deserialize;
+
+/**  The signatures a run gave against its limit of actions. */
+export type RunActions_Deserialize = {
+	done: number,
+	total?: number | null,
+};
+
+/**  The signatures a run gave against its limit of actions. */
+export type RunActions_Serialize = {
+	done: number,
+	total: number | null,
 };
 
 /**  One asset to sell: all that is free, or a part of it (a quantity over every account). */

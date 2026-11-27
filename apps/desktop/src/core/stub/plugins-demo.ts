@@ -134,10 +134,12 @@ function row(
 ): PluginRow {
   const version = VERSIONS[id] ?? "0.1.0";
   const stretched = long && index < 3;
+  const name = stretched ? (LONG_NAMES[index] ?? id) : id;
+  // The manifest's id is the name the prototype shows (its card writes the name in the `id` row).
   return {
     id,
-    key: id,
-    name: stretched ? (LONG_NAMES[index] ?? id) : id,
+    key: name,
+    name,
     description: stretched ? description + LONG_TAIL : description,
     version: stretched && index === 0 ? `${version}-rc.12+build.20261113` : version,
     hash: hex64(3100 + index),

@@ -17,6 +17,7 @@ mod handle;
 mod ids;
 mod keyfile;
 mod migrate;
+mod plugin_page;
 mod plugins;
 mod portfolio_history;
 mod prices;
@@ -67,6 +68,7 @@ pub use ids::new_id;
 pub use migrate::{
     MIGRATIONS, Migration, apply as apply_migrations, current_version, latest_version,
 };
+pub use plugin_page::{PluginDetail, PluginRunSummary, PluginUse};
 pub use plugins::{InstallKind, Installed, InstalledPlugin, PluginInstall, PluginSummary, Plugins};
 pub use portfolio_history::{AssetQuote, ChartGrid, HistoryPoint, PortfolioHistory, SnapshotScope};
 pub use prices::{Price, PriceUpdate, Prices};
@@ -125,6 +127,8 @@ mod migrate_plugins_tests;
 mod migrate_rebuild_tests;
 #[cfg(test)]
 mod migrate_run_items_tests;
+#[cfg(test)]
+mod plugin_page_tests;
 #[cfg(test)]
 mod plugins_manage_tests;
 #[cfg(test)]
