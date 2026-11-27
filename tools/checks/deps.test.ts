@@ -107,6 +107,19 @@ describe("package boundaries", () => {
     expect(found).toContain("plugin-sdk-imports-only-types");
   });
 
+  it.each([
+    ["a Node module", 'import { readFileSync } from "node:fs";\nexport const r = readFileSync;\n'],
+    [
+      "a Node module without the prefix",
+      'import { connect } from "net";\nexport const c = connect;\n',
+    ],
+    ["an npm package", 'import { parse } from "picomatch";\nexport const p = parse;\n'],
+    ["a module for its side effects", 'import "node:http";\n'],
+  ])("forbids the plugin SDK importing %s (PL01)", async (_what, source) => {
+    const found = await violations({ "packages/plugin-sdk/src/a.ts": source });
+    expect(found).toContain("plugin-sdk-imports-only-types");
+  });
+
   it("lets the plugin SDK import types from other packages", async () => {
     const found = await violations({
       "packages/plugin-sdk/src/a.ts": `import type { T } from "../../sidecar/src/b";\nexport type U = T;\n`,
