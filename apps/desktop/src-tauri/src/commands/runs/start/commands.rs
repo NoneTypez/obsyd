@@ -6,7 +6,8 @@ use std::thread;
 use tauri::{AppHandle, Manager};
 
 use super::{
-    RunDraft, RunPlan, RunRequest, StartRun, StartRunError, like_with, plan_with, start_with,
+    RunDraft, RunOptions, RunPlan, RunRequest, StartRun, StartRunError, like_with, options_with,
+    plan_with, start_with,
 };
 use crate::commands::plugins::{PluginPins, PluginRoot, PluginRunner, run_plugin_with};
 use crate::commands::vault::emit_events;
@@ -66,6 +67,13 @@ fn spawn_runner(app: AppHandle, database: Database, run: String) {
             runner.book.crash(&database, &run, &word, clock());
         }
     });
+}
+
+/// The projects, the task plugins and the groups the wizard chooses from.
+#[tauri::command]
+#[specta::specta]
+pub async fn new_run_options(app: AppHandle) -> Result<RunOptions, StartRunError> {
+    blocking(app, |app| options_with(&database(app)?)).await
 }
 
 /// The targets of a run and the skipped ones («Targets», «Preview»).

@@ -288,6 +288,8 @@ export const commands = {
 	pauseRun: (runId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("pause_run", { runId }, options),
 	/**  Resumes a paused run under the same permit. */
 	resumeRun: (runId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("resume_run", { runId }, options),
+	/**  The projects, the task plugins and the groups the wizard chooses from. */
+	newRunOptions: (options?: InvokeOptions) => __TAURI_INVOKE<RunOptions>("new_run_options", undefined, options),
 	/**  The targets of a run and the skipped ones («Targets», «Preview»). */
 	planRun: (request: RunRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<RunPlan>("plan_run", { request }, options),
 	/**  «Start run» of the permission: the typed number of targets confirms (ADR 0020). Returns the run's id. */
@@ -2139,6 +2141,11 @@ export type RunDraft_Serialize = {
 	limits: RunLimitsInput_Serialize,
 };
 
+export type RunGroupOption = {
+	id: string,
+	name: string,
+};
+
 /**  The three limits as typed: the spend in USD as plain decimal text, the actions, the hours. */
 export type RunLimitsInput = RunLimitsInput_Serialize | RunLimitsInput_Deserialize;
 
@@ -2156,11 +2163,36 @@ export type RunLimitsInput_Serialize = {
 	hours: number | null,
 };
 
+/**  Everything the first two steps choose from. */
+export type RunOptions = {
+	projects: RunProjectOption[],
+	plugins: RunPluginOption[],
+	groups: RunGroupOption[],
+};
+
 /**  The targets of a run, the skipped ones of the scope, the steps of the plugin's current manifest. */
 export type RunPlan = {
 	targets: PlannedTarget[],
 	skipped: SkippedTarget[],
 	steps: string[],
+};
+
+/**  A task plugin; a disabled one cannot be chosen. */
+export type RunPluginOption = {
+	id: string,
+	name: string,
+	version: string,
+	enabled: boolean,
+};
+
+/**  A project of the first step: its status, its profiles (all of them, ADR 0009) and the plugins of its tasks. */
+export type RunProjectOption = {
+	id: string,
+	name: string,
+	status: ProjectStatus,
+	profiles: number,
+	/**  The plugins its tasks use, in the order of the tasks. */
+	plugins: string[],
 };
 
 /**  The choices of the first two steps: the project, its plugin and the targets (a group of profiles, how many). */

@@ -4,18 +4,22 @@
 
 mod commands;
 mod like;
+mod options;
 mod permit;
 mod plan;
 mod types;
 
-pub use commands::{plan_run, run_like, start_run};
+pub use commands::{new_run_options, plan_run, run_like, start_run};
 pub use like::like_with;
+pub use options::options_with;
 pub use permit::start_with;
 pub use plan::plan_with;
 pub use types::{
-    PlannedTarget, RunDraft, RunLimitsInput, RunPlan, RunRequest, SkippedTarget, StartRun,
-    StartRunError, TargetSkip, TargetsOn,
+    PlannedTarget, RunDraft, RunGroupOption, RunLimitsInput, RunOptions, RunPlan, RunPluginOption,
+    RunProjectOption, RunRequest, SkippedTarget, StartRun, StartRunError, TargetSkip, TargetsOn,
 };
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_options;

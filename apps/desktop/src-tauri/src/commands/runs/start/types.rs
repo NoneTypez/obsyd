@@ -4,6 +4,7 @@
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
+use crate::commands::projects::ProjectStatus;
 use crate::db::DbError;
 use crate::limits::LimitInput;
 
@@ -119,4 +120,38 @@ impl From<DbError> for StartRunError {
             _ => Self::Storage,
         }
     }
+}
+
+/// A project of the first step: its status, its profiles (all of them, ADR 0009) and the plugins of its tasks.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+pub struct RunProjectOption {
+    pub id: String,
+    pub name: String,
+    pub status: ProjectStatus,
+    pub profiles: u32,
+    /// The plugins its tasks use, in the order of the tasks.
+    pub plugins: Vec<String>,
+}
+
+/// A task plugin; a disabled one cannot be chosen.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+pub struct RunPluginOption {
+    pub id: String,
+    pub name: String,
+    pub version: String,
+    pub enabled: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+pub struct RunGroupOption {
+    pub id: String,
+    pub name: String,
+}
+
+/// Everything the first two steps choose from.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+pub struct RunOptions {
+    pub projects: Vec<RunProjectOption>,
+    pub plugins: Vec<RunPluginOption>,
+    pub groups: Vec<RunGroupOption>,
 }
