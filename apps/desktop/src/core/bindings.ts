@@ -288,6 +288,12 @@ export const commands = {
 	pauseRun: (runId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("pause_run", { runId }, options),
 	/**  Resumes a paused run under the same permit. */
 	resumeRun: (runId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("resume_run", { runId }, options),
+	/**  The targets of a run and the skipped ones («Targets», «Preview»). */
+	planRun: (request: RunRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<RunPlan>("plan_run", { request }, options),
+	/**  «Start run» of the permission: the typed number of targets confirms (ADR 0020). Returns the run's id. */
+	startRun: (run: StartRun_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<string>("start_run", { run }, options),
+	/**  «New run like this»: the project, the plugin and the limits of a run. */
+	runLike: (runId: string, options?: InvokeOptions) => __TAURI_INVOKE<RunDraft_Serialize>("run_like", { runId }, options),
 };
 
 /** Events */
@@ -1430,6 +1436,12 @@ export type PlacedOrder = {
 	filled: boolean,
 };
 
+/**  A target of the plan: the profile's name (a pool wallet's label) and the wallet that signs. */
+export type PlannedTarget = {
+	name: string,
+	address: string,
+};
+
 /**  The three answers of the check: passed, refused with its problems, or a hash that is not the entered one. */
 export type PluginCheck = PluginCheck_Serialize | PluginCheck_Deserialize;
 
@@ -2110,6 +2122,68 @@ export type RunControlError = { kind: "Locked" } |
 /**  The database could not be read. */
 { kind: "Storage" };
 
+/**  «New run like this»: the project, the plugin (none when it was deleted) and the limits of a run. */
+export type RunDraft = RunDraft_Serialize | RunDraft_Deserialize;
+
+/**  «New run like this»: the project, the plugin (none when it was deleted) and the limits of a run. */
+export type RunDraft_Deserialize = {
+	projectId: string,
+	pluginId?: string | null,
+	limits: RunLimitsInput_Deserialize,
+};
+
+/**  «New run like this»: the project, the plugin (none when it was deleted) and the limits of a run. */
+export type RunDraft_Serialize = {
+	projectId: string,
+	pluginId: string | null,
+	limits: RunLimitsInput_Serialize,
+};
+
+/**  The three limits as typed: the spend in USD as plain decimal text, the actions, the hours. */
+export type RunLimitsInput = RunLimitsInput_Serialize | RunLimitsInput_Deserialize;
+
+/**  The three limits as typed: the spend in USD as plain decimal text, the actions, the hours. */
+export type RunLimitsInput_Deserialize = {
+	maxUsd?: string | null,
+	maxActions?: number | null,
+	hours?: number | null,
+};
+
+/**  The three limits as typed: the spend in USD as plain decimal text, the actions, the hours. */
+export type RunLimitsInput_Serialize = {
+	maxUsd: string | null,
+	maxActions: number | null,
+	hours: number | null,
+};
+
+/**  The targets of a run, the skipped ones of the scope, the steps of the plugin's current manifest. */
+export type RunPlan = {
+	targets: PlannedTarget[],
+	skipped: SkippedTarget[],
+	steps: string[],
+};
+
+/**  The choices of the first two steps: the project, its plugin and the targets (a group of profiles, how many). */
+export type RunRequest = RunRequest_Serialize | RunRequest_Deserialize;
+
+/**  The choices of the first two steps: the project, its plugin and the targets (a group of profiles, how many). */
+export type RunRequest_Deserialize = {
+	projectId: string,
+	pluginId: string,
+	on: TargetsOn,
+	groupId?: string | null,
+	count: number,
+};
+
+/**  The choices of the first two steps: the project, its plugin and the targets (a group of profiles, how many). */
+export type RunRequest_Serialize = {
+	projectId: string,
+	pluginId: string,
+	on: TargetsOn,
+	groupId: string | null,
+	count: number,
+};
+
 /**
  *  One run: `plugin` is `null` when the plugin was deleted; money is exact (`limit` `null` without a spend limit);
  *  times are ISO UTC, `startedAt` the creation of a run that has not started.
@@ -2294,6 +2368,11 @@ export type SkipReason =
 /**  Below the exchange minimum on every account (`ex.sell.dust.min`). */
 "min";
 
+export type SkippedTarget = {
+	name: string,
+	reason: TargetSkip,
+};
+
 /**  One source as the popover lists it: no address, no secret. */
 export type SourceStatus = SourceStatus_Serialize | SourceStatus_Deserialize;
 
@@ -2352,6 +2431,38 @@ export type SpotRow_Serialize = {
 	usd: UsdAmount | null,
 };
 
+/**  «Start run» of the permission: the choices, the limits and the number of targets the person typed. */
+export type StartRun = StartRun_Serialize | StartRun_Deserialize;
+
+/**  Why a plan or a start was refused. Nothing is written before any of them. */
+export type StartRunError = { kind: "Locked" } | { kind: "UnknownProject" } | { kind: "UnknownPlugin" } | { kind: "PluginDisabled" } | 
+/**  An exchange adapter is not run by a project (E09). */
+{ kind: "NotATask" } | 
+/**  A limit is missing, zero, above the ceiling or too long. */
+{ kind: "Limits" } | { kind: "NoTargets" } | 
+/**  The typed number is not the number of targets. */
+{ kind: "WrongCount" } | { kind: "UnknownRun" } | { kind: "Storage" };
+
+/**  «Start run» of the permission: the choices, the limits and the number of targets the person typed. */
+export type StartRun_Deserialize = {
+	request: RunRequest_Deserialize,
+	limits: RunLimitsInput_Deserialize,
+	typed: number,
+};
+
+/**  «Start run» of the permission: the choices, the limits and the number of targets the person typed. */
+export type StartRun_Serialize = {
+	request: RunRequest_Serialize,
+	limits: RunLimitsInput_Serialize,
+	typed: number,
+};
+
+export type TargetSkip = 
+/**  No EVM wallet in the profile: plugins sign on EVM networks only. */
+"noWallet" | 
+/**  The last check of the profile's proxy failed. */
+"proxyFail";
+
 /**  Whether an exchange can take part in a transfer of the chosen wallets, and why not. */
 export type TargetState = "ok" | 
 /**  No account of the exchange is connected. */
@@ -2362,6 +2473,9 @@ export type TargetState = "ok" |
 "noAddress" | 
 /**  The core has no withdrawals on this exchange (HTX). */
 "unsupported";
+
+/**  What a run runs on: the profiles of the project (each with its EVM wallet), or the wallets of the pool. */
+export type TargetsOn = "profiles" | "wallets";
 
 export type TaskDirection = "up" | "down";
 

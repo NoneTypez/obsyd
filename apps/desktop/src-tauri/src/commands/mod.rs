@@ -168,7 +168,11 @@ pub use restore::{
 };
 pub use runs::{
     CachedPricing, RunActions, RunControlError, RunRow, RunState, RunsChanged, list_runs,
-    listen_runs, pause_run, resume_run, spawn_run_watch,
+    listen_runs, pause_run, plan_run, resume_run, run_like, spawn_run_watch, start_run,
+};
+pub use runs::{
+    PlannedTarget, RunDraft, RunLimitsInput, RunPlan, RunRequest, SkippedTarget, StartRun,
+    StartRunError, TargetSkip, TargetsOn, like_with, plan_with, start_with,
 };
 pub use sidecar::{SidecarSlot, installed_sidecar, spawn_sidecar};
 pub use spot::{

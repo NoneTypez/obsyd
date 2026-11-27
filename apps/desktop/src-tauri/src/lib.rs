@@ -45,7 +45,9 @@ use crate::commands::{
     CheckedProxy, check_new_proxy, check_proxy, forget_checked_proxy, list_proxies,
     save_checked_proxy, set_profile_proxy,
 };
-use crate::commands::{RunsChanged, list_runs, pause_run, resume_run};
+use crate::commands::{
+    RunsChanged, list_runs, pause_run, plan_run, resume_run, run_like, start_run,
+};
 use crate::commands::{
     SaleGate, SaleProgress, place_order, preview_sale, quote_order, retry_sale, run_sale,
     spot_assets, stop_sale,
@@ -108,7 +110,7 @@ fn builder() -> Builder<tauri::Wry> {
         preview_batch, dry_run_batch, start_batch, resume_batch, cancel_batch, batch_state,
         list_plugins, pick_plugin_folder, check_plugin_folder, install_plugin, forget_plugin_folder,
         set_plugin_enabled, delete_plugin, plugin_page,
-        list_runs, pause_run, resume_run,
+        list_runs, pause_run, resume_run, plan_run, start_run, run_like,
     ]);
     with_events(builder)
 }
