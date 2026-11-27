@@ -1,6 +1,7 @@
 import { useT } from "../../../core/i18n/I18nProvider";
 import type { RunOptions, RunProjectOption } from "../../../core/runs-service";
 import { cls } from "../../../ui/cls";
+import { Field } from "../../../ui/Field";
 import { Pill, type PillKind } from "../../../ui/Pill";
 import { Radio, RadioGroup } from "../../../ui/Radio";
 import { SelectMenu } from "../../../ui/SelectMenu";
@@ -42,7 +43,7 @@ export function ProjectStep(props: { flow: NewRunFlow; options: RunOptions }) {
           onChange={(projectId) => flow.set({ projectId, pluginId: null })}
         >
           {options.projects.map((p) => (
-            <Radio key={p.id} value={p.id} label={p.name} aside={<Aside project={p} />} />
+            <Radio key={p.id} value={p.id} label={p.name} strong aside={<Aside project={p} />} />
           ))}
         </RadioGroup>
       </section>
@@ -57,10 +58,9 @@ export function ProjectStep(props: { flow: NewRunFlow; options: RunOptions }) {
             hint={t("rn.p.pluginHint")}
           />
         ) : (
-          <div className={cls(styles.form)}>
-            <span className={cls(styles.muted)}>{t("rn.p.plugin")}</span>
+          <Field id="run-plugin" label={t("rn.p.plugin")} labelAs="text">
             <p className={cls(styles.muted)}>{t("rn.p.none")}</p>
-          </div>
+          </Field>
         )}
       </section>
     </div>

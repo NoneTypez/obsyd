@@ -43,7 +43,7 @@ export function PermitStep(props: { flow: NewRunFlow }) {
   const { t } = useT();
   const words = usePermitWords(props.flow);
   return (
-    <div className={cls(styles.narrow)}>
+    <div className={cls(styles.permit)}>
       <h2 className={cls(styles.title)}>{t("rn.perm.title")}</h2>
       <p className={cls(styles.muted)}>{t("rn.perm.text")}</p>
       <div className={cls(styles.summary)}>

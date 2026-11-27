@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useLocation } from "react-router";
 import { useT } from "../../../core/i18n/I18nProvider";
 import type { RunsService } from "../../../core/runs-service";
@@ -9,6 +9,7 @@ import { useReadyHold } from "../../../ui/ReadySignal";
 import { Steps } from "../../../ui/Steps";
 import { useScrollFade } from "../../../ui/useScrollFade";
 import { LimitsStep } from "./LimitsStep";
+import { usdText } from "./money";
 import styles from "./NewRun.module.css";
 import { stepStates } from "./new-run-state";
 import { PermitDialog } from "./PermitDialog";
@@ -36,11 +37,13 @@ function Body(props: { flow: NewRunFlow }) {
 }
 
 function Wizard(props: { service: RunsService; opened: NewRunStart; still: boolean }) {
-  const { t } = useT();
-  const flow = useNewRun(props.service, props.opened);
+  const { lang } = useT();
+  const money = useCallback((plain: string) => usdText(lang, plain), [lang]);
+  const flow = useNewRun(props.service, props.opened, money);
   const fade = useScrollFade(flow.step);
   const planning = flow.plan?.kind === "loading" && !props.still;
   useReadyHold(flow.options.kind === "loading" || planning);
+  const { t } = useT();
   const steps = stepStates(flow.step).map(({ step, state }) => ({
     label: t(`rn.step.${step}`),
     state,
@@ -69,7 +72,10 @@ export function NewRunPage() {
   const service = useService("runs");
   const dev = useService("dev");
   const location = useLocation();
-  const [opened] = useState(() => startOf(location.state, dev?.runNew));
+  const { lang } = useT();
+  const [opened] = useState(() =>
+    startOf(location.state, dev?.runNew, (plain) => usdText(lang, plain)),
+  );
   if (!service) return null;
   // The reference preview in its loading state never gets its plan: the tools take it as it is.
   const still = dev?.screen === "run-new" && dev.state === "loading";

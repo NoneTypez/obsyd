@@ -64,7 +64,6 @@
 
 .skipbox .sum {
   gap: var(--space-8);
-  padding: 0 0 var(--space-3);
 }
 
 .stat {
@@ -112,6 +111,12 @@
 .narrow {
   display: grid;
   gap: var(--space-5);
+  max-width: var(--field-width);
+}
+
+.permit {
+  display: grid;
+  gap: var(--space-4);
   max-width: var(--field-width);
 }
 

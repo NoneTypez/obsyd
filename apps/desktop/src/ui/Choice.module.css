@@ -134,3 +134,7 @@
   background: var(--surface-raised);
   border-color: var(--border-subtle);
 }
+
+.strong {
+  font-weight: var(--weight-medium);
+}

@@ -14,11 +14,12 @@ import { useAlive } from "../../../ui/useAlive";
 import {
   checkLimits,
   countOf,
-  DEFAULT_LIMITS,
+  defaultLimits,
   firstPlugin,
   type LimitsCheck,
   type LimitsForm,
   limitsFormOf,
+  type Money,
   type WizardStep,
 } from "./new-run-state";
 
@@ -40,48 +41,59 @@ export interface NewRunStart {
   permit: boolean;
 }
 
-const EMPTY: Draft = {
-  projectId: null,
-  pluginId: null,
-  on: "profiles",
-  groupId: null,
-  count: "",
-  limits: DEFAULT_LIMITS,
-};
+function empty(money: Money): Draft {
+  return {
+    projectId: null,
+    pluginId: null,
+    on: "profiles",
+    groupId: null,
+    count: "",
+    limits: defaultLimits(money),
+  };
+}
 
 const EMPTY_LIMITS: LimitsForm = { maxUsd: "", maxActions: "", hours: "" };
 
-export function startOf(state: unknown, preset: RunNewPreset | undefined): NewRunStart {
+export function startOf(
+  state: unknown,
+  preset: RunNewPreset | undefined,
+  money: Money,
+): NewRunStart {
   const like = (state as { like?: string } | null)?.like ?? null;
-  if (like) return { step: "limits", draft: EMPTY, like, permit: false };
-  if (!preset) return { step: "project", draft: EMPTY, like: null, permit: false };
+  const first = empty(money);
+  if (like) return { step: "limits", draft: first, like, permit: false };
+  if (!preset) return { step: "project", draft: first, like: null, permit: false };
   const limits =
     preset.limits === "empty"
       ? EMPTY_LIMITS
       : preset.limits === "ceiling"
-        ? { ...DEFAULT_LIMITS, maxUsd: "$6,000" }
-        : DEFAULT_LIMITS;
+        ? { ...first.limits, maxUsd: money("6000") }
+        : first.limits;
   return {
     step: preset.step,
-    draft: { ...EMPTY, projectId: preset.projectId, limits },
+    draft: { ...first, projectId: preset.projectId, limits },
     like: null,
     permit: preset.permit,
   };
 }
 
-function draftOf(like: RunDraft): Draft {
+function draftOf(like: RunDraft, money: Money): Draft {
   return {
-    ...EMPTY,
+    ...empty(money),
     projectId: like.projectId,
     pluginId: like.pluginId,
-    limits: limitsFormOf(like.limits),
+    limits: limitsFormOf(like.limits, money),
   };
 }
 
 type Load<T> = { kind: "loading" } | { kind: "ready"; value: T } | { kind: "error" };
 
 /** The choices of the wizard, and the draft of «New run like this» when it opened so. */
-function useOptions(service: RunsService, like: string | null, onLike: (draft: Draft) => void) {
+function useOptions(
+  service: RunsService,
+  like: string | null,
+  onLike: (draft: (money: Money) => Draft) => void,
+) {
   const alive = useAlive();
   const [load, setLoad] = useState<Load<RunOptions>>({ kind: "loading" });
   const [attempt, setAttempt] = useState(0);
@@ -92,7 +104,7 @@ function useOptions(service: RunsService, like: string | null, onLike: (draft: D
     asked.then(
       ([options, draft]) => {
         if (!alive.current) return;
-        if (draft) onLike(draftOf(draft));
+        if (draft) onLike((money) => draftOf(draft, money));
         setLoad({ kind: "ready", value: options });
       },
       () => alive.current && setLoad({ kind: "error" }),
@@ -174,12 +186,13 @@ function useStart(service: RunsService, request: RunRequest | null, limits: Limi
 }
 
 /** The wizard's state: the choices, the step, the plan of the targets, the limits and the start. */
-export function useNewRun(service: RunsService, opened: NewRunStart): NewRunFlow {
+export function useNewRun(service: RunsService, opened: NewRunStart, money: Money): NewRunFlow {
   const [step, go] = useState<WizardStep>(opened.step);
   const [draft, setDraft] = useState<Draft>(opened.draft);
   const [permit, setPermit] = useState(opened.permit);
   const set = useCallback((change: Partial<Draft>) => setDraft((d) => ({ ...d, ...change })), []);
-  const { load: options, retry } = useOptions(service, opened.like, setDraft);
+  const liked = useCallback((made: (m: Money) => Draft) => setDraft(made(money)), [money]);
+  const { load: options, retry } = useOptions(service, opened.like, liked);
   const ready = options.kind === "ready" ? options.value : null;
   const project = ready?.projects.find((p) => p.id === draft.projectId) ?? null;
   const plugin = draft.pluginId ?? (project && ready ? firstPlugin(project, ready.plugins) : null);

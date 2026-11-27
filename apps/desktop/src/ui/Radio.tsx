@@ -64,13 +64,17 @@ export function RadioGroup({
   );
 }
 
-/** One option of a RadioGroup; `aside` is a quiet word at the end of the row (a count); `mono` for an address. */
+/**
+ * One option of a RadioGroup; `aside` is a quiet word at the end of the row (a count); `mono` for an address;
+ * `strong` for a name that heads its row (the projects of a new run, prototype `.rn__proj b`).
+ */
 export function Radio(props: {
   value: string;
   label: string;
   disabled?: boolean;
   aside?: ReactNode;
   mono?: boolean;
+  strong?: boolean;
 }) {
   const group = useContext(GroupContext);
   if (!group) throw new Error("a Radio must be inside a RadioGroup");
@@ -89,7 +93,9 @@ export function Radio(props: {
         <span className={cls(props.mono && styles.mono)}>{props.label}</span>
       ) : (
         <span className={cls(styles.text)}>
-          <span className={cls(props.mono && styles.mono)}>{props.label}</span>
+          <span className={cls(props.mono && styles.mono, props.strong && styles.strong)}>
+            {props.label}
+          </span>
           <span className={cls(styles.aside)}>{props.aside}</span>
         </span>
       )}

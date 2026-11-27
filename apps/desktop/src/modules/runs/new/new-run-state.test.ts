@@ -4,12 +4,14 @@ import {
   ALL_TARGETS,
   checkLimits,
   countOf,
-  DEFAULT_LIMITS,
+  defaultLimits,
   limitsFormOf,
   parseUsd,
   pluginChoices,
   stepStates,
 } from "./new-run-state";
+
+const DEFAULT_LIMITS = defaultLimits((plain) => `$${plain}`);
 
 const plugin = (id: string, enabled = true): RunPluginOption => ({
   id,
@@ -31,6 +33,11 @@ describe("the spend as a person types it", () => {
     expect(parseUsd("$800")).toBe("800");
     expect(parseUsd("$6,000")).toBe("6000");
     expect(parseUsd(" 12.5 ")).toBe("12.5");
+  });
+
+  it("reads the Russian form: a space for thousands, a comma before cents, the sign after", () => {
+    expect(parseUsd("6\u00a0000\u00a0$")).toBe("6000");
+    expect(parseUsd("250,5 $")).toBe("250.5");
   });
 
   it("is missing when empty and invalid when not an amount above zero", () => {
@@ -67,7 +74,8 @@ describe("the three limits", () => {
   });
 
   it("a run like this one fills the form with its limits", () => {
-    expect(limitsFormOf({ maxUsd: "250.5", maxActions: 40, hours: 3 })).toEqual({
+    const money = (plain: string) => `$${plain}`;
+    expect(limitsFormOf({ maxUsd: "250.5", maxActions: 40, hours: 3 }, money)).toEqual({
       maxUsd: "$250.5",
       maxActions: "40",
       hours: "3",

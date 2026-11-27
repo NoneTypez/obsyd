@@ -13,8 +13,13 @@ export interface LimitsForm {
   hours: string;
 }
 
+/** A spend as plain decimal text shown as money of the screen's language (`$800`, `800 $`). */
+export type Money = (plain: string) => string;
+
 /** The limits the reference offers first ($800, 150 actions, 6 hours; ADR 0051). */
-export const DEFAULT_LIMITS: LimitsForm = { maxUsd: "$800", maxActions: "150", hours: "6" };
+export function defaultLimits(money: Money): LimitsForm {
+  return { maxUsd: money("800"), maxActions: "150", hours: "6" };
+}
 /** The ceiling of one run's spend, in whole dollars (`CEILING_USD` of the core). */
 export const CEILING_USD = 5000;
 const MAX_HOURS = 168;
@@ -31,9 +36,14 @@ export interface LimitsCheck {
   input: RunLimitsInput | null;
 }
 
-/** A spend as plain decimal text (`6000`, `12.5`): null when nothing is typed, `invalid` when not above zero. */
+/**
+ * A spend as plain decimal text (`6000`, `12.5`): null when nothing is typed, `invalid` when not above zero. Both
+ * forms of the screen are read: `$6,000.50` and `6 000,5 $` (a comma before one or two last digits is the cents).
+ */
 export function parseUsd(text: string): string | null | "invalid" {
-  const plain = text.replace(/[\s$,]/g, "");
+  const bare = text.replace(/[\s$]/g, "");
+  const plain =
+    /,\d{1,2}$/.test(bare) && !bare.includes(".") ? bare.replace(",", ".") : bare.replace(/,/g, "");
   if (plain === "") return null;
   if (!/^\d+(\.\d{1,2})?$/.test(plain)) return "invalid";
   return /[1-9]/.test(plain) ? plain.replace(/^0+(?=\d)/, "") : "invalid";
@@ -75,9 +85,9 @@ export function checkLimits(form: LimitsForm): LimitsCheck {
 }
 
 /** The fields of «New run like this»: the limits of that run. */
-export function limitsFormOf(limits: RunLimitsInput): LimitsForm {
+export function limitsFormOf(limits: RunLimitsInput, money: Money): LimitsForm {
   return {
-    maxUsd: limits.maxUsd ? `$${limits.maxUsd}` : "",
+    maxUsd: limits.maxUsd ? money(limits.maxUsd) : "",
     maxActions: limits.maxActions ? String(limits.maxActions) : "",
     hours: limits.hours ? String(limits.hours) : "",
   };
