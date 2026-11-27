@@ -1,14 +1,19 @@
 //! Runs in the application (RN01a, ADR 0051): the book of this process, the prices it values fees with, the
-//! sidecar's `sign_request`, the watch that stops runs whose time is up. No command yet: the window comes with
-//! the RN tasks.
+//! sidecar's `sign_request`, the watch that stops runs whose time is up. The window comes with
+//! the RN tasks; the list, pause and resume are RN02 (`window`).
 
 mod app;
 mod pricing;
 mod router;
+mod window;
 
 pub use app::{recover_runs, run_signing_handler, spawn_run_watch};
 pub use pricing::CachedPricing;
 pub use router::CoreRequests;
+pub use window::{
+    RunActions, RunControlError, RunRow, RunState, RunsChanged, list_runs, listen_runs, pause_run,
+    resume_run,
+};
 
 #[cfg(test)]
 mod tests;

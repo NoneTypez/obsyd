@@ -1,0 +1,64 @@
+//! The runs of the window in the bindings (RN02, ADR 0086): the list, pause and resume take a run id at most, and no
+//! type the window reads about a run carries an address, a key, a hash, a signature or the text of an event.
+//! `tests/bindings.rs` keeps the rest.
+
+use std::fs;
+use std::path::Path;
+use std::sync::OnceLock;
+
+fn generated() -> &'static str {
+    static TEXT: OnceLock<String> = OnceLock::new();
+    TEXT.get_or_init(|| {
+        let path = Path::new(env!("CARGO_TARGET_TMPDIR")).join("bindings-runs.ts");
+        obsyd_core::export_bindings(&path).expect("the bindings can be generated");
+        fs::read_to_string(path).expect("readable")
+    })
+}
+
+fn command_line(name: &str) -> &'static str {
+    generated()
+        .lines()
+        .find(|line| line.trim_start().starts_with(&format!("{name}: (")))
+        .unwrap_or_else(|| panic!("no command {name}"))
+}
+
+fn type_block(name: &str) -> &'static str {
+    let code = generated();
+    let start = code
+        .find(&format!("export type {name} ="))
+        .unwrap_or_else(|| panic!("no type {name}"));
+    let end = code[start..].find("\n\n").map_or(code.len(), |e| start + e);
+    &code[start..end]
+}
+
+#[test]
+fn the_runs_commands_take_a_run_id_at_most() {
+    assert!(command_line("listRuns").contains("listRuns: (options?: InvokeOptions)"));
+    for name in ["pauseRun", "resumeRun"] {
+        assert!(
+            command_line(name)
+                .contains(&format!("{name}: (runId: string, options?: InvokeOptions)")),
+            "{}",
+            command_line(name)
+        );
+    }
+}
+
+#[test]
+fn no_run_type_of_the_window_carries_an_address_a_key_or_an_event_text() {
+    for name in ["RunRow", "RunsChanged", "RunState", "RunActions"] {
+        let block = type_block(name).to_lowercase();
+        for banned in [
+            "address",
+            "key",
+            "hash",
+            "signature",
+            "secret",
+            "password",
+            "message",
+            "wallet",
+        ] {
+            assert!(!block.contains(banned), "{name} has {banned}: {block}");
+        }
+    }
+}

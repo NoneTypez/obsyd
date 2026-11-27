@@ -47,6 +47,8 @@ pub struct RunBook {
     pub(super) paused: Mutex<HashSet<String>>,
     /// Runs whose spend came close to the limit and said so once (`nearLimit`).
     pub(super) warned: Mutex<HashSet<String>>,
+    /// Hears every change of a run's status (RN02).
+    pub(super) listener: Mutex<Option<super::notify::Listener>>,
 }
 
 const HOUR_MS: u64 = 3_600_000;
@@ -143,7 +145,7 @@ impl RunBook {
         Ok(id)
     }
 
-    /// The first line of a run: its limits (`rn.ev.start`).
+    /// The first line of a run: its limits (`rn.ev.start`); the window hears the start.
     pub(super) fn started(&self, database: &Database, id: &str, limits: &RunLimits, now_ms: u64) {
         let hours = limits
             .deadline_ms()
@@ -154,6 +156,7 @@ impl RunBook {
             .with("actions", Var::count(limits.max_actions().into()))
             .with("hours", Var::count(hours));
         self.log(database, id, &line, now_ms);
+        self.changed(id, RunStatus::Running);
     }
 
     /// The run if it goes on; `Stopped` if it stopped in this process, `UnknownRun` otherwise.

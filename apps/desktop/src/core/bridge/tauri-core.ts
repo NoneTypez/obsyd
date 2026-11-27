@@ -11,6 +11,7 @@ import type { PortfolioService } from "../portfolio-service";
 import type { ProfilesService } from "../profiles-service";
 import type { ProjectsService } from "../projects-service";
 import type { ProxiesService } from "../proxies-service";
+import type { RunsService } from "../runs-service";
 import type { VaultService } from "../services";
 import type { SpotService } from "../spot-service";
 import type { TransferService } from "../transfer-service";
@@ -18,6 +19,8 @@ import type { TransfersService } from "../transfers-service";
 import { asChainKeys, type WalletsService } from "../wallets-service";
 import { pluginsCore } from "./plugins-core";
 import { projectsCore } from "./projects-core";
+import { runsCore } from "./runs-core";
+import { spotCore } from "./spot-core";
 
 /** The transfers with exchanges (E06, W09): three commands that only read. */
 function transfersCore(): TransfersService {
@@ -102,6 +105,7 @@ export function createTauriCore(): {
   profiles: ProfilesService;
   projects: ProjectsService;
   proxies: ProxiesService;
+  runs: RunsService;
   spot: SpotService;
   transfer: TransferService;
   transfers: TransfersService;
@@ -129,6 +133,7 @@ export function createTauriCore(): {
     profiles: profilesCore(),
     projects: projectsCore(),
     proxies: proxiesCore(),
+    runs: runsCore(),
     spot: spotCore(),
     transfer: {
       quote: (request) => commands.quoteTransfer(request),
@@ -212,27 +217,6 @@ function depositsCore(): DepositsService {
     pull: (exchange) => commands.pullDepositAddresses(exchange),
     onImportProgress: (listener) => counts(events.addressImportProgress, listener),
     onPullProgress: (listener) => counts(events.pullProgress, listener),
-  };
-}
-
-/** The spot tab of the core (E07): every order is signed in the core inside its run. */
-function spotCore(): SpotService {
-  return {
-    assets: (exchange) => commands.spotAssets(exchange),
-    quote: (request) => commands.quoteOrder(request),
-    place: (request) => commands.placeOrder(request),
-    preview: (request) => commands.previewSale(request),
-    sell: (request, typed) => commands.runSale(request, typed),
-    retry: (typed) => commands.retrySale(typed),
-    stop: () => commands.stopSale().then(() => undefined),
-    onProgress: (listener) => {
-      const listening = events.saleProgress.listen((event) =>
-        listener(event.payload.asset, event.payload.status),
-      );
-      return () => {
-        void listening.then((stop) => stop());
-      };
-    },
   };
 }
 

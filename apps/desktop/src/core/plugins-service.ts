@@ -12,8 +12,8 @@ import type {
   PluginRequest,
   PluginRow_Serialize,
   PluginRun_Serialize,
-  PluginRunStatus,
   ProblemCode,
+  RunState,
 } from "./bindings";
 
 export type {
@@ -24,8 +24,8 @@ export type {
   PluginKind,
   PluginProject,
   PluginRequest,
-  PluginRunStatus,
   ProblemCode,
+  RunState,
 };
 /** One installed plugin: the whole code hash, what its manifest says, the projects whose tasks use it. */
 export type PluginRow = PluginRow_Serialize;

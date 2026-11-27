@@ -1,0 +1,176 @@
+/* The runs screen (prototype components.css .card, .card__title, .run__row, .run__meta; profiles.css .pr__main,
+   .pr__toolbar, .pr__table, .skelrow, .rowlink; runs.css .rn__*). Sizes and colors come from tokens only. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+  padding: var(--space-5);
+  background: linear-gradient(180deg, var(--surface-card-lit), var(--surface-card) 60%);
+  border: var(--border-width) solid var(--border-subtle);
+  border-top-color: var(--border-card-top);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.active {
+  flex: none;
+}
+
+/* prototype .rn__hist .pr__main: the history card takes the rest of the page and scrolls its table. */
+.history {
+  position: relative;
+  flex: 1;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.title {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.history > .title {
+  padding: var(--space-4) var(--space-5) 0;
+}
+
+.toolbar {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-4) var(--space-5);
+}
+
+/* The table brings its own margins (prototype .pr__table); placeholders and the filter's empty text get them here. */
+.table {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.pad {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 0 var(--space-5) var(--space-4);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.run {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--surface-sunken);
+  border-radius: var(--radius-md);
+}
+
+.row {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.row > span {
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.row > span:first-child {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.row > span:last-child {
+  flex: none;
+}
+
+.meta {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.buttons {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.rowlink {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  min-height: var(--target-min);
+  color: var(--text-primary);
+  font-weight: var(--weight-medium);
+  text-align: left;
+}
+
+.rowlink:hover {
+  color: var(--accent);
+}
+
+.cell {
+  flex: none;
+}
+
+.ellipsis {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+/* prototype .rn__active .empty--inline: nothing running, centered under the title. */
+.inline {
+  padding: var(--space-4) 0;
+}
+
+.inline p {
+  max-width: var(--field-width);
+}
+
+.page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* prototype .rn__emptytext: only the empty states narrow their text, the error does not. */
+.capped p {
+  max-width: var(--field-width);
+}
+
+.skel {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.skelrow {
+  display: grid;
+  grid-template-columns: 4% 34% 14% 20% 12%;
+  gap: var(--space-5);
+  align-items: center;
+  height: calc(var(--control-height) + var(--space-3));
+}

@@ -39,6 +39,11 @@ impl RunBook {
         guard(&self.paused).contains(id)
     }
 
+    /// Whether the run ended in this process (at a limit, stopped, done or failed).
+    pub fn has_ended(&self, id: &str) -> bool {
+        guard(&self.stopped).contains_key(id)
+    }
+
     /// Stops a run that goes on because the person stopped it (`rn.status.stopped`): its keys go and it signs
     /// nothing more. Returns whether such a run was here.
     pub fn cancel(&self, database: &Database, id: &str, now_ms: u64) -> bool {

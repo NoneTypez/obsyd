@@ -1,4 +1,12 @@
-import { createContext, type ReactNode, useCallback, useContext, useMemo, useState } from "react";
+import {
+  createContext,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useT } from "../core/i18n/I18nProvider";
 import { Button } from "./Button";
 import { cls } from "./cls";
@@ -61,14 +69,12 @@ const ToastContext = createContext<ToastApi>({ show: () => undefined });
 /** Shows the toasts of the application; `useToasts().show(...)` adds one. */
 export function ToastProvider(props: { children: ReactNode }) {
   const [shown, setShown] = useState<Shown[]>([]);
-  const [next, setNext] = useState(1);
-  const show = useCallback(
-    (toast: ToastData) => {
-      setShown((list) => [...list, { ...toast, key: next }]);
-      setNext((key) => key + 1);
-    },
-    [next],
-  );
+  // The key of the next toast: a ref, so `show` stays the same function and two toasts of one tick differ.
+  const next = useRef(1);
+  const show = useCallback((toast: ToastData) => {
+    const key = next.current++;
+    setShown((list) => [...list, { ...toast, key }]);
+  }, []);
   const api = useMemo(() => ({ show }), [show]);
   const close = (key: number) => setShown((list) => list.filter((toast) => toast.key !== key));
   return (

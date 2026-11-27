@@ -5,7 +5,7 @@ import { demoTasks } from "./project-page-demo";
 // `volumeRows`, `pjChoices`; `project-progress-demo.test.ts` runs the prototype and compares). Money in cents.
 
 /** The prototype's generator (data.js `rng`, mulberry32). */
-function rng(start: number): () => number {
+export function rng(start: number): () => number {
   let seed = start;
   return () => {
     seed |= 0;
