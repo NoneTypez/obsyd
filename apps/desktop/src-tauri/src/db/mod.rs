@@ -32,6 +32,7 @@ mod projects;
 mod proxies;
 mod run_items;
 mod runs;
+mod runs_overview;
 mod settings;
 mod snapshot;
 mod spot;
@@ -87,6 +88,7 @@ pub use run_items::{EventRow, ItemStatus, RunItem};
 pub use runs::{
     AllowKind, Allowed, NewRun, RunEnd, RunEvent, RunPlugin, RunRecord, RunStatus, RunStop, Runs,
 };
+pub use runs_overview::{RunSummary, RunTargets};
 pub use settings::{ActivityEntry, ActivityLog, Settings};
 pub use spot::{SpotAsset, SpotHoldings, SpotLot};
 pub use store::{Paths, SqliteStore};
@@ -157,6 +159,8 @@ mod proxies_tests;
 mod repo_tests;
 #[cfg(test)]
 mod run_items_tests;
+#[cfg(test)]
+mod runs_overview_tests;
 #[cfg(test)]
 mod runs_tests;
 #[cfg(test)]

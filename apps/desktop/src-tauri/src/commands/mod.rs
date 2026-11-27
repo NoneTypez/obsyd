@@ -166,7 +166,10 @@ pub use recovery::{
 pub use restore::{
     BackupFileInfo, PickedBackup, RestoreProgress, pick_backup_file, restore_backup,
 };
-pub use runs::{CachedPricing, spawn_run_watch};
+pub use runs::{
+    CachedPricing, RunActions, RunControlError, RunRow, RunState, RunsChanged, list_runs,
+    listen_runs, pause_run, resume_run, spawn_run_watch,
+};
 pub use sidecar::{SidecarSlot, installed_sidecar, spawn_sidecar};
 pub use spot::{
     MarketRules, OrderQuote, OrderRequest, OrderSide, OrderType, PlacedOrder, SaleGate, SaleItem,

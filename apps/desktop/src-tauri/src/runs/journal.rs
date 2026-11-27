@@ -65,6 +65,14 @@ impl RunBook {
     }
 
     pub(super) fn record(&self, database: &Database, change: Change) {
+        let status = super::notify::status_of(&change);
+        self.write_or_wait(database, change);
+        if let Some((run, status)) = status {
+            self.changed(&run, status);
+        }
+    }
+
+    fn write_or_wait(&self, database: &Database, change: Change) {
         let mut waiting = guard(&self.waiting);
         if waiting.is_empty() && write(database, &change).is_ok() {
             return;

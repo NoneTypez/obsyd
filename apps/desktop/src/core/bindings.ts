@@ -282,6 +282,12 @@ export const commands = {
 	deletePlugin: (pluginId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_plugin", { pluginId }, options),
 	/**  The page of one plugin (PL05): its entry, the projects that use it and its newest runs. */
 	pluginPage: (pluginId: string, options?: InvokeOptions) => __TAURI_INVOKE<PluginPage_Serialize>("plugin_page", { pluginId }, options),
+	/**  Every run of a project, newest first (RN02). */
+	listRuns: (options?: InvokeOptions) => __TAURI_INVOKE<RunRow_Serialize[]>("list_runs", undefined, options),
+	/**  Pauses a run that goes on: it keeps its keys and its deadline and signs nothing until it resumes. */
+	pauseRun: (runId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("pause_run", { runId }, options),
+	/**  Resumes a paused run under the same permit. */
+	resumeRun: (runId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("resume_run", { runId }, options),
 };
 
 /** Events */
@@ -295,6 +301,7 @@ export const events = {
 	pullProgress: makeEvent<PullProgress, PullProgress>("pull-progress"),
 	restoreProgress: makeEvent<RestoreProgress, RestoreProgress>("restore-progress"),
 	revealExpired: makeEvent<RevealExpired, RevealExpired>("reveal-expired"),
+	runsChanged: makeEvent<RunsChanged, RunsChanged>("runs-changed"),
 	saleProgress: makeEvent<SaleProgress, SaleProgress>("sale-progress"),
 	vaultStateChanged: makeEvent<VaultStateChanged, VaultStateChanged>("vault-state-changed"),
 };
@@ -1569,15 +1576,12 @@ export type PluginRow_Serialize = {
 /**  One run of the plugin, newest first; `project` is `null` for a run without one. */
 export type PluginRun = PluginRun_Serialize | PluginRun_Deserialize;
 
-/**  The status of a run as the window names it (`rn.status.*`; `interrupted` has no word of its own yet, Q98). */
-export type PluginRunStatus = "running" | "paused" | "stopped" | "limit" | "done" | "doneErrors" | "failed" | "interrupted";
-
 /**  One run of the plugin, newest first; `project` is `null` for a run without one. */
 export type PluginRun_Deserialize = {
 	runId: string,
 	project?: string | null,
 	startedAt: string,
-	status: PluginRunStatus,
+	status: RunState,
 	actions: RunActions_Deserialize,
 };
 
@@ -1586,7 +1590,7 @@ export type PluginRun_Serialize = {
 	runId: string,
 	project: string | null,
 	startedAt: string,
-	status: PluginRunStatus,
+	status: RunState,
 	actions: RunActions_Serialize,
 };
 
@@ -2092,6 +2096,75 @@ export type RunActions_Deserialize = {
 export type RunActions_Serialize = {
 	done: number,
 	total: number | null,
+};
+
+export type RunControlError = { kind: "Locked" } | 
+/**  Not a run that goes on in this process. */
+{ kind: "UnknownRun" } | 
+/**  The run has ended. */
+{ kind: "Ended" } | 
+/**  The run is paused already. */
+{ kind: "Paused" } | 
+/**  The run is not paused. */
+{ kind: "NotPaused" } | 
+/**  The database could not be read. */
+{ kind: "Storage" };
+
+/**
+ *  One run: `plugin` is `null` when the plugin was deleted; money is exact (`limit` `null` without a spend limit);
+ *  times are ISO UTC, `startedAt` the creation of a run that has not started.
+ */
+export type RunRow = RunRow_Serialize | RunRow_Deserialize;
+
+/**
+ *  One run: `plugin` is `null` when the plugin was deleted; money is exact (`limit` `null` without a spend limit);
+ *  times are ISO UTC, `startedAt` the creation of a run that has not started.
+ */
+export type RunRow_Deserialize = {
+	id: string,
+	project: string,
+	plugin?: string | null,
+	status: RunState,
+	actions: RunActions_Deserialize,
+	spent: UsdAmount,
+	limit?: UsdAmount | null,
+	startedAt: string,
+	finishedAt?: string | null,
+	deadline?: string | null,
+	targets: RunTargetCounts,
+};
+
+/**
+ *  One run: `plugin` is `null` when the plugin was deleted; money is exact (`limit` `null` without a spend limit);
+ *  times are ISO UTC, `startedAt` the creation of a run that has not started.
+ */
+export type RunRow_Serialize = {
+	id: string,
+	project: string,
+	plugin: string | null,
+	status: RunState,
+	actions: RunActions_Serialize,
+	spent: UsdAmount,
+	limit: UsdAmount | null,
+	startedAt: string,
+	finishedAt: string | null,
+	deadline: string | null,
+	targets: RunTargetCounts,
+};
+
+export type RunState = "running" | "paused" | "stopped" | "limit" | "done" | "doneErrors" | "failed" | "interrupted";
+
+/**  How many targets the run has, how many failed and how many did not start. */
+export type RunTargetCounts = {
+	total: number,
+	failed: number,
+	stopped: number,
+};
+
+/**  A run changed its status: it started, paused, resumed or ended. Its id and status only. */
+export type RunsChanged = {
+	runId: string,
+	status: RunState,
 };
 
 /**  One asset to sell: all that is free, or a part of it (a quantity over every account). */

@@ -14,6 +14,7 @@ mod handler;
 mod items;
 mod journal;
 mod messages;
+mod notify;
 mod orders;
 mod plugin_items;
 mod receipts;
@@ -162,7 +163,7 @@ impl From<DbError> for RunError {
 }
 
 #[cfg(test)]
-mod testing;
+pub(crate) mod testing;
 #[cfg(test)]
 mod tests_actions;
 #[cfg(test)]
@@ -185,6 +186,8 @@ mod tests_lines;
 mod tests_lock;
 #[cfg(test)]
 mod tests_messages;
+#[cfg(test)]
+mod tests_notify;
 #[cfg(test)]
 mod tests_orders;
 #[cfg(test)]

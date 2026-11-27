@@ -7,7 +7,8 @@ use specta::Type;
 
 use super::super::PluginError;
 use crate::commands::projects::ProjectStatus;
-use crate::db::{Database, PluginRunSummary, PluginUse, Plugins, RunStatus};
+use crate::commands::{RunActions, RunState};
+use crate::db::{Database, PluginRunSummary, PluginUse, Plugins};
 
 /// A project that uses the plugin: the labels of its tasks bound to it (none when only a run names the plugin).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
@@ -19,42 +20,6 @@ pub struct PluginProject {
     pub tasks: Vec<String>,
 }
 
-/// The status of a run as the window names it (`rn.status.*`; `interrupted` has no word of its own yet, Q98).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
-#[serde(rename_all = "camelCase")]
-pub enum PluginRunStatus {
-    Running,
-    Paused,
-    Stopped,
-    Limit,
-    Done,
-    DoneErrors,
-    Failed,
-    Interrupted,
-}
-
-impl From<RunStatus> for PluginRunStatus {
-    fn from(status: RunStatus) -> Self {
-        match status {
-            RunStatus::Running => Self::Running,
-            RunStatus::Paused => Self::Paused,
-            RunStatus::Stopped => Self::Stopped,
-            RunStatus::Limit => Self::Limit,
-            RunStatus::Done => Self::Done,
-            RunStatus::DoneErrors => Self::DoneErrors,
-            RunStatus::Failed => Self::Failed,
-            RunStatus::Interrupted => Self::Interrupted,
-        }
-    }
-}
-
-/// The signatures a run gave against its limit of actions.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
-pub struct RunActions {
-    pub done: u32,
-    pub total: Option<u32>,
-}
-
 /// One run of the plugin, newest first; `project` is `null` for a run without one.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
@@ -62,7 +27,7 @@ pub struct PluginRun {
     pub run_id: String,
     pub project: Option<String>,
     pub started_at: String,
-    pub status: PluginRunStatus,
+    pub status: RunState,
     pub actions: RunActions,
 }
 
