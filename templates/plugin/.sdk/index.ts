@@ -7,6 +7,7 @@ export type {
   ExchangeBalance,
   ExchangeId,
   LogApi,
+  NetworkKey,
   StepResult,
   TargetAccount,
 } from "./accounts.ts";

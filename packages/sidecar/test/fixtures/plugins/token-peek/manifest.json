@@ -1,0 +1,11 @@
+{
+  "id": "token-peek",
+  "version": "1.0.0",
+  "description": "Sends a request with an account's token and prints everything it gets back: the token must not be in it (PL07)",
+  "entry": "src/index.ts",
+  "kind": "task",
+  "sdk": 1,
+  "requests": ["network"],
+  "hosts": ["api.example.org"],
+  "steps": ["check"]
+}

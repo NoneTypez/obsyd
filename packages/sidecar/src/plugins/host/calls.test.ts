@@ -1,6 +1,6 @@
-// The calls a plugin may make (PL02, ADR 0082): what its manifest does not request is `notRequested`, what v1 does
-// not serve yet is `notAllowed` (`sign.evmMessage`, `exchange.*`, `browser.*`), a step outside `steps` or an unknown
-// method is `invalid` — each without asking the core.
+// The calls a plugin may make (PL02, ADR 0082; PL07): what its manifest does not request is `notRequested`, what v1
+// does not serve is `notAllowed` (`browser.*` until PL03), a step outside `steps`, typed data or an unknown method is
+// `invalid` — each without asking the core.
 import type { PluginManifest } from "@obsyd/plugin-sdk";
 import { describe, expect, it } from "vitest";
 import { type CallScope, dispatch } from "./calls.ts";
@@ -43,9 +43,13 @@ describe("dispatch", () => {
     ["http.fetch", "notRequested"],
     ["chain.evm.call", "notRequested"],
     ["browser.open", "notRequested"],
-    ["sign.evmMessage", "notAllowed"],
-    ["exchange.balances", "notAllowed"],
-    ["exchange.depositAddress", "notAllowed"],
+    ["sign.evmTypedData", "invalid"],
+    ["sign.typedData", "invalid"],
+    ["sign.evmMessage", "invalid"],
+    ["exchange.balances", "invalid"],
+    ["exchange.depositAddress", "invalid"],
+    ["exchange.order", "invalid"],
+    ["exchange.withdraw", "invalid"],
     ["process.exit", "invalid"],
   ])("refuses %s with %s and asks the core nothing", async (method, code) => {
     const { value, asked } = scope();

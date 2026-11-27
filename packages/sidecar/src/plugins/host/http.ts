@@ -1,15 +1,25 @@
 // `ctx.http.fetch` on the host (PL02, ADR 0082). The plugin has no socket; the sidecar sends the request for it:
 // through the tunnel of the target profile's proxy (P05 `tunnel.ts`) when it has one — a proxy that fails refuses
 // the call with `proxy` and the request never goes directly — or straight to the site. TLS is always ours, checked
-// against the system's certificates; redirects are not followed (a 3xx comes back as it is).
+// against the system's certificates; redirects are not followed (a 3xx comes back as it is). With `auth` the host
+// asks the core for the account's token for this request's host (PL07): the core alone knows the service's own hosts;
+// the token goes into `Authorization` and nowhere else, and a reply that carries it back is not given to the plugin.
 
 import { request as httpRequest, type IncomingMessage } from "node:http";
 import type { Duplex } from "node:stream";
 import { type TLSSocket, connect as tls } from "node:tls";
 import type { HttpReply } from "@obsyd/plugin-sdk";
 import { openTunnel, type ProxySpec, serverName } from "../../proxy/tunnel.ts";
+import { ErrorCode, RpcFailure } from "../../rpc.ts";
 import { type HttpCall, MAX_BODY_BYTES, readHttpCall } from "./http-request.ts";
-import { Refused, refuse } from "./refusal.ts";
+import { coreRefusal, Refused, refuse } from "./refusal.ts";
+
+/** What the host asks the core for one request with `auth`. */
+export interface TokenAsk {
+  readonly service: string;
+  readonly login: string | null;
+  readonly host: string;
+}
 
 export interface HttpScope {
   /** The manifest's `hosts`. */
@@ -20,6 +30,8 @@ export interface HttpScope {
   readonly signal: AbortSignal;
   /** Test seam: a certificate to trust besides the system ones. */
   readonly ca?: string | undefined;
+  /** The `Authorization` value for an account's token, from the core; none: `auth` is refused. */
+  readonly token?: ((ask: TokenAsk) => Promise<string>) | undefined;
 }
 
 function secure(
@@ -79,6 +91,30 @@ function readReply(response: IncomingMessage): Promise<HttpReply> {
   });
 }
 
+/** The token part of an `Authorization` value (after its scheme, when it has one). */
+const tokenOf = (header: string) => header.slice(header.lastIndexOf(" ") + 1);
+
+function carries(reply: HttpReply, secret: string): boolean {
+  return (
+    reply.body.includes(secret) || Object.values(reply.headers).some((v) => v.includes(secret))
+  );
+}
+
+/** The call with the token in its headers, or the call as it is without `auth`. */
+async function authorized(call: HttpCall, scope: HttpScope): Promise<HttpCall> {
+  if (call.auth === null) return call;
+  if (scope.token === undefined) return refuse("notAllowed");
+  let header: string;
+  try {
+    header = await scope.token({ ...call.auth, host: call.host });
+  } catch (error) {
+    // The core names the service's own hosts: a host outside them is the plugin's `hostNotAllowed`.
+    const outside = error instanceof RpcFailure && error.code === ErrorCode.NotAllowlisted;
+    throw outside ? new Refused("hostNotAllowed") : coreRefusal(error);
+  }
+  return { ...call, headers: { ...call.headers, authorization: header } };
+}
+
 function exchange(call: HttpCall, socket: TLSSocket): Promise<HttpReply> {
   return new Promise((resolve, reject) => {
     const body = call.body === null ? null : Buffer.from(call.body, "utf8");
@@ -102,8 +138,10 @@ function exchange(call: HttpCall, socket: TLSSocket): Promise<HttpReply> {
 
 /** Sends one request for the plugin; resolves with the reply or rejects with a refusal. */
 export async function httpFetch(raw: unknown, scope: HttpScope): Promise<HttpReply> {
-  const call = readHttpCall(raw, scope.hosts);
+  const read = readHttpCall(raw, scope.hosts);
   if (scope.signal.aborted) return refuse("stopped");
+  const call = await authorized(read, scope);
+  const secret = call.auth === null ? null : tokenOf(call.headers.authorization ?? "");
   const sockets: Duplex[] = [];
   const track = (socket: Duplex) => sockets.push(socket);
   let timer: NodeJS.Timeout | undefined;
@@ -115,7 +153,9 @@ export async function httpFetch(raw: unknown, scope: HttpScope): Promise<HttpRep
   });
   try {
     const work = connection(call, scope, track).then((socket) => exchange(call, socket));
-    return await Promise.race([work, cut]);
+    const reply = await Promise.race([work, cut]);
+    if (secret !== null && carries(reply, secret)) return refuse("invalid");
+    return reply;
   } finally {
     clearTimeout(timer);
     if (onAbort) scope.signal.removeEventListener("abort", onAbort);

@@ -1,7 +1,8 @@
 // The request of `ctx.http.fetch` read and judged before anything leaves (PL02, ADR 0080 p. 8): https only, a host
 // of the manifest only (`*.x.org` stands for its subdomains, not for `x.org`), a method of the SDK, headers the host
-// does not own, a body of at most 512 KiB, a time-out of at most a minute. `auth` (a token of an account) waits for
-// PL07: the host refuses it. Every breach is a refusal with a code, never a message with the value.
+// does not own, a body of at most 512 KiB, a time-out of at most a minute. `auth` names an account of the target by its
+// service (and login) whose token the host puts into `Authorization` (PL07); the plugin may not write that header
+// itself then. Every breach is a refusal with a code, never a message with the value.
 import { fieldsOf, refuse } from "./refusal.ts";
 
 export const MAX_BODY_BYTES = 512 * 1024;
@@ -25,6 +26,8 @@ const OWN_HEADERS = new Set([
   "expect",
 ]);
 const TOKEN = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
+const SERVICES = ["twitter", "discord", "telegram", "github", "email", "phone", "other"];
+const MAX_LOGIN = 256;
 const HEADER_VALUE = /^[\t\x20-\x7e\x80-\xff]*$/;
 
 export interface HttpCall {
@@ -35,6 +38,13 @@ export interface HttpCall {
   readonly headers: Record<string, string>;
   readonly body: string | null;
   readonly timeoutMs: number;
+  /** The account whose token goes into `Authorization`, or none. */
+  readonly auth: HttpAuth | null;
+}
+
+export interface HttpAuth {
+  readonly service: string;
+  readonly login: string | null;
 }
 
 /** Whether `host` is one of `hosts`: the same name, or a subdomain of a `*.` entry. */
@@ -84,10 +94,21 @@ function bodyOf(value: unknown): string | null {
   return value as string;
 }
 
+function authOf(value: unknown): HttpAuth | null {
+  if (value === undefined) return null;
+  const { account, login, ...rest } = fieldsOf(value);
+  const loginOk = login === undefined || (typeof login === "string" && login.length <= MAX_LOGIN);
+  const known = typeof account === "string" && SERVICES.includes(account);
+  if (!known || !loginOk || Object.keys(rest).length > 0) refuse("invalid");
+  return { service: account as string, login: (login as string | undefined) ?? null };
+}
+
 export function readHttpCall(raw: unknown, hosts: readonly string[]): HttpCall {
   const fields = fieldsOf(raw);
-  if (fields.auth !== undefined) refuse("notAllowed");
   const url = urlOf(fields.url, hosts);
+  const auth = authOf(fields.auth);
+  const headers = headersOf(fields.headers);
+  if (auth !== null && "authorization" in headers) refuse("invalid");
   const method = fields.method ?? "GET";
   const known = METHODS.find((candidate) => candidate === method);
   if (known === undefined) return refuse("invalid");
@@ -96,8 +117,9 @@ export function readHttpCall(raw: unknown, hosts: readonly string[]): HttpCall {
     host: url.hostname,
     port: url.port === "" ? 443 : Number(url.port),
     method: known,
-    headers: headersOf(fields.headers),
+    headers,
     body: bodyOf(fields.body),
     timeoutMs: timeoutOf(fields.timeoutMs),
+    auth,
   };
 }

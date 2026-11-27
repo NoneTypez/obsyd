@@ -1,6 +1,12 @@
 // Accounts, exchanges and the run log of a plugin (PL01, ADR 0080).
 import type { WalletNetwork } from "./context.ts";
 
+/**
+ * A network as the core names it: `evm:<chain id>` for each EVM network (the one `evm` wallet serves them all),
+ * the wallet network otherwise.
+ */
+export type NetworkKey = `evm:${number}` | Exclude<WalletNetwork, "evm">;
+
 /** The services of profile accounts (P04). */
 export type AccountService =
   | "twitter"
@@ -33,14 +39,18 @@ export interface ExchangeBalance {
 }
 
 export interface ExchangeApi {
-  /** The spot balances of the target's main account on that exchange, read with its key in the core. */
+  /**
+   * The spot balances of the exchange's main account, read with its key in the core (reads only); assets
+   * that hold nothing are left out. `missing` when the exchange is not connected.
+   */
   balances(exchange: ExchangeId): Promise<readonly ExchangeBalance[]>;
   /**
-   * The deposit address of the target's own wallet on that exchange, or null. An address several wallets
-   * share is never given. Orders and withdrawals are not plugin calls: they go through the exchange screens
-   * with their own confirmation.
+   * The deposit address the target's own wallet of that network has on the exchange (stored in OBSYD, the
+   * main account's first), or null: none stored, an address with a memo, no wallet of that network. The
+   * exchange is never asked here, so an address several wallets share is never given. Orders and
+   * withdrawals are not plugin calls: they go through the exchange screens with their own confirmation.
    */
-  depositAddress(exchange: ExchangeId, network: WalletNetwork): Promise<string | null>;
+  depositAddress(exchange: ExchangeId, network: NetworkKey): Promise<string | null>;
 }
 
 /** How a step of the plugin ended for this target. */
