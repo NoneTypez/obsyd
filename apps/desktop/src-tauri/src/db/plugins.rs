@@ -4,6 +4,7 @@
 
 use rusqlite::{OptionalExtension, Row, params};
 
+use super::plugin_page::USED_PROJECTS;
 use super::{Database, DbError, new_id};
 
 /// A plugin as it is stored.
@@ -21,7 +22,7 @@ pub struct InstalledPlugin {
     pub updated_at: Option<String>,
 }
 
-/// A plugin of the window's list (PL04): the row and the number of projects with a task bound to it.
+/// A plugin of the window's list (PL04): the row and the number of projects that use it (by a task or a run, PL05).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PluginSummary {
     pub plugin: InstalledPlugin,
@@ -74,7 +75,7 @@ fn plugin(row: &Row<'_>) -> rusqlite::Result<InstalledPlugin> {
 }
 
 #[derive(Clone)]
-pub struct Plugins(Database);
+pub struct Plugins(pub(super) Database);
 
 impl Plugins {
     pub fn new(database: Database) -> Self {
@@ -162,13 +163,12 @@ impl Plugins {
         Ok(())
     }
 
-    /// Every plugin, by name, with the projects whose tasks use it (PL04).
+    /// Every plugin, by name, with the projects that use it: by a task or by a run of it (PL04, PL05).
     pub fn overview(&self) -> Result<Vec<PluginSummary>, DbError> {
         let plugins = self.list()?;
         self.0.with(|conn| {
-            let mut query = conn.prepare(
-                "SELECT count(DISTINCT project_id) FROM project_tasks WHERE plugin_id = ?1",
-            )?;
+            let sql = format!("SELECT count(*) FROM ({USED_PROJECTS})");
+            let mut query = conn.prepare(&sql)?;
             let mut rows = Vec::with_capacity(plugins.len());
             for plugin in plugins {
                 let used_in = query.query_row([&plugin.id], |row| row.get(0))?;

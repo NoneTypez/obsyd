@@ -62,7 +62,7 @@ use crate::commands::{
 };
 use crate::commands::{
     check_plugin_folder, delete_plugin, forget_plugin_folder, install_plugin, list_plugins,
-    pick_plugin_folder, set_plugin_enabled,
+    pick_plugin_folder, plugin_page, set_plugin_enabled,
 };
 use crate::db::{Paths, SqliteStore};
 use crate::vault::{KdfPolicy, SystemClock, Vault};
@@ -106,7 +106,7 @@ fn builder() -> Builder<tauri::Wry> {
         transfer_options, plan_transfer, transfer_targets,
         preview_batch, dry_run_batch, start_batch, resume_batch, cancel_batch, batch_state,
         list_plugins, pick_plugin_folder, check_plugin_folder, install_plugin, forget_plugin_folder,
-        set_plugin_enabled, delete_plugin,
+        set_plugin_enabled, delete_plugin, plugin_page,
     ]);
     with_events(builder)
 }

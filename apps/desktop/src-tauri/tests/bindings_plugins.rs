@@ -71,3 +71,22 @@ fn no_plugin_type_of_the_window_carries_a_path_of_the_disk() {
     }
     assert!(type_block("PackageProblem_Serialize").contains("file: string | null"));
 }
+
+#[test]
+fn the_page_of_a_plugin_takes_its_id_and_names_no_path_address_or_secret() {
+    assert!(
+        command_line("pluginPage")
+            .contains("pluginPage: (pluginId: string, options?: InvokeOptions)")
+    );
+    for name in ["PluginPage", "PluginProject", "PluginRun", "RunActions"] {
+        let block = type_block(name);
+        for banned in [
+            "path", "source", "root", "folder", "address", "hash", "secret", "key", "token",
+        ] {
+            assert!(
+                !block.contains(&format!("{banned}:")),
+                "{name} has {banned}: {block}"
+            );
+        }
+    }
+}

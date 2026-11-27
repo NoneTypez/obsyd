@@ -41,7 +41,7 @@ impl RunStatus {
         }
     }
 
-    fn parse(text: &str) -> Result<Self, DbError> {
+    pub(super) fn parse(text: &str) -> Result<Self, DbError> {
         [
             Self::Running,
             Self::Limit,

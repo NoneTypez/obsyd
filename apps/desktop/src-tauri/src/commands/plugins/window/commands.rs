@@ -7,8 +7,9 @@ use tauri_plugin_dialog::DialogExt;
 
 use super::super::{PluginError, PluginPins};
 use super::{
-    PickedPlugin, PluginCheck, PluginFolderInfo, PluginInstalled, PluginRoot, PluginRow,
-    check_with, delete_with, install_with, list_with, pick_with, set_enabled_with,
+    PickedPlugin, PluginCheck, PluginFolderInfo, PluginInstalled, PluginPage, PluginRoot,
+    PluginRow, check_with, delete_with, install_with, list_with, page_with, pick_with,
+    set_enabled_with,
 };
 use crate::commands::vault::emit_events;
 use crate::commands::{SidecarSlot, VaultHandle};
@@ -101,6 +102,13 @@ pub fn forget_plugin_folder(picked: State<'_, PickedPlugin>) {
 #[specta::specta]
 pub async fn list_plugins(app: AppHandle) -> Result<Vec<PluginRow>, PluginError> {
     list_with(&database(&app)?)
+}
+
+/// The page of one plugin (PL05): its entry, the projects that use it and its newest runs.
+#[tauri::command]
+#[specta::specta]
+pub async fn plugin_page(app: AppHandle, plugin_id: String) -> Result<PluginPage, PluginError> {
+    page_with(&database(&app)?, &plugin_id)
 }
 
 /// The switch of a plugin: only an enabled plugin can be chosen for a new run (RN03).
