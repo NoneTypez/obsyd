@@ -6,6 +6,7 @@ import type { ExchangesService } from "../exchanges-service";
 import type { ExportService } from "../export-service";
 import { localDate } from "../format";
 import type { NetService } from "../net-service";
+import type { PluginsService } from "../plugins-service";
 import type { PortfolioService } from "../portfolio-service";
 import type { ProfilesService } from "../profiles-service";
 import type { ProjectsService } from "../projects-service";
@@ -15,6 +16,7 @@ import type { SpotService } from "../spot-service";
 import type { TransferService } from "../transfer-service";
 import type { TransfersService } from "../transfers-service";
 import { asChainKeys, type WalletsService } from "../wallets-service";
+import { pluginsCore } from "./plugins-core";
 import { projectsCore } from "./projects-core";
 
 /** The transfers with exchanges (E06, W09): three commands that only read. */
@@ -95,6 +97,7 @@ export function createTauriCore(): {
   exchanges: ExchangesService;
   export: ExportService;
   net: NetService;
+  plugins: PluginsService;
   portfolio: PortfolioService;
   profiles: ProfilesService;
   projects: ProjectsService;
@@ -118,6 +121,7 @@ export function createTauriCore(): {
       fileDate: () => localDate(new Date()),
     },
     net: netCore(),
+    plugins: pluginsCore(),
     portfolio: {
       chart: (network, period) => commands.portfolioChart({ network, period }),
       quotes: () => commands.portfolioQuotes(),

@@ -175,3 +175,16 @@ pub fn add_proxy_for(database: &super::Database, profile_id: &str) {
         })
         .expect("sets a proxy");
 }
+
+/// A run of a plugin in `status` (`running`, `paused`, `done`…), for tests outside `db` (PL04).
+pub fn add_plugin_run(database: &super::Database, plugin_id: &str, status: &str) {
+    database
+        .with(|conn| {
+            conn.execute(
+                "INSERT INTO runs (id, plugin_id, status) VALUES (?1, ?2, ?3)",
+                (super::new_id(), plugin_id, status),
+            )?;
+            Ok(())
+        })
+        .expect("adds a run of a plugin");
+}

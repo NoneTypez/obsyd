@@ -15,7 +15,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { installedHash, installPackage, removeVersion } from "./install.ts";
+import { inspectForInstall, installedHash, installPackage, removeVersion } from "./install.ts";
 import { inspectPackage } from "./package/inspect.ts";
 
 const TEMPLATE = fileURLToPath(new URL("../../../../templates/plugin/", import.meta.url));
@@ -117,6 +117,48 @@ describe("installPackage", () => {
   it("refuses a root or a source that is not absolute", async () => {
     await expect(installPackage({ source: EXAMPLE, root: "plugins" })).rejects.toThrow();
     await expect(installPackage({ source: "example", root: scratch() })).rejects.toThrow();
+  });
+});
+
+describe("inspectForInstall", () => {
+  it("reports what an install would write, and writes nothing", async () => {
+    const source = copy(EXAMPLE);
+    const report = await inspectPackage(source);
+    const result = await inspectForInstall({ source });
+    expect(result).toEqual({
+      ok: true,
+      problems: [],
+      manifest: report.manifest,
+      hash: report.hash,
+      files: report.files.length,
+      size: report.size,
+    });
+    expect(readdirSync(join(source, ".."))).toEqual(["source"]);
+  });
+
+  it("gives the computed hash beside a mismatch, compared whole", async () => {
+    const { hash } = await inspectPackage(EXAMPLE);
+    const result = await inspectForInstall({ source: EXAMPLE, expectedHash: "9c41e0a7d2b8" });
+    expect(result.ok).toBe(false);
+    expect(result.problems.map((problem) => problem.code)).toEqual(["hashMismatch"]);
+    expect(result.hash).toBe(hash);
+    const upper = await inspectForInstall({
+      source: EXAMPLE,
+      expectedHash: hash?.toUpperCase() ?? "",
+    });
+    expect(upper.ok).toBe(true);
+  });
+
+  it("gives the problems of a refused package and no manifest", async () => {
+    const result = await inspectForInstall({ source: HOSTILE });
+    expect(result.ok).toBe(false);
+    expect(result.manifest).toBeNull();
+    expect(result.problems.some((problem) => problem.code === "forbiddenImport")).toBe(true);
+  });
+
+  it("refuses a source that is not absolute and an expected hash that is not hex", async () => {
+    await expect(inspectForInstall({ source: "relative" })).rejects.toThrow();
+    await expect(inspectForInstall({ source: EXAMPLE, expectedHash: "xyz" })).rejects.toThrow();
   });
 });
 

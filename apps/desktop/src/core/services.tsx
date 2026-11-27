@@ -14,6 +14,7 @@ import type { EvmService } from "./evm-service";
 import type { ExchangesService } from "./exchanges-service";
 import type { ExportService } from "./export-service";
 import type { NetService } from "./net-service";
+import type { PluginsService } from "./plugins-service";
 import type { PortfolioService } from "./portfolio-service";
 import type { ProfilesService } from "./profiles-service";
 import type { ProjectsService } from "./projects-service";
@@ -36,6 +37,7 @@ export interface CoreServices {
   exchanges: ExchangesService;
   export: ExportService;
   net: NetService;
+  plugins: PluginsService;
   portfolio: PortfolioService;
   profiles: ProfilesService;
   projects: ProjectsService;

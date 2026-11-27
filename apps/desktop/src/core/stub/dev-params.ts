@@ -4,6 +4,7 @@ import states from "./states.json";
 import type { BatchPreset } from "./stub-batch";
 import type { CardPreset } from "./stub-exchange-card";
 import type { ExchangesPreset } from "./stub-exchanges";
+import type { PluginsPreset } from "./stub-plugins";
 import type { ProfilePagePreset } from "./stub-profile-page";
 import type { ProfilesPreset } from "./stub-profiles";
 import type { ProjectPagePreset } from "./stub-project-page";
@@ -26,6 +27,8 @@ export interface ScreenSelection {
   exchanges?: ExchangesPreset | undefined;
   /** How an exchange card opens in the reference state (E03); set by the stub core. */
   exchangeCard?: CardPreset | undefined;
+  /** How the plugins screen opens in the reference state (PL04); set by the stub core. */
+  plugins?: PluginsPreset | undefined;
   /** How the profiles screen opens in the reference state (P01); set by the stub core. */
   profiles?: ProfilesPreset | undefined;
   /** How the projects screen opens in the reference state (J01); set by the stub core. */

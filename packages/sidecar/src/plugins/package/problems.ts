@@ -37,6 +37,9 @@ export type ProblemCode =
   /** The install (PL02): the code hash is not the one the person expected (compared whole). */
   | "hashMismatch";
 
+/** A field the manifest lacks, a field it may not have, or a value that breaks the field's rule. */
+export type ManifestRule = "missing" | "unknown" | "invalid";
+
 export interface Problem {
   readonly code: ProblemCode;
   /** The file, with `/` separators, relative to the plugin's folder. */
@@ -45,6 +48,8 @@ export interface Problem {
   readonly line?: number;
   /** The manifest field. */
   readonly field?: string;
+  /** Which rule a manifest field broke (PL04): the window names it without reading `detail`. */
+  readonly rule?: ManifestRule;
   /** What exactly is wrong, in English. */
   readonly detail: string;
 }

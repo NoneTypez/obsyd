@@ -67,7 +67,7 @@ pub use ids::new_id;
 pub use migrate::{
     MIGRATIONS, Migration, apply as apply_migrations, current_version, latest_version,
 };
-pub use plugins::{InstallKind, Installed, InstalledPlugin, PluginInstall, Plugins};
+pub use plugins::{InstallKind, Installed, InstalledPlugin, PluginInstall, PluginSummary, Plugins};
 pub use portfolio_history::{AssetQuote, ChartGrid, HistoryPoint, PortfolioHistory, SnapshotScope};
 pub use prices::{Price, PriceUpdate, Prices};
 pub use profile_accounts::{Account, NewAccount, ProfileAccounts};
@@ -125,6 +125,8 @@ mod migrate_plugins_tests;
 mod migrate_rebuild_tests;
 #[cfg(test)]
 mod migrate_run_items_tests;
+#[cfg(test)]
+mod plugins_manage_tests;
 #[cfg(test)]
 mod plugins_tests;
 #[cfg(test)]

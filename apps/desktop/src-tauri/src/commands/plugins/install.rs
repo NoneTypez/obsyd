@@ -5,22 +5,74 @@
 
 use std::path::Path;
 
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use specta::Type;
 
 use super::{INSTALL_TIMEOUT, PluginPins, SHORT_TIMEOUT, SidecarCall};
 use crate::db::{ActivityLog, Database, DbError, InstallKind, PluginInstall, Plugins};
 
-/// What is wrong with a package, as the check of PL06 reports it: a code PL04 maps to the catalog, and where.
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// What the check of PL06 found wrong with a package (ADR 0081 p. 3), plus `hashMismatch` of the install. The window
+/// maps each code to a line of the catalog (PL04).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum ProblemCode {
+    Manifest,
+    Unreadable,
+    Link,
+    HardLink,
+    NotFile,
+    BadName,
+    CaseClash,
+    TooManyFiles,
+    TooLarge,
+    Syntax,
+    ForbiddenImport,
+    ImportOutside,
+    MissingImport,
+    SdkValue,
+    DynamicImport,
+    ForbiddenGlobal,
+    HashMismatch,
+}
+
+/// Which rule a manifest field broke.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum ManifestRule {
+    Missing,
+    Unknown,
+    Invalid,
+}
+
+/// What is wrong with a package, as the check of PL06 reports it: a code PL04 maps to the catalog, and where. `file`
+/// is a file inside the package (`src/index.ts`; the sidecar names it `path`), never a place on the disk.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
 pub struct PackageProblem {
-    pub code: String,
-    pub path: Option<String>,
+    pub code: ProblemCode,
+    pub rule: Option<ManifestRule>,
+    pub file: Option<String>,
     pub line: Option<u32>,
     pub field: Option<String>,
 }
 
-/// Why an install or a run of a plugin did not happen. No variant carries a value of the package or a path.
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// A problem as the sidecar writes it (`detail` in English is left out: the window has the catalog).
+#[derive(Deserialize)]
+struct SidecarProblem {
+    code: ProblemCode,
+    #[serde(default)]
+    rule: Option<ManifestRule>,
+    #[serde(default)]
+    path: Option<String>,
+    #[serde(default)]
+    line: Option<u32>,
+    #[serde(default)]
+    field: Option<String>,
+}
+
+/// Why an install, a check or a run of a plugin did not happen. No variant carries a value of the package or a path.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 pub enum PluginError {
     /// The package was refused: every problem the check found (a hash that is not the expected one is one).
     Package(Vec<PackageProblem>),
@@ -32,6 +84,14 @@ pub enum PluginError {
     UnknownPlugin,
     /// The run is not a run of a plugin.
     NotAPluginRun,
+    /// No folder was chosen, or none passed the check (PL04).
+    NoFolder,
+    /// The expected hash is not 1 to 64 hexadecimal digits (PL04).
+    BadExpectedHash,
+    /// The folder changed between the check and the install: nothing was installed (PL04).
+    Changed,
+    /// A going or paused run is a run of this plugin, so it is not deleted (PL04).
+    InActiveRun,
 }
 
 impl From<DbError> for PluginError {
@@ -61,7 +121,7 @@ pub struct InstallResult {
     pub files: u64,
 }
 
-fn text(value: &Value, field: &str) -> Result<String, PluginError> {
+pub(super) fn text(value: &Value, field: &str) -> Result<String, PluginError> {
     value
         .get(field)
         .and_then(Value::as_str)
@@ -69,30 +129,20 @@ fn text(value: &Value, field: &str) -> Result<String, PluginError> {
         .ok_or(PluginError::Malformed)
 }
 
-fn problems(reply: &Value) -> Result<Vec<PackageProblem>, PluginError> {
-    let list = reply
-        .get("problems")
-        .and_then(Value::as_array)
-        .ok_or(PluginError::Malformed)?;
-    list.iter()
-        .map(|problem| {
-            let optional = |field: &str| {
-                problem
-                    .get(field)
-                    .and_then(Value::as_str)
-                    .map(str::to_owned)
-            };
-            Ok(PackageProblem {
-                code: text(problem, "code")?,
-                path: optional("path"),
-                line: problem
-                    .get("line")
-                    .and_then(Value::as_u64)
-                    .and_then(|line| u32::try_from(line).ok()),
-                field: optional("field"),
-            })
+pub(super) fn problems(reply: &Value) -> Result<Vec<PackageProblem>, PluginError> {
+    let list = reply.get("problems").ok_or(PluginError::Malformed)?;
+    let read: Vec<SidecarProblem> =
+        serde_json::from_value(list.clone()).map_err(|_| PluginError::Malformed)?;
+    Ok(read
+        .into_iter()
+        .map(|p| PackageProblem {
+            code: p.code,
+            rule: p.rule,
+            file: p.path,
+            line: p.line,
+            field: p.field,
         })
-        .collect()
+        .collect())
 }
 
 /// The row an accepted package writes, read from the sidecar's answer.

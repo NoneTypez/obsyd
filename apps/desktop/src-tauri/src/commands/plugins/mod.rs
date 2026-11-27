@@ -1,7 +1,7 @@
 //! Plugins in the core (PL02, ADR 0082): the install of a version through the sidecar's package check, the runner
 //! that carries out a plugin's run target by target, and `plugin_step` — the sidecar's report of a step. The files
 //! are the sidecar's (it reads, hashes and writes them); the core keeps the row, pins a run to its version, moves the
-//! targets and decides when an old version may go. Window commands come with PL04.
+//! targets and decides when an old version may go. Window commands: `window` (PL04).
 
 mod app;
 mod install;
@@ -9,6 +9,7 @@ mod pins;
 mod runner;
 mod step;
 mod target;
+mod window;
 
 use std::time::Duration;
 
@@ -18,12 +19,19 @@ use crate::sidecar::SidecarError;
 
 pub use app::plugin_step_handler;
 pub use install::{
-    InstallRequest, InstallResult, PackageProblem, PluginError, install_plugin_with,
+    InstallRequest, InstallResult, ManifestRule, PackageProblem, PluginError, ProblemCode,
+    install_plugin_with,
 };
 pub use pins::{Held, PluginPins};
 pub use runner::{PluginRunner, RUN_STEP, run_plugin_with};
 pub use step::{PluginStepHandler, STEP_METHOD, plugin_step_with};
 pub use target::target_of;
+pub use window::{
+    CheckedPackage, PickedPlugin, PluginCheck, PluginFolderInfo, PluginInstalled, PluginKind,
+    PluginRequest, PluginRoot, PluginRow, check_plugin_folder, check_with, delete_plugin,
+    delete_with, forget_plugin_folder, install_plugin, install_with, list_plugins, list_with,
+    pick_plugin_folder, pick_with, set_enabled_with, set_plugin_enabled,
+};
 
 /// One request to the sidecar (`Supervisor::call` in the application, `Sidecar::call` in tests).
 pub type SidecarCall<'a> =

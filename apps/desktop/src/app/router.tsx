@@ -4,6 +4,7 @@ import { LockLayout } from "../modules/access/LockWatcher";
 import { accessRoute } from "../modules/access/routes";
 import { VaultGate } from "../modules/access/vault-state";
 import { ExchangesPage } from "../modules/exchanges/ExchangesPage";
+import { PluginsPage } from "../modules/plugins/PluginsPage";
 import { ProfilesPage } from "../modules/profiles/ProfilesPage";
 import { ProjectsPage } from "../modules/projects/ProjectsPage";
 import { WalletsPage } from "../modules/wallets/WalletsPage";
@@ -21,6 +22,7 @@ const STUB = import.meta.env.DEV || import.meta.env.MODE === "stub";
 const PAGES: Partial<Record<SectionId, () => React.JSX.Element>> = {
   exchanges: ExchangesPage,
   profiles: ProfilesPage,
+  plugins: PluginsPage,
   projects: ProjectsPage,
   wallets: WalletsPage,
 };

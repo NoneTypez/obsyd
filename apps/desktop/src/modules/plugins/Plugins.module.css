@@ -1,0 +1,179 @@
+/* The plugins screen (prototype profiles.css .pr__main, .pr__toolbar, .pr__search, .pr__table and plugins.css
+   .pl__bar, .pl__count, .pl__lead, .pl__tbl, .pl__name, .pl__desc). Sizes and colors come from tokens only. */
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--surface-card-lit), var(--surface-card) 60%);
+  border: var(--border-width) solid var(--border-subtle);
+  border-top-color: var(--border-card-top);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.tabs {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.root {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.root > [role="tablist"] {
+  display: flex;
+  padding: var(--space-4) var(--space-5);
+  border-bottom: var(--border-width) solid var(--border-subtle);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+.count {
+  margin-left: var(--space-1);
+  color: var(--text-secondary);
+  font-weight: var(--weight-regular);
+}
+
+/* The search and the status filter stand at the end of the tab row (prototype `.pl__bar .row-actions`). */
+.tools {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-5);
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.scroll {
+  min-height: 0;
+  overflow: auto;
+  padding: 0 var(--space-5) var(--space-4);
+}
+
+.pad {
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--space-5) var(--space-4);
+}
+
+.skelrow {
+  display: grid;
+  grid-template-columns: 34% 14% 20% 12% 10%;
+  gap: var(--space-5);
+  align-items: center;
+  height: calc(var(--control-height) + var(--space-3));
+}
+
+.lead {
+  max-width: var(--modal-width-lg);
+  padding: var(--space-3) 0 var(--space-1);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.menuCol {
+  width: var(--control-height);
+}
+
+.table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--space-3) var(--space-3) var(--space-2) 0;
+  background: var(--surface-card);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  text-align: left;
+}
+
+.table td {
+  height: calc(var(--control-height) + var(--space-5));
+  padding: var(--space-1) var(--space-3) var(--space-1) 0;
+  overflow: hidden;
+  border-top: var(--border-width) solid var(--border-subtle);
+  vertical-align: middle;
+}
+
+.table td:last-child,
+.table th:last-child {
+  padding-right: 0;
+}
+
+.table tbody tr:first-child td {
+  border-top: 0;
+}
+
+.table tbody tr:hover td {
+  background: var(--overlay-hover);
+}
+
+.end {
+  text-align: right;
+}
+
+.rowlink {
+  color: var(--text-primary);
+  font-weight: var(--weight-medium);
+  text-align: left;
+}
+
+.rowlink:hover {
+  color: var(--accent);
+}
+
+.name {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--target-min);
+}
+
+.desc {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+}
+
+.ellipsis {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
+.failed {
+  color: var(--negative);
+  font-size: var(--text-sm);
+}
