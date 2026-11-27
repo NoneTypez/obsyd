@@ -102,4 +102,32 @@ describe("the stand-in plugins (PL04)", () => {
     await expect(plugins.remove("recap")).rejects.toBe("UnknownPlugin");
     await expect(plugins.install()).rejects.toBe("NoFolder");
   });
+
+  it("opens the card of a plugin in each reference state (PL05)", async () => {
+    const card = (query: string) => parseDevParams(`?screen=plugin&${query}`);
+    expect(pluginsPreset(card("state=normal&target=claim"))).toEqual({
+      tab: "plugins",
+      filter: "all",
+    });
+    expect(pluginsPreset(card("state=normal&overlay=plugin-off&target=mint"))?.off).toBe("mint");
+    expect(pluginsPreset(card("state=normal&overlay=plugin-delete&target=probe"))?.remove).toBe(
+      "probe",
+    );
+    for (const state of ["loading", "error"]) {
+      const plugins = createStubPlugins(card(`state=${state}&target=claim`));
+      expect((await plugins.list()).some((row) => row.id === "claim")).toBe(true);
+    }
+    expect(await pending(createStubPlugins(card("state=loading&target=claim")).page("claim"))).toBe(
+      "pending",
+    );
+    await expect(createStubPlugins(card("state=error&target=claim")).page("claim")).rejects.toBe(
+      "Storage",
+    );
+    const long = createStubPlugins(card("state=long&target=bridge"));
+    expect((await long.list()).find((row) => row.id === "bridge")?.name).toMatch(/^nebula-season/);
+    const normal = createStubPlugins(card("state=normal&target=claim"));
+    expect((await normal.page("claim")).runs[0]?.runId).toBe("r1");
+    await expect(normal.page("gone")).rejects.toBe("UnknownPlugin");
+    expect((await createStubPlugins(dev("state=normal")).page("probe")).used).toEqual([]);
+  });
 });

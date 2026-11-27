@@ -1,0 +1,306 @@
+/* The card of one plugin (prototype plugins.css «plugin card», profiles.css `.pf__sum`/`.pf__stat`, `.tbl--rows`,
+   `.rowlink`; components.css `.card`; exchanges.css `.empty--inline`). Sizes and colors come from tokens only. */
+.page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.grid {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--card-gap);
+  min-height: 0;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--surface-card-lit), var(--surface-card) 60%);
+  border: var(--border-width) solid var(--border-subtle);
+  border-top-color: var(--border-card-top);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.sum {
+  grid-column: 1 / -1;
+}
+
+.sumrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-10);
+  padding: var(--space-5) var(--space-6);
+}
+
+.stat {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+  font-size: var(--text-sm);
+}
+
+.stat strong {
+  font-size: var(--text-md);
+}
+
+.stat .big {
+  font-family: var(--font-mono);
+  font-size: var(--text-xl);
+  letter-spacing: var(--tracking-tight);
+}
+
+.hashrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-gap);
+  min-height: 0;
+}
+
+.col > .card {
+  flex: 1 1 0;
+}
+
+.col > .fit {
+  flex: 0 1 auto;
+}
+
+.phead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: calc(var(--target-min) + var(--space-4));
+  padding: var(--space-2) var(--space-5) 0;
+}
+
+.title {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.pbody {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 var(--space-5) var(--space-4);
+}
+
+/* While there is more below, the last rows fade (prototype `.card__scroll.is-more`). */
+.pbody[data-more] {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    var(--mask-solid) calc(100% - var(--fade-size)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    var(--mask-solid) calc(100% - var(--fade-size)),
+    transparent
+  );
+}
+
+.sk {
+  padding: var(--space-5);
+}
+
+.skelrow {
+  display: grid;
+  grid-template-columns: 4% 34% 14% 20% 12%;
+  gap: var(--space-5);
+  align-items: center;
+  height: calc(var(--control-height) + var(--space-3));
+}
+
+.safe {
+  margin-bottom: var(--space-2);
+}
+
+.reqs {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.req {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+
+.req > :last-child {
+  flex: none;
+}
+
+.reqico {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.off .reqico {
+  background: var(--surface-sunken);
+  color: var(--text-secondary);
+}
+
+.reqtext {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-sm);
+}
+
+.reqname {
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+}
+
+.off .reqname {
+  color: var(--text-secondary);
+}
+
+.man {
+  display: grid;
+  margin: 0;
+}
+
+.man > div {
+  display: grid;
+  grid-template-columns: var(--stat-min) minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: var(--border-width) solid var(--border-subtle);
+}
+
+.man dt,
+.man dd {
+  min-width: 0;
+  margin: 0;
+}
+
+.man dd {
+  overflow-wrap: anywhere;
+}
+
+.hash {
+  word-break: break-all;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--space-3) var(--space-3) var(--space-2) 0;
+  background: var(--surface-card);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  text-align: left;
+}
+
+.table td {
+  height: var(--row-height);
+  padding: var(--space-1) var(--space-3) var(--space-1) 0;
+  overflow: hidden;
+  border-top: var(--border-width) solid var(--border-subtle);
+  vertical-align: middle;
+}
+
+.table td:last-child,
+.table th:last-child {
+  padding-right: 0;
+}
+
+.table tbody tr:first-child td {
+  border-top: 0;
+}
+
+.table tbody tr:hover td {
+  background: var(--overlay-hover);
+}
+
+.rowlink {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  min-height: var(--target-min);
+  color: var(--text-primary);
+  font-weight: var(--weight-medium);
+  text-align: left;
+}
+
+.rowlink:hover {
+  color: var(--accent);
+}
+
+.name {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+}
+
+.desc {
+  display: block;
+  max-width: 100%;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+}
+
+.ellipsis {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-8) 0 var(--space-4);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.failed {
+  padding: 0;
+}

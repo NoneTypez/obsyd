@@ -1,6 +1,7 @@
 import type { RouteObject } from "react-router";
 import { cardTitle } from "../modules/exchanges/card/card-route";
 import { ExchangePage } from "../modules/exchanges/card/ExchangePage";
+import { PluginPage } from "../modules/plugins/page/PluginPage";
 import { ProfilePage } from "../modules/profiles/page/ProfilePage";
 import { ProjectPage } from "../modules/projects/page/ProjectPage";
 import { BatchPage } from "../modules/wallets/batch/BatchPage";
@@ -48,6 +49,17 @@ const PROJECT_PAGE: RouteObject = {
   } satisfies PageHandle,
 };
 
+// The card of one plugin under the plugins section (PL05): «← Plugins / claim».
+const PLUGIN_PAGE: RouteObject = {
+  path: "plugins/:plugin",
+  element: <PluginPage />,
+  handle: {
+    titleKey: sectionTitleKey("plugins"),
+    titleFromPage: true,
+    parent: { titleKey: "pl.back", path: sectionPath("plugins") },
+  } satisfies PageHandle,
+};
+
 // The batch under the wallets section (B01): «← Wallets / Batch send».
 const BATCH: RouteObject = {
   path: "wallets/batch",
@@ -59,4 +71,10 @@ const BATCH: RouteObject = {
 };
 
 /** The pages under a section that are not the section itself: the cards and the batch. */
-export const CARD_ROUTES: RouteObject[] = [EXCHANGE_CARD, PROFILE_PAGE, PROJECT_PAGE, BATCH];
+export const CARD_ROUTES: RouteObject[] = [
+  EXCHANGE_CARD,
+  PROFILE_PAGE,
+  PROJECT_PAGE,
+  PLUGIN_PAGE,
+  BATCH,
+];

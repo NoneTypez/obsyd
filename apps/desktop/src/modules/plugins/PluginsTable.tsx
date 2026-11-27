@@ -56,7 +56,7 @@ export function PluginsTable(props: { tab: PluginsTab; rows: PluginRow[]; action
         {props.rows.map((row) => (
           <tr key={row.id} data-id={row.id}>
             <td>
-              <NameCell row={row} />
+              <NameCell row={row} onOpen={props.actions.onOpen} />
             </td>
             <td>
               {/* An adapter's version is inline as the reference draws it (`.mono` without `.ellipsis`). */}

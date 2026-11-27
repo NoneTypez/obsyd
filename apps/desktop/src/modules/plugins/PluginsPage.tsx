@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router";
 import { useT } from "../../core/i18n/I18nProvider";
 import type { PluginRow } from "../../core/plugins-service";
 import { Button } from "../../ui/Button";
@@ -19,6 +20,7 @@ type Screen = ReturnType<typeof usePluginsScreen>;
 /** Turning on is at once with a toast; turning off asks first (prototype `sw`). */
 function useRowActions(screen: Screen): RowActions {
   const { t } = useT();
+  const navigate = useNavigate();
   const { show } = useToasts();
   const enable = async (row: PluginRow) => {
     try {
@@ -33,6 +35,7 @@ function useRowActions(screen: Screen): RowActions {
     }
   };
   return {
+    onOpen: (row) => navigate(`/plugins/${row.id}`),
     onToggle: (row, on) => (on ? void enable(row) : screen.open({ kind: "off", row })),
     onDelete: (row) => screen.open({ kind: "delete", row }),
     menuOpen: screen.preset?.menu,

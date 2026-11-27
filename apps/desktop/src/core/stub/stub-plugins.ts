@@ -1,5 +1,6 @@
-import type { PluginCheck, PluginRow, PluginsService } from "../plugins-service";
+import type { PluginCheck, PluginPage, PluginRow, PluginsService } from "../plugins-service";
 import type { ScreenSelection } from "./dev-params";
+import { demoPluginPage } from "./plugin-page-demo";
 import { DEMO_ADAPTERS, DEMO_INSTALL, demoPlugins } from "./plugins-demo";
 
 /** The steps of the install wizard a reference state opens at (prototype `plugin-install[-step]`). */
@@ -59,8 +60,9 @@ function overlayOf(preset: PluginsPreset, overlay: string, target: string | unde
   if (what === "delete") preset.remove = row;
 }
 
+/** The list (PL04) or the card of one plugin (PL05, its «Disable» and deletion dialogs). */
 export function pluginsPreset(dev: ScreenSelection): PluginsPreset | undefined {
-  if (dev.screen !== "plugins") return undefined;
+  if (dev.screen !== "plugins" && dev.screen !== "plugin") return undefined;
   const filter = FILTERS.find((known) => known === dev.extra.group) ?? "all";
   const preset: PluginsPreset = {
     tab: dev.extra.tab === "adapters" ? "adapters" : "plugins",
@@ -73,8 +75,8 @@ export function pluginsPreset(dev: ScreenSelection): PluginsPreset | undefined {
   return preset;
 }
 
-function listOf(state: string | undefined): PluginRow[] {
-  if (state === "empty") return [];
+function listOf(state: string | undefined, card: boolean): PluginRow[] {
+  if (state === "empty" && !card) return [];
   return [...demoPlugins(state === "long" ? "long" : "normal"), ...DEMO_ADAPTERS];
 }
 
@@ -123,6 +125,14 @@ function installedRow(kind: InstallKind): PluginRow {
   };
 }
 
+/** A reference card reads the list in every state (its head stands) and holds or refuses only its page. */
+function pageOf(state: string | undefined, card: boolean, known: boolean, id: string) {
+  if (card && state === "loading") return never<PluginPage>();
+  if (card && state === "error") return Promise.reject("Storage");
+  if (!known) return Promise.reject("UnknownPlugin");
+  return Promise.resolve(demoPluginPage(id));
+}
+
 /**
  * The plugins of the stub core: the reference list in memory, the wizard over the demo package of the tab (the
  * reference step decides what the check answers), the switch and the deletion.
@@ -131,16 +141,18 @@ export function createStubPlugins(dev: ScreenSelection): PluginsService {
   const { state } = dev;
   const overlay = dev.overlay ?? "";
   const kind: InstallKind = dev.extra.tab === "adapters" ? "adapter" : "plugin";
-  let rows = listOf(state);
+  const card = dev.screen === "plugin";
+  let rows = listOf(state, card);
   let chosen = false;
   let checked = false;
   const find = (id: string) => rows.find((row) => row.id === id);
   return {
     list: () => {
-      if (state === "loading") return never();
-      if (state === "error") return Promise.reject("Storage");
+      if (!card && state === "loading") return never();
+      if (!card && state === "error") return Promise.reject("Storage");
       return Promise.resolve(rows.map((row) => ({ ...row })));
     },
+    page: (id) => pageOf(state, card, find(id) !== undefined, id),
     pickFolder: () => {
       chosen = true;
       checked = false;

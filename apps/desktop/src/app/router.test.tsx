@@ -137,6 +137,11 @@ describe("initialRoute", () => {
     expect(initialRoute(dev("brand"))).toBe("/dev/brand");
   });
 
+  it("opens the reference plugin card by its target, claim by default (PL05)", () => {
+    expect(initialRoute({ ...dev("plugin"), extra: { target: "probe" } })).toBe("/plugins/probe");
+    expect(initialRoute(dev("plugin"))).toBe("/plugins/claim");
+  });
+
   it("opens the dashboard for any other screen and for no screen", () => {
     expect(initialRoute(dev("kit"))).toBe("/dashboard");
     expect(initialRoute(dev(undefined))).toBe("/dashboard");

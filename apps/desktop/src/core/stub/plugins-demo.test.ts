@@ -46,7 +46,7 @@ describe("the demo plugins of the reference (PL04)", () => {
   it.each(["normal", "long"] as const)("gives the %s list of the prototype", (kind) => {
     const asRow = (p: PrototypePlugin) => ({
       id: p.id,
-      key: p.id,
+      key: p.name,
       name: p.name,
       description: p.desc,
       version: p.version,
