@@ -4,6 +4,7 @@
 
 use super::book::{ActiveRun, allows, chain_id_of, guard};
 use super::events::{Key, Level, Line, TxHash, Var, Word};
+use super::fees::SignedOp;
 use super::transfers::{Claimed, exact_slot};
 use super::{Claim, Pricing, RunBook, RunError, SignRequest, SignedTx, TxKind};
 use crate::db::{AllowKind, Database, decimal};
@@ -20,7 +21,16 @@ struct Checked {
     tx: Eip1559Tx,
     secret: SecretId,
     cost: Usd,
+    /// The price of the native coin the cost was counted at; a receipt is counted at the same (W07b).
+    price: Usd,
     claim: Claimed,
+}
+
+impl Checked {
+    /// What the core keeps of the signature to read its receipt later (W07b).
+    fn op(self, wallet: &str, hash: TxHash) -> SignedOp {
+        SignedOp::of(wallet, &self.tx, hash, (self.price, self.cost))
+    }
 }
 
 impl RunBook {
@@ -71,7 +81,7 @@ impl RunBook {
         if let (Some((at, _)), Some(exact)) = (slot, run.exact.as_mut()) {
             exact[at].1 = true;
         }
-        self.remember_hash(id, &request.wallet_id, hash);
+        self.remember_signed(id, checked.op(&request.wallet_id, hash));
         run.tally.record(&cost);
         self.record_tally(database, id, &run.tally);
         self.signed_line(database, (id, request), (hash, &cost), now_ms);
@@ -169,6 +179,7 @@ fn check(
         tx,
         secret,
         cost,
+        price,
         claim,
     })
 }

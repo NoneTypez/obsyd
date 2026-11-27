@@ -6,6 +6,7 @@ use std::time::Duration;
 
 use serde_json::{Value, json};
 
+use super::receipt::{Receipt, read_receipt, receipt_params};
 use crate::commands::SidecarNode;
 use crate::sidecar::SidecarError;
 use crate::sidecar::rpc::ErrorCode;
@@ -53,6 +54,10 @@ pub trait TransferNode {
     fn quote(&self, call: &TransferCall) -> Result<FeeEstimate, SendError>;
     /// Returns the hash of the transaction the network took.
     fn send(&self, call: &TransferCall, run: &RunRef) -> Result<String, SendError>;
+    /// What became of the transaction `hash` of the sender `from` (W07b); a node that cannot tell is silent.
+    fn receipt(&self, _rpc_url: &str, _hash: &str, _from: &str) -> Result<Receipt, SendError> {
+        Err(SendError::Network)
+    }
 }
 
 fn from_sidecar(error: SidecarError) -> SendError {
@@ -120,5 +125,11 @@ impl<F: Fn(&str, Value) -> Result<Value, SidecarError>> TransferNode for Sidecar
             Some(hash) if is_hash(hash) => Ok(hash.to_ascii_lowercase()),
             _ => Err(SendError::Network),
         }
+    }
+
+    fn receipt(&self, rpc_url: &str, hash: &str, from: &str) -> Result<Receipt, SendError> {
+        let params = receipt_params(rpc_url, hash, Some(from));
+        let reply = (self.0)("evm.receipt", params).map_err(from_sidecar)?;
+        read_receipt(&reply).ok_or(SendError::Network)
     }
 }

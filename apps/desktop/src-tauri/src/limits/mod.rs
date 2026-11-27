@@ -4,7 +4,7 @@
 use std::cmp::Ordering;
 
 use crate::db::decimal::{
-    DecimalSum, compare_decimals, format_decimal, multiply, parse_decimal_text,
+    DecimalSum, compare_decimals, format_decimal, multiply, parse_decimal_text, subtract,
 };
 
 /// The ceiling of the spend limit of one run, in USD ([[0020]]: `ceilingCents: 500000`).
@@ -202,6 +202,15 @@ impl Tally {
     pub fn record(&mut self, cost: &Usd) {
         self.spent = self.spent.plus(cost);
         self.actions = self.actions.saturating_add(1);
+    }
+
+    /// An action the network settled (W07b): what it paid counts in place of the worst case counted at its
+    /// signature. A worst case larger than the whole spend is no part of this tally and changes nothing.
+    pub fn settle(&mut self, worst: &Usd, paid: &Usd) {
+        let Some((raw, decimals)) = subtract(self.spent.raw(), worst.raw()) else {
+            return;
+        };
+        self.spent = Usd { raw, decimals }.plus(paid);
     }
 
     pub fn spent(&self) -> &Usd {

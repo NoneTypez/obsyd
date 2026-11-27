@@ -5,7 +5,7 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use super::events::{Key, Level, Line, TxHash, Var, Word};
+use super::events::{Key, Level, Line, Var, Word};
 use super::items::Settle;
 use super::journal::Change;
 use super::{Permit, RunError};
@@ -29,14 +29,18 @@ pub(super) struct ActiveRun {
 
 #[derive(Default)]
 pub struct RunBook {
-    runs: Mutex<HashMap<String, Arc<Mutex<ActiveRun>>>>,
+    pub(super) runs: Mutex<HashMap<String, Arc<Mutex<ActiveRun>>>>,
     /// Runs of exchange orders (E07): they hold no keys, the vault signs each order while it is unlocked.
     pub(super) orders: Mutex<HashMap<String, Arc<Mutex<super::orders::ActiveOrders>>>>,
     /// Runs that ended in this process: at a limit, or finished (`None`, W07).
     pub(super) stopped: Mutex<HashMap<String, Option<LimitHit>>>,
     pub(super) waiting: Mutex<Vec<Change>>,
     /// The hash each wallet had signed, by run: kept after the run ends (B01 asks it before a retry).
-    pub(super) signed: Mutex<HashMap<String, Vec<(String, TxHash)>>>,
+    pub(super) signed: Mutex<HashMap<String, Vec<super::fees::SignedOp>>>,
+    /// The tally of each run that ended in this process: a receipt settles it after the end (W07b).
+    pub(super) ended: Mutex<HashMap<String, Tally>>,
+    /// Single transfers whose sending went silent after the signature: running until a receipt tells (W07b).
+    pub(super) awaiting: Mutex<HashSet<String>>,
     /// The items of the runs of this process (RN01b): kept after a run ends.
     pub(super) items: Mutex<HashMap<String, Vec<RunItem>>>,
     /// Runs the person paused (RN01b).
@@ -190,6 +194,7 @@ impl RunBook {
         hit: LimitHit,
         now_ms: u64,
     ) {
+        guard(&self.ended).insert(id.to_owned(), run.tally.clone());
         guard(&self.runs).remove(id);
         guard(&self.stopped).insert(id.to_owned(), Some(hit));
         self.stopped_at_limit(database, id, limit_line(run, hit), (hit, now_ms));
@@ -253,8 +258,12 @@ impl RunBook {
     /// Ends a run this process allowed: its keys go (if it still went) and it signs nothing more. Returns whether
     /// the run was known here.
     pub(super) fn retire(&self, id: &str) -> bool {
-        let held =
-            guard(&self.runs).remove(id).is_some() | guard(&self.orders).remove(id).is_some();
+        let removed = guard(&self.runs).remove(id);
+        if let Some(run) = &removed {
+            let tally = guard(run).tally.clone();
+            guard(&self.ended).insert(id.to_owned(), tally);
+        }
+        let held = removed.is_some() | guard(&self.orders).remove(id).is_some();
         let mut stopped = guard(&self.stopped);
         let known = held || stopped.contains_key(id);
         if known {
@@ -283,6 +292,7 @@ impl RunBook {
         self.flush(database);
         let mut keep: Vec<String> = guard(&self.runs).keys().cloned().collect();
         keep.extend(guard(&self.orders).keys().cloned());
+        keep.extend(guard(&self.awaiting).iter().cloned());
         Runs::new(database.clone())
             .interrupt_running(&iso_utc(now_ms), &keep)
             .unwrap_or(0)

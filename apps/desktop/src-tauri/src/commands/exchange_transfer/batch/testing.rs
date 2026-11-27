@@ -24,6 +24,7 @@ use crate::db::{
     AddressSource, BalanceUpdate, Balances, Binding, Database, DepositAddresses, ExchangeAsset,
     ExchangeBalances, NewAddress, PriceUpdate, Prices, iso_utc,
 };
+use crate::runs::GasPaid;
 use crate::runs::{Claim, RunBook, SignRequest, TxKind};
 use crate::signer::evm::tx::WireTx;
 use crate::signer::exchange::{Decimal, ExchangeId, WithdrawSpec, takes_client_id};
@@ -305,8 +306,8 @@ impl BatchNode for Node<'_> {
         Ok(signed.hash)
     }
 
-    fn receipt(&self, _: &str, _: &str) -> Result<Outcome, Error> {
-        Ok(Outcome::Confirmed)
+    fn receipt(&self, _: &str, _: &str) -> Result<(Outcome, Option<GasPaid>), Error> {
+        Ok((Outcome::Confirmed, None))
     }
 
     fn terms(&self, _: ExchangeId, _: &str, _: &str, _: &str) -> Result<Option<Terms>, Error> {

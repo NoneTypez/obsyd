@@ -115,6 +115,30 @@ pub fn compare_decimals(a: (&str, u32), b: (&str, u32)) -> std::cmp::Ordering {
     a.len().cmp(&b.len()).then_with(|| a.cmp(b))
 }
 
+/// The exact difference `a - b` of two amounts (digits and a scale), trailing zeros dropped; `None` when `b` is the
+/// larger or a part is not digits (W07b: a worst-case fee less the one paid).
+pub fn subtract(a: (&str, u32), b: (&str, u32)) -> Option<(String, u32)> {
+    if !is_digits(a.0) || !is_digits(b.0) || compare_decimals(a, b) == std::cmp::Ordering::Less {
+        return None;
+    }
+    let scale = a.1.max(b.1);
+    let widen = |(raw, from): (&str, u32)| format!("{raw}{}", "0".repeat((scale - from) as usize));
+    let (left, right) = (widen(a), widen(b));
+    let width = left.len().max(right.len());
+    let pad = |digits: &str| format!("{}{digits}", "0".repeat(width - digits.len()));
+    let (left, right) = (pad(&left), pad(&right));
+    let mut out = Vec::with_capacity(width);
+    let mut borrow = 0_u8;
+    for (x, y) in left.bytes().rev().zip(right.bytes().rev()) {
+        let (x, y) = (x - b'0', y - b'0' + borrow);
+        let (digit, next) = if x >= y { (x - y, 0) } else { (x + 10 - y, 1) };
+        out.push(b'0' + digit);
+        borrow = next;
+    }
+    out.reverse();
+    Some(normalize(&String::from_utf8(out).ok()?, scale))
+}
+
 fn normalize(digits: &str, scale: u32) -> (String, u32) {
     let mut digits = digits.trim_start_matches('0').to_owned();
     let mut scale = scale;

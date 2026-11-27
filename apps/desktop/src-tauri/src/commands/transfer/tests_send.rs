@@ -3,8 +3,10 @@
 //! its claim is refused (criterion 2 through the command) and the run ends `failed`; so does a silent node.
 
 use std::cell::RefCell;
+use std::collections::VecDeque;
 
 use super::node::{FeeEstimate, RunRef, SendError, TransferCall, TransferNode};
+use super::receipt::Receipt;
 use super::tests::{RECIPIENT, USDC, request, setup};
 use super::{TransferError, send_with};
 use crate::commands::runs::CachedPricing;
@@ -15,11 +17,15 @@ use crate::vault::{Clock, SystemClock};
 
 /// The sidecar's part: build an EIP-1559 transaction for the call (or a tampered one) and have the core sign it.
 pub struct SigningNode<'a> {
-    book: &'a RunBook,
-    database: Database,
+    pub(super) book: &'a RunBook,
+    pub(super) database: Database,
     /// Adds one wei to the value the sidecar puts into the transaction.
     pub tamper: bool,
     pub silent: bool,
+    /// Signs, then answers as a node that went silent (W07b): the transaction may have gone.
+    pub lost: bool,
+    /// What `evm.receipt` answers, in turn; none left is a silent node.
+    pub receipts: RefCell<VecDeque<Receipt>>,
     pub runs: RefCell<Vec<RunRef>>,
     /// What the node was asked to send.
     pub calls: RefCell<Vec<TransferCall>>,
@@ -85,10 +91,18 @@ impl TransferNode for SigningNode<'_> {
         let now = SystemClock.now_ms();
         let pricing = CachedPricing::new(self.database.clone(), now);
         match self.book.sign(&self.database, &pricing, &request, now) {
+            Ok(_) if self.lost => Err(SendError::Network),
             Ok(signed) => Ok(signed.hash),
             Err(RunError::NoPrice) => Err(SendError::NoPrice),
             Err(_) => Err(SendError::Refused),
         }
+    }
+
+    fn receipt(&self, _: &str, _: &str, _: &str) -> Result<Receipt, SendError> {
+        self.receipts
+            .borrow_mut()
+            .pop_front()
+            .ok_or(SendError::Network)
     }
 }
 
@@ -98,19 +112,21 @@ pub fn node<'a>(book: &'a RunBook, database: &Database) -> SigningNode<'a> {
         database: database.clone(),
         tamper: false,
         silent: false,
+        lost: false,
+        receipts: RefCell::new(VecDeque::new()),
         runs: RefCell::new(Vec::new()),
         calls: RefCell::new(Vec::new()),
     }
 }
 
-fn database(fixture: &crate::commands::test_fixture::Fixture) -> Database {
+pub fn database(fixture: &crate::commands::test_fixture::Fixture) -> Database {
     fixture
         .call(|v| Ok(v.store_mut().database()))
         .0
         .expect("database")
 }
 
-const NOW: &dyn Fn() -> u64 = &|| SystemClock.now_ms();
+pub const NOW: &dyn Fn() -> u64 = &|| SystemClock.now_ms();
 
 #[test]
 fn a_transfer_is_signed_in_a_run_of_one_action_without_a_project_that_ends_done() {

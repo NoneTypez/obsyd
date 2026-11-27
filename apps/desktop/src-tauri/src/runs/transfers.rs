@@ -10,6 +10,7 @@
 
 use super::book::guard;
 use super::events::TxHash;
+use super::fees::SignedOp;
 use super::{Permit, RunBook, RunError, SignRequest, TxKind};
 use crate::db::{AllowKind, Allowed, Database, DepositRow};
 use crate::limits::{LimitInput, Usd};
@@ -145,11 +146,11 @@ impl RunBook {
 }
 
 impl RunBook {
-    pub(super) fn remember_hash(&self, run: &str, wallet: &str, hash: TxHash) {
+    pub(super) fn remember_signed(&self, run: &str, op: SignedOp) {
         guard(&self.signed)
             .entry(run.to_owned())
             .or_default()
-            .push((wallet.to_owned(), hash));
+            .push(op);
     }
 
     /// The hash of the transaction `wallet` had signed in the batch `run`, if it had one signed. A batch asks this
@@ -164,8 +165,8 @@ impl RunBook {
             .get(run)?
             .iter()
             .rev()
-            .find(|(signed, _)| signed == wallet)
-            .map(|(_, hash)| *hash)
+            .find(|op| op.wallet == wallet)
+            .map(|op| op.hash)
     }
 }
 

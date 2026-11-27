@@ -6,6 +6,7 @@
 use super::RunBook;
 use super::book::guard;
 use super::events::{Key, Level, Line, Var, Word};
+use super::fees::{GasPaid, Settled};
 use super::journal::Change;
 use crate::db::{Database, ItemStatus};
 
@@ -31,19 +32,28 @@ impl RunBook {
         self.log(database, run, &line, now_ms);
     }
 
-    /// A receipt or the exchange's history for the operation of `wallet` in `run`: it went, or it did not.
+    /// A receipt or the exchange's history for the operation of `wallet` in `run`: it went, or it did not. A
+    /// receipt with the gas paid counts that fee in place of the worst case (W07b) and names it in the line.
     pub fn op_settled(
         &self,
         database: &Database,
         (run, wallet): (&str, &str),
         (step, went): (&Word, bool),
+        paid: Option<&GasPaid>,
         now_ms: u64,
     ) {
         let key = if went { Key::Confirmed } else { Key::Reverted };
         let level = if went { Level::Info } else { Level::Error };
-        let line = self.op_line(run, wallet, Line::new(level, step, key));
+        let mut line = self.op_line(run, wallet, Line::new(level, step, key));
+        match paid.map(|paid| self.settle_fee(database, (run, wallet), paid)) {
+            Some(Settled::Before) => return,
+            Some(Settled::Paid(fee)) => line = line.with("fee", Var::usd(&fee)),
+            Some(Settled::NotBelieved) | None => {}
+        }
         if went {
             self.went_after_all(database, run, wallet);
+        } else {
+            self.reverted(database, run, wallet);
         }
         self.log(database, run, &line, now_ms);
     }
@@ -61,6 +71,30 @@ impl RunBook {
 
     /// A failed target whose operation went is done (its error goes).
     fn went_after_all(&self, database: &Database, run: &str, wallet: &str) {
+        self.turn(
+            database,
+            (run, wallet),
+            (ItemStatus::Failed, ItemStatus::Done, None),
+        );
+    }
+
+    /// A done target whose transaction reverted failed after all (W07b).
+    fn reverted(&self, database: &Database, run: &str, wallet: &str) {
+        let error = Some("reverted".to_owned());
+        self.turn(
+            database,
+            (run, wallet),
+            (ItemStatus::Done, ItemStatus::Failed, error),
+        );
+    }
+
+    /// Moves the target of `wallet` from `from` to `to` with `error`; another status stays.
+    fn turn(
+        &self,
+        database: &Database,
+        (run, wallet): (&str, &str),
+        (from, to, error): (ItemStatus, ItemStatus, Option<String>),
+    ) {
         let changed = {
             let mut items = guard(&self.items);
             let Some(item) = items.get_mut(run).and_then(|items| {
@@ -70,11 +104,11 @@ impl RunBook {
             }) else {
                 return;
             };
-            if item.status != ItemStatus::Failed {
+            if item.status != from {
                 return;
             }
-            item.status = ItemStatus::Done;
-            item.error = None;
+            item.status = to;
+            item.error = error;
             item.clone()
         };
         self.record(database, Change::Item(changed));
