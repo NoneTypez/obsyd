@@ -1,0 +1,13 @@
+{
+  "id": "example-drop",
+  "name": "Example Drop",
+  "version": "1.0.0",
+  "description": "Checks the fictional Example Drop for each target and claims it when the wallet is eligible",
+  "entry": "src/index.ts",
+  "kind": "task",
+  "sdk": 1,
+  "requests": ["network", "signing"],
+  "hosts": ["api.example.org"],
+  "contracts": { "evm:1": ["0x000000000000000000000000000000000000e0a1"] },
+  "steps": ["eligibility", "claim"]
+}

@@ -1,0 +1,189 @@
+# OBSYD plugins
+
+The rules every plugin follows. A person fills in `SPEC.md` of the template, Claude (or anyone) writes the
+plugin by these rules, `pnpm plugin:check` says `ok`, and the folder is added to the running app with
+"Add plugin": no restart, no build. Decisions behind these rules: ADR 0080 (sandbox, package, SDK) and
+ADR 0081 (template and check) in the OBSYD vault.
+
+## 1. Start from the template
+
+```sh
+cp -R templates/plugin ~/plugins/my-plugin   # anywhere; the folder needs nothing from this repository
+```
+
+| Path | What it is | Installed |
+|------|------------|-----------|
+| `manifest.json` | what the plugin is and what it asks for (section 3) | yes |
+| `src/index.ts` | the entry: one default function (section 4) | yes |
+| `SPEC.md` | the order: what to do, filled in by a person | yes (it is a plain file) |
+| `tsconfig.json` | type checking for your editor and `tsc`; Node never reads it | yes |
+| `.sdk/` | a copy of the SDK types (`@obsyd/plugin-sdk`), found through `tsconfig.json` `paths` | **no**: hidden |
+
+Type-check outside this repository with any TypeScript 5.8 or later: `npx tsc -p tsconfig.json`.
+Write the code in `src/`; split it into as many files as you like.
+
+## 2. The folder
+
+- **Regular files only.** A symbolic link, a hard link, a device or a socket refuses the package.
+- **Hidden files are skipped**: a name that starts with `.` (`.git`, `.DS_Store`, `.sdk`) is neither
+  installed nor hashed.
+- **Names**: every part of a path uses only `A-Z a-z 0-9 . _ -`. Two paths that differ only in case are
+  refused (they are one file on macOS and Windows).
+- **Size**: at most 2000 files and 20 MiB in all; `manifest.json` at most 64 KiB.
+- **Dependencies** lie in the folder's own `node_modules` as plain JavaScript (Node strips no types there).
+  OBSYD installs and builds nothing. Their code is counted and hashed but not read by the check: you answer
+  for it, and the sandbox gives it nothing either.
+
+## 3. `manifest.json`
+
+Every field below; any other field refuses the package.
+
+| Field | Rule |
+|-------|------|
+| `id` | 1 to 64 of `a-z`, `0-9`, `-`, starting with a letter or a digit. The same `id` again is an update: running runs finish on the old version. |
+| `name` | optional, 1 to 64 characters; the screens show `id` without it. |
+| `version` | Semantic Versioning 2.0.0: `1.0.0`, `2.0.0-rc.1`. |
+| `description` | 1 to 200 characters, one sentence. |
+| `entry` | the file Node starts: a relative path with `/`, inside the folder, `.ts`, `.mts`, `.js` or `.mjs`. |
+| `kind` | `task`. (`adapter`, an own exchange adapter, is reserved for a later version.) |
+| `sdk` | `1`, the level of `ctx` this document describes. |
+| `requests` | what the code asks for, each at most once; the install dialog shows them and the person confirms: `network`, `browser`, `signing`, `exchange`. An empty list leaves `ctx.log`, `ctx.account` and `ctx.target`. |
+| `hosts` | required with `network`, forbidden without it: the only hosts `ctx.http` reaches, over https. `api.example.org` is that host; `*.example.org` its subdomains, not the host itself. Lower case, no scheme, port or path; a bare `*` is refused. |
+| `contracts` | optional: by network `evm:<chain id>`, the contracts the plugin signs calls to. The run permission offers them as its allow list; nothing outside it is signed. Addresses are `0x` and 40 hex digits; mixed case must be EIP-55. |
+| `steps` | optional: the step names `ctx.log.step` writes, `a-z`, `0-9`, `_`, at most 32, starting with a letter. A step outside this list is refused. |
+
+## 4. `run(ctx)`
+
+```ts
+import type { PluginContext } from "@obsyd/plugin-sdk";
+
+export default async function run(ctx: PluginContext): Promise<void> {
+  await ctx.log.step("first_step", "ok");
+}
+```
+
+- **Import the SDK with `import type` only.** Node erases type imports; the SDK has no code and is not there
+  when the plugin runs. `import { type X }` leaves an empty import behind and fails: use `import type { X }`.
+- **One call per target.** A run has targets: profiles, or wallets of the pool. Each target gets a fresh Node
+  process; nothing in memory reaches another target, and nothing is kept between runs.
+- **Resolve to finish the target, throw to fail it.** A thrown error or a rejected promise fails this target
+  only; the run goes on with the next one.
+- **`ctx.mode`** is `dry` in the trial before a run (reads are real, `ctx.sign` only simulates and returns
+  `{ hash: null, simulated: true }`) and `live` in the run.
+- **`ctx.signal`** aborts when the run is stopped, paused or reaches its deadline; pending calls then fail
+  with `stopped`. Stop at once.
+- **TypeScript as Node runs it**: only syntax Node can strip. No `enum`, no `namespace`, no parameter
+  properties; relative imports name their extension (`./steps.ts`).
+
+## 5. What `ctx` gives
+
+| Call | Needs | What it does |
+|------|-------|--------------|
+| `ctx.target` | — | the target: `kind`, `profile` (`id`, `name`) or `null`, `wallets` (`network`, public `address`). |
+| `ctx.account.list()` | — | the profile's accounts: `service` and `login`, never a password or token. |
+| `ctx.log.step(step, result)` | — | one line of the run log: a step of `steps` and `ok`, `failed` or `skipped`. |
+| `ctx.http.fetch(request)` | `network` | https to `hosts` only, through the profile's proxy (directly without one; a broken proxy fails the call, never a direct retry). Body and reply text at most 512 KiB, time-out at most 60 s (30 s default). `auth: { account }` puts the token of that account (Discord, GitHub) into `Authorization` for that service's own hosts; the plugin never sees it. |
+| `ctx.chain.evm.call / balance / receipt` | `network` | EVM reads through OBSYD's sources. Amounts are exact decimal text of the smallest unit. |
+| `ctx.sign.evm(transaction)` | `signing` | asks the core to sign and send one EVM transaction from the target's wallet: `chainId`, `to`, `value?`, `data?`. The core picks nonce and fees and refuses anything outside the run's network, allow list and limits. One signature is one action of the run. |
+| `ctx.sign.evmMessage(text)` | `signing` | an EIP-191 signature for a site's sign-in, at most 2 KiB, one action. Typed data (EIP-712) is never signed. |
+| `ctx.browser` | `browser` | a tab of the profile's own browser: `goto`, `click`, `fill`, `fillAccount` (the host types the login or password), `text`, `waitFor`, `play`, `close`. |
+| `ctx.exchange.balances(exchange)` | `exchange` | spot balances of the target's main account on that exchange. |
+| `ctx.exchange.depositAddress(exchange, network)` | `exchange` | the deposit address of the target's own wallet, or `null`; an address several wallets share is never given. |
+
+`console.*` writes only to a short log in memory while the app runs; it never reaches the run log.
+
+## 6. What a plugin cannot do
+
+Read files outside its folder or write any; open sockets, resolve names, `fetch`, listen; start processes,
+workers, addons, WASI or the inspector; `eval` or `new Function`; send signals; read the environment; see a
+private key, seed phrase, exchange API secret, password, token or proxy password; choose another target or
+run; sign outside the run's network, allow list and limits, after it stopped, typed data, or for another
+network than EVM; place exchange orders or withdraw (those go through the exchange screens with their own
+confirmation); talk to the core; keep state between targets or runs.
+
+The sandbox enforces this: Node's permission model with read access to the loader and the plugin's
+installed folder only, no code from strings, a 256 MiB heap and an empty environment, plus a loader that
+removes `process.kill` and the like before the plugin's code runs.
+
+## 7. Errors and limits
+
+A refused or failed `ctx` call rejects with an error whose `code` is one of:
+
+| `code` | Meaning | What to do |
+|--------|---------|------------|
+| `notRequested` | the manifest does not request this capability | add it to `requests` |
+| `hostNotAllowed` | a host outside `hosts`, or not https | add the host, use https |
+| `notAllowed` | a contract or recipient outside the run's allow list, or another network | list it in `contracts` |
+| `limit` | the run's spend, action or time limit is reached; the run stops | rethrow: do not retry |
+| `stopped` | the run was stopped or paused | rethrow: do not retry |
+| `missing` | the target has no wallet of that network, no such account or exchange account | log the step `skipped` |
+| `proxy` | the profile's proxy does not answer; nothing was sent | log the step `failed` |
+| `network` | the node, site or exchange did not answer or answered with an error | log the step `failed` |
+| `invalid` | a field, a size or a time-out out of its bounds | a bug in the plugin |
+
+Limits are the run's, set by the person in the run permission: spend in USD (gas and fees, worst case until
+the receipt), actions (signatures), deadline. A plugin cannot raise them. Plan steps so that a `limit` or
+`stopped` in the middle leaves nothing half done that a retry would repeat: a retry is a new run of the
+failed targets only, and a target whose signature was given is never repeated.
+
+## 8. Secrets
+
+A plugin never holds a secret, so it can never leak one. Keys, seed phrases, exchange secrets, passwords,
+tokens and proxy passwords stay in the core; the host puts an account's token into a request or types a
+password into a page for the plugin. Never write a secret, a real address or real personal data into the
+plugin, its `SPEC.md`, its tests or its log steps.
+
+## 9. Check, hash, install
+
+```sh
+pnpm plugin:check ~/plugins/my-plugin
+```
+
+It runs the same check as "Add plugin" and prints `ok`, the id, the version and the **code hash**, or every
+problem with its file and line (exit code 1). Besides the rules of sections 2 and 3, it reads the code of the
+plugin (outside `node_modules`) as Node will run it, after stripping the types, and refuses:
+
+- imports of built-in modules other than `assert`, `buffer`, `crypto`, `events`, `path`, `querystring`,
+  `string_decoder`, `timers`, `url`, `util` (and their subpaths `assert/strict`, `path/posix`,
+  `timers/promises`, `util/types`): so `fs`, `net`, `child_process`, `http`, `os`, `vm`, `worker_threads`,
+  `module`, … are refused;
+- imports outside the folder, of a file that is not there, of a package missing from `node_modules`, of a URL,
+  a value import of the SDK, and `import()` of a computed name;
+- the globals `process` (so `process.env`), `require`, `fetch`, `WebSocket`, `XMLHttpRequest`,
+  `EventSource`, `eval`, also through `globalThis`. A local name like these is refused too: rename it.
+
+The check catches mistakes before the install; it is not the boundary. The sandbox is.
+
+The code hash is the SHA-256 of the `shasum -a 256` lines of the files, hidden ones left out, in byte order
+of their paths. The author gets the same value with:
+
+```sh
+cd ~/plugins/my-plugin && find . -type f ! -path '*/.*' | sed 's|^\./||' | LC_ALL=C sort | xargs shasum -a 256 | shasum -a 256
+```
+
+"Add plugin" shows the hash; compare it whole (64 digits) with the one you computed. The app installs a
+read-only copy of the checked bytes and keeps the plugin off until the person turns it on.
+
+## 10. Example
+
+`packages/sidecar/test/fixtures/plugins/example` is the control example: a filled `SPEC.md` with two steps
+(`eligibility` asks a site, `claim` signs a call to a contract of `contracts` when the wallet is eligible),
+its manifest and its code. Its test runs it in the sandbox on the real Node.
+
+```ts
+import type { PluginCallError, PluginContext } from "@obsyd/plugin-sdk";
+import { CLAIM_CALL, DROP, eligibilityUrl, isEligible } from "./drop.ts";
+
+export default async function run(ctx: PluginContext): Promise<void> {
+  const wallet = ctx.target.wallets.find((candidate) => candidate.network === "evm");
+  if (wallet === undefined) {
+    await ctx.log.step("eligibility", "skipped");
+    await ctx.log.step("claim", "skipped");
+    return;
+  }
+  const eligible = await eligibility(ctx, wallet.address); // null when the site did not answer
+  await ctx.log.step("eligibility", eligible === null ? "failed" : "ok");
+  if (eligible === true) await claim(ctx); // ctx.sign.evm({ chainId: 1, to: DROP.contract, data: CLAIM_CALL })
+  else await ctx.log.step("claim", "skipped");
+}
+```
