@@ -19,6 +19,8 @@ interface Options {
   refuse?: string;
   /** What `eth_getTransactionReceipt` returns. */
   receipt?: unknown;
+  /** What `eth_getTransactionCount` returns (hex). */
+  nonce?: string;
 }
 
 function node(methods: string[], options: Options = {}) {
@@ -51,6 +53,8 @@ function node(methods: string[], options: Options = {}) {
         return ok(`0x${(5n * 10n ** 17n).toString(16)}`);
       case "eth_getTransactionReceipt":
         return ok(options.receipt ?? null);
+      case "eth_getTransactionCount":
+        return ok(options.nonce ?? "0x0");
       default:
         return reply({ error: { code: -32601, message: "no" } });
     }
@@ -115,22 +119,68 @@ describe("evm.check", () => {
 });
 
 describe("evm.receipt", () => {
-  it("reads a transaction as pending, confirmed or reverted", async () => {
-    const cases: [unknown, string][] = [
-      [null, "pending"],
-      [{ transactionHash: HASH, status: "0x1", blockNumber: "0x11" }, "confirmed"],
-      [{ transactionHash: HASH, status: "0x0", blockNumber: "0x11" }, "reverted"],
+  // Above 2^53, so a float would round them (W07b, ADR 0079).
+  const GAS_USED = 9_007_199_254_740_993n;
+  const PRICE = 123_456_789_012_345_678_901n;
+  const mined = (status: string, extra: object = {}) => ({
+    transactionHash: HASH,
+    status,
+    blockNumber: "0x11",
+    gasUsed: `0x${GAS_USED.toString(16)}`,
+    effectiveGasPrice: `0x${PRICE.toString(16)}`,
+    ...extra,
+  });
+
+  it("reads a transaction as pending, or confirmed or reverted with the gas it paid, exactly", async () => {
+    const paid = { gasUsed: GAS_USED.toString(), effectiveGasPrice: PRICE.toString() };
+    const cases: [unknown, object][] = [
+      [null, { status: "pending" }],
+      [mined("0x1"), { status: "confirmed", ...paid }],
+      [mined("0x0"), { status: "reverted", ...paid }],
     ];
-    for (const [answer, status] of cases) {
+    for (const [answer, expected] of cases) {
       const url = await node([], { receipt: answer });
-      expect(await receipt({ rpcUrl: url, hash: HASH })).toEqual({ status });
+      expect(await receipt({ rpcUrl: url, hash: HASH })).toEqual(expected);
     }
   });
 
-  it("reports a silent node and refuses a text that is not a hash", async () => {
+  it("gives the L1 data fee of an OP-stack receipt", async () => {
+    const url = await node([], { receipt: mined("0x1", { l1Fee: "0x2386f26fc10000" }) });
+    expect(await receipt({ rpcUrl: url, hash: HASH })).toMatchObject({
+      l1Fee: "10000000000000000",
+    });
+  });
+
+  it("gives the sender's mined nonce of a pending transaction when asked with the sender", async () => {
+    const methods: string[] = [];
+    const url = await node(methods, { nonce: "0x2a" });
+    expect(await receipt({ rpcUrl: url, hash: HASH, from: FROM })).toEqual({
+      status: "pending",
+      nonce: "42",
+    });
+    expect(methods).toEqual(["eth_getTransactionReceipt", "eth_getTransactionCount"]);
+  });
+
+  it("reports a malformed receipt as a node failure", async () => {
+    const bad = [
+      mined("0x1", { gasUsed: "21000" }),
+      mined("0x1", { effectiveGasPrice: undefined }),
+      mined("0x1", { l1Fee: 5 }),
+      mined("0x2"),
+    ];
+    for (const answer of bad) {
+      const url = await node([], { receipt: answer });
+      const code = await failureCode(() => receipt({ rpcUrl: url, hash: HASH }));
+      expect(code, JSON.stringify(answer)).toBe(ErrorCode.NetworkUnavailable);
+    }
+  });
+
+  it("reports a silent node and refuses a text that is not a hash or a sender", async () => {
     const silent = await failureCode(() => receipt({ rpcUrl: "http://127.0.0.1:9", hash: HASH }));
     expect(silent).toBe(ErrorCode.NetworkUnavailable);
     const bad = await failureCode(() => receipt({ rpcUrl: "http://127.0.0.1:9", hash: "0x12" }));
     expect(bad).toBe(ErrorCode.InvalidParams);
+    const from = { rpcUrl: "http://127.0.0.1:9", hash: HASH, from: "0x12" };
+    expect(await failureCode(() => receipt(from))).toBe(ErrorCode.InvalidParams);
   });
 });
