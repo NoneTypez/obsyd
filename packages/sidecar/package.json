@@ -4,7 +4,7 @@
   "type": "module",
   "main": "src/main.ts",
   "scripts": {
-    "build": "vite build"
+    "build": "vite build && vite build --config vite.loader.config.ts"
   },
   "dependencies": {
     "acorn": "8.19.0",

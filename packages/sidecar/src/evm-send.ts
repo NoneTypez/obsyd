@@ -91,16 +91,25 @@ export async function fromNode<T>(read: () => Promise<T>): Promise<T> {
   }
 }
 
-async function estimate(node: Node, transfer: Transfer) {
-  const call = callOf(transfer);
+/** What a transaction calls: the address, the native value and the data. */
+export interface EvmCall {
+  to: Hex;
+  value: bigint;
+  data: Hex;
+}
+
+async function estimateCall(node: Node, from: Hex, call: EvmCall) {
   const [fees, gas] = await fromNode(() =>
     Promise.all([
       node.estimateFeesPerGas({ chain: null, type: "eip1559" }),
-      node.estimateGas({ account: transfer.from, ...call }),
+      node.estimateGas({ account: from, ...call }),
     ]),
   );
   return { call, gas, fees };
 }
+
+const estimate = (node: Node, transfer: Transfer) =>
+  estimateCall(node, transfer.from, callOf(transfer));
 
 async function quote(params: unknown) {
   const transfer = readTransfer(params);
@@ -128,13 +137,13 @@ function readRun(params: unknown): RunOf {
 }
 
 /** The unsigned transaction on chain `chainId`, as `sign_request` carries it: numbers as decimal text. */
-async function build(node: Node, transfer: Transfer, chainId: number) {
+export async function buildCall(node: Node, from: Hex, wanted: EvmCall, chainId: number) {
   const reported = await fromNode(() => node.getChainId());
   if (reported !== chainId) throw new RpcFailure(ErrorCode.NetworkUnavailable);
   const nonce = await fromNode(() =>
-    node.getTransactionCount({ address: transfer.from, blockTag: "pending" }),
+    node.getTransactionCount({ address: from, blockTag: "pending" }),
   );
-  const { call, gas, fees } = await estimate(node, transfer);
+  const { call, gas, fees } = await estimateCall(node, from, wanted);
   return {
     chainId,
     nonce,
@@ -148,7 +157,7 @@ async function build(node: Node, transfer: Transfer, chainId: number) {
 }
 
 /** The core's answer: signed bytes and their own hash, or the transaction is not sent. */
-function signedOf(reply: unknown): { raw: Hex; hash: Hex } {
+export function signedOf(reply: unknown): { raw: Hex; hash: Hex } {
   const { raw, hash } = (reply ?? {}) as Record<string, unknown>;
   const valid = typeof raw === "string" && HEX.test(raw) && typeof hash === "string";
   if (!valid || keccak256(raw as Hex) !== hash.toLowerCase()) {
@@ -162,7 +171,7 @@ function send(core: CoreRequest): Handler {
     const transfer = readTransfer(params);
     const run = readRun(params);
     const node = client(transfer.rpcUrl);
-    const tx = await build(node, transfer, run.chainId);
+    const tx = await buildCall(node, transfer.from, callOf(transfer), run.chainId);
     const claim = {
       recipient: transfer.recipient,
       amount: transfer.amount,

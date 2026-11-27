@@ -1,0 +1,11 @@
+{
+  "id": "echo",
+  "version": "1.0.0",
+  "description": "Asks one page through ctx.http and logs one step: the loader and runner tests of PL02",
+  "entry": "src/index.ts",
+  "kind": "task",
+  "sdk": 1,
+  "requests": ["network"],
+  "hosts": ["api.example.org"],
+  "steps": ["check"]
+}

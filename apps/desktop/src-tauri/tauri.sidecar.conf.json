@@ -3,7 +3,8 @@
   "bundle": {
     "externalBin": ["binaries/obsyd-node"],
     "resources": {
-      "../../../packages/sidecar/dist/sidecar.mjs": "sidecar/sidecar.mjs"
+      "../../../packages/sidecar/dist/sidecar.mjs": "sidecar/sidecar.mjs",
+      "../../../packages/sidecar/dist/plugin-loader/boot.mjs": "sidecar/plugin-loader/boot.mjs"
     }
   }
 }
