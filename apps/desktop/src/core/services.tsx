@@ -19,6 +19,7 @@ import type { PortfolioService } from "./portfolio-service";
 import type { ProfilesService } from "./profiles-service";
 import type { ProjectsService } from "./projects-service";
 import type { ProxiesService } from "./proxies-service";
+import type { RunsService } from "./runs-service";
 import type { SpotService } from "./spot-service";
 import type { ScreenSelection } from "./stub/dev-params";
 import type { TransferService } from "./transfer-service";
@@ -42,6 +43,7 @@ export interface CoreServices {
   profiles: ProfilesService;
   projects: ProjectsService;
   proxies: ProxiesService;
+  runs: RunsService;
   shell: ShellStatus;
   spot: SpotService;
   transfer: TransferService;

@@ -7,6 +7,7 @@ import { ExchangesPage } from "../modules/exchanges/ExchangesPage";
 import { PluginsPage } from "../modules/plugins/PluginsPage";
 import { ProfilesPage } from "../modules/profiles/ProfilesPage";
 import { ProjectsPage } from "../modules/projects/ProjectsPage";
+import { RunsPage } from "../modules/runs/RunsPage";
 import { WalletsPage } from "../modules/wallets/WalletsPage";
 import { CARD_ROUTES } from "./card-routes";
 import { Shell } from "./Shell";
@@ -24,6 +25,7 @@ const PAGES: Partial<Record<SectionId, () => React.JSX.Element>> = {
   profiles: ProfilesPage,
   plugins: PluginsPage,
   projects: ProjectsPage,
+  runs: RunsPage,
   wallets: WalletsPage,
 };
 

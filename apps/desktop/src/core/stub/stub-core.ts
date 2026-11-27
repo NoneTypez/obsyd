@@ -15,6 +15,7 @@ import { createStubProfiles, profilesPreset } from "./stub-profiles";
 import { projectPagePreset } from "./stub-project-page";
 import { createStubProjects, projectsPreset } from "./stub-projects";
 import { createStubProxies, StubProxyBook } from "./stub-proxies";
+import { createStubRuns, runsPreset } from "./stub-runs";
 import { createStubSpot } from "./stub-spot";
 import { createStubTransfer } from "./stub-transfer";
 import { createStubTransfers } from "./stub-transfers";
@@ -36,6 +37,7 @@ export function createStubCore(search: string): CoreServices {
     profilePage: profilePagePreset(selection),
     projects: projectsPreset(selection),
     projectPage: projectPagePreset(selection),
+    runs: runsPreset(selection),
     wallets: walletsPreset(selection),
   };
   return {
@@ -51,8 +53,9 @@ export function createStubCore(search: string): CoreServices {
     profiles: createStubProfiles(selection, proxyBook),
     projects: createStubProjects(selection),
     proxies: createStubProxies(proxyBook),
+    runs: createStubRuns(selection),
     shell: {
-      runsActive: DEMO_RUNS.length,
+      runsActive: quietRuns(selection) ? 0 : DEMO_RUNS.length,
       logErrors: 3,
       runs: DEMO_RUNS,
     },
@@ -62,6 +65,11 @@ export function createStubCore(search: string): CoreServices {
     vault: createStubVault(...stubVaultStart(selection.screen, selection.state)),
     wallets: createStubWallets(selection),
   };
+}
+
+// The reference hides the counter of the screen it shows in its empty, loading and error states (app.js `quiet`).
+function quietRuns(dev: { screen: string | undefined; state: string | undefined }): boolean {
+  return dev.screen === "runs" && ["empty", "loading", "error"].includes(dev.state ?? "");
 }
 
 /** The two runs of the reference (prototype data.js): proper names and fictional figures. */

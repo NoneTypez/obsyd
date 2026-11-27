@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { Outlet, useLocation, useMatches, useNavigate } from "react-router";
 import { useT } from "../core/i18n/I18nProvider";
 import { useService } from "../core/services";
+import { RunToasts } from "../modules/runs/RunToasts";
 import { cls } from "../ui/cls";
 import { PageActionsSlot, useOwnTitle } from "../ui/PageHead";
 import { PageTitle } from "../ui/PageTitle";
@@ -69,6 +70,7 @@ export function Shell() {
 
   return (
     <ToastProvider>
+      <RunToasts />
       <div className={cls(styles.app)}>
         <Rail forcedTip={dev?.overlay === "rail-tip" ? "runs" : undefined} />
         <PageActionsSlot>
