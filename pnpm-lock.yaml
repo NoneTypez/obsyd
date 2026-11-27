@@ -262,6 +262,9 @@ importers:
 
   packages/sidecar:
     dependencies:
+      acorn:
+        specifier: 8.19.0
+        version: 8.19.0
       ccxt:
         specifier: 4.5.92
         version: 4.5.92

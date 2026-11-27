@@ -37,7 +37,13 @@ const API_SECRET_PATH = new Set([
   "apps/desktop/src/modules/exchanges/card/SubaccountFields.tsx",
 ]);
 
-const SOURCE_DIRS = ["apps/desktop/src", "packages/sidecar/src", "packages/plugin-sdk/src"];
+// The plugin template (PL06) is code that plugins start from: no key-shaped literal there either.
+const SOURCE_DIRS = [
+  "apps/desktop/src",
+  "packages/sidecar/src",
+  "packages/plugin-sdk/src",
+  "templates/plugin",
+];
 
 export function scanSecrets(file: string, source: string): SecretFinding[] {
   const lines = source.split("\n");
