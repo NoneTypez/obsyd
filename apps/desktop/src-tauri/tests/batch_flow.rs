@@ -255,5 +255,10 @@ fn runs_say_what_happened(bench: &Bench) {
             let count = messages.iter().filter(|m| m.starts_with(key)).count();
             assert_eq!(count, transfers, "{key} in {messages:?}");
         }
+        // W07b: each transfer counts its $300 and the gas its receipt paid, 21 000 × 2 gwei at $3 000.
+        let (raw, decimals) = runs.get(run).expect("the run").spent_usd;
+        let spent = obsyd_core::db::decimal::format_decimal(&raw, decimals).expect("digits");
+        let expected = if transfers == 1 { "300.126" } else { "600.252" };
+        assert_eq!(spent, expected, "{messages:?}");
     }
 }

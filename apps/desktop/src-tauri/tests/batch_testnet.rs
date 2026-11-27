@@ -92,7 +92,7 @@ fn transfer(row: &DepositRow, wei: &str) -> PermittedTransfer {
 /// Waits for the receipt of `hash` (a test network confirms in seconds to a minute).
 fn confirmed(node: &impl BatchNode, rpc: &str, hash: &str) {
     for _ in 0..60 {
-        match node.receipt(rpc, hash).expect("the node answers") {
+        match node.receipt(rpc, hash).expect("the node answers").0 {
             Outcome::Confirmed => return,
             Outcome::Failed => panic!("{hash} failed on chain"),
             Outcome::Pending => std::thread::sleep(Duration::from_secs(3)),
