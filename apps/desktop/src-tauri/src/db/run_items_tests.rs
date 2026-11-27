@@ -64,6 +64,7 @@ fn a_run_reads_back_its_project_times_and_the_run_it_retries() {
     let first = permit(&project, vec![wallet.clone()]);
     runs.create(&first).expect("writes");
     let retry = NewRun {
+        plugin: None,
         retry_of: Some(first.id.clone()),
         ..permit(&project, vec![wallet])
     };

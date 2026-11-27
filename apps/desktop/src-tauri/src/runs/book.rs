@@ -107,6 +107,7 @@ impl RunBook {
         let keys = vault.hold_evm_keys(&ids)?;
         let id = new_id();
         Runs::new(database.clone()).create(&NewRun {
+            plugin: permit.plugin.clone(),
             id: id.clone(),
             project_id: permit.project_id.clone(),
             max_usd: (

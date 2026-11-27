@@ -128,7 +128,7 @@ pub const fn secret(
 /// Columns of the reference that have no source in the database yet: `(set, column, task that brings it)`.
 /// Their cells are empty; a gated one never reaches the vault.
 #[cfg(test)]
-pub const PENDING_COLUMNS: [(&str, &str, &str); 1] = [("plugins", "requests", "PL01")];
+pub const PENDING_COLUMNS: [(&str, &str, &str); 0] = [];
 
 /// Data sets whose table does not exist yet: `(set, task)`. They export the header only.
 #[cfg(test)]

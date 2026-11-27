@@ -69,9 +69,12 @@ export default async function run(ctx: PluginContext): Promise<void> {
 - **Resolve to finish the target, throw to fail it.** A thrown error or a rejected promise fails this target
   only; the run goes on with the next one.
 - **`ctx.mode`** is `dry` in the trial before a run (reads are real, `ctx.sign` only simulates and returns
-  `{ hash: null, simulated: true }`) and `live` in the run.
+  `{ hash: null, simulated: true }`) and `live` in the run. This version runs `live` only; the trial comes with the
+  permission window.
 - **`ctx.signal`** aborts when the run is stopped, paused or reaches its deadline; pending calls then fail
-  with `stopped`. Stop at once.
+  with `stopped`, and a process that does not end within 5 seconds is killed. Stop at once. The abort may come
+  before you listen: check `ctx.signal.aborted` before you add a listener. A paused target starts again from the
+  beginning after the resume (if it was not given a signature yet), so make each step safe to repeat.
 - **TypeScript as Node runs it**: only syntax Node can strip. No `enum`, no `namespace`, no parameter
   properties; relative imports name their extension (`./steps.ts`).
 
@@ -91,6 +94,13 @@ export default async function run(ctx: PluginContext): Promise<void> {
 | `ctx.exchange.depositAddress(exchange, network)` | `exchange` | the deposit address of the target's own wallet, or `null`; an address several wallets share is never given. |
 
 `console.*` writes only to a short log in memory while the app runs; it never reaches the run log.
+
+**Not in this version** (the call is refused with `notAllowed`, or `notRequested` when the manifest does not
+request it): `ctx.sign.evmMessage`, `ctx.http.fetch` with `auth`, `ctx.exchange.*` (a later version) and
+`ctx.browser` (the plugin browser). A `ctx.sign.evm` with `data` is a contract call: `to` must be a contract the
+person allowed for the run, its `value` counts into the run's spend, and token moves inside it (`transfer` and
+`approve` to an address outside the allow list, `transferFrom`, `increaseAllowance`, `setApprovalForAll`,
+`permit`, `safeTransferFrom`, `safeBatchTransferFrom`) are refused.
 
 ## 6. What a plugin cannot do
 
@@ -162,7 +172,9 @@ cd ~/plugins/my-plugin && find . -type f ! -path '*/.*' | sed 's|^\./||' | LC_AL
 ```
 
 "Add plugin" shows the hash; compare it whole (64 digits) with the one you computed. The app installs a
-read-only copy of the checked bytes and keeps the plugin off until the person turns it on.
+read-only copy of the checked bytes and keeps the plugin off until the person turns it on. Installing the same
+`id` again is an update: a run that already started finishes with the version it started with (its files are
+hashed again before each target), new runs take the new one, and the old copy goes once no run holds it.
 
 ## 10. Example
 

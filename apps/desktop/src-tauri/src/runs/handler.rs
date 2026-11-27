@@ -27,7 +27,9 @@ pub fn code(error: RunError) -> ErrorCode {
     match error {
         RunError::Locked => ErrorCode::Locked,
         RunError::UnknownRun | RunError::WalletNotInRun => ErrorCode::RunNotAllowed,
-        RunError::Stopped(_) | RunError::Finished => ErrorCode::RunStopped,
+        // A run that stopped at a limit says so: a plugin tells `limit` from `stopped` (PL02).
+        RunError::Stopped(_) => ErrorCode::RunLimit,
+        RunError::Finished => ErrorCode::RunStopped,
         RunError::WrongNetwork | RunError::Malformed | RunError::ClaimMismatch => {
             ErrorCode::ClaimMismatch
         }

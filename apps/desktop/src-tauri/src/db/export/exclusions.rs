@@ -84,7 +84,13 @@ pub const EXCLUDED: &[(&str, &[&str], &str)] = &[
     ("task_completions", &["wallet_id", "run_id"], NO_COLUMN),
     (
         "plugins",
-        &["manifest"],
-        "PL01 defines the manifest; the `requests` column will read it (Q43)",
+        &["key"],
+        "the manifest's id (PL02): the plugin is named by `name` and `version`",
+    ),
+    ("plugins", &["updated_at"], SERVICE_TIME),
+    (
+        "runs",
+        &["plugin_hash"],
+        "the code hash of the version a run is pinned to (PL02): the export names the plugin's version",
     ),
 ];

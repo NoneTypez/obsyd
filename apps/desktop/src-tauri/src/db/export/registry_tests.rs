@@ -133,7 +133,7 @@ fn the_columns_without_a_source_yet_are_exactly_these() {
         .iter()
         .map(|(set, key, task)| format!("{set}.{key}:{task}"))
         .collect();
-    assert_eq!(columns, ["plugins.requests:PL01"]);
+    assert!(columns.is_empty(), "{columns:?}");
     let sets: Vec<String> = PENDING_SETS
         .iter()
         .map(|(set, task)| format!("{set}:{task}"))

@@ -118,6 +118,7 @@ fn permit_of(transfers: &[PermittedTransfer], limits: &LimitInput) -> Permit {
         }
     }
     Permit {
+        plugin: None,
         project_id: None,
         limits: limits.clone(),
         wallet_ids,

@@ -15,6 +15,7 @@ fn run_with(bench: &mut Bench, max_usd: &str, actions: u32, hours: u32) -> Strin
         hours: Some(hours),
     };
     let permit = Permit {
+        plugin: None,
         limits,
         ..bench.permit(&["native-ethereum", "token-transfer-arbitrum"])
     };

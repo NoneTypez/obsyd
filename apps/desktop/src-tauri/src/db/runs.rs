@@ -93,6 +93,15 @@ pub struct NewRun {
     pub allow: Vec<Allowed>,
     /// The run this one retries or goes on with (RN01b).
     pub retry_of: Option<String>,
+    /// The plugin and the version a run of a plugin is pinned to (PL02).
+    pub plugin: Option<RunPlugin>,
+}
+
+/// A plugin and the whole code hash of its version: the run runs that version even after an update (PL02).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RunPlugin {
+    pub plugin_id: String,
+    pub code_hash: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -108,6 +117,7 @@ pub struct RunRecord {
     pub approved_at: String,
     pub deadline: String,
     pub retry_of: Option<String>,
+    pub plugin: Option<RunPlugin>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -148,8 +158,8 @@ const SETTLE_INTERRUPTED: &str = "UPDATE run_items SET \
 pub struct Runs(pub(super) Database);
 
 const INSERT_RUN: &str = "INSERT INTO runs (id, project_id, status, max_usd_raw, max_usd_decimals, max_actions, \
-    deadline, spent_usd_raw, spent_usd_decimals, actions_done, approved_at, started_at, retry_of) \
-    VALUES (?1, ?2, 'running', ?3, ?4, ?5, ?6, '0', 0, 0, ?7, ?7, ?8)";
+    deadline, spent_usd_raw, spent_usd_decimals, actions_done, approved_at, started_at, retry_of, plugin_id, \
+    plugin_hash) VALUES (?1, ?2, 'running', ?3, ?4, ?5, ?6, '0', 0, 0, ?7, ?7, ?8, ?9, ?10)";
 
 impl Runs {
     pub fn new(database: Database) -> Self {
@@ -170,7 +180,9 @@ impl Runs {
                     run.max_actions,
                     run.deadline,
                     run.approved_at,
-                    run.retry_of
+                    run.retry_of,
+                    run.plugin.as_ref().map(|pin| &pin.plugin_id),
+                    run.plugin.as_ref().map(|pin| &pin.code_hash)
                 ],
             )?;
             for wallet in &run.wallet_ids {
@@ -195,8 +207,8 @@ impl Runs {
             Ok(conn
                 .query_row(
                     "SELECT status, stop_reason, max_usd_raw, max_usd_decimals, max_actions, spent_usd_raw, \
-                     spent_usd_decimals, actions_done, finished_at, project_id, approved_at, deadline, retry_of \
-                     FROM runs WHERE id = ?1",
+                     spent_usd_decimals, actions_done, finished_at, project_id, approved_at, deadline, retry_of, \
+                     plugin_id, plugin_hash FROM runs WHERE id = ?1",
                     [id],
                     |row| {
                         Ok((
@@ -213,6 +225,10 @@ impl Runs {
                                 approved_at: row.get::<_, Option<String>>(10)?.unwrap_or_default(),
                                 deadline: row.get::<_, Option<String>>(11)?.unwrap_or_default(),
                                 retry_of: row.get(12)?,
+                                plugin: row
+                                    .get::<_, Option<String>>(13)?
+                                    .zip(row.get::<_, Option<String>>(14)?)
+                                    .map(|(plugin_id, code_hash)| RunPlugin { plugin_id, code_hash }),
                             },
                         ))
                     },

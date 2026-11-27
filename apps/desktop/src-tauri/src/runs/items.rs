@@ -265,7 +265,7 @@ impl RunBook {
         Ok(())
     }
 
-    fn change_item(
+    pub(super) fn change_item(
         &self,
         database: &Database,
         (run, item): (&str, &str),

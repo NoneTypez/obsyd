@@ -56,6 +56,11 @@ pub enum Key {
     Order,
     Withdraw,
     TopUp,
+    /// A plugin's step that failed or was skipped for its target (PL02); a done step is `ItemDone`.
+    StepFailed,
+    StepSkipped,
+    /// A target the person's pause interrupted went back to the queue (PL02).
+    Requeued,
 }
 
 impl Key {
@@ -85,6 +90,9 @@ impl Key {
             Self::Order => "order",
             Self::Withdraw => "withdraw",
             Self::TopUp => "top_up",
+            Self::StepFailed => "step_failed",
+            Self::StepSkipped => "step_skipped",
+            Self::Requeued => "requeued",
         }
     }
 }

@@ -155,6 +155,7 @@ fn a_follow_up_needs_an_ended_run_of_a_project_and_an_unlocked_vault() {
         .retry_failed(&mut bench.vault, &bench.database, "nope", now);
     assert_eq!(unknown, Err(RunError::UnknownRun));
     let single = bench.approve(&Permit {
+        plugin: None,
         project_id: None,
         ..bench.permit(&NAMES[..1])
     });

@@ -95,6 +95,7 @@ pub fn spawn_sidecar(app: AppHandle) {
             let handler = Arc::new(super::runs::CoreRequests::new(
                 signing_handler(app.clone()),
                 super::runs::run_signing_handler(app.clone()),
+                super::plugins::plugin_step_handler(app.clone()),
             ));
             let timing = Arc::new(SystemTiming);
             let started = Supervisor::start(command, handler, RestartPolicy::default(), timing);

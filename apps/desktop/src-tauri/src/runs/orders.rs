@@ -101,6 +101,7 @@ impl RunBook {
         let id = new_id();
         let (raw, decimals) = limits.max_usd().raw();
         Runs::new(database.clone()).create(&NewRun {
+            plugin: None,
             id: id.clone(),
             project_id: None,
             max_usd: (raw.to_owned(), decimals),

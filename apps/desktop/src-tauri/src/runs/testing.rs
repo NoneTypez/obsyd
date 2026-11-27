@@ -134,6 +134,7 @@ impl Bench {
     /// A permit of the defaults for the wallets of `names`, every made-up address allowed on every network.
     pub fn permit(&self, names: &[&str]) -> Permit {
         Permit {
+            plugin: None,
             project_id: Some(self.project.clone()),
             limits: LimitInput::defaults(),
             wallet_ids: names.iter().map(|name| self.wallet(name)).collect(),

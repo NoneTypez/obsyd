@@ -55,7 +55,11 @@ fn pipe(client: TcpStream, upstream: TcpStream) -> io::Result<()> {
     client_out.shutdown(Shutdown::Both)
 }
 
-fn serve(mut stream: TcpStream, want: &(String, String), seen: &Seen) -> io::Result<()> {
+fn serve(
+    mut stream: TcpStream,
+    (want, to): (&(String, String), Option<u16>),
+    seen: &Seen,
+) -> io::Result<()> {
     let count = take(&mut stream, 2)?[1];
     let methods = take(&mut stream, usize::from(count))?;
     if !methods.contains(&2) {
@@ -78,13 +82,20 @@ fn serve(mut stream: TcpStream, want: &(String, String), seen: &Seen) -> io::Res
         _ => drop(take(&mut stream, 16)?),
     }
     let port = take(&mut stream, 2)?;
-    let upstream = TcpStream::connect(("127.0.0.1", u16::from_be_bytes([port[0], port[1]])))?;
+    let asked = u16::from_be_bytes([port[0], port[1]]);
+    let upstream = TcpStream::connect(("127.0.0.1", to.unwrap_or(asked)))?;
     stream.write_all(&[5, 0, 0, 1, 127, 0, 0, 1, 0, 0])?;
     pipe(stream, upstream)
 }
 
 /// A SOCKS5 proxy that takes only `login` and `password`; returns its port and what it was told.
 pub fn socks5(login: &str, password: &str) -> (u16, Seen) {
+    socks5_to(login, password, None)
+}
+
+/// `socks5`, carrying every connection to `127.0.0.1:to` whatever host and port it is asked for (PL02: the
+/// fictional host of the example plugin reaches a local server).
+pub fn socks5_to(login: &str, password: &str, to: Option<u16>) -> (u16, Seen) {
     let listener = TcpListener::bind("127.0.0.1:0").expect("binds");
     let port = listener.local_addr().expect("has an address").port();
     let seen: Seen = Arc::new(Mutex::new(Vec::new()));
@@ -93,7 +104,7 @@ pub fn socks5(login: &str, password: &str) -> (u16, Seen) {
     thread::spawn(move || {
         for stream in listener.incoming().flatten() {
             let (want, told) = (want.clone(), Arc::clone(&told));
-            thread::spawn(move || serve(stream, &want, &told));
+            thread::spawn(move || serve(stream, (&want, to), &told));
         }
     });
     (port, seen)

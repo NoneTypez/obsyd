@@ -17,6 +17,7 @@ mod handle;
 mod ids;
 mod keyfile;
 mod migrate;
+mod plugins;
 mod portfolio_history;
 mod prices;
 mod profile_accounts;
@@ -66,6 +67,7 @@ pub use ids::new_id;
 pub use migrate::{
     MIGRATIONS, Migration, apply as apply_migrations, current_version, latest_version,
 };
+pub use plugins::{InstallKind, Installed, InstalledPlugin, PluginInstall, Plugins};
 pub use portfolio_history::{AssetQuote, ChartGrid, HistoryPoint, PortfolioHistory, SnapshotScope};
 pub use prices::{Price, PriceUpdate, Prices};
 pub use profile_accounts::{Account, NewAccount, ProfileAccounts};
@@ -80,7 +82,9 @@ pub use project_volume::{ProfileVolume, ProjectVolume, ProjectVolumes};
 pub use projects::{NewProject, ProjectSummary, Projects};
 pub use proxies::{NewProxy, Proxies, Proxy, ProxyCheck, ProxySummary};
 pub use run_items::{EventRow, ItemStatus, RunItem};
-pub use runs::{AllowKind, Allowed, NewRun, RunEnd, RunEvent, RunRecord, RunStatus, RunStop, Runs};
+pub use runs::{
+    AllowKind, Allowed, NewRun, RunEnd, RunEvent, RunPlugin, RunRecord, RunStatus, RunStop, Runs,
+};
 pub use settings::{ActivityEntry, ActivityLog, Settings};
 pub use spot::{SpotAsset, SpotHoldings, SpotLot};
 pub use store::{Paths, SqliteStore};
@@ -116,9 +120,13 @@ mod migrate_fee_tests;
 #[cfg(test)]
 mod migrate_funding_tests;
 #[cfg(test)]
+mod migrate_plugins_tests;
+#[cfg(test)]
 mod migrate_rebuild_tests;
 #[cfg(test)]
 mod migrate_run_items_tests;
+#[cfg(test)]
+mod plugins_tests;
 #[cfg(test)]
 mod portfolio_history_tests;
 #[cfg(test)]

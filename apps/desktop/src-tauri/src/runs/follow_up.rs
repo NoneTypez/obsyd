@@ -9,7 +9,7 @@
 //! one wallet pay another's address.
 
 use super::{Permit, RunBook, RunError};
-use crate::db::{Database, DbError, ItemStatus, RunStatus, Runs, ms_from_iso};
+use crate::db::{Database, DbError, ItemStatus, Plugins, RunPlugin, RunStatus, Runs, ms_from_iso};
 use crate::limits::{LimitInput, MAX_HOURS, Usd};
 use crate::vault::{Clock, SecretStore, Vault};
 
@@ -73,6 +73,7 @@ impl RunBook {
             .filter_map(|item| item.wallet_id)
             .collect();
         let permit = Permit {
+            plugin: current_version(database, record.plugin.as_ref())?,
             project_id: Some(project),
             limits: same_limits(&record)?,
             wallet_ids,
@@ -80,6 +81,23 @@ impl RunBook {
         };
         self.approve_linked(vault, database, (&permit, Some(run)), now_ms)
     }
+}
+
+/// A follow-up of a plugin's run runs the plugin's current version (PL02): the old one may be gone by then.
+fn current_version(
+    database: &Database,
+    pin: Option<&RunPlugin>,
+) -> Result<Option<RunPlugin>, RunError> {
+    let Some(pin) = pin else {
+        return Ok(None);
+    };
+    let plugin = Plugins::new(database.clone())
+        .get(&pin.plugin_id)
+        .map_err(|_| RunError::NoFollowUp)?;
+    Ok(Some(RunPlugin {
+        plugin_id: plugin.id,
+        code_hash: plugin.code_hash,
+    }))
 }
 
 /// The limits of the run again: the same spend and actions, as many hours as it was given.

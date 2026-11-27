@@ -74,6 +74,7 @@ fn private_key(bench: &Bench) -> String {
 /// A run of a permit for the bench's wallet: paused, resumed, stopped by the person.
 fn paused_and_stopped(bench: &Bench, database: &Database) {
     let permit = Permit {
+        plugin: None,
         project_id: None,
         limits: LimitInput::defaults(),
         wallet_ids: vec![bench.wallet.clone()],

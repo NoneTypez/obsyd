@@ -76,9 +76,9 @@ INSERT INTO wallet_exchange_addresses (id, wallet_id, exchange_account_id, netwo
 ";
 
 const PROJECTS: &str = "
-INSERT INTO plugins (id, name, version, code_hash, enabled) VALUES
-    ('00000000-0000-0000-0000-000000000060', 'swap', '1.2.0', 'abc123', 1),
-    ('00000000-0000-0000-0000-000000000061', 'idle', '0.1.0', 'def456', 0);
+INSERT INTO plugins (id, key, name, version, code_hash, enabled, manifest) VALUES
+    ('00000000-0000-0000-0000-000000000060', 'swap', 'swap', '1.2.0', 'abc123', 1, '{\"requests\":[\"network\",\"signing\"]}'),
+    ('00000000-0000-0000-0000-000000000061', 'idle', 'idle', '0.1.0', 'def456', 0, '');
 INSERT INTO projects (id, name, description, status, notes, created_at) VALUES
     ('00000000-0000-0000-0000-000000000070', 'Nebula', 'L2', 'active', 'claim in Q1', '2026-11-01T00:00:00Z'),
     ('00000000-0000-0000-0000-000000000071', 'Aurora', '', 'paused', '', '2026-11-02T00:00:00Z');
