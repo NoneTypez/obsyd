@@ -1,0 +1,11 @@
+{
+  "id": "sample",
+  "version": "0.1.0",
+  "description": "Checks the sandbox: loads its own TypeScript files and nothing else",
+  "entry": "src/index.ts",
+  "kind": "task",
+  "sdk": 1,
+  "requests": ["network"],
+  "hosts": ["api.example.org"],
+  "steps": ["check"]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "hostile",
+  "version": "0.1.0",
+  "description": "Tries every way out of the sandbox",
+  "entry": "src/index.ts",
+  "kind": "task",
+  "sdk": 1,
+  "requests": ["network"],
+  "hosts": ["api.example.org"],
+  "steps": ["check"]
+}
