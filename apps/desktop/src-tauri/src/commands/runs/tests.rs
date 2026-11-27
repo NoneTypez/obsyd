@@ -6,6 +6,7 @@ use serde_json::json;
 use super::pricing::CachedPricing;
 use super::router::CoreRequests;
 use crate::commands::plugins::PluginStepHandler;
+use crate::commands::plugins::ctx::{CallError, PluginCallHandler};
 use crate::db::test_support::memory_database;
 use crate::db::{PriceUpdate, Prices, iso_utc};
 use crate::runs::{Pricing, RunError, RunSigningHandler};
@@ -66,6 +67,10 @@ fn the_sidecar_s_signing_methods_reach_their_handlers() {
         SigningHandler::new(|_, _, _, _| Err(SignError::Locked)),
         RunSigningHandler::new(|_| Err(RunError::NotAllowlisted)),
         PluginStepHandler::new(|_| Err(RunError::Paused)),
+        PluginCallHandler::new(|method, _| match method {
+            "account_token" => Err(CallError::HostNotAllowed),
+            _ => Err(CallError::NotFound),
+        }),
     );
     let exchange = router.handle(
         "sign_exchange_request",
@@ -74,6 +79,16 @@ fn the_sidecar_s_signing_methods_reach_their_handlers() {
     assert_eq!(exchange, Err(RpcError::new(ErrorCode::Locked)));
     let step = router.handle("plugin_step", json!({}));
     assert_eq!(step, Err(RpcError::new(ErrorCode::RunPaused)));
+    let token = router.handle("account_token", json!({}));
+    assert_eq!(token, Err(RpcError::new(ErrorCode::NotAllowlisted)));
+    for method in [
+        "sign_message",
+        "plugin_exchange_account",
+        "plugin_deposit_address",
+    ] {
+        let answer = router.handle(method, json!({}));
+        assert_eq!(answer, Err(RpcError::new(ErrorCode::NotFound)), "{method}");
+    }
     let run = router.handle("sign_request", json!({}));
     assert_eq!(run, Err(RpcError::new(ErrorCode::InvalidParams)));
     assert_eq!(

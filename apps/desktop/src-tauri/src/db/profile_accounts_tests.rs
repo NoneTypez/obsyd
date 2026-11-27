@@ -136,3 +136,34 @@ fn a_profile_is_edited_whole() {
         Err(DbError::NotFound)
     );
 }
+
+#[test]
+fn the_accounts_of_one_service_of_a_profile_are_read_with_their_records() {
+    let database = memory_database();
+    let (owner, other) = (profile(&database), profile(&database));
+    let secret = add_secret_of(&database, 6);
+    let accounts = ProfileAccounts::new(database);
+    for (who, kind, login) in [
+        (&owner, "discord", "farm014"),
+        (&owner, "discord", "farm014_alt"),
+        (&owner, "github", "farm014-gh"),
+        (&other, "discord", "farm015"),
+    ] {
+        accounts
+            .add(NewAccount {
+                secret_id: Some(secret),
+                ..account(who, kind, login)
+            })
+            .expect("adds");
+    }
+    let found = accounts.of_service(&owner, "discord").expect("reads");
+    let logins: Vec<&str> = found.iter().map(|it| it.login.as_str()).collect();
+    assert_eq!(logins, ["farm014", "farm014_alt"]);
+    assert!(found.iter().all(|it| it.secret_id == Some(secret)));
+    assert!(
+        accounts
+            .of_service(&owner, "twitter")
+            .expect("reads")
+            .is_empty()
+    );
+}

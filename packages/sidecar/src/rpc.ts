@@ -32,6 +32,7 @@ export const ErrorCode = {
   ExchangePermission: -32028,
   RunPaused: -32029,
   RunLimit: -32030,
+  NotFound: -32031,
 } as const;
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
 
@@ -63,6 +64,7 @@ const MESSAGES: Record<number, string> = {
   [ErrorCode.ExchangePermission]: "the API key lacks a permission",
   [ErrorCode.RunPaused]: "the run is paused",
   [ErrorCode.RunLimit]: "the run reached a limit",
+  [ErrorCode.NotFound]: "nothing of the kind is stored",
 };
 
 /** A failure with a protocol code. Thrown by handlers, and by `request` when the core answers with an error. */

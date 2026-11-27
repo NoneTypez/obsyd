@@ -1,5 +1,6 @@
 //! The only module that decrypts secrets and the only one that sees them (K01). Other modules get them through its API.
 
+mod account_token;
 mod backup;
 pub mod base58;
 mod bech32_codec;

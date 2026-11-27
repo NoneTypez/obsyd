@@ -146,6 +146,11 @@ fn held_keys_sign_every_message_vector_exactly_as_viem() {
         let held = vault.hold_evm_keys(&[id]).expect("holds");
         let message = Message::parse(&vector.text).expect("a message");
         let signature = held.sign_prehash(id, &message.hash()).expect("signs");
-        assert_eq!(signature_hex(&signature), vector.signature, "{}", vector.name);
+        assert_eq!(
+            signature_hex(&signature),
+            vector.signature,
+            "{}",
+            vector.name
+        );
     }
 }
