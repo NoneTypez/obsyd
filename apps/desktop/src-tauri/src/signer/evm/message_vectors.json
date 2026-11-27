@@ -1,0 +1,41 @@
+{
+  "about": "EIP-191 personal_sign messages signed by unmodified viem with fictional keys (repeated bytes).",
+  "vectors": [
+    {
+      "name": "ascii",
+      "key": "0x1111111111111111111111111111111111111111111111111111111111111111",
+      "text": "hello",
+      "bytes": 5,
+      "hash": "0x50b2c43fd39106bafbba0da34fc430e1f91e3c96ea2acee2bc34119f92b37750",
+      "signature": "0x9208d5f86a1f5d9c1908dbb42969925675ceb388616fc5b186c248e4967a03e02e9d28a1adcb8cce60ebcef9756dee20522a2987afea3055f4edd8380d425f891b",
+      "address": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A"
+    },
+    {
+      "name": "unicode",
+      "key": "0x2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b",
+      "text": "Вход в OBSYD ✓ 🙂",
+      "bytes": 26,
+      "hash": "0x42a4356894b11194bda6797a79accdbebb8680a712bdc85196fd7bfc5c6d98f2",
+      "signature": "0xd9dfa34e4c7ea851d95461afcb5d0dcbe3e2f383e7bacb519ea5a53cee7a095f36636ad40f9f083305d82464f225e115d7695ef6ce425b8d2480d46aa30cc0a01b",
+      "address": "0x3252b7b65e50B54508974dB8d634134B0bd6be90"
+    },
+    {
+      "name": "sign-in-multiline",
+      "key": "0x3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c",
+      "text": "app.example.org wants you to sign in with your Ethereum account:\n0x1111111111111111111111111111111111111111\n\nSign in to the fictional example.\n\nURI: https://app.example.org\nVersion: 1\nChain ID: 1\nNonce: 32891756\nIssued At: 2026-11-27T10:00:00.000Z",
+      "bytes": 247,
+      "hash": "0x207a12a199ca38e9a430881b156ddd1fa3fab324c90643bf7bf31101adec6fa9",
+      "signature": "0x3093440b867eb3baf28d152e0ac90725d3b31c5bd239a2a54eeedf3c3354f888690f4c69d433e8d977b2e3295f898d5997de1a2a0d852dfe0ee6bcda818691e31c",
+      "address": "0x2BA61C536d3d3DF298d4aa939C2F74dA3E5cf0E8"
+    },
+    {
+      "name": "longest",
+      "key": "0x4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d",
+      "text": "Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет Привет aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bytes": 2048,
+      "hash": "0xb2d307e5e2a48f76000e63dee8d57c458ff5cb2a1c0e00ad2d255fade99ca32c",
+      "signature": "0xb6b07e264e856059bd4f57a7f1da77efe15aa97e3fae0a25ad0d83bb75d39bf1104930f6e1eeff3f38732022f2afd76d3c52d1679f47861c9d81af092e7c14241b",
+      "address": "0xba32858eA15Ad4A729d3aCA3c2ed5E3363Bc16f6"
+    }
+  ]
+}

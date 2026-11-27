@@ -2,6 +2,7 @@
 //! in the vault.
 
 mod address;
+pub mod message;
 mod rlp;
 pub mod tx;
 
@@ -13,4 +14,6 @@ pub const CHAIN_KEY: &str = "evm";
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
-mod tests_tx;
+pub(crate) mod tests_message;
+#[cfg(test)]
+pub(crate) mod tests_tx;

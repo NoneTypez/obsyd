@@ -7,7 +7,7 @@ use super::EvmAddress;
 use super::tx::{Eip1559Tx, TokenCall, TxRefusal, Uint, WireTx, decode_token_call, keccak};
 
 #[derive(Deserialize)]
-pub(super) struct Vector {
+pub(crate) struct Vector {
     pub name: String,
     pub key: String,
     pub tx: WireTx,
@@ -23,13 +23,13 @@ struct File {
     vectors: Vec<Vector>,
 }
 
-pub(super) fn vectors() -> Vec<Vector> {
+pub(crate) fn vectors() -> Vec<Vector> {
     let file: File =
         serde_json::from_str(include_str!("tx_vectors.json")).expect("the vectors parse");
     file.vectors
 }
 
-pub(super) fn hex(bytes: &[u8]) -> String {
+pub(crate) fn hex(bytes: &[u8]) -> String {
     let digits: String = bytes.iter().map(|byte| format!("{byte:02x}")).collect();
     format!("0x{digits}")
 }
