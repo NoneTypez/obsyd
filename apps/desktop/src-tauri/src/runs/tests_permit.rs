@@ -49,6 +49,7 @@ fn a_run_without_any_one_limit_cannot_be_allowed() {
     ];
     for (limits, kind) in cases {
         let permit = Permit {
+            plugin: None,
             limits,
             ..bench.permit(&["native-ethereum"])
         };
@@ -67,6 +68,7 @@ fn a_spend_limit_above_the_ceiling_cannot_be_allowed() {
         ..LimitInput::defaults()
     };
     let permit = Permit {
+        plugin: None,
         limits,
         ..bench.permit(&["native-ethereum"])
     };
@@ -94,6 +96,7 @@ fn a_locked_vault_allows_no_new_run() {
 fn a_permit_needs_known_wallets_and_readable_addresses() {
     let mut bench = Bench::new();
     let none = Permit {
+        plugin: None,
         wallet_ids: Vec::new(),
         ..bench.permit(&[])
     };

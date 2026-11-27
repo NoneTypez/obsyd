@@ -48,6 +48,7 @@ fn settle(bench: &Bench, run: &str, went: bool, receipt: &GasPaid) {
 
 fn signed_run(bench: &mut Bench, limits: LimitInput) -> String {
     let permit = Permit {
+        plugin: None,
         limits,
         ..bench.permit(&["native-ethereum"])
     };

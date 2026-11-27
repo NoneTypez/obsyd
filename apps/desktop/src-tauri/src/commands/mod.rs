@@ -10,6 +10,7 @@ mod exchange_transfer;
 mod exchanges;
 mod export;
 pub(crate) mod net;
+pub(crate) mod plugins;
 mod portfolio;
 mod prices;
 pub(crate) mod profiles;
@@ -96,6 +97,11 @@ pub use net::{
     Connection, DEFAULT_SOURCES, DefaultSource, NetMonitor, NetStatus, NetStatusChanged,
     ROUND_PERIOD, Source, SourceKind, SourceStatus, check_sources, iso_utc, net_status,
     resolve_sources, spawn_net_monitor,
+};
+pub use plugins::{
+    Held, INSTALL_TIMEOUT, InstallRequest, InstallResult, PackageProblem, PluginError, PluginPins,
+    PluginRunner, PluginStepHandler, RUN_STEP, STEP_METHOD, SidecarCall, install_plugin_with,
+    plugin_step_with, run_plugin_with, target_of,
 };
 pub use portfolio::{
     AssetQuote, ChartPeriod, ChartPoint, ChartRequest, MAX_QUOTES, PortfolioChart, PortfolioError,

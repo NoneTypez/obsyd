@@ -10,7 +10,7 @@ import { afterEach } from "vitest";
 
 const FIXTURES = new URL("../../test/fixtures/proxy/", import.meta.url);
 export const TEST_CERT = readFileSync(new URL("localhost.cert.pem", FIXTURES), "utf8");
-const TEST_KEY = readFileSync(new URL("localhost.key.pem", FIXTURES), "utf8");
+export const TEST_KEY = readFileSync(new URL("localhost.key.pem", FIXTURES), "utf8");
 
 type Closable = Server | HttpServer;
 const servers: Closable[] = [];

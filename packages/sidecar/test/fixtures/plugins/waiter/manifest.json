@@ -1,0 +1,10 @@
+{
+  "id": "waiter",
+  "version": "1.0.0",
+  "description": "Waits until the run stops it: the abort tests of PL02",
+  "entry": "src/index.ts",
+  "kind": "task",
+  "sdk": 1,
+  "requests": [],
+  "steps": ["wait"]
+}

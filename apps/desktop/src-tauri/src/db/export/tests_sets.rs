@@ -108,7 +108,10 @@ fn the_audit_log_reads_act_object_and_result() {
 fn plugins_say_whether_they_are_on_and_where_they_are_used() {
     assert_eq!(
         all_rows(ExportSet::Plugins),
-        ["idle|0.1.0|def456|no||", "swap|1.2.0|abc123|yes||Nebula"]
+        [
+            "idle|0.1.0|def456|no||",
+            "swap|1.2.0|abc123|yes|network signing|Nebula"
+        ]
     );
 }
 

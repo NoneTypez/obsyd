@@ -56,6 +56,8 @@ pub struct ChainState {
     pub sending: Sending,
     /// Transactions held aside (`Sending::HoldSilently`).
     pub held: Vec<String>,
+    /// Contracts that take any call (PL02): the call costs gas and moves no token.
+    pub contracts: Vec<String>,
 }
 
 pub struct LocalChain {
@@ -108,6 +110,11 @@ impl LocalChain {
     pub fn token_balance(&self, contract: &str, owner: &str) -> u128 {
         let key = (contract.to_ascii_lowercase(), owner.to_ascii_lowercase());
         self.with(|state| state.tokens.get(&key).copied().unwrap_or(0))
+    }
+
+    /// A contract that takes any call (lower-case address).
+    pub fn allow_calls(&self, contract: &str) {
+        self.with(|state| state.contracts.push(contract.to_lowercase()));
     }
 
     pub fn set_sending(&self, sending: Sending) {
@@ -334,7 +341,7 @@ fn take(state: &mut ChainState, raw_hex: &str, chain_id: u64) -> Result<String, 
     if funds < value + fee {
         return Err("insufficient funds".to_owned());
     }
-    if !data.is_empty() {
+    if !data.is_empty() && !state.contracts.contains(&to) {
         move_token(state, &to, &from, &data)?;
     }
     state.balances.insert(from.clone(), funds - value - fee);

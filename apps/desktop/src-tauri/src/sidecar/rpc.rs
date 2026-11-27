@@ -87,6 +87,8 @@ pub enum ErrorCode {
     ExchangePermission,
     /// The person paused the run: nothing is signed until it resumes (RN01b).
     RunPaused,
+    /// The run stopped at its spend, action or time limit (PL02: a plugin tells it from a stop).
+    RunLimit,
 }
 
 impl ErrorCode {
@@ -117,6 +119,7 @@ impl ErrorCode {
             Self::ExchangeAuth => -32027,
             Self::ExchangePermission => -32028,
             Self::RunPaused => -32029,
+            Self::RunLimit => -32030,
         }
     }
 
@@ -147,6 +150,7 @@ impl ErrorCode {
             Self::ExchangeAuth => "the exchange refused the API key",
             Self::ExchangePermission => "the API key lacks a permission",
             Self::RunPaused => "the run is paused",
+            Self::RunLimit => "the run reached a limit",
         }
     }
 }

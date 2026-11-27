@@ -116,6 +116,7 @@ fn new_run(id: &str, run: &ActiveOrders, now_ms: u64) -> NewRun {
     }
     let (raw, decimals) = run.limits.max_usd().raw();
     NewRun {
+        plugin: None,
         id: id.to_owned(),
         project_id: None,
         max_usd: (raw.to_owned(), decimals),

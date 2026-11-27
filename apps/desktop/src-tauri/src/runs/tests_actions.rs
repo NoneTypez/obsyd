@@ -72,6 +72,7 @@ fn every_signature_of_a_permit_is_a_line_naming_its_target() {
 fn the_signature_that_uses_the_last_action_is_a_line_before_the_stop() {
     let mut bench = Bench::new();
     let permit = crate::runs::Permit {
+        plugin: None,
         limits: crate::limits::LimitInput {
             max_actions: Some(2),
             ..crate::limits::LimitInput::defaults()

@@ -21,7 +21,7 @@ fn plugin(database: &Database, name: &str, enabled: bool) -> String {
     database
         .with(|conn| {
             conn.execute(
-                "INSERT INTO plugins (id, name, version, code_hash, enabled) VALUES (?1, ?2, '0.9.3', 'hash', ?3)",
+                "INSERT INTO plugins (id, key, name, version, code_hash, enabled) VALUES (?1, ?1, ?2, '0.9.3', 'hash', ?3)",
                 (&id, name, enabled),
             )?;
             Ok(())

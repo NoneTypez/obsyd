@@ -24,6 +24,7 @@ fn start(bench: &Bench, id: &str) {
 
 fn one_off(bench: &Bench, name: &str) -> Permit {
     Permit {
+        plugin: None,
         project_id: None,
         limits: LimitInput {
             max_actions: Some(1),

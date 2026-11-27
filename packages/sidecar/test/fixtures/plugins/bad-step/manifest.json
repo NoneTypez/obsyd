@@ -1,0 +1,10 @@
+{
+  "id": "bad-step",
+  "version": "1.0.0",
+  "description": "Logs a step its manifest does not name: the host refuses it (PL02)",
+  "entry": "src/index.ts",
+  "kind": "task",
+  "sdk": 1,
+  "requests": [],
+  "steps": ["check"]
+}

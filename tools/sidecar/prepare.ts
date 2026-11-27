@@ -28,3 +28,6 @@ const bundle = join(root, "packages", "sidecar", "dist", "sidecar.mjs");
 const megabytes = (path: string) => (statSync(path).size / 1_048_576).toFixed(1);
 console.log(`sidecar: Node ${process.version} ${triple} -> ${target} (${megabytes(target)} MB)`);
 console.log(`sidecar: bundle ${bundle} (${megabytes(bundle)} MB)`);
+// The loader of plugin processes is a file of its own beside the bundle (PL02): a missing one fails the build here.
+const loader = join(root, "packages", "sidecar", "dist", "plugin-loader", "boot.mjs");
+console.log(`sidecar: plugin loader ${loader} (${statSync(loader).size} bytes)`);

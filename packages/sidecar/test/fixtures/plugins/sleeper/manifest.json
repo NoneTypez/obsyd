@@ -1,0 +1,10 @@
+{
+  "id": "sleeper",
+  "version": "1.0.0",
+  "description": "Never ends and ignores the abort: the kill tests of PL02",
+  "entry": "src/index.ts",
+  "kind": "task",
+  "sdk": 1,
+  "requests": [],
+  "steps": ["sleep"]
+}

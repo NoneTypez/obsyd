@@ -3,6 +3,7 @@
 //! fee fits the limits. Only then the held key signs the bytes the core built itself.
 
 use super::book::{ActiveRun, allows, chain_id_of, guard};
+use super::calls;
 use super::events::{Key, Level, Line, TxHash, Var, Word};
 use super::fees::SignedOp;
 use super::transfers::{Claimed, exact_slot};
@@ -109,6 +110,7 @@ impl RunBook {
             TxKind::Native => "native",
             TxKind::Token => "token",
             TxKind::Approve => "approve",
+            TxKind::Call => "call",
         };
         let mut line = Line::new(Level::Info, &Word::of("sign"), Key::Signed)
             .with("network", Var::network(&request.network))
@@ -174,7 +176,14 @@ fn check(
         price_decimals,
     )
     .ok_or(RunError::NoPrice)?;
-    let cost = Usd::from_raw(&cost_raw, cost_decimals).ok_or(RunError::NoPrice)?;
+    let fee = Usd::from_raw(&cost_raw, cost_decimals).ok_or(RunError::NoPrice)?;
+    // A plugin's call spends its value too (PL02): the spend limit covers it.
+    let cost = match request.kind {
+        TxKind::Call => {
+            fee.plus(&calls::value_usd(&tx, &price, NATIVE_DECIMALS).ok_or(RunError::NoPrice)?)
+        }
+        _ => fee,
+    };
     Ok(Checked {
         tx,
         secret,
@@ -201,6 +210,9 @@ fn matches_claim(
     claim: &Claimed,
 ) -> Result<Vec<(AllowKind, EvmAddress)>, RunError> {
     let mismatch = Err(RunError::ClaimMismatch);
+    if kind == TxKind::Call {
+        return calls::call_addresses(tx, claim);
+    }
     match (kind, claim.contract) {
         (TxKind::Native, None) => {
             let same = tx.data.is_empty() && tx.to == claim.recipient && tx.value == claim.amount;

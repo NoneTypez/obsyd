@@ -5,6 +5,7 @@ use serde_json::json;
 
 use super::pricing::CachedPricing;
 use super::router::CoreRequests;
+use crate::commands::plugins::PluginStepHandler;
 use crate::db::test_support::memory_database;
 use crate::db::{PriceUpdate, Prices, iso_utc};
 use crate::runs::{Pricing, RunError, RunSigningHandler};
@@ -64,12 +65,15 @@ fn the_sidecar_s_signing_methods_reach_their_handlers() {
     let router = CoreRequests::new(
         SigningHandler::new(|_, _, _, _| Err(SignError::Locked)),
         RunSigningHandler::new(|_| Err(RunError::NotAllowlisted)),
+        PluginStepHandler::new(|_| Err(RunError::Paused)),
     );
     let exchange = router.handle(
         "sign_exchange_request",
         json!({"account": "a", "exchange": "okx", "request": {"method": "GET", "url": "https://x.test"}}),
     );
     assert_eq!(exchange, Err(RpcError::new(ErrorCode::Locked)));
+    let step = router.handle("plugin_step", json!({}));
+    assert_eq!(step, Err(RpcError::new(ErrorCode::RunPaused)));
     let run = router.handle("sign_request", json!({}));
     assert_eq!(run, Err(RpcError::new(ErrorCode::InvalidParams)));
     assert_eq!(

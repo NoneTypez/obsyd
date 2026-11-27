@@ -10,6 +10,12 @@ import { BOOT_PATH, sandboxArgs, sandboxEnv } from "./sandbox.ts";
 
 const FIXTURES = fileURLToPath(new URL("../../test/fixtures/plugins/", import.meta.url));
 const SECRET = "fictional-vault-file";
+/** The host's first message (PL02): the loader runs the plugin only after it. */
+const START = `${JSON.stringify({
+  jsonrpc: "2.0",
+  method: "start",
+  params: { target: { kind: "wallet", profile: null, wallets: [] }, accounts: [], mode: "live" },
+})}\n`;
 
 /** Lays out <root>/secret.txt, <root>/plugin (a copy of the fixture) and <root>/plugin-evil/x.txt. */
 function install(fixture: string): string {
@@ -27,13 +33,15 @@ function launch(fixture: string) {
   const run = spawnSync(process.execPath, args, {
     env: sandboxEnv(process.platform, process.env),
     encoding: "utf8",
+    input: START,
     timeout: 20_000,
   });
   return { ...run, dir };
 }
 
-function probes(stdout: string): Record<string, string> {
-  const lines = stdout.trim().split("\n").filter(Boolean);
+/** The probes the hostile plugin printed: `console.*` of a plugin goes to stderr (stdout is the channel). */
+function probes(output: string): Record<string, string> {
+  const lines = output.split("\n").filter((line) => line.startsWith('{"probe"'));
   const parsed = lines.map((line) => JSON.parse(line) as { probe: string; result: string });
   return Object.fromEntries(parsed.map(({ probe, result }) => [probe, result]));
 }
@@ -54,15 +62,15 @@ describe("the plugin sandbox", () => {
   it("denies the plugin files outside its folder, writing, the network, processes and eval", () => {
     const run = launch("hostile");
     expect(run.status).toBe(0);
-    const { env, ...rest } = probes(run.stdout);
+    const { env, ...rest } = probes(run.stderr);
     expect(Object.keys(rest).length).toBe(14);
     expect(Object.entries(rest).filter(([, result]) => result !== "denied")).toEqual([]);
-    expect(run.stdout).not.toContain(SECRET);
+    expect(run.stdout + run.stderr).not.toContain(SECRET);
   });
 
   it("gives the plugin no environment of the parent", () => {
     const run = launch("hostile");
-    const keys = (probes(run.stdout).env ?? "").split(",").filter(Boolean);
+    const keys = (probes(run.stderr).env ?? "").split(",").filter(Boolean);
     // macOS CoreFoundation adds its text encoding to every process; Windows needs SystemRoot.
     expect(keys.filter((key) => !["__CF_USER_TEXT_ENCODING", "SystemRoot"].includes(key))).toEqual(
       [],
@@ -71,17 +79,20 @@ describe("the plugin sandbox", () => {
 });
 
 describe("sandboxArgs", () => {
-  const place = { boot: "/app/boot.ts", dir: "/data/plugins/a/h", entry: "src/index.ts" };
+  const place = { boot: "/app/loader/boot.mjs", dir: "/data/plugins/a/h", entry: "src/index.ts" };
 
-  it("enables the permission model and allows reading only the boot file and the plugin folder", () => {
+  it("enables the permission model and allows reading only the loader folder and the plugin folder", () => {
     const args = sandboxArgs(place);
     expect(args).toContain("--permission");
     expect(args.filter((arg) => arg.startsWith("--allow-"))).toEqual([
-      "--allow-fs-read=/app/boot.ts",
+      "--allow-fs-read=/app/loader",
       "--allow-fs-read=/data/plugins/a/h",
     ]);
     expect(args).toContain("--disallow-code-generation-from-strings");
-    expect(args.slice(-2)).toEqual(["/app/boot.ts", join("/data/plugins/a/h", "src/index.ts")]);
+    expect(args.slice(-2)).toEqual([
+      "/app/loader/boot.mjs",
+      join("/data/plugins/a/h", "src/index.ts"),
+    ]);
   });
 
   it.each(["../x.ts", "/etc/x.ts", "src/../../x.ts"])(

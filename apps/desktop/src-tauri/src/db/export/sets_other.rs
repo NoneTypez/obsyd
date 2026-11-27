@@ -23,11 +23,14 @@ pub(super) const PLUGINS: SetDef = SetDef {
         text("version", &["plugins.version"]),
         text("hash", &["plugins.code_hash"]),
         text("enabled", &["plugins.enabled"]),
-        text("requests", &[]),
+        text("requests", &["plugins.manifest"]),
         text("used_in", &["project_tasks.plugin_id", "runs.plugin_id"]),
     ],
-    // `used_in` lists the projects whose tasks or runs use the plugin, one per line.
-    query: "SELECT pl.id, pl.name, pl.version, pl.code_hash, CASE pl.enabled WHEN 1 THEN 'yes' ELSE 'no' END, NULL, \
+    // `requests` are the manifest's, as the reference joins them; `used_in` lists the projects whose tasks or runs use
+    // the plugin, one per line.
+    query: "SELECT pl.id, pl.name, pl.version, pl.code_hash, CASE pl.enabled WHEN 1 THEN 'yes' ELSE 'no' END, \
+        CASE WHEN json_valid(pl.manifest) THEN \
+            (SELECT group_concat(value, ' ') FROM json_each(pl.manifest, '$.requests')) END, \
         (SELECT group_concat(name, char(10) ORDER BY name) FROM ( \
             SELECT pj.name AS name FROM project_tasks t JOIN projects pj ON pj.id = t.project_id WHERE t.plugin_id = pl.id \
             UNION SELECT pj.name FROM runs r JOIN projects pj ON pj.id = r.project_id WHERE r.plugin_id = pl.id)) \

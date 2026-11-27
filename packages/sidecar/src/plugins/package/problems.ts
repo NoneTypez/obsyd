@@ -33,7 +33,9 @@ export type ProblemCode =
   /** An import whose module is computed, so nobody can check it. */
   | "dynamicImport"
   /** `process`, `require`, `fetch`, `WebSocket`, `XMLHttpRequest`, `EventSource` or `eval`. */
-  | "forbiddenGlobal";
+  | "forbiddenGlobal"
+  /** The install (PL02): the code hash is not the one the person expected (compared whole). */
+  | "hashMismatch";
 
 export interface Problem {
   readonly code: ProblemCode;

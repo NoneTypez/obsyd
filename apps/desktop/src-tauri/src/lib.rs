@@ -181,6 +181,7 @@ pub fn run() {
             app.manage(SaleGate::default());
             app.manage(BatchBook::default());
             app.manage(crate::runs::RunBook::default());
+            app.manage(crate::commands::PluginPins::default());
             builder.mount_events(app);
             commands::spawn_ticker(app.handle().clone());
             spawn_sidecar(app.handle().clone());

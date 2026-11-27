@@ -23,6 +23,7 @@ pub(super) fn wallet(database: &Database, address: &str) -> String {
 
 pub(super) fn permit(project_id: &str, wallet_ids: Vec<String>) -> NewRun {
     NewRun {
+        plugin: None,
         id: new_id(),
         project_id: Some(project_id.to_owned()),
         max_usd: ("800".to_owned(), 0),

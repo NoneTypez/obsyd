@@ -103,6 +103,7 @@ fn permit(request: &TransferRequest, resolved: &Resolved) -> Permit {
         allow.push(allowed(AllowKind::Contract, contract));
     }
     Permit {
+        plugin: None,
         project_id: None,
         limits: LimitInput {
             max_actions: Some(1),

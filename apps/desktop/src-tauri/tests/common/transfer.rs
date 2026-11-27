@@ -31,7 +31,7 @@ pub struct Bench {
     pub wallet: String,
     pub address: String,
     pub secret: SecretId,
-    _scratch: Scratch,
+    pub scratch: Scratch,
 }
 
 /// A vault with one funded wallet, ETH priced, and Ethereum (chain 1) served by the local chain as an own RPC.
@@ -77,7 +77,7 @@ pub fn bench() -> Bench {
         wallet: wallet.id,
         address: wallet.address,
         secret,
-        _scratch: scratch,
+        scratch,
     }
 }
 

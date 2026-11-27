@@ -202,6 +202,7 @@ fn a_wallet_of_a_running_run_is_not_deleted() {
     let (database, _) = fixture.call(|v| Ok(v.store_mut().database()));
     let database = database.expect("runs");
     let run = NewRun {
+        plugin: None,
         id: new_id(),
         project_id: Some(add_project(&database)),
         max_usd: ("800".to_owned(), 0),

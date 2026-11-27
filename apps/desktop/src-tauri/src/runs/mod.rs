@@ -4,6 +4,7 @@
 //! and the follow-up runs («Retry failed», «resume» of the rest).
 
 mod book;
+mod calls;
 mod control;
 pub mod events;
 mod fees;
@@ -13,6 +14,7 @@ mod handler;
 mod items;
 mod journal;
 mod orders;
+mod plugin_items;
 mod receipts;
 mod sign;
 mod top_ups;
@@ -28,10 +30,11 @@ pub use finish::RunOutcome;
 pub use handler::{METHOD as SIGN_REQUEST_METHOD, RunSigningHandler};
 pub use items::item_error;
 pub use orders::{BookGate, OrderEnd, PermittedOrder};
+pub use plugin_items::StepResult;
 pub use transfers::{PermittedTransfer, TransferAsset};
 pub use withdrawals::{Payout, PermittedWithdrawal, WithdrawEnd};
 
-use crate::db::{Allowed, DbError};
+use crate::db::{Allowed, DbError, RunPlugin};
 use crate::limits::{LimitError, LimitHit, LimitInput, Usd};
 use crate::signer::evm::tx::WireTx;
 use crate::vault::VaultError;
@@ -45,6 +48,8 @@ pub struct Permit {
     pub limits: LimitInput,
     pub wallet_ids: Vec<String>,
     pub allow: Vec<Allowed>,
+    /// The plugin a run of a project runs, pinned to its version (PL02); none for every other run.
+    pub plugin: Option<RunPlugin>,
 }
 
 /// The USD price of one whole native coin of a network, or none (an own network, no fresh price).
@@ -52,13 +57,15 @@ pub trait Pricing: Send + Sync {
     fn native_usd(&self, network: &str) -> Option<Usd>;
 }
 
-/// The simple transfers whose data the core reads itself ([[04-Архитектура]], the signing flow, step 4).
+/// The simple transfers whose data the core reads itself ([[04-Архитектура]], the signing flow, step 4), and the
+/// contract call of a plugin (PL02), which it checks by its contract list, its value and its asset moves.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum TxKind {
     Native,
     Token,
     Approve,
+    Call,
 }
 
 /// What the sidecar says the transaction does. The asset is the contract of a token, or the native coin when
@@ -158,6 +165,8 @@ mod testing;
 #[cfg(test)]
 mod tests_actions;
 #[cfg(test)]
+mod tests_calls;
+#[cfg(test)]
 mod tests_control;
 #[cfg(test)]
 mod tests_finish;
@@ -177,6 +186,8 @@ mod tests_lock;
 mod tests_orders;
 #[cfg(test)]
 mod tests_permit;
+#[cfg(test)]
+mod tests_plugin_items;
 #[cfg(test)]
 mod tests_receipts;
 #[cfg(test)]
