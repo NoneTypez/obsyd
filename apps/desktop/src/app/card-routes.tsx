@@ -4,6 +4,7 @@ import { ExchangePage } from "../modules/exchanges/card/ExchangePage";
 import { PluginPage } from "../modules/plugins/page/PluginPage";
 import { ProfilePage } from "../modules/profiles/page/ProfilePage";
 import { ProjectPage } from "../modules/projects/page/ProjectPage";
+import { NewRunPage } from "../modules/runs/new/NewRunPage";
 import { BatchPage } from "../modules/wallets/batch/BatchPage";
 import { sectionPath, sectionTitleKey } from "./sections";
 
@@ -70,11 +71,22 @@ const BATCH: RouteObject = {
   } satisfies PageHandle,
 };
 
-/** The pages under a section that are not the section itself: the cards and the batch. */
+// The new-run wizard under the runs section (RN03): «← Runs / New run».
+const NEW_RUN: RouteObject = {
+  path: "runs/new",
+  element: <NewRunPage />,
+  handle: {
+    titleKey: "rn.new",
+    parent: { titleKey: "rn.back", path: sectionPath("runs") },
+  } satisfies PageHandle,
+};
+
+/** The pages under a section that are not the section itself: the cards, the batch and the new-run wizard. */
 export const CARD_ROUTES: RouteObject[] = [
   EXCHANGE_CARD,
   PROFILE_PAGE,
   PROJECT_PAGE,
   PLUGIN_PAGE,
   BATCH,
+  NEW_RUN,
 ];

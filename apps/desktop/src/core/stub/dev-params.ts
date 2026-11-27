@@ -9,6 +9,7 @@ import type { ProfilePagePreset } from "./stub-profile-page";
 import type { ProfilesPreset } from "./stub-profiles";
 import type { ProjectPagePreset } from "./stub-project-page";
 import type { ProjectsPreset } from "./stub-projects";
+import type { RunNewPreset } from "./stub-run-new";
 import type { RunsPreset } from "./stub-runs";
 import type { WalletsPreset } from "./stub-wallets";
 
@@ -40,6 +41,8 @@ export interface ScreenSelection {
   profilePage?: ProfilePagePreset | undefined;
   /** How the runs screen opens in the reference state (RN02); set by the stub core. */
   runs?: RunsPreset | undefined;
+  /** How the new-run wizard opens in the reference state (RN03); set by the stub core. */
+  runNew?: RunNewPreset | undefined;
   /** How the wallets screen opens in the reference state (W01); set by the stub core. */
   wallets?: WalletsPreset | undefined;
 }

@@ -15,6 +15,7 @@ import { createStubProfiles, profilesPreset } from "./stub-profiles";
 import { projectPagePreset } from "./stub-project-page";
 import { createStubProjects, projectsPreset } from "./stub-projects";
 import { createStubProxies, StubProxyBook } from "./stub-proxies";
+import { runNewPreset } from "./stub-run-new";
 import { createStubRuns, runsPreset } from "./stub-runs";
 import { createStubSpot } from "./stub-spot";
 import { createStubTransfer } from "./stub-transfer";
@@ -38,6 +39,7 @@ export function createStubCore(search: string): CoreServices {
     projects: projectsPreset(selection),
     projectPage: projectPagePreset(selection),
     runs: runsPreset(selection),
+    runNew: runNewPreset(selection),
     wallets: walletsPreset(selection),
   };
   return {
