@@ -34,6 +34,7 @@ pub fn plugin_call_handler(app: AppHandle) -> super::ctx::PluginCallHandler {
             book: &book,
             pins: &pins,
             now_ms: SystemClock.now_ms(),
+            exchange_url: None,
         };
         super::ctx::plugin_call_with(&scope, method, params)
     })

@@ -144,3 +144,17 @@ fn a_network_names_the_wallet_of_its_family() {
     assert_eq!(address(&stand, "bitcoin"), Ok(json!(own.address)));
     assert_eq!(address(&stand, "evm:1"), Ok(Value::Null));
 }
+
+#[test]
+fn a_stub_exchange_s_origin_goes_with_the_account_only_when_the_core_has_one() {
+    let mut stand = Stand::new();
+    let main = account(&stand, ExchangeKind::Main, None);
+    let call =
+        |stand: &Stand| stand.call("plugin_exchange_account", json!({ "exchange": "binance" }));
+    assert_eq!(call(&stand), Ok(json!({ "account": main })));
+    stand.exchange_url = Some("http://127.0.0.1:4100".to_owned());
+    assert_eq!(
+        call(&stand),
+        Ok(json!({ "account": main, "baseUrl": "http://127.0.0.1:4100" }))
+    );
+}

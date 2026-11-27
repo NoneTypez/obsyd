@@ -98,6 +98,10 @@ pub use net::{
     ROUND_PERIOD, Source, SourceKind, SourceStatus, check_sources, iso_utc, net_status,
     resolve_sources, spawn_net_monitor,
 };
+pub use plugins::ctx::{
+    CallError as PluginCallError, CallScope as PluginCallScope, METHODS as PLUGIN_CALL_METHODS,
+    PluginCallHandler, plugin_call_with,
+};
 pub use plugins::{
     CheckedPackage, Held, INSTALL_TIMEOUT, InstallRequest, InstallResult, ManifestRule,
     PackageProblem, PickedPlugin, PluginCheck, PluginError, PluginFolderInfo, PluginInstalled,

@@ -52,6 +52,8 @@ pub struct CallScope<'a> {
     pub book: &'a RunBook,
     pub pins: &'a PluginPins,
     pub now_ms: u64,
+    /// Tests: the origin of a stub exchange the balance read goes to; the application names none.
+    pub exchange_url: Option<&'a str>,
 }
 
 pub fn plugin_call_with(

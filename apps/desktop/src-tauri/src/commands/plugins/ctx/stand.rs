@@ -26,6 +26,8 @@ pub struct Stand {
     pub wallet: String,
     pub run: String,
     pub item: String,
+    /// The origin of a stub exchange the core names with the main account.
+    pub exchange_url: Option<String>,
 }
 
 fn profile(database: &Database) -> String {
@@ -108,6 +110,7 @@ impl Stand {
             wallet,
             run,
             item,
+            exchange_url: None,
         }
     }
 
@@ -152,6 +155,7 @@ impl Stand {
             book: &self.book,
             pins: &self.pins,
             now_ms: SystemClock.now_ms(),
+            exchange_url: self.exchange_url.as_deref(),
         };
         plugin_call_with(&scope, method, self.params(fields))
     }

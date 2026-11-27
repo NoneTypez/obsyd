@@ -37,7 +37,10 @@ pub(super) fn exchange_account(scope: &CallScope<'_>, params: Value) -> Result<V
         .main_of(exchange.as_str())
         .map_err(from_db)?
         .ok_or(CallError::NotFound)?;
-    Ok(json!({ "account": main }))
+    Ok(match scope.exchange_url {
+        Some(origin) => json!({ "account": main, "baseUrl": origin }),
+        None => json!({ "account": main }),
+    })
 }
 
 pub(super) fn deposit_address(scope: &CallScope<'_>, params: Value) -> Result<Value, CallError> {
