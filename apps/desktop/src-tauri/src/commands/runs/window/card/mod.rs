@@ -3,7 +3,7 @@
 
 mod actions;
 mod detail;
-mod log;
+mod lines;
 
 #[cfg(test)]
 pub use actions::FollowUpWhich;
@@ -12,5 +12,5 @@ pub use actions::{FollowUp, GoingRunRow, follow_up_with, going_with, retry_with,
 pub use detail::ItemState;
 pub use detail::{RunDetail, detail_with};
 #[cfg(test)]
-pub use log::LogLevel;
-pub use log::{RunLogPage, RunLogRequest, log_with};
+pub use lines::LogLevel;
+pub use lines::{RunLogPage, RunLogRequest, log_with};
