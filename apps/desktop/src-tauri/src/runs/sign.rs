@@ -2,13 +2,13 @@
 //! transaction is on the claimed network and does what the claim says, every address is on the allow list, the
 //! fee fits the limits. Only then the held key signs the bytes the core built itself.
 
-use super::book::{ActiveRun, allows, chain_id_of, guard};
+use super::book::{ActiveRun, allowed_in, chain_id_of, guard};
 use super::calls;
 use super::events::{Key, Level, Line, TxHash, Var, Word};
 use super::fees::SignedOp;
 use super::transfers::{Claimed, exact_slot};
 use super::{Claim, Pricing, RunBook, RunError, SignRequest, SignedTx, TxKind};
-use crate::db::{AllowKind, Database, decimal};
+use crate::db::{AllowKind, Allowed, Database, decimal};
 use crate::limits::{self, Usd};
 use crate::signer::evm::EvmAddress;
 use crate::signer::evm::tx::{Eip1559Tx, TokenCall, Uint, decode_token_call};
@@ -153,6 +153,40 @@ fn check(
         .wallets
         .get(&request.wallet_id)
         .ok_or(RunError::WalletNotInRun)?;
+    let Assessed {
+        tx,
+        cost,
+        price,
+        claim,
+        ..
+    } = assess(&run.allow, pricing, request)?;
+    Ok(Checked {
+        tx,
+        secret,
+        cost,
+        price,
+        claim,
+    })
+}
+
+/// A request judged without a key (RN03b): the transaction the core read, what a run counts for it and the fee alone.
+pub(super) struct Assessed {
+    pub tx: Eip1559Tx,
+    /// The worst-case fee, plus the value of a plugin's call: what the spend limit counts.
+    pub cost: Usd,
+    /// The worst-case fee alone.
+    pub fee: Usd,
+    pub price: Usd,
+    pub claim: Claimed,
+}
+
+/// Every check of a signature but the key: the network, the transaction against its claim, the allow list and the
+/// worst-case cost at the cached price. A trial estimates with it (RN03b); a run signs after it.
+pub(super) fn assess(
+    allow: &[Allowed],
+    pricing: &dyn Pricing,
+    request: &SignRequest,
+) -> Result<Assessed, RunError> {
     let chain_id = chain_id_of(&request.network).ok_or(RunError::WrongNetwork)?;
     let tx = Eip1559Tx::from_wire(&request.tx).map_err(|_| RunError::Malformed)?;
     if tx.chain_id != chain_id {
@@ -161,7 +195,7 @@ fn check(
     let claim = read_claim(&request.claim)?;
     let addresses = matches_claim(&tx, request.kind, &claim)?;
     for (kind, address) in addresses {
-        if !allows(run, kind, &request.network, &address) {
+        if !allowed_in(allow, kind, &request.network, &address) {
             return Err(RunError::NotAllowlisted);
         }
     }
@@ -182,12 +216,12 @@ fn check(
         TxKind::Call => {
             fee.plus(&calls::value_usd(&tx, &price, NATIVE_DECIMALS).ok_or(RunError::NoPrice)?)
         }
-        _ => fee,
+        _ => fee.clone(),
     };
-    Ok(Checked {
+    Ok(Assessed {
         tx,
-        secret,
         cost,
+        fee,
         price,
         claim,
     })

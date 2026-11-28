@@ -10,6 +10,7 @@ mod pins;
 mod runner;
 mod step;
 mod target;
+mod trial_runner;
 mod window;
 
 use std::time::Duration;
@@ -27,6 +28,7 @@ pub use pins::{Held, PluginPins};
 pub use runner::{PluginRunner, RUN_STEP, run_plugin_with};
 pub use step::{PluginStepHandler, STEP_METHOD, plugin_step_with};
 pub use target::target_of;
+pub use trial_runner::{TRIAL_TARGET_MS, TrialPlugin, TrialRunner, run_trial_with};
 pub use window::{
     CheckedPackage, PickedPlugin, PluginCheck, PluginFolderInfo, PluginInstalled, PluginKind,
     PluginRequest, PluginRoot, PluginRow, check_plugin_folder, check_with, delete_plugin,

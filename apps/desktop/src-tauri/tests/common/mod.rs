@@ -14,6 +14,7 @@ pub mod node;
 pub mod plugin;
 pub mod plugin_profile;
 pub mod plugin_site;
+pub mod plugin_trial;
 pub mod proxy;
 pub mod rlp;
 pub mod sol_data;

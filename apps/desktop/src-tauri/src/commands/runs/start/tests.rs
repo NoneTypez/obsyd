@@ -12,7 +12,7 @@ use crate::runs::testing::{Bench, NAMES, TOKEN};
 
 const HASH: &str = "abababababababababababababababababababababababababababababababab";
 
-fn install(bench: &Bench, kind: &str, enabled: bool) -> String {
+pub(super) fn install(bench: &Bench, kind: &str, enabled: bool) -> String {
     let manifest = format!(
         "{{\"id\":\"drop\",\"kind\":\"{kind}\",\"steps\":[\"eligibility\",\"claim\"],\
          \"contracts\":{{\"evm:1\":[\"{TOKEN}\"],\"evm:10\":[\"{TOKEN}\"]}}}}"
@@ -33,7 +33,7 @@ fn install(bench: &Bench, kind: &str, enabled: bool) -> String {
 }
 
 /// Profiles «Farm 001»…«Farm 005», each with one wallet of the bench; the last one's proxy failed its check.
-fn profiles(bench: &Bench) -> Vec<String> {
+pub(super) fn profiles(bench: &Bench) -> Vec<String> {
     let profiles = Profiles::new(bench.database.clone());
     let proxies = Proxies::new(bench.database.clone());
     let failed = proxies
@@ -68,7 +68,7 @@ fn profiles(bench: &Bench) -> Vec<String> {
         .collect()
 }
 
-fn request(bench: &Bench, plugin: &str, count: u32) -> RunRequest {
+pub(super) fn request(bench: &Bench, plugin: &str, count: u32) -> RunRequest {
     RunRequest {
         project_id: bench.project.clone(),
         plugin_id: plugin.to_owned(),

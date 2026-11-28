@@ -46,7 +46,8 @@ use crate::commands::{
     save_checked_proxy, set_profile_proxy,
 };
 use crate::commands::{
-    RunsChanged, list_runs, new_run_options, pause_run, plan_run, resume_run, run_like, start_run,
+    DryRunProgress, RunsChanged, cancel_dry_run, dry_run, dry_run_report, list_runs,
+    new_run_options, pause_run, plan_run, resume_run, run_like, start_run,
 };
 use crate::commands::{
     SaleGate, SaleProgress, place_order, preview_sale, quote_order, retry_sale, run_sale,
@@ -111,6 +112,7 @@ fn builder() -> Builder<tauri::Wry> {
         list_plugins, pick_plugin_folder, check_plugin_folder, install_plugin, forget_plugin_folder,
         set_plugin_enabled, delete_plugin, plugin_page,
         list_runs, pause_run, resume_run, new_run_options, plan_run, start_run, run_like,
+        dry_run, dry_run_report, cancel_dry_run,
     ]);
     with_events(builder)
 }
@@ -129,7 +131,8 @@ fn with_events(builder: Builder<tauri::Wry>) -> Builder<tauri::Wry> {
         PullProgress,
         SaleProgress,
         BatchProgress,
-        RunsChanged
+        RunsChanged,
+        DryRunProgress
     ])
 }
 
@@ -184,6 +187,7 @@ fn manage_states(app: &tauri::App, data_dir: &std::path::Path) {
     app.manage(SaleGate::default());
     app.manage(BatchBook::default());
     app.manage(crate::runs::RunBook::default());
+    app.manage(crate::runs::TrialBook::default());
     app.manage(crate::commands::PluginPins::default());
     app.manage(crate::commands::PickedPlugin::default());
     app.manage(crate::commands::PluginRoot(data_dir.join("plugins")));

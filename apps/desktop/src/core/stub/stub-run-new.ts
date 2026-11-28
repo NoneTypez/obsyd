@@ -1,8 +1,10 @@
-// The stand-in for a new run (RN03): the wizard of the reference (`run-new-demo.ts`) and its ten states from
+// The stand-in for a new run (RN03, RN03b): the wizard of the reference (`run-new-demo.ts`), its trial (the loading
+// preview stands at 32 of 50, every other state has the whole result) and its ten states from
 // `screen=run-new&step=…&target=…&state=…&overlay=run-permit`. A start checks the typed number as the core does and
 // puts a running run on the list.
 
 import type {
+  DryRunReport,
   RunDraft,
   RunLimitsInput,
   RunPlan,
@@ -11,7 +13,7 @@ import type {
   RunsService,
 } from "../runs-service";
 import type { ScreenSelection } from "./dev-params";
-import { DEMO_RUN_OPTIONS, DEMO_RUN_PLAN } from "./run-new-demo";
+import { DEMO_RUN_OPTIONS, DEMO_RUN_PLAN, demoDryReport } from "./run-new-demo";
 
 export type RunNewStep = "project" | "targets" | "limits" | "preview" | "permit";
 const STEPS: readonly RunNewStep[] = ["project", "targets", "limits", "preview", "permit"];
@@ -72,15 +74,32 @@ function draftOf(): RunDraft {
   };
 }
 
-type NewRunPart = Pick<RunsService, "options" | "plan" | "start" | "like">;
+type NewRunPart = Pick<
+  RunsService,
+  "options" | "plan" | "start" | "like" | "dryRun" | "dryReport" | "cancelDry" | "onDryProgress"
+>;
+
+/** The reference checks 32 of its 50 targets in the loading state of the preview. */
+const HALF_WAY = 32;
 
 /** The new-run part of the stand-in runs; `started` puts the new run on the list. */
 export function stubNewRun(dev: ScreenSelection, started: (row: RunRow) => void): NewRunPart {
-  const waits = dev.screen === "run-new" && dev.extra.step === "preview" && dev.state === "loading";
+  const checking =
+    dev.screen === "run-new" && dev.extra.step === "preview" && dev.state === "loading";
+  let trial: RunPlan | null = null;
+  const report = (plan: RunPlan): DryRunReport =>
+    demoDryReport(plan, checking ? Math.min(HALF_WAY, plan.targets.length) : plan.targets.length);
   return {
     options: () => Promise.resolve(DEMO_RUN_OPTIONS),
-    plan: (request) =>
-      waits ? new Promise<RunPlan>(() => undefined) : Promise.resolve(planOf(request)),
+    plan: (request) => Promise.resolve(planOf(request)),
+    dryRun: (request) => {
+      trial = planOf(request);
+      return Promise.resolve("demo-trial");
+    },
+    dryReport: () =>
+      trial ? Promise.resolve(report(trial)) : Promise.reject({ kind: "UnknownRun" }),
+    cancelDry: () => Promise.resolve(null),
+    onDryProgress: () => () => undefined,
     start: (request, limits, typed) => {
       const targets = planOf(request).targets.length;
       if (typed !== targets) return Promise.reject({ kind: "WrongCount" });

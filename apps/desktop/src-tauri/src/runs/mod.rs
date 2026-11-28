@@ -21,6 +21,7 @@ mod receipts;
 mod sign;
 mod top_ups;
 mod transfers;
+mod trial;
 mod withdrawals;
 
 use serde::Deserialize;
@@ -29,11 +30,15 @@ pub use book::RunBook;
 pub use events::{Key, Level, Line, Var, Word};
 pub use fees::GasPaid;
 pub use finish::RunOutcome;
-pub use handler::{METHOD as SIGN_REQUEST_METHOD, RunSigningHandler};
+pub use handler::{
+    ESTIMATE_METHOD as ESTIMATE_REQUEST_METHOD, METHOD as SIGN_REQUEST_METHOD, RunSigningHandler,
+    TrialEstimateHandler,
+};
 pub use items::item_error;
 pub use orders::{BookGate, OrderEnd, PermittedOrder};
 pub use plugin_items::StepResult;
 pub use transfers::{PermittedTransfer, TransferAsset};
+pub use trial::{TrialBook, TrialOutcome, TrialTarget, TrialView, TrialWallet};
 pub use withdrawals::{Payout, PermittedWithdrawal, WithdrawEnd};
 
 use crate::db::{Allowed, DbError, RunPlugin};
@@ -202,6 +207,8 @@ mod tests_sign;
 mod tests_top_ups;
 #[cfg(test)]
 mod tests_transfers;
+#[cfg(test)]
+mod tests_trial;
 #[cfg(test)]
 mod tests_withdrawal_costs;
 #[cfg(test)]

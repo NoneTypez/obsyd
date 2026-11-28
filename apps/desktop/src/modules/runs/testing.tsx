@@ -5,7 +5,7 @@ import { I18nProvider } from "../../core/i18n/I18nProvider";
 import type { Lang } from "../../core/i18n/lang";
 import type { RunRow, RunState, RunsService } from "../../core/runs-service";
 import { type CoreServices, ServicesProvider } from "../../core/services";
-import { DEMO_RUN_OPTIONS, DEMO_RUN_PLAN } from "../../core/stub/run-new-demo";
+import { DEMO_RUN_OPTIONS, DEMO_RUN_PLAN, demoDryReport } from "../../core/stub/run-new-demo";
 import { demoActive, demoHistory } from "../../core/stub/runs-demo";
 import type { RunsPreset } from "../../core/stub/stub-runs";
 import { PageActionsSlot } from "../../ui/PageHead";
@@ -19,17 +19,39 @@ export function demoRuns(): RunRow[] {
   return [...demoActive(Date.now()), ...demoHistory("normal")];
 }
 
-/** A runs service that answers with the given runs and records its calls; `tell` plays the core's event. */
+/** The plan of the reference cut to `count` targets. */
+const planOf = (count: number) => ({
+  ...DEMO_RUN_PLAN,
+  targets: DEMO_RUN_PLAN.targets.slice(0, count),
+});
+
+/**
+ * A runs service that answers with the given runs and records its calls; `tell` plays the core's event. The trial
+ * (RN03b) has checked `trial.done` targets of the last plan (all of them when null); `progress` tells it moved on.
+ */
 export function fakeRuns(rows: RunRow[] = demoRuns()) {
   const listeners = new Set<(runId: string, status: RunState) => void>();
+  const heard = new Set<(trialId: string) => void>();
+  const trial: { count: number; done: number | null } = { count: 0, done: null };
   const service = {
     list: vi.fn(() => Promise.resolve(rows)),
     pause: vi.fn(() => Promise.resolve(null)),
     resume: vi.fn(() => Promise.resolve(null)),
     options: vi.fn(() => Promise.resolve(DEMO_RUN_OPTIONS)),
-    plan: vi.fn((request: { count: number }) =>
-      Promise.resolve({ ...DEMO_RUN_PLAN, targets: DEMO_RUN_PLAN.targets.slice(0, request.count) }),
-    ),
+    plan: vi.fn((request: { count: number }) => Promise.resolve(planOf(request.count))),
+    dryRun: vi.fn((request: { count: number }) => {
+      trial.count = request.count;
+      return Promise.resolve("trial");
+    }),
+    dryReport: vi.fn(() => {
+      const plan = planOf(trial.count);
+      return Promise.resolve(demoDryReport(plan, trial.done ?? plan.targets.length));
+    }),
+    cancelDry: vi.fn(() => Promise.resolve(null)),
+    onDryProgress: vi.fn((listener: (trialId: string) => void) => {
+      heard.add(listener);
+      return () => heard.delete(listener);
+    }),
     start: vi.fn(() => Promise.resolve("new-run")),
     like: vi.fn(() =>
       Promise.resolve({
@@ -46,7 +68,10 @@ export function fakeRuns(rows: RunRow[] = demoRuns()) {
   const tell = (runId: string, status: RunState) => {
     for (const listener of listeners) listener(runId, status);
   };
-  return { service, tell };
+  const progress = () => {
+    for (const listener of heard) listener("trial");
+  };
+  return { service, tell, trial, progress };
 }
 
 /** The stub selection of a reference state of the runs screen. */

@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 
 use serde_json::Value;
 
-use super::{Claim, Permit, Pricing, RunBook, SignRequest, TxKind};
+use super::{Claim, Permit, Pricing, RunBook, SignRequest, TrialBook, TxKind};
 use crate::db::test_support::TempDir;
 use crate::db::{
     AllowKind, Allowed, Database, NewWallet, Paths, SqliteStore, WalletOrigin, Wallets,
@@ -77,6 +77,7 @@ pub struct Bench {
     pub clock: ManualClock,
     pub database: Database,
     pub book: RunBook,
+    pub trials: TrialBook,
     pub pricing: FixedPricing,
     pub project: String,
     /// The wallet of each vector by its name.
@@ -115,6 +116,7 @@ impl Bench {
             clock,
             database,
             book: RunBook::default(),
+            trials: TrialBook::default(),
             pricing: FixedPricing::default(),
             project,
             wallets,

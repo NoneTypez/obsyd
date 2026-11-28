@@ -15,7 +15,7 @@ use serde_json::{Value, json};
 use super::PluginPins;
 use crate::commands::VaultHandle;
 use crate::db::{Database, DbError, RunItem};
-use crate::runs::{RunBook, RunError};
+use crate::runs::{RunBook, RunError, TrialBook};
 use crate::sidecar::rpc::ErrorCode;
 use crate::signer::evm::message::Message;
 
@@ -50,6 +50,8 @@ pub enum CallError {
 pub struct CallScope<'a> {
     pub vault: &'a VaultHandle,
     pub book: &'a RunBook,
+    /// The trial of this process (RN03b): its target in flight is served too.
+    pub trials: &'a TrialBook,
     pub pins: &'a PluginPins,
     pub now_ms: u64,
     /// Tests: the origin of a stub exchange the balance read goes to; the application names none.
@@ -105,12 +107,16 @@ fn database(scope: &CallScope<'_>) -> Result<Database, CallError> {
     database.map_err(|_| CallError::Locked)
 }
 
-/// The target in flight of a run a runner of this process carries out.
+/// The target in flight of a run — or of the trial (RN03b) — a runner of this process carries out.
 fn target(scope: &CallScope<'_>, run: &str, item: &str) -> Result<RunItem, CallError> {
     if scope.pins.steps(run).is_none() {
         return Err(CallError::Run(RunError::UnknownRun));
     }
-    scope.book.item_in_flight(run, item).map_err(CallError::Run)
+    match scope.book.item_in_flight(run, item) {
+        Err(RunError::UnknownRun) => scope.trials.item_in_flight(run, item),
+        found => found,
+    }
+    .map_err(CallError::Run)
 }
 
 #[derive(Deserialize)]
@@ -143,6 +149,8 @@ mod stand;
 mod tests;
 #[cfg(test)]
 mod tests_exchange;
+#[cfg(test)]
+mod tests_trial;
 
 type CallFn = dyn Fn(&str, Value) -> Result<Value, CallError> + Send + Sync;
 

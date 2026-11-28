@@ -1,18 +1,23 @@
-import { shortAddress } from "../../../core/format";
+import { formatUsdRaw, shortAddress } from "../../../core/format";
 import { useT } from "../../../core/i18n/I18nProvider";
-import type { RunPlan } from "../../../core/runs-service";
+import type { DryRunReport, RunPlan } from "../../../core/runs-service";
 import { cls } from "../../../ui/cls";
+import { usdShort } from "../runs-view";
 import { SkeletonRows } from "../SkeletonRows";
+import { DryPanel } from "./DryPanel";
+import { estimateOf } from "./dry-view";
 import styles from "./NewRun.module.css";
 import { Stat } from "./Stat";
 import type { NewRunFlow } from "./use-new-run";
 
 /** The preview shows the first targets; the rest is one line. */
 const SHOWN = 8;
+/** A target's estimate in cents, as the reference shows it (`$14.00`). */
+const CENTS = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
 
-function Targets(props: { plan: RunPlan }) {
-  const { t, plural } = useT();
-  const { plan } = props;
+function Targets(props: { plan: RunPlan; report: DryRunReport | null }) {
+  const { t, plural, lang } = useT();
+  const { plan, report } = props;
   const rest = plan.targets.length - SHOWN;
   return (
     <div>
@@ -26,16 +31,23 @@ function Targets(props: { plan: RunPlan }) {
           </tr>
         </thead>
         <tbody>
-          {plan.targets.slice(0, SHOWN).map((target) => (
-            <tr key={target.address}>
-              <td>{target.name || shortAddress(target.address)}</td>
-              <td className={cls(styles.address)} title={target.address}>
-                {shortAddress(target.address)}
-              </td>
-              <td className={cls(styles.muted)}>{plan.steps.join(", ")}</td>
-              <td>{t("lg.none")}</td>
-            </tr>
-          ))}
+          {plan.targets.slice(0, SHOWN).map((target) => {
+            const estimate = estimateOf(report, target.address);
+            return (
+              <tr key={target.address}>
+                <td>{target.name || shortAddress(target.address)}</td>
+                <td className={cls(styles.address)} title={target.address}>
+                  {shortAddress(target.address)}
+                </td>
+                <td className={cls(styles.muted)}>{plan.steps.join(", ")}</td>
+                <td>
+                  {estimate
+                    ? formatUsdRaw(lang, estimate.raw, estimate.decimals, CENTS)
+                    : t("lg.none")}
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
       {rest > 0 ? <p className={cls(styles.more)}>{plural("rn.v.more", rest)}</p> : null}
@@ -44,12 +56,14 @@ function Targets(props: { plan: RunPlan }) {
 }
 
 /**
- * Step 4: the targets, the planned actions and the wallets that sign. The estimates and the dry run come with
- * RN03b (ADR 0087): until then they read «—».
+ * Step 4: the targets, the planned actions, the wallets that sign and the trial beside them (RN03b, ADR 0088): each
+ * target's estimate and the totals fill in as the core checks them, exact until the screen rounds them.
  */
 export function PreviewStep(props: { flow: NewRunFlow }) {
-  const { t } = useT();
+  const { t, lang } = useT();
+  const { dry } = props.flow;
   const plan = props.flow.plan?.kind === "ready" ? props.flow.plan.value : null;
+  const report = dry.kind === "ready" || dry.kind === "checking" ? dry.report : null;
   const none = t("lg.none");
   return (
     <>
@@ -59,10 +73,17 @@ export function PreviewStep(props: { flow: NewRunFlow }) {
           label={t("rn.v.stat.actions")}
           value={plan ? plan.targets.length * plan.steps.length : none}
         />
-        <Stat label={t("rn.v.stat.est")} value={none} />
-        <Stat label={t("rn.v.stat.gas")} value={none} />
+        <Stat label={t("rn.v.stat.est")} value={report ? usdShort(lang, report.spend) : none} />
+        <Stat label={t("rn.v.stat.gas")} value={report ? usdShort(lang, report.gas) : none} />
       </div>
-      {plan ? <Targets plan={plan} /> : <SkeletonRows rows={8} />}
+      {plan ? (
+        <div className={cls(styles.cols)}>
+          <Targets plan={plan} report={report} />
+          <DryPanel flow={props.flow} plan={plan} />
+        </div>
+      ) : (
+        <SkeletonRows rows={8} />
+      )}
     </>
   );
 }

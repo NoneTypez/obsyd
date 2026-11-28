@@ -22,6 +22,7 @@ import {
   type Money,
   type WizardStep,
 } from "./new-run-state";
+import { type DryState, useDryRun } from "./use-dry-run";
 
 /** What the person chose so far; `pluginId` null takes the project's first plugin that can be chosen. */
 export interface Draft {
@@ -158,6 +159,9 @@ export interface NewRunFlow {
   setPermit: (open: boolean) => void;
   failed: boolean;
   start: (typed: number) => void;
+  /** The trial of the plan while the preview shows it (RN03b). */
+  dry: DryState;
+  retryDry: () => void;
 }
 
 /** The first plan fills an empty «How many» with the number of targets, as the reference shows it. */
@@ -201,8 +205,10 @@ export function useNewRun(service: RunsService, opened: NewRunStart, money: Mone
   useFirstCount(plan, draft, set);
   const limits = useMemo(() => checkLimits(draft.limits), [draft.limits]);
   const { failed, start } = useStart(service, request, limits);
+  const planned = plan?.kind === "ready" && plan.value.targets.length > 0;
+  const trial = useDryRun(service, step === "preview" && planned ? request : null);
   return {
     ...{ options, retry, step, go, draft, set, project, plugin, request, plan, limits },
-    ...{ permit, setPermit, failed, start },
+    ...{ permit, setPermit, failed, start, dry: trial.state, retryDry: trial.retry },
   };
 }

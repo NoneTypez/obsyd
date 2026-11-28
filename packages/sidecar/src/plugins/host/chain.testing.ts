@@ -63,8 +63,9 @@ export function core(asked: Asked[], refuse?: number): CoreRequest {
   return async (method, params) => {
     const call = { method, params } as Asked & { params: { tx: Record<string, string> } };
     asked.push(call);
+    const judged = method === "sign_request" || method === "estimate_request";
+    if (judged && refuse !== undefined) throw new RpcFailure(refuse);
     if (method !== "sign_request") return null;
-    if (refuse !== undefined) throw new RpcFailure(refuse);
     const tx = call.params.tx;
     const raw = await account.signTransaction({
       type: "eip1559",

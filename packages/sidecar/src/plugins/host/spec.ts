@@ -1,7 +1,7 @@
 // The params of `plugin.run` (PL02, ADR 0082): one target of a run, as the core names it. The run, the item and the
 // signing wallet are the core's; the plugin sees the target, its accounts (no secrets) and the mode only. The proxy
 // password is a class 2 secret (ADR 0011): it is used for this target's requests and kept nowhere.
-import type { PluginManifest, Target, TargetAccount } from "@obsyd/plugin-sdk";
+import type { PluginManifest, RunMode, Target, TargetAccount } from "@obsyd/plugin-sdk";
 import type { ProxySpec } from "../../proxy/tunnel.ts";
 import { ErrorCode, RpcFailure } from "../../rpc.ts";
 import type { Rpc } from "./chain.ts";
@@ -13,6 +13,8 @@ export interface TargetSpec {
   readonly root: string;
   readonly key: string;
   readonly hash: string;
+  /** `live` in a run; `dry` in the trial before it (RN03b): estimates instead of signatures, nothing is sent. */
+  readonly mode: RunMode;
   /** When the run's time is up (milliseconds since 1970): the target is aborted then. */
   readonly deadlineMs: number;
   readonly target: Target;
@@ -77,7 +79,7 @@ function walletOf(value: unknown): TargetSpec["wallet"] {
 }
 
 export function readSpec(params: unknown): TargetSpec {
-  if (!isObject(params) || params.mode !== "live") return invalid();
+  if (!isObject(params) || (params.mode !== "live" && params.mode !== "dry")) return invalid();
   const target = params.target;
   const deadline = params.deadlineMs;
   if (!isObject(target) || !Array.isArray(target.wallets) || !Array.isArray(params.accounts))
@@ -89,6 +91,7 @@ export function readSpec(params: unknown): TargetSpec {
     root: textOf(params.root),
     key: textOf(params.key, KEY),
     hash: textOf(params.hash, HASH),
+    mode: params.mode,
     deadlineMs: deadline as number,
     target: target as unknown as Target,
     accounts: params.accounts as TargetAccount[],

@@ -112,6 +112,7 @@ pub use plugins::{
     plugin_page, plugin_step_with, run_plugin_with, set_enabled_with, set_plugin_enabled,
     target_of,
 };
+pub use plugins::{TRIAL_TARGET_MS, TrialPlugin, TrialRunner, run_trial_with};
 pub use portfolio::{
     AssetQuote, ChartPeriod, ChartPoint, ChartRequest, MAX_QUOTES, PortfolioChart, PortfolioError,
     chart_with as portfolio_chart_with, portfolio_chart, portfolio_quotes,
@@ -170,6 +171,10 @@ pub use runs::{
     CachedPricing, RunActions, RunControlError, RunRow, RunState, RunsChanged, list_runs,
     listen_runs, new_run_options, pause_run, plan_run, resume_run, run_like, spawn_run_watch,
     start_run,
+};
+pub use runs::{
+    DryOutcome, DryRunProgress, DryRunReport, DryTarget, cancel_dry_run, dry_report, dry_run,
+    dry_run_report, open_trial_with, trial_estimate_handler,
 };
 pub use runs::{
     PlannedTarget, RunDraft, RunGroupOption, RunLimitsInput, RunOptions, RunPlan, RunPluginOption,

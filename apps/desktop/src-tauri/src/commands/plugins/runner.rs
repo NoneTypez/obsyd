@@ -24,7 +24,7 @@ use crate::runs::{RunBook, RunError, Word};
 pub const RUN_STEP: &str = "run";
 const WATCH_EVERY: Duration = Duration::from_millis(250);
 /// How much longer than the run's time the core waits for the sidecar's answer about a target.
-const ANSWER_GRACE_MS: u64 = 30_000;
+pub(super) const ANSWER_GRACE_MS: u64 = 30_000;
 
 pub struct PluginRunner<'a> {
     pub vault: &'a VaultHandle,
@@ -47,7 +47,7 @@ struct Pinned {
 }
 
 /// How one target ended, as the sidecar says.
-enum Ending {
+pub(super) enum Ending {
     Done,
     Failed(Option<String>),
     Stopped,
@@ -100,7 +100,7 @@ fn pinned(root: &Path, database: &Database, run: &str) -> Result<Pinned, PluginE
 }
 
 /// The word of an item's error for a plugin's refusal code.
-fn error_word(code: Option<&str>) -> Word {
+pub(super) fn error_word(code: Option<&str>) -> Word {
     let word = match code {
         Some("network") => "network",
         Some("proxy") => "proxy",
@@ -186,51 +186,83 @@ fn targets(
     }
 }
 
-fn params_of(
-    runner: &PluginRunner<'_>,
-    run: &str,
-    item: &RunItem,
-    pinned: &Pinned,
+/// The version a target runs: the plugin's key and the pinned hash.
+pub(super) struct Version<'a> {
+    pub key: &'a str,
+    pub hash: &'a str,
+}
+
+/// `plugin.run` for one item of a run or a trial (`mode` `live` or `dry`, RN03b); none when its target cannot be read.
+pub(super) fn plugin_params(
+    (vault, root): (&VaultHandle, &Path),
+    (run, item): (&str, &RunItem),
+    version: &Version<'_>,
+    (mode, deadline_ms): (&str, u64),
 ) -> Option<Value> {
-    let (parts, _) = runner.vault.call(|vault| Ok(target_of(vault, item)));
+    let (parts, _) = vault.call(|vault| Ok(target_of(vault, item)));
     let mut params = parts.ok()?.ok()?;
     params["runId"] = json!(run);
     params["itemId"] = json!(item.id);
-    params["root"] = json!(runner.root.to_str()?);
-    params["key"] = json!(pinned.plugin.key);
-    params["hash"] = json!(pinned.hash);
-    params["mode"] = json!("live");
-    params["deadlineMs"] = json!(pinned.deadline_ms);
+    params["root"] = json!(root.to_str()?);
+    params["key"] = json!(version.key);
+    params["hash"] = json!(version.hash);
+    params["mode"] = json!(mode);
+    params["deadlineMs"] = json!(deadline_ms);
     Some(params)
 }
 
-/// `plugin.run` for one target, while a watch aborts it when the run stops or is paused.
-fn run_target(runner: &PluginRunner<'_>, run: &str, item: &RunItem, pinned: &Pinned) -> Ending {
-    let Some(params) = params_of(runner, run, item, pinned) else {
-        return Ending::Failed(None);
-    };
-    let wait = pinned.deadline_ms.saturating_sub((runner.clock)()) + ANSWER_GRACE_MS;
+/// Asks the sidecar to run one target while a watch aborts it once `halted` says so.
+pub(super) fn ask_target(
+    call: SidecarCall<'_>,
+    (run, params): (&str, Value),
+    wait: Duration,
+    halted: &(dyn Fn() -> bool + Sync),
+) -> Ending {
     let answered = AtomicBool::new(false);
     thread::scope(|scope| {
-        scope.spawn(|| watch(runner, run, &answered));
-        let reply = (runner.call)("plugin.run", params, Duration::from_millis(wait));
+        scope.spawn(|| watch(call, run, &answered, halted));
+        let reply = call("plugin.run", params, wait);
         answered.store(true, Ordering::SeqCst);
         reply.map_or(Ending::Gone, |reply| ending_of(&reply))
     })
 }
 
-fn watch(runner: &PluginRunner<'_>, run: &str, answered: &AtomicBool) {
+/// `plugin.run` for one target, while a watch aborts it when the run stops or is paused.
+fn run_target(runner: &PluginRunner<'_>, run: &str, item: &RunItem, pinned: &Pinned) -> Ending {
+    let version = Version {
+        key: &pinned.plugin.key,
+        hash: &pinned.hash,
+    };
+    let Some(params) = plugin_params(
+        (runner.vault, runner.root),
+        (run, item),
+        &version,
+        ("live", pinned.deadline_ms),
+    ) else {
+        return Ending::Failed(None);
+    };
+    let wait = pinned.deadline_ms.saturating_sub((runner.clock)()) + ANSWER_GRACE_MS;
+    let halted = || !runner.book.is_active(run) || runner.book.is_paused(run);
+    ask_target(
+        runner.call,
+        (run, params),
+        Duration::from_millis(wait),
+        &halted,
+    )
+}
+
+fn watch(
+    call: SidecarCall<'_>,
+    run: &str,
+    answered: &AtomicBool,
+    halted: &(dyn Fn() -> bool + Sync),
+) {
     let mut asked = false;
     while !answered.load(Ordering::SeqCst) {
         thread::sleep(WATCH_EVERY);
-        let halted = !runner.book.is_active(run) || runner.book.is_paused(run);
-        if halted && !asked {
+        if halted() && !asked {
             asked = true;
-            drop((runner.call)(
-                "plugin.abort",
-                json!({ "runId": run }),
-                SHORT_TIMEOUT,
-            ));
+            drop(call("plugin.abort", json!({ "runId": run }), SHORT_TIMEOUT));
         }
     }
 }

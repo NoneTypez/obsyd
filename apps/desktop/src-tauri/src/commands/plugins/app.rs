@@ -6,7 +6,7 @@ use tauri::{AppHandle, Manager};
 use super::{PluginPins, PluginStepHandler, plugin_step_with};
 use crate::commands::VaultHandle;
 use crate::commands::vault::emit_events;
-use crate::runs::RunBook;
+use crate::runs::{RunBook, TrialBook};
 use crate::vault::{Clock, SystemClock};
 
 pub fn plugin_step_handler(app: AppHandle) -> PluginStepHandler {
@@ -29,9 +29,11 @@ pub fn plugin_call_handler(app: AppHandle) -> super::ctx::PluginCallHandler {
             app.state::<RunBook>(),
             app.state::<PluginPins>(),
         );
+        let trials = app.state::<TrialBook>();
         let scope = super::ctx::CallScope {
             vault: &vault,
             book: &book,
+            trials: &trials,
             pins: &pins,
             now_ms: SystemClock.now_ms(),
             exchange_url: None,

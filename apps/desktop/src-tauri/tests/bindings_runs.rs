@@ -91,3 +91,41 @@ fn a_new_run_carries_no_secret_and_starts_with_the_typed_number() {
         }
     }
 }
+
+/// RN03b (ADR 0088): the trial takes the plan's choices and gives back estimates and outcomes by the target's public
+/// address; no type of it carries a wallet id, a key, a hash, a signature or a secret.
+#[test]
+fn a_trial_reports_by_public_address_and_carries_no_secret() {
+    assert!(
+        command_line("dryRun")
+            .contains("dryRun: (request: RunRequest_Deserialize, options?: InvokeOptions)")
+            || command_line("dryRun")
+                .contains("dryRun: (request: RunRequest, options?: InvokeOptions)"),
+        "{}",
+        command_line("dryRun")
+    );
+    for name in ["dryRunReport", "cancelDryRun"] {
+        assert!(
+            command_line(name).contains(&format!(
+                "{name}: (trialId: string, options?: InvokeOptions)"
+            )),
+            "{}",
+            command_line(name)
+        );
+    }
+    for name in ["DryRunReport", "DryTarget", "DryRunProgress", "DryOutcome"] {
+        let block = type_block(name).to_lowercase();
+        for banned in [
+            "walletid",
+            "key",
+            "hash",
+            "signature",
+            "secret",
+            "password",
+            "proxy",
+            "raw\": \"0x",
+        ] {
+            assert!(!block.contains(banned), "{name} has {banned}: {block}");
+        }
+    }
+}

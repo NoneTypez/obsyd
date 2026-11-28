@@ -5,10 +5,13 @@
 use serde_json::Value;
 
 use super::{RunError, SignRequest, SignedTx};
+use crate::limits::Usd;
 use crate::sidecar::Handler;
 use crate::sidecar::rpc::{ErrorCode, RpcError};
 
 pub const METHOD: &str = "sign_request";
+/// The trial's request (RN03b): the same fields, an estimate instead of a signature.
+pub const ESTIMATE_METHOD: &str = "estimate_request";
 
 type SignFn = dyn Fn(SignRequest) -> Result<SignedTx, RunError> + Send + Sync;
 
@@ -59,5 +62,30 @@ impl Handler for RunSigningHandler {
             serde_json::from_value(params).map_err(|_| RpcError::new(ErrorCode::InvalidParams))?;
         let signed = (self.0)(request).map_err(|error| RpcError::new(code(error)))?;
         serde_json::to_value(signed).map_err(|_| RpcError::new(ErrorCode::Internal))
+    }
+}
+
+type EstimateFn = dyn Fn(SignRequest) -> Result<Usd, RunError> + Send + Sync;
+
+/// `estimate_request` of a trial (RN03b, ADR 0088): judged as a signature is, answered with nothing to send.
+pub struct TrialEstimateHandler(Box<EstimateFn>);
+
+impl TrialEstimateHandler {
+    pub fn new(
+        estimate: impl Fn(SignRequest) -> Result<Usd, RunError> + Send + Sync + 'static,
+    ) -> Self {
+        Self(Box::new(estimate))
+    }
+}
+
+impl Handler for TrialEstimateHandler {
+    fn handle(&self, method: &str, params: Value) -> Result<Value, RpcError> {
+        if method != ESTIMATE_METHOD {
+            return Err(RpcError::new(ErrorCode::MethodNotFound));
+        }
+        let request: SignRequest =
+            serde_json::from_value(params).map_err(|_| RpcError::new(ErrorCode::InvalidParams))?;
+        (self.0)(request).map_err(|error| RpcError::new(code(error)))?;
+        Ok(Value::Null)
     }
 }

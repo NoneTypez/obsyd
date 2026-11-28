@@ -11,7 +11,7 @@ use super::CachedPricing;
 use crate::commands::VaultHandle;
 use crate::commands::vault::emit_events;
 use crate::db::Database;
-use crate::runs::{RunBook, RunSigningHandler};
+use crate::runs::{RunBook, RunSigningHandler, TrialBook, TrialEstimateHandler};
 use crate::vault::{Clock, SystemClock};
 
 /// How often the watch looks for runs whose time is up.
@@ -33,6 +33,15 @@ pub fn run_signing_handler(app: AppHandle) -> RunSigningHandler {
         let pricing = CachedPricing::new(database.clone(), now);
         app.state::<RunBook>()
             .sign(&database, &pricing, &request, now)
+    })
+}
+
+/// `estimate_request` of a trial (RN03b): the same checks as a signature, against the trial of this process.
+pub fn trial_estimate_handler(app: AppHandle) -> TrialEstimateHandler {
+    TrialEstimateHandler::new(move |request| {
+        let database = database(&app);
+        let pricing = CachedPricing::new(database, SystemClock.now_ms());
+        app.state::<TrialBook>().estimate(&pricing, &request)
     })
 }
 

@@ -8,9 +8,13 @@ mod router;
 mod start;
 mod window;
 
-pub use app::{recover_runs, run_signing_handler, spawn_run_watch};
+pub use app::{recover_runs, run_signing_handler, spawn_run_watch, trial_estimate_handler};
 pub use pricing::CachedPricing;
 pub use router::CoreRequests;
+pub use start::{
+    DryOutcome, DryRunProgress, DryRunReport, DryTarget, cancel_dry_run, dry_report, dry_run,
+    dry_run_report, open_trial_with,
+};
 pub use start::{
     PlannedTarget, RunDraft, RunGroupOption, RunLimitsInput, RunOptions, RunPlan, RunPluginOption,
     RunProjectOption, RunRequest, SkippedTarget, StartRun, StartRunError, TargetSkip, TargetsOn,

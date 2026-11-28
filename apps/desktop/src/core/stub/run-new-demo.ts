@@ -1,8 +1,9 @@
 // The new-run wizard of the reference (prototype data.js `runNew`): five projects, the plugins the screens already
-// name, three groups, 50 of 52 profiles with two skipped, the preview's first eight wallets. `run-new-demo.test.ts`
+// name, three groups, 50 of 52 profiles with two skipped, the preview's first eight wallets and its trial (RN03b:
+// the totals, the rows' estimates, Farm 040 below the gas estimate). `run-new-demo.test.ts`
 // runs the prototype and compares. Fictional names and addresses.
 
-import type { RunOptions, RunPlan } from "../runs-service";
+import type { DryRunReport, DryTarget, RunOptions, RunPlan } from "../runs-service";
 import { demoPlugins } from "./plugins-demo";
 
 /** prototype `runNew.projects`: id, name, status, profiles, the plugins of its tasks. */
@@ -74,3 +75,38 @@ export const DEMO_RUN_PLAN: RunPlan = {
   skipped: [...SKIPPED].map(([name, reason]) => ({ name, reason })),
   steps: ["check", "claim"],
 };
+
+/** prototype `runNew.preview` and `runNew.dry`: the totals, the first rows' estimates and Farm 040 below the gas. */
+const PREVIEW = { estCents: 64000, gasCents: 18500 };
+const ROW_CENTS = [1400, 1250, 1600, 1100, 1350, 1500, 1200, 1450];
+const BELOW_GAS = "Farm 040";
+
+const cents = (value: number) => ({ raw: String(value), decimals: 2 });
+
+/** The trial of the reference after `done` targets: the next one in flight, the rest waiting. */
+export function demoDryReport(plan: RunPlan, done: number): DryRunReport {
+  const total = plan.targets.length;
+  const targets = plan.targets.map((target, index): DryTarget => {
+    const spent = ROW_CENTS[index % ROW_CENTS.length] ?? 0;
+    if (index >= done) {
+      const outcome = index === done ? "checking" : "waiting";
+      return { address: target.address, spend: null, gas: null, outcome, reason: null };
+    }
+    return {
+      address: target.address,
+      spend: cents(spent),
+      gas: cents(Math.round((spent * PREVIEW.gasCents) / PREVIEW.estCents)),
+      outcome: target.name === BELOW_GAS ? "lowBalance" : "passed",
+      reason: null,
+    };
+  });
+  return {
+    done,
+    total,
+    going: done < total,
+    finished: done === total,
+    spend: cents(PREVIEW.estCents),
+    gas: cents(PREVIEW.gasCents),
+    targets,
+  };
+}

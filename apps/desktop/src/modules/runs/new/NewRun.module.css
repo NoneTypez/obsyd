@@ -1,6 +1,7 @@
 /* The new-run wizard (prototype wallets.css `.bt`, `.bt__cols`, `.bt__skipbox`, `.rejects`, `.reject--stack`;
    profiles.css `.split`, `.pf__sum`, `.pf__stat`, `.pf__big`, `.sec__title`; runs.css `.rn__proj`, `.rn__sum`,
-   `.rn__intro`, `.rn__limits-form`, `.rn__gauge`, `.rn__more`, `.rn__permit`, `.rn__summary`, `.rn__kv`).
+   `.rn__intro`, `.rn__limits-form`, `.rn__gauge`, `.rn__more`, `.rn__permit`, `.rn__summary`, `.rn__kv`, `.rn__dry`,
+   `.rn__dryline`).
    Sizes and colors come from tokens only. */
 .card {
   position: relative;
@@ -184,4 +185,28 @@
 .kv {
   display: grid;
   gap: var(--space-1);
+}
+
+/* The preview beside its trial (prototype wallets.css `.bt__cols`, runs.css `.rn__dry`, `.rn__dryline`). */
+.cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--popover-width);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.dry {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+  padding: var(--space-4);
+  background: var(--surface-sunken);
+  border-radius: var(--radius-md);
+}
+
+.dryline {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin: 0;
 }

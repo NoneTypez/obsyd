@@ -12,6 +12,7 @@ import { signEvm } from "./sign.ts";
 async function scope(asked: Asked[], sent: Hex[], refuse?: number) {
   return {
     runId: RUN,
+    mode: "live" as const,
     wallet: { id: WALLET_ID, address: account.address },
     rpc: { "evm:1": await node(sent) },
     core: core(asked, refuse),
