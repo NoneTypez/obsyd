@@ -2345,10 +2345,10 @@ export type RunLimitsInput_Serialize = {
 	hours: number | null,
 };
 
-/**  One line: its place, time (ISO UTC), level, step, key, values and the name of the target it is about. */
+/**  One line: its place, time (ISO UTC), level, step, event, values and the name of the target it is about. */
 export type RunLogLine = RunLogLine_Serialize | RunLogLine_Deserialize;
 
-/**  One line: its place, time (ISO UTC), level, step, key, values and the name of the target it is about. */
+/**  One line: its place, time (ISO UTC), level, step, event, values and the name of the target it is about. */
 export type RunLogLine_Deserialize = {
 	seq: number,
 	at: string,
@@ -2360,7 +2360,7 @@ export type RunLogLine_Deserialize = {
 	target?: string | null,
 };
 
-/**  One line: its place, time (ISO UTC), level, step, key, values and the name of the target it is about. */
+/**  One line: its place, time (ISO UTC), level, step, event, values and the name of the target it is about. */
 export type RunLogLine_Serialize = {
 	seq: number,
 	at: string,

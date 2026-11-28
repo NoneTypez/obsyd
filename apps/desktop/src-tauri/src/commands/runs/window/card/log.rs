@@ -54,7 +54,7 @@ pub struct LogVar {
     pub value: String,
 }
 
-/// One line: its place, time (ISO UTC), level, step, key, values and the name of the target it is about.
+/// One line: its place, time (ISO UTC), level, step, event, values and the name of the target it is about.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct RunLogLine {

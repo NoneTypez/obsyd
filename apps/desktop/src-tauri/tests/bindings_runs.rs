@@ -154,7 +154,13 @@ fn the_run_card_carries_no_secret_and_a_follow_up_is_typed() {
         "TargetsThrough",
         "RunLogged",
     ] {
-        let block = type_block(name).to_lowercase();
+        let serialized = format!("{name}_Serialize");
+        let shown = if generated().contains(&format!("export type {serialized} =")) {
+            serialized
+        } else {
+            name.to_owned()
+        };
+        let block = type_block(&shown).to_lowercase();
         for banned in ["address", "key", "hash", "signature", "secret", "password", "message", "wallet"] {
             assert!(!block.contains(banned), "{name} has {banned}: {block}");
         }
