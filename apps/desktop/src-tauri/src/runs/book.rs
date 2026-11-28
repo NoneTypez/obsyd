@@ -10,8 +10,8 @@ use super::items::Settle;
 use super::journal::Change;
 use super::{Permit, RunError};
 use crate::db::{
-    ActivityLog, AllowKind, Allowed, Database, NewRun, RunItem, RunStatus, RunStop, Runs, Wallets,
-    iso_utc, new_id,
+    ActivityLog, AllowKind, Allowed, Database, NewRun, RunItem, RunLabel, RunStatus, RunStop, Runs,
+    Wallets, iso_utc, new_id,
 };
 use crate::limits::{LimitHit, RunLimits, Tally};
 use crate::signer::evm::{CHAIN_KEY, EvmAddress};
@@ -25,6 +25,8 @@ pub(super) struct ActiveRun {
     pub keys: HeldEvmKeys,
     /// A batch (B01): the only transfers the run signs, each once; `None` for a run of a permit.
     pub exact: Option<Vec<(super::transfers::PermittedTransfer, bool)>>,
+    /// The project and plugin of a run of a project, for the runs that go on while the database is closed (RN04).
+    pub label: Option<RunLabel>,
 }
 
 #[derive(Default)]
@@ -49,6 +51,8 @@ pub struct RunBook {
     pub(super) warned: Mutex<HashSet<String>>,
     /// Hears every change of a run's status (RN02).
     pub(super) listener: Mutex<Option<super::notify::Listener>>,
+    /// Hears every new line of a run's log (RN04).
+    pub(super) log_listener: Mutex<Option<super::notify::LogListener>>,
 }
 
 const HOUR_MS: u64 = 3_600_000;
@@ -138,6 +142,7 @@ impl RunBook {
             allow,
             keys,
             exact: None,
+            label: Runs::new(database.clone()).label(&id).ok().flatten(),
         };
         self.load_items(database, &id)?;
         self.started(database, &id, &run.limits, now_ms);

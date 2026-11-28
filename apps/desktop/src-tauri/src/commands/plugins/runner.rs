@@ -64,7 +64,7 @@ fn database(runner: &PluginRunner<'_>) -> Result<Database, PluginError> {
 }
 
 /// The steps of the manifest in the version's own folder; none when it cannot be read.
-fn version_steps(root: &Path, key: &str, hash: &str) -> Option<Vec<String>> {
+pub fn version_steps(root: &Path, key: &str, hash: &str) -> Option<Vec<String>> {
     let text = fs::read_to_string(root.join(key).join(hash).join("manifest.json")).ok()?;
     let manifest: Value = serde_json::from_str(&text).ok()?;
     let steps = manifest.get("steps").and_then(Value::as_array);

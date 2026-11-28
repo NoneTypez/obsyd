@@ -28,7 +28,7 @@ impl ItemStatus {
         }
     }
 
-    fn parse(text: &str) -> Result<Self, DbError> {
+    pub(super) fn parse(text: &str) -> Result<Self, DbError> {
         [
             Self::Queued,
             Self::Running,

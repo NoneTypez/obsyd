@@ -129,3 +129,34 @@ fn a_trial_reports_by_public_address_and_carries_no_secret() {
         }
     }
 }
+
+/// RN04 (ADR 0089): the run card reads a run by its id, names a target by its profile (or a pool wallet by its
+/// label or public address, never as a field named so), gives the log as catalog events and their checked values,
+/// and starts a follow-up with the typed number of its targets.
+#[test]
+fn the_run_card_carries_no_secret_and_a_follow_up_is_typed() {
+    for name in ["runDetail", "stopRun", "retryFailedItems"] {
+        assert!(
+            command_line(name).contains(&format!("{name}: (runId: string, options?: InvokeOptions)")),
+            "{}",
+            command_line(name)
+        );
+    }
+    assert!(command_line("goingRuns").contains("goingRuns: (options?: InvokeOptions)"));
+    assert!(type_block("FollowUp").contains("typed: number"));
+    for name in [
+        "RunDetail",
+        "RunTargetRow",
+        "RunLogLine",
+        "RunLogPage",
+        "LogVar",
+        "GoingRunRow",
+        "TargetsThrough",
+        "RunLogged",
+    ] {
+        let block = type_block(name).to_lowercase();
+        for banned in ["address", "key", "hash", "signature", "secret", "password", "message", "wallet"] {
+            assert!(!block.contains(banned), "{name} has {banned}: {block}");
+        }
+    }
+}

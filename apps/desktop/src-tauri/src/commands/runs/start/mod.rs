@@ -11,6 +11,7 @@ mod permit;
 mod plan;
 mod types;
 
+pub(crate) use commands::spawn_runner;
 pub use commands::{
     cancel_dry_run, dry_run, dry_run_report, new_run_options, plan_run, run_like, start_run,
 };

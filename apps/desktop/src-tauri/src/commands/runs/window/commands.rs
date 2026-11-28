@@ -20,7 +20,7 @@ pub struct RunsChanged {
     pub status: RunState,
 }
 
-fn database(app: &AppHandle) -> Option<Database> {
+pub(super) fn database(app: &AppHandle) -> Option<Database> {
     let (database, events) = app.state::<VaultHandle>().call(|vault| {
         Ok(matches!(vault.status()?, VaultState::Unlocked).then(|| vault.store_mut().database()))
     });
@@ -37,6 +37,13 @@ pub fn listen_runs(app: &AppHandle) {
             status: status.into(),
         };
         let _ = event.emit(&handle);
+    });
+    let handle = app.clone();
+    app.state::<RunBook>().on_log(move |run| {
+        let _ = super::RunLogged {
+            run_id: run.to_owned(),
+        }
+        .emit(&handle);
     });
 }
 

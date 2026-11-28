@@ -50,6 +50,9 @@ use crate::commands::{
     new_run_options, pause_run, plan_run, resume_run, run_like, start_run,
 };
 use crate::commands::{
+    RunLogged, follow_up_run, going_runs, retry_failed_items, run_detail, run_log, stop_run,
+};
+use crate::commands::{
     SaleGate, SaleProgress, place_order, preview_sale, quote_order, retry_sale, run_sale,
     spot_assets, stop_sale,
 };
@@ -113,6 +116,7 @@ fn builder() -> Builder<tauri::Wry> {
         set_plugin_enabled, delete_plugin, plugin_page,
         list_runs, pause_run, resume_run, new_run_options, plan_run, start_run, run_like,
         dry_run, dry_run_report, cancel_dry_run,
+        run_detail, run_log, stop_run, retry_failed_items, follow_up_run, going_runs,
     ]);
     with_events(builder)
 }
@@ -132,7 +136,8 @@ fn with_events(builder: Builder<tauri::Wry>) -> Builder<tauri::Wry> {
         SaleProgress,
         BatchProgress,
         RunsChanged,
-        DryRunProgress
+        DryRunProgress,
+        RunLogged
     ])
 }
 

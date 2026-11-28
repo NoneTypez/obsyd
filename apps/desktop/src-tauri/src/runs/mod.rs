@@ -10,6 +10,7 @@ pub mod events;
 mod fees;
 mod finish;
 mod follow_up;
+mod going;
 mod handler;
 mod items;
 mod journal;
@@ -30,6 +31,7 @@ pub use book::RunBook;
 pub use events::{Key, Level, Line, Var, Word};
 pub use fees::GasPaid;
 pub use finish::RunOutcome;
+pub use going::GoingRun;
 pub use handler::{
     ESTIMATE_METHOD as ESTIMATE_REQUEST_METHOD, METHOD as SIGN_REQUEST_METHOD, RunSigningHandler,
     TrialEstimateHandler,
@@ -179,6 +181,8 @@ mod tests_control;
 mod tests_finish;
 #[cfg(test)]
 mod tests_follow_up;
+#[cfg(test)]
+mod tests_going;
 #[cfg(test)]
 mod tests_handler;
 #[cfg(test)]

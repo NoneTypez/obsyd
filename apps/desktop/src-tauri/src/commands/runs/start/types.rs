@@ -110,6 +110,8 @@ pub enum StartRunError {
     /// The typed number is not the number of targets.
     WrongCount,
     UnknownRun,
+    /// The run still goes on: a follow-up needs it ended (RN04).
+    StillGoing,
     Storage,
 }
 

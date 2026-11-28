@@ -66,9 +66,13 @@ impl RunBook {
 
     pub(super) fn record(&self, database: &Database, change: Change) {
         let status = super::notify::status_of(&change);
+        let line = super::notify::line_of(&change).map(str::to_owned);
         self.write_or_wait(database, change);
         if let Some((run, status)) = status {
             self.changed(&run, status);
+        }
+        if let Some(run) = line {
+            self.logged(&run);
         }
     }
 

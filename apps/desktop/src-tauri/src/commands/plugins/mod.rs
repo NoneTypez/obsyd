@@ -25,7 +25,7 @@ pub use install::{
     install_plugin_with,
 };
 pub use pins::{Held, PluginPins};
-pub use runner::{PluginRunner, RUN_STEP, run_plugin_with};
+pub use runner::{PluginRunner, RUN_STEP, run_plugin_with, version_steps};
 pub use step::{PluginStepHandler, STEP_METHOD, plugin_step_with};
 pub use target::target_of;
 pub use trial_runner::{TRIAL_TARGET_MS, TrialPlugin, TrialRunner, run_trial_with};
