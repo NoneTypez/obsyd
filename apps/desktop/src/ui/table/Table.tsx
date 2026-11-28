@@ -36,7 +36,12 @@ export function Table<Row extends RowData>(props: TableProps<Row>) {
 
   return (
     <div className={cls(styles.root)}>
-      <div ref={fade.ref} onScroll={fade.check} className={cls(styles.scroll)}>
+      <div
+        ref={fade.ref}
+        onScroll={fade.check}
+        className={cls(styles.scroll)}
+        data-flush={props.flush ? "" : undefined}
+      >
         <table
           aria-label={props["aria-label"]}
           aria-labelledby={props["aria-labelledby"]}

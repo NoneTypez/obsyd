@@ -33,4 +33,24 @@ describe("a table with a fixed layout (prototype .tbl--fixed, E05)", () => {
     expect(screen.getByRole("columnheader", { name: "Share" })).toHaveStyle({ width: "22%" });
     expect(screen.getByRole("columnheader", { name: "Name" }).style.width).toBe("");
   });
+
+  it("stands flush with its card when asked (prototype .rn__items, RN04)", () => {
+    renderUi(
+      <Table<Row>
+        aria-label="Rows"
+        flush
+        columns={[{ id: "name", header: "Name", cell: (row) => row.name }]}
+        rows={[{ id: "a", name: "A" }]}
+        getRowId={(row) => row.id}
+        labels={{
+          selectAll: "All",
+          row: () => "Row",
+          menu: "More",
+          selection: "Sel",
+          selected: () => "",
+        }}
+      />,
+    );
+    expect(screen.getByRole("table").parentElement).toHaveAttribute("data-flush", "");
+  });
 });

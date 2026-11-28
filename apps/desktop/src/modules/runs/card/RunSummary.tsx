@@ -26,12 +26,11 @@ export function RunCounts(props: { detail: RunDetail }) {
           key={key}
           className={cls(styles.count, key === "failed" && counts.failed > 0 && styles.bad)}
         >
-          {t(`rn.r.count.${key}`)}
-          <strong>{formatNumber(lang, counts[key])}</strong>
+          {t(`rn.r.count.${key}`)} <strong>{formatNumber(lang, counts[key])}</strong>
         </span>
       ))}
       <span className={cls(styles.count, styles.end)}>
-        {t("rn.r.planned")}
+        {t("rn.r.planned")}{" "}
         <strong>
           {t("rn.r.of", {
             value: formatNumber(lang, planned.done),
@@ -51,9 +50,11 @@ function Limit(props: { label: string; value: string; limit: string; meter: Limi
         <span>{props.label}</span>
         <strong>
           {props.meter.full ? (
-            <Pill kind="stopped" icon="alert">
-              {t("rn.r.atLimit")}
-            </Pill>
+            <>
+              <Pill kind="stopped" icon="alert">
+                {t("rn.r.atLimit")}
+              </Pill>{" "}
+            </>
           ) : null}
           {t("rn.r.of", { value: props.value, limit: props.limit })}
         </strong>

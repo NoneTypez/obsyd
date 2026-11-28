@@ -17,10 +17,12 @@ const Line = memo(function Line(props: { line: RunLogLine }) {
       <span className={cls(styles.mono)}>{formatTime(lang, line.at)}</span>
       <span className={cls(styles.body)}>
         {line.level === "info" ? null : (
-          <span className={cls(styles.level)}>
-            <Icon name="alert" size="sm" />
-            {t(`rn.lvl.${line.level}`)}
-          </span>
+          <>
+            <span className={cls(styles.level)}>
+              <Icon name="alert" size="sm" />
+              {t(`rn.lvl.${line.level}`)}
+            </span>{" "}
+          </>
         )}
         <span className={cls(styles.mono)}>{line.step}</span> {logText(line, t, lang)}
       </span>
@@ -63,7 +65,7 @@ export function LiveLog(props: {
   }, [more, onOlder]);
   return (
     <aside className={cls(styles.log)}>
-      <div className={cls(styles.row)}>
+      <div className={cls(styles.head)}>
         <h2 id={title} className={cls(styles.title)}>
           {t("rn.r.log")}
         </h2>

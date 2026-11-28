@@ -78,6 +78,7 @@ export function TargetsTable(props: { targets: RunTargetRow[]; steps: number }) 
       <Table
         aria-label={t("rn.r.targets")}
         layout="fixed"
+        flush
         columns={useColumns(props.steps)}
         rows={orderTargets(props.targets)}
         getRowId={(row) => row.id}
