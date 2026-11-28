@@ -10,6 +10,7 @@ use super::journal::Change;
 use crate::db::RunStatus;
 
 pub(super) type Listener = Arc<dyn Fn(&str, RunStatus) + Send + Sync>;
+pub(super) type LogListener = Arc<dyn Fn(&str) + Send + Sync>;
 
 impl RunBook {
     /// Sets the one listener of status changes (a second call replaces the first).
@@ -17,11 +18,34 @@ impl RunBook {
         *guard(&self.listener) = Some(Arc::new(listener));
     }
 
+    /// Sets the one listener of new log lines (RN04): it hears the run's id only, when a line is written or
+    /// waits for the database.
+    pub fn on_log(&self, listener: impl Fn(&str) + Send + Sync + 'static) {
+        *guard(&self.log_listener) = Some(Arc::new(listener));
+    }
+
+    pub(super) fn logged(&self, run: &str) {
+        let listener = guard(&self.log_listener).clone();
+        if let Some(listener) = listener {
+            listener(run);
+        }
+    }
+
     pub(super) fn changed(&self, run: &str, status: RunStatus) {
         let listener = guard(&self.listener).clone();
         if let Some(listener) = listener {
             listener(run, status);
         }
+    }
+}
+
+/// The run whose log a change writes a line into.
+pub(super) fn line_of(change: &Change) -> Option<&str> {
+    match change {
+        Change::Event { run, .. } | Change::Stop { run, .. } | Change::Finish { run, .. } => {
+            Some(run)
+        }
+        _ => None,
     }
 }
 

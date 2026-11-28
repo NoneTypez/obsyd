@@ -1,5 +1,5 @@
 import { render } from "@testing-library/react";
-import { createMemoryRouter, RouterProvider, useLocation } from "react-router";
+import { createMemoryRouter, RouterProvider, useLocation, useParams } from "react-router";
 import { vi } from "vitest";
 import { I18nProvider } from "../../core/i18n/I18nProvider";
 import type { Lang } from "../../core/i18n/lang";
@@ -10,6 +10,7 @@ import { demoActive, demoHistory } from "../../core/stub/runs-demo";
 import type { RunsPreset } from "../../core/stub/stub-runs";
 import { PageActionsSlot } from "../../ui/PageHead";
 import { ToastProvider } from "../../ui/Toasts";
+import { fakeCard } from "./card/fake-card";
 import { RunsPage } from "./RunsPage";
 
 type Spied = { [K in keyof RunsService]: ReturnType<typeof vi.fn> & RunsService[K] };
@@ -33,6 +34,7 @@ export function fakeRuns(rows: RunRow[] = demoRuns()) {
   const listeners = new Set<(runId: string, status: RunState) => void>();
   const heard = new Set<(trialId: string) => void>();
   const trial: { count: number; done: number | null } = { count: 0, done: null };
+  const card = fakeCard();
   const service = {
     list: vi.fn(() => Promise.resolve(rows)),
     pause: vi.fn(() => Promise.resolve(null)),
@@ -60,6 +62,7 @@ export function fakeRuns(rows: RunRow[] = demoRuns()) {
         limits: { maxUsd: "250.5", maxActions: 40, hours: 3 },
       }),
     ),
+    ...card.service,
     onChange: vi.fn((listener: (runId: string, status: RunState) => void) => {
       listeners.add(listener);
       return () => listeners.delete(listener);
@@ -71,7 +74,7 @@ export function fakeRuns(rows: RunRow[] = demoRuns()) {
   const progress = () => {
     for (const listener of heard) listener("trial");
   };
-  return { service, tell, trial, progress };
+  return { service, tell, trial, progress, card: card.state, log: card.log };
 }
 
 /** The stub selection of a reference state of the runs screen. */
@@ -85,12 +88,18 @@ function Opened() {
   return <p>the wizard {JSON.stringify(location.state)}</p>;
 }
 
+/** The run card's place in these tests: which run it opened. */
+function OpenedRun() {
+  return <p>the card {useParams().run}</p>;
+}
+
 /** The runs page with the slot of the shell head, toasts, a language and services. */
 export function openRuns(services: Partial<CoreServices>, lang: Lang = "en") {
   const router = createMemoryRouter(
     [
       { path: "/runs", element: <RunsPage /> },
       { path: "/runs/new", element: <Opened /> },
+      { path: "/runs/:run", element: <OpenedRun /> },
     ],
     { initialEntries: ["/runs"] },
   );

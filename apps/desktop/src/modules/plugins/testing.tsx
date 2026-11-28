@@ -54,6 +54,7 @@ export function openPlugins(
       { path: "/plugins/:plugin", element: <PluginPage /> },
       { path: "/projects/:project", element: <p>project card</p> },
       { path: "/runs", element: <p>runs list</p> },
+      { path: "/runs/:run", element: <p>run card</p> },
     ],
     { initialEntries: [path] },
   );

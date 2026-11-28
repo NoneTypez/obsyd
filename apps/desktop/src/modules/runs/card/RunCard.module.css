@@ -1,0 +1,175 @@
+/* The run card (prototype components.css .card, .run__row, .sec__title; runs.css .rn__run, .rn__counts, .rn__cnt,
+   .rn__limits, .rn__lim, .rn__cols, .rn__items, .rn__log, .rn__events, .ev). Sizes and colors come from tokens only. */
+.card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 0;
+  padding: var(--space-5);
+  background: linear-gradient(180deg, var(--surface-card-lit), var(--surface-card) 60%);
+  border: var(--border-width) solid var(--border-subtle);
+  border-top-color: var(--border-card-top);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  align-items: center;
+}
+
+.count {
+  color: var(--text-secondary);
+}
+
+.count strong {
+  margin-left: var(--space-1);
+  color: var(--text-primary);
+}
+
+.bad strong {
+  color: var(--negative);
+}
+
+.end {
+  margin-left: auto;
+}
+
+.limits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-8);
+}
+
+.limit {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.row {
+  display: flex;
+  gap: var(--space-3);
+  justify-content: space-between;
+}
+
+.row > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row > strong {
+  flex: none;
+  font-weight: var(--weight-bold);
+  white-space: nowrap;
+}
+
+.head {
+  display: flex;
+  gap: var(--space-3);
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cols {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) var(--popover-width);
+  gap: var(--space-6);
+  min-height: 0;
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.log {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-4);
+  background: var(--surface-sunken);
+  border-radius: var(--radius-md);
+}
+
+.title {
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+}
+
+.events {
+  display: grid;
+  flex: 1;
+  gap: var(--space-3);
+  align-content: start;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.event {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.mono {
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.body .mono {
+  margin-right: var(--space-1);
+}
+
+.level {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  font-weight: var(--weight-bold);
+}
+
+.event[data-level="warn"] .level {
+  color: var(--caution);
+}
+
+.event[data-level="error"] .level {
+  color: var(--negative);
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
+.ellipsis {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.failed {
+  justify-content: center;
+}

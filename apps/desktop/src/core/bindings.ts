@@ -305,6 +305,21 @@ export const commands = {
 	dryRunReport: (trialId: string, options?: InvokeOptions) => __TAURI_INVOKE<DryRunReport_Serialize>("dry_run_report", { trialId }, options),
 	/**  «Back» or leaving the preview: the target in flight is aborted and no other starts. */
 	cancelDryRun: (trialId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("cancel_dry_run", { trialId }, options),
+	/**  The card of a run of a project. */
+	runDetail: (runId: string, options?: InvokeOptions) => __TAURI_INVOKE<RunDetail_Serialize>("run_detail", { runId }, options),
+	/**  A page of a run's log: the newest, older or newer lines. */
+	runLog: (request: RunLogRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<RunLogPage_Serialize>("run_log", { request }, options),
+	/**  «Stop run»: the run ends now; targets that did not start stay as they are. */
+	stopRun: (runId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("stop_run", { runId }, options),
+	/**  «Retry failed» of a run that goes on: its failed targets run again within the same limits. How many. */
+	retryFailedItems: (runId: string, options?: InvokeOptions) => __TAURI_INVOKE<number>("retry_failed_items", { runId }, options),
+	/**
+	 *  «Retry failed» or «Run the rest» of an ended run: a new run under a new permit, the typed number of its
+	 *  targets confirming it (ADR 0020). The new run's id.
+	 */
+	followUpRun: (followUp: FollowUp, options?: InvokeOptions) => __TAURI_INVOKE<string>("follow_up_run", { followUp }, options),
+	/**  The runs of projects that go on, from the memory of this process: also while the vault is locked. */
+	goingRuns: (options?: InvokeOptions) => __TAURI_INVOKE<GoingRunRow_Serialize[]>("going_runs", undefined, options),
 };
 
 /** Events */
@@ -319,6 +334,7 @@ export const events = {
 	pullProgress: makeEvent<PullProgress, PullProgress>("pull-progress"),
 	restoreProgress: makeEvent<RestoreProgress, RestoreProgress>("restore-progress"),
 	revealExpired: makeEvent<RevealExpired, RevealExpired>("reveal-expired"),
+	runLogged: makeEvent<RunLogged, RunLogged>("run-logged"),
 	runsChanged: makeEvent<RunsChanged, RunsChanged>("runs-changed"),
 	saleProgress: makeEvent<SaleProgress, SaleProgress>("sale-progress"),
 	vaultStateChanged: makeEvent<VaultStateChanged, VaultStateChanged>("vault-state-changed"),
@@ -1153,6 +1169,19 @@ export type ExportRequest_Serialize = {
 /**  The data sets of the reference, in its order. */
 export type ExportSet = "wallets" | "profiles" | "balances" | "transactions" | "exchanges" | "exchange_balances" | "exchange_addresses" | "projects" | "project_tasks" | "project_volume" | "runs" | "run_events" | "audit" | "plugins" | "settings" | "prices" | "snapshots";
 
+/**  A follow-up of an ended run and the number of its targets as typed. */
+export type FollowUp = {
+	runId: string,
+	which: FollowUpWhich,
+	typed: number,
+};
+
+export type FollowUpWhich = 
+/**  The targets that failed. */
+"failed" | 
+/**  The targets that did not start. */
+"rest";
+
 export type GenerateBatch = {
 	chains: ChainKey[],
 	/**  Wallets per network, 1 to 1000. */
@@ -1173,6 +1202,35 @@ export type GenerationProgress = {
 
 export type GenerationReport = {
 	created: GeneratedCount[],
+};
+
+/**  A run of a project that goes on, as the rail and the auto-lock screen read it while the database is closed. */
+export type GoingRunRow = GoingRunRow_Serialize | GoingRunRow_Deserialize;
+
+/**  A run of a project that goes on, as the rail and the auto-lock screen read it while the database is closed. */
+export type GoingRunRow_Deserialize = {
+	id: string,
+	project: string,
+	plugin?: string | null,
+	status: RunState,
+	actions: RunActions_Deserialize,
+	spent: UsdAmount,
+	limit: UsdAmount,
+	deadline: string,
+	targets: TargetsThrough,
+};
+
+/**  A run of a project that goes on, as the rail and the auto-lock screen read it while the database is closed. */
+export type GoingRunRow_Serialize = {
+	id: string,
+	project: string,
+	plugin: string | null,
+	status: RunState,
+	actions: RunActions_Serialize,
+	spent: UsdAmount,
+	limit: UsdAmount,
+	deadline: string,
+	targets: TargetsThrough,
 };
 
 export type GroupRow = {
@@ -1197,6 +1255,9 @@ export type ImportSummary = {
 export type IssuedRecoveryKey = {
 	value: string,
 };
+
+/**  The status of one target as the window names it (`rn.item.*`). */
+export type ItemState = "queued" | "running" | "done" | "failed" | "stopped";
 
 /**  What the import dialog shows about the chosen file. */
 export type KeyFileInfo = {
@@ -1223,12 +1284,22 @@ export type KeyPermissions_Serialize = {
 	withdraw: boolean | null,
 };
 
+/**  Which limit stopped a run. */
+export type LimitKind = "spend" | "actions" | "deadline";
+
 /**  Why one import line was not taken. The line itself is never kept. */
 export type LineRefusal = "Format" | "OutOfRange" | "Duplicate" | 
 /**  A line in the form of a key that fits no network's form. */
 "Network" | 
 /**  A key the core does not take: of the Bitcoin test network, or a Sui key of a scheme other than Ed25519 (Q71). */
 "Unsupported";
+
+export type LogLevel = "info" | "warn" | "error";
+
+export type LogVar = {
+	name: string,
+	value: string,
+};
 
 /**  Which rule a manifest field broke. */
 export type ManifestRule = "missing" | "unknown" | "invalid";
@@ -2196,6 +2267,45 @@ export type RunControlError = { kind: "Locked" } |
 /**  The database could not be read. */
 { kind: "Storage" };
 
+/**  A run of a project for its card; `steps` is how many steps each target has. Times are ISO UTC. */
+export type RunDetail = RunDetail_Serialize | RunDetail_Deserialize;
+
+/**  A run of a project for its card; `steps` is how many steps each target has. Times are ISO UTC. */
+export type RunDetail_Deserialize = {
+	id: string,
+	project: string,
+	plugin?: string | null,
+	status: RunState,
+	stopReason?: LimitKind | null,
+	spent: UsdAmount,
+	limit: UsdAmount,
+	actions: RunActions_Deserialize,
+	approvedAt: string,
+	deadline: string,
+	finishedAt?: string | null,
+	retryOf?: string | null,
+	steps: number,
+	targets: RunTargetRow_Deserialize[],
+};
+
+/**  A run of a project for its card; `steps` is how many steps each target has. Times are ISO UTC. */
+export type RunDetail_Serialize = {
+	id: string,
+	project: string,
+	plugin: string | null,
+	status: RunState,
+	stopReason: LimitKind | null,
+	spent: UsdAmount,
+	limit: UsdAmount,
+	actions: RunActions_Serialize,
+	approvedAt: string,
+	deadline: string,
+	finishedAt: string | null,
+	retryOf: string | null,
+	steps: number,
+	targets: RunTargetRow_Serialize[],
+};
+
 /**  «New run like this»: the project, the plugin (none when it was deleted) and the limits of a run. */
 export type RunDraft = RunDraft_Serialize | RunDraft_Deserialize;
 
@@ -2233,6 +2343,84 @@ export type RunLimitsInput_Serialize = {
 	maxUsd: string | null,
 	maxActions: number | null,
 	hours: number | null,
+};
+
+/**  One line: its place, time (ISO UTC), level, step, event, values and the name of the target it is about. */
+export type RunLogLine = RunLogLine_Serialize | RunLogLine_Deserialize;
+
+/**  One line: its place, time (ISO UTC), level, step, event, values and the name of the target it is about. */
+export type RunLogLine_Deserialize = {
+	seq: number,
+	at: string,
+	level: LogLevel,
+	step: string,
+	/**  The catalog event (`rn.ev.<event>`). */
+	event: string,
+	vars: LogVar[],
+	target?: string | null,
+};
+
+/**  One line: its place, time (ISO UTC), level, step, event, values and the name of the target it is about. */
+export type RunLogLine_Serialize = {
+	seq: number,
+	at: string,
+	level: LogLevel,
+	step: string,
+	/**  The catalog event (`rn.ev.<event>`). */
+	event: string,
+	vars: LogVar[],
+	target: string | null,
+};
+
+/**
+ *  A page of lines, oldest first; `oldest`/`newest` are the places read (shown or not), `more` whether older
+ *  lines are left.
+ */
+export type RunLogPage = RunLogPage_Serialize | RunLogPage_Deserialize;
+
+/**
+ *  A page of lines, oldest first; `oldest`/`newest` are the places read (shown or not), `more` whether older
+ *  lines are left.
+ */
+export type RunLogPage_Deserialize = {
+	lines: RunLogLine_Deserialize[],
+	oldest?: number | null,
+	newest?: number | null,
+	more: boolean,
+};
+
+/**
+ *  A page of lines, oldest first; `oldest`/`newest` are the places read (shown or not), `more` whether older
+ *  lines are left.
+ */
+export type RunLogPage_Serialize = {
+	lines: RunLogLine_Serialize[],
+	oldest: number | null,
+	newest: number | null,
+	more: boolean,
+};
+
+export type RunLogRequest = RunLogRequest_Serialize | RunLogRequest_Deserialize;
+
+export type RunLogRequest_Deserialize = {
+	runId: string,
+	/**  Lines written before this place (an older page). */
+	before?: number | null,
+	/**  Lines written after this place (the new ones). */
+	after?: number | null,
+};
+
+export type RunLogRequest_Serialize = {
+	runId: string,
+	/**  Lines written before this place (an older page). */
+	before: number | null,
+	/**  Lines written after this place (the new ones). */
+	after: number | null,
+};
+
+/**  A run's log has a new line: its id only. */
+export type RunLogged = {
+	runId: string,
 };
 
 /**  Everything the first two steps choose from. */
@@ -2337,6 +2525,29 @@ export type RunTargetCounts = {
 	total: number,
 	failed: number,
 	stopped: number,
+};
+
+/**  One target: its name, status, the steps it finished, its attempts and its error word. */
+export type RunTargetRow = RunTargetRow_Serialize | RunTargetRow_Deserialize;
+
+/**  One target: its name, status, the steps it finished, its attempts and its error word. */
+export type RunTargetRow_Deserialize = {
+	id: string,
+	name: string,
+	status: ItemState,
+	stepsDone: number,
+	attempts: number,
+	error?: string | null,
+};
+
+/**  One target: its name, status, the steps it finished, its attempts and its error word. */
+export type RunTargetRow_Serialize = {
+	id: string,
+	name: string,
+	status: ItemState,
+	stepsDone: number,
+	attempts: number,
+	error: string | null,
 };
 
 /**  A run changed its status: it started, paused, resumed or ended. Its id and status only. */
@@ -2545,7 +2756,9 @@ export type StartRunError = { kind: "Locked" } | { kind: "UnknownProject" } | { 
 /**  A limit is missing, zero, above the ceiling or too long. */
 { kind: "Limits" } | { kind: "NoTargets" } | 
 /**  The typed number is not the number of targets. */
-{ kind: "WrongCount" } | { kind: "UnknownRun" } | { kind: "Storage" };
+{ kind: "WrongCount" } | { kind: "UnknownRun" } | 
+/**  The run still goes on: a follow-up needs it ended (RN04). */
+{ kind: "StillGoing" } | { kind: "Storage" };
 
 /**  «Start run» of the permission: the choices, the limits and the number of targets the person typed. */
 export type StartRun_Deserialize = {
@@ -2580,6 +2793,12 @@ export type TargetState = "ok" |
 
 /**  What a run runs on: the profiles of the project (each with its EVM wallet), or the wallets of the pool. */
 export type TargetsOn = "profiles" | "wallets";
+
+/**  How many targets of a run that goes on are through, and how many it has. */
+export type TargetsThrough = {
+	done: number,
+	total: number,
+};
 
 export type TaskDirection = "up" | "down";
 

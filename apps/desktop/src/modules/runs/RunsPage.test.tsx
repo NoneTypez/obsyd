@@ -111,4 +111,18 @@ describe("the runs screen (RN02)", () => {
     fireEvent.click(await screen.findByRole("menuitem", { name: "New run like this" }));
     expect(await screen.findByText('the wizard {"like":"h2"}')).toBeInTheDocument();
   });
+
+  it("opens the card of a run from its card, its name and its row menu (RN04)", async () => {
+    const { service } = fakeRuns();
+    const first = openRuns({ runs: service });
+    const going = await screen.findByRole("article", { name: "Nebula L2 · claim" });
+    fireEvent.click(within(going).getByRole("button", { name: "Open" }));
+    expect(await screen.findByText("the card r1")).toBeInTheDocument();
+    first.unmount();
+    openRuns({ runs: service });
+    fireEvent.click(
+      (await screen.findAllByRole("button", { name: "Kite DEX · swap" }))[0] as HTMLElement,
+    );
+    expect(await screen.findByText("the card h2")).toBeInTheDocument();
+  });
 });

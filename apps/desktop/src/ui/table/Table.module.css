@@ -15,6 +15,10 @@
   overflow: auto;
 }
 
+.scroll[data-flush] {
+  padding: 0;
+}
+
 /* While there is more below, the last rows fade (the same soft edge as a card). */
 .scroll[data-more] {
   -webkit-mask-image: linear-gradient(

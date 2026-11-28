@@ -1,7 +1,7 @@
 import * as Tooltip from "@radix-ui/react-tooltip";
 import { useState } from "react";
 import { useT } from "../core/i18n/I18nProvider";
-import { useService } from "../core/services";
+import { useShellStatus } from "../core/shell-status";
 import { BrandSymbol } from "../ui/brand/BrandSymbol";
 import { cls } from "../ui/cls";
 import { readTokenMs, readTokenPx } from "../ui/tokens";
@@ -12,15 +12,15 @@ import { SECTION_IDS, type SectionId } from "./sections";
 /** The 64 px rail: the brand symbol and the nine sections, the settings at the bottom. */
 export function Rail(props: { forcedTip?: SectionId | undefined }) {
   const { t } = useT();
-  const shell = useService("shell");
+  const shell = useShellStatus();
   // Tooltip timing and distance come from the design tokens (--dur-delay, --space-3).
   const [tooltip] = useState(() => ({
     delay: readTokenMs("--dur-delay"),
     offset: readTokenPx("--space-3"),
   }));
   const counts: Partial<Record<SectionId, number>> = {
-    runs: shell?.runsActive ?? 0,
-    log: shell?.logErrors ?? 0,
+    runs: shell.runsActive,
+    log: shell.logErrors,
   };
 
   return (

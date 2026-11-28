@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useNavigate } from "react-router";
 import { formatDate, formatDuration, formatTime } from "../../core/format";
 import { useT } from "../../core/i18n/I18nProvider";
 import { usdSortKey } from "../../core/money";
@@ -10,9 +11,9 @@ import styles from "./Runs.module.css";
 import { durationMinutes, runName, usdShort } from "./runs-view";
 
 /** The name; the run card is RN04, so it is drawn as the reference draws it, without an action (Q55). */
-function NameCell(props: { name: string }) {
+function NameCell(props: { name: string; onOpen: () => void }) {
   return (
-    <button type="button" className={cls(styles.rowlink)}>
+    <button type="button" className={cls(styles.rowlink)} onClick={props.onOpen}>
       <span className={cls(styles.ellipsis)}>{props.name}</span>
     </button>
   );
@@ -25,6 +26,7 @@ function Muted(props: { text: string }) {
 /** The history columns (prototype runs.js `histRow`, widths of runs.css `.tbl--fixed .col-*`). */
 export function useHistoryColumns(): TableColumn<RunRow>[] {
   const { t, lang } = useT();
+  const navigate = useNavigate();
   return useMemo(() => {
     const none = t("lg.none");
     const of = (value: string, limit: string) => t("rn.r.of", { value, limit });
@@ -32,7 +34,9 @@ export function useHistoryColumns(): TableColumn<RunRow>[] {
       {
         id: "run",
         header: t("rn.col.run"),
-        cell: (row) => <NameCell name={runName(row, none)} />,
+        cell: (row) => (
+          <NameCell name={runName(row, none)} onOpen={() => navigate(`/runs/${row.id}`)} />
+        ),
         sort: { kind: "text", value: (row) => runName(row, none) },
         width: "25%",
       },
@@ -82,5 +86,5 @@ export function useHistoryColumns(): TableColumn<RunRow>[] {
         width: "10%",
       },
     ];
-  }, [t, lang]);
+  }, [t, lang, navigate]);
 }

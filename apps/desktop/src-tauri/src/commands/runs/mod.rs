@@ -24,6 +24,9 @@ pub use window::{
     RunActions, RunControlError, RunRow, RunState, RunsChanged, list_runs, listen_runs, pause_run,
     resume_run,
 };
+pub use window::{
+    RunLogged, follow_up_run, going_runs, retry_failed_items, run_detail, run_log, stop_run,
+};
 
 #[cfg(test)]
 mod tests;

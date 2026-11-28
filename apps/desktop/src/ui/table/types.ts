@@ -59,6 +59,8 @@ export type TableProps<Row extends RowData> = TableName & {
   onMenuOpen?: (row: Row) => void;
   /** `fixed`: the columns keep the widths they name, a cell is cut instead of widening its column (E05). */
   layout?: "fixed";
+  /** The table stands flush with its card: no padding around the rows (the run card's targets, RN04). */
+  flush?: boolean;
   /** The sort the table opens in (a sortable column id); the header clicks go on from it. Read once. */
   initialSort?: { id: string; desc: boolean };
 };

@@ -2,6 +2,7 @@ import type { RunRow, RunState, RunsService } from "../runs-service";
 import { GOING } from "../runs-service";
 import type { ScreenSelection } from "./dev-params";
 import { type DemoRunList, demoActive, demoHistory } from "./runs-demo";
+import { createStubRunCard } from "./stub-run-card";
 import { stubNewRun } from "./stub-run-new";
 
 export type RunFilter = "all" | "done" | "stopped" | "failed";
@@ -30,7 +31,8 @@ export function runsPreset(dev: ScreenSelection): RunsPreset | undefined {
   return preset;
 }
 
-function listOf(state: string | undefined): RunRow[] {
+function listOf(dev: ScreenSelection): RunRow[] {
+  const state = dev.screen === "run" ? "normal" : dev.state;
   if (state === "empty") return [];
   const list: DemoRunList = state === "many" || state === "long" ? state : "normal";
   const active = state === "idle" ? [] : demoActive(Date.now());
@@ -48,7 +50,7 @@ const TOASTS: [string, RunState][] = [
  * the error state. Pause and resume change a run in memory and tell every listener, as the core's event does.
  */
 export function createStubRuns(dev: ScreenSelection): RunsService {
-  let rows = listOf(dev.state);
+  let rows = listOf(dev);
   const listeners = new Set<(runId: string, status: RunState) => void>();
   const tell = (runId: string, status: RunState) => {
     for (const listener of listeners) listener(runId, status);
@@ -66,11 +68,19 @@ export function createStubRuns(dev: ScreenSelection): RunsService {
     rows = [row, ...rows];
     tell(row.id, row.status);
   });
+  const card = createStubRunCard(dev, (row) => {
+    rows = rows.map((r) => (r.id === row.id ? row : r));
+    tell(row.id, row.status);
+  });
+  if (dev.screen === "run") rows = [card.row, ...rows.filter((r) => r.id !== card.row.id)];
   return {
     ...fresh,
+    ...card.service,
     list: () => {
-      if (dev.state === "loading") return new Promise<RunRow[]>(() => undefined);
-      if (dev.state === "error") return Promise.reject("Storage");
+      // On the run card the list answers in every state: only the card's own read loads or fails.
+      if (dev.screen !== "run" && dev.state === "loading")
+        return new Promise<RunRow[]>(() => undefined);
+      if (dev.screen !== "run" && dev.state === "error") return Promise.reject("Storage");
       return Promise.resolve(rows);
     },
     pause: (runId) => move(runId, "running", "paused"),

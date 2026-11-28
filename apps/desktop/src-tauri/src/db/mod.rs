@@ -31,6 +31,7 @@ mod project_volume;
 mod projects;
 mod proxies;
 mod run_candidates;
+mod run_detail;
 mod run_items;
 mod runs;
 mod runs_overview;
@@ -86,6 +87,7 @@ pub use project_volume::{ProfileVolume, ProjectVolume, ProjectVolumes};
 pub use projects::{NewProject, ProjectSummary, Projects};
 pub use proxies::{NewProxy, Proxies, Proxy, ProxyCheck, ProxySummary};
 pub use run_candidates::{Candidate, RunCandidates};
+pub use run_detail::{LogPage, LogRow, RunLabel, RunTarget};
 pub use run_items::{EventRow, ItemStatus, RunItem};
 pub use runs::{
     AllowKind, Allowed, NewRun, RunEnd, RunEvent, RunPlugin, RunRecord, RunStatus, RunStop, Runs,
@@ -161,6 +163,8 @@ mod proxies_tests;
 mod repo_tests;
 #[cfg(test)]
 mod run_candidates_tests;
+#[cfg(test)]
+mod run_detail_tests;
 #[cfg(test)]
 mod run_items_tests;
 #[cfg(test)]

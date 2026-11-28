@@ -181,6 +181,9 @@ pub use runs::{
     RunProjectOption, RunRequest, SkippedTarget, StartRun, StartRunError, TargetSkip, TargetsOn,
     like_with, options_with, plan_with, start_with,
 };
+pub use runs::{
+    RunLogged, follow_up_run, going_runs, retry_failed_items, run_detail, run_log, stop_run,
+};
 pub use sidecar::{SidecarSlot, installed_sidecar, spawn_sidecar};
 pub use spot::{
     MarketRules, OrderQuote, OrderRequest, OrderSide, OrderType, PlacedOrder, SaleGate, SaleItem,

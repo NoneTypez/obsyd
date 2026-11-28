@@ -87,6 +87,17 @@ describe("the card of a plugin (PL05)", () => {
     await waitFor(() => expect(router.state.location.pathname).toBe("/runs"));
   });
 
+  it("opens the card of a run by its name (RN04)", async () => {
+    const page = demoPluginPage("claim");
+    const { router } = openPlugin({ plugins: fakePlugins() });
+    const runs = await screen.findByText("Claim tokens").then(() => panel("Recent runs"));
+    const first = within(runs).getAllByRole("row")[1] as HTMLElement;
+    fireEvent.click(within(first).getAllByRole("button")[0] as HTMLElement);
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(`/runs/${page.runs[0]?.runId}`),
+    );
+  });
+
   it("copies the whole code hash", async () => {
     const writeText = vi.fn(() => Promise.resolve());
     Object.assign(navigator, { clipboard: { writeText } });

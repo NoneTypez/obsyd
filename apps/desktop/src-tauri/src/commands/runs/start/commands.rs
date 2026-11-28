@@ -50,7 +50,7 @@ fn plugin_word(database: &Database, run: &str) -> Word {
 }
 
 /// Carries the run out target by target; a runner that cannot go on ends the run as failed.
-fn spawn_runner(app: AppHandle, database: Database, run: String) {
+pub(crate) fn spawn_runner(app: AppHandle, database: Database, run: String) {
     thread::spawn(move || {
         let supervisor = app.state::<SidecarSlot>().current();
         let call = |method: &str, params, timeout| match &supervisor {
