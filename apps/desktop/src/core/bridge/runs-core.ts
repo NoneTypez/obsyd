@@ -20,6 +20,19 @@ export function runsCore(): RunsService {
         void listening.then((stop) => stop());
       };
     },
+    detail: (runId) => commands.runDetail(runId),
+    log: (runId, cursor) =>
+      commands.runLog({ runId, before: cursor.before ?? null, after: cursor.after ?? null }),
+    stop: (runId) => commands.stopRun(runId),
+    retryFailed: (runId) => commands.retryFailedItems(runId),
+    followUp: (runId, which, typed) => commands.followUpRun({ runId, which, typed }),
+    going: () => commands.goingRuns(),
+    onLog: (listener) => {
+      const listening = events.runLogged.listen((event) => listener(event.payload.runId));
+      return () => {
+        void listening.then((stop) => stop());
+      };
+    },
     onChange: (listener) => {
       const listening = events.runsChanged.listen((event) =>
         listener(event.payload.runId, event.payload.status),
