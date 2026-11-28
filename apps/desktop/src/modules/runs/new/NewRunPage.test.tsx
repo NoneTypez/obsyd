@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { describe, expect, it } from "vitest";
 import { I18nProvider } from "../../../core/i18n/I18nProvider";
@@ -66,6 +66,7 @@ describe("the new-run wizard (RN03)", () => {
     fireEvent.change(spend, { target: { value: "$800" } });
     fireEvent.click(next());
     expect(await screen.findByText("and 42 more targets")).toBeInTheDocument();
+    await screen.findByText("49 of 50 targets pass the check");
     fireEvent.click(screen.getByRole("button", { name: "Continue to permission" }));
     fireEvent.click(screen.getByRole("button", { name: "Start run" }));
     const dialog = await screen.findByRole("dialog", { name: "Start the run on 50 targets?" });
@@ -92,5 +93,37 @@ describe("the new-run wizard (RN03)", () => {
     expect(screen.getByRole("textbox", { name: "At most this many actions" })).toHaveValue("40");
     expect(screen.getByRole("textbox", { name: "Time limit, hours" })).toHaveValue("3");
     expect(screen.getByText("Limits").closest("li")).toHaveAttribute("aria-current", "step");
+  });
+
+  it("closes «Continue to permission» while the trial checks and names the target below the gas (RN03b)", async () => {
+    const { service, trial, progress } = fakeRuns();
+    trial.done = 32;
+    open(service, { like: "h5" });
+    fireEvent.click(await screen.findByRole("button", { name: "Next" }));
+    expect(await screen.findByText("Checking targets, 32 of 50")).toBeInTheDocument();
+    expect(screen.getByText("Wait for the check to finish.")).toBeInTheDocument();
+    const go = screen.getByRole("button", { name: "Continue to permission" });
+    expect(go).toBeDisabled();
+    expect(screen.getAllByText("$14.00")).toHaveLength(1);
+    trial.done = null;
+    await act(async () => progress());
+    expect(await screen.findByText("49 of 50 targets pass the check")).toBeInTheDocument();
+    expect(screen.getByText("Farm 040")).toBeInTheDocument();
+    expect(
+      screen.getByText("The balance is below the gas estimate. This target will fail."),
+    ).toBeInTheDocument();
+    expect(screen.getByText("$640")).toBeInTheDocument();
+    expect(screen.getByText("$185")).toBeInTheDocument();
+    expect(go).toBeEnabled();
+  });
+
+  it("stops the trial on «Back»", async () => {
+    const { service, trial } = fakeRuns();
+    trial.done = 32;
+    open(service, { like: "h5" });
+    fireEvent.click(await screen.findByRole("button", { name: "Next" }));
+    await screen.findByText("Checking targets, 32 of 50");
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    await waitFor(() => expect(service.cancelDry).toHaveBeenCalledWith("trial"));
   });
 });

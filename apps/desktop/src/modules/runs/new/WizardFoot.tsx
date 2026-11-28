@@ -12,11 +12,15 @@ function previousOf(step: WizardStep): WizardStep {
   return STEPS[Math.max(STEPS.indexOf(step) - 1, 0)] ?? step;
 }
 
-/** Whether the step lets the person go on: a plugin that can run, targets, all three limits, a read plan. */
+/**
+ * Whether the step lets the person go on: a plugin that can run, targets, all three limits, a read plan — and on the
+ * preview a trial that went through (RN03b): «Continue to permission» stays closed while it checks.
+ */
 function canGoOn(flow: NewRunFlow): boolean {
   const planned = flow.plan?.kind === "ready" && flow.plan.value.targets.length > 0;
   if (flow.step === "project") return flow.project !== null && flow.plugin !== null;
   if (flow.step === "limits") return flow.limits.input !== null && flow.request !== null;
+  if (flow.step === "preview") return planned && flow.dry.kind === "ready";
   return planned;
 }
 

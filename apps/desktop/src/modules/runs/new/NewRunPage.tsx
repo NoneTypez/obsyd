@@ -36,13 +36,15 @@ function Body(props: { flow: NewRunFlow }) {
   return <PermitStep flow={flow} />;
 }
 
-function Wizard(props: { service: RunsService; opened: NewRunStart; still: boolean }) {
+function Wizard(props: { service: RunsService; opened: NewRunStart }) {
   const { lang } = useT();
   const money = useCallback((plain: string) => usdText(lang, plain), [lang]);
   const flow = useNewRun(props.service, props.opened, money);
   const fade = useScrollFade(flow.step);
-  const planning = flow.plan?.kind === "loading" && !props.still;
-  useReadyHold(flow.options.kind === "loading" || planning);
+  const planning = flow.plan?.kind === "loading";
+  // The preview waits for the trial's first report (RN03b); the loading state of the reference stands half way.
+  const unread = flow.dry.kind === "checking" && flow.dry.report === null;
+  useReadyHold(flow.options.kind === "loading" || planning || unread);
   const { t } = useT();
   const steps = stepStates(flow.step).map(({ step, state }) => ({
     label: t(`rn.step.${step}`),
@@ -67,6 +69,7 @@ function Wizard(props: { service: RunsService; opened: NewRunStart; still: boole
 /**
  * The new-run wizard (RN-02, RN03, ADR 0087) under «← Runs»: project and plugin, targets, limits, preview and the
  * permission confirmed by the typed number of targets. «New run like this» opens it on the limits of that run.
+ * The preview runs the trial of the plan (RN03b).
  */
 export function NewRunPage() {
   const service = useService("runs");
@@ -77,7 +80,5 @@ export function NewRunPage() {
     startOf(location.state, dev?.runNew, (plain) => usdText(lang, plain)),
   );
   if (!service) return null;
-  // The reference preview in its loading state never gets its plan: the tools take it as it is.
-  const still = dev?.screen === "run-new" && dev.state === "loading";
-  return <Wizard service={service} opened={opened} still={still} />;
+  return <Wizard service={service} opened={opened} />;
 }

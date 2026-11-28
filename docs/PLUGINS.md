@@ -68,9 +68,13 @@ export default async function run(ctx: PluginContext): Promise<void> {
   process; nothing in memory reaches another target, and nothing is kept between runs.
 - **Resolve to finish the target, throw to fail it.** A thrown error or a rejected promise fails this target
   only; the run goes on with the next one.
-- **`ctx.mode`** is `dry` in the trial before a run (reads are real, `ctx.sign` only simulates and returns
-  `{ hash: null, simulated: true }`) and `live` in the run. This version runs `live` only; the trial comes with the
-  permission window.
+- **`ctx.mode`** is `dry` in the trial before a run and `live` in the run. The trial runs every target the run
+  would, with no key: reads are real (`ctx.chain`, exchange balances, a GET or HEAD through `ctx.http`, with an
+  account's token too), `ctx.sign.evm` builds the transaction, has the core estimate it by the run's rules (allow list,
+  network, price) and returns `{ hash: null, simulated: true }` — nothing is signed or sent. In `dry`,
+  `ctx.sign.evmMessage` and any other HTTP method are refused with `notAllowed`, and `ctx.log.step` is checked but
+  not logged. Check `ctx.mode` before a sign-in or a write, and keep each step working without the one before it
+  (an `approve` of the trial is never mined, so a swap after it may not estimate).
 - **`ctx.signal`** aborts when the run is stopped, paused or reaches its deadline; pending calls then fail
   with `stopped`, and a process that does not end within 5 seconds is killed. Stop at once. The abort may come
   before you listen: check `ctx.signal.aborted` before you add a listener. A paused target starts again from the

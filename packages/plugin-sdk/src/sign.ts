@@ -32,7 +32,8 @@ export interface SignApi {
   /**
    * Signs a text message by EIP-191 (`personal_sign`), for a site's sign-in: at most 2 KiB of UTF-8,
    * one action of the run. The signature is returned; it is not a secret. Typed data (EIP-712) is never
-   * signed: a Permit signature spends tokens without a transaction the allow list could check.
+   * signed: a Permit signature spends tokens without a transaction the allow list could check. In `dry` mode
+   * nothing is signed: the call is refused with `notAllowed`.
    */
   evmMessage(text: string): Promise<{ readonly signature: Hex }>;
 }
