@@ -137,7 +137,8 @@ fn a_trial_reports_by_public_address_and_carries_no_secret() {
 fn the_run_card_carries_no_secret_and_a_follow_up_is_typed() {
     for name in ["runDetail", "stopRun", "retryFailedItems"] {
         assert!(
-            command_line(name).contains(&format!("{name}: (runId: string, options?: InvokeOptions)")),
+            command_line(name)
+                .contains(&format!("{name}: (runId: string, options?: InvokeOptions)")),
             "{}",
             command_line(name)
         );
@@ -161,7 +162,16 @@ fn the_run_card_carries_no_secret_and_a_follow_up_is_typed() {
             name.to_owned()
         };
         let block = type_block(&shown).to_lowercase();
-        for banned in ["address", "key", "hash", "signature", "secret", "password", "message", "wallet"] {
+        for banned in [
+            "address",
+            "key",
+            "hash",
+            "signature",
+            "secret",
+            "password",
+            "message",
+            "wallet",
+        ] {
             assert!(!block.contains(banned), "{name} has {banned}: {block}");
         }
     }
