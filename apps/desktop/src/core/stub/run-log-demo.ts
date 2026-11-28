@@ -35,7 +35,15 @@ export function demoEvents(
     const target = vars.profile ?? null;
     const rest = Object.entries(vars).filter(([name]) => name !== "profile");
     const at = new Date(NOW_MS - min * 60_000).toISOString().slice(0, -1);
-    lines.push({ seq: 0, at, level, step, event, vars: rest.map(([name, value]) => ({ name, value })), target });
+    lines.push({
+      seq: 0,
+      at,
+      level,
+      step,
+      event,
+      vars: rest.map(([name, value]) => ({ name, value })),
+      target,
+    });
   };
   const nm = (x: RunTargetRow | undefined) => (x?.name ?? "").slice(0, 8);
   const failed = items.filter((x) => x.status === "failed");
@@ -93,7 +101,10 @@ function ending(state: DemoRunState, c: Ctx) {
     add(9, "error", "claim", "failedItem", { profile: nm(f1), err: f1?.error || "captcha" });
     add(3, "info", "run", "userStop");
   } else if (state === "stopped-limit") {
-    add(22, "warn", "limit", "nearLimit", { spent: dollars(76000), limit: dollars(c.lim.maxCents) });
+    add(22, "warn", "limit", "nearLimit", {
+      spent: dollars(76000),
+      limit: dollars(c.lim.maxCents),
+    });
     add(9, "error", "claim", "failedItem", { profile: nm(f1), err: f1?.error || "gas" });
     const spend = dollars(c.lim.maxCents);
     add(4, "error", "limit", "limitReached", { limit: "spend", spent: spend, max: spend });

@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router";
 import { useService, type VaultService } from "../../core/services";
+import { useShellStatus } from "../../core/shell-status";
 
 /** Where the person was when the vault locked, kept in memory only: the unlock screen takes it to come back. */
 interface ReturnTo {
@@ -46,7 +47,7 @@ function useActivityForward(vault: VaultService | undefined) {
  */
 function LockWatcher() {
   const vault = useService("vault");
-  const runsActive = useService("shell")?.runsActive ?? 0;
+  const runsActive = useShellStatus().runsActive;
   const navigate = useNavigate();
   const location = useLocation();
   const returnTo = useReturnTo();

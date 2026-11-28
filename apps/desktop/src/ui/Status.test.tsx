@@ -103,4 +103,9 @@ describe("Meter", () => {
     expect(bar).toHaveAttribute("aria-valuenow", "100");
     expect(bar.querySelector("[data-stop]")).toBeNull();
   });
+
+  it("marks a limit that is reached, so its fill turns amber (prototype .rn__lim--full)", () => {
+    renderUi(<Meter value={100} label="Spent" full />);
+    expect(screen.getByRole("progressbar", { name: "Spent" })).toHaveAttribute("data-full", "");
+  });
 });

@@ -24,3 +24,7 @@
   border-radius: var(--radius-pill);
   background: var(--caution);
 }
+
+.meter[data-full] .fill {
+  background: var(--caution);
+}

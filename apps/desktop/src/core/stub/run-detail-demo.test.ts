@@ -72,7 +72,15 @@ describe("the demo run card (RN04)", () => {
         attempts: t.attempts,
         err: t.error ?? "",
       })),
-    ).toEqual(want.items.map(({ name, status, steps, attempts, err }) => ({ name, status, steps, attempts, err })));
+    ).toEqual(
+      want.items.map(({ name, status, steps, attempts, err }) => ({
+        name,
+        status,
+        steps,
+        attempts,
+        err,
+      })),
+    );
   });
 
   it.each(DEMO_RUN_STATES)("%s has the prototype's log", (state) => {
@@ -92,7 +100,9 @@ describe("the demo run card (RN04)", () => {
   it("writes the values as the core does: dollars, the spend limit, words", () => {
     const limit = demoRunLog("stopped-limit");
     const vars = (event: string) =>
-      Object.fromEntries((limit.find((l) => l.event === event)?.vars ?? []).map((v) => [v.name, v.value]));
+      Object.fromEntries(
+        (limit.find((l) => l.event === event)?.vars ?? []).map((v) => [v.name, v.value]),
+      );
     expect(vars("start")).toEqual({ limit: "800", actions: "150", hours: "6" });
     expect(vars("nearLimit")).toEqual({ spent: "760", limit: "800" });
     expect(vars("limitReached")).toEqual({ limit: "spend", spent: "800", max: "800" });

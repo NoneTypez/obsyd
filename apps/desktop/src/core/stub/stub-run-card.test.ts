@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseDevParams } from "./dev-params";
-import { createStubRuns } from "./stub-runs";
 import { runCardPreset } from "./stub-run-card";
+import { createStubRuns } from "./stub-runs";
 
 const dev = (query: string) => parseDevParams(`?screen=run&${query}`);
 

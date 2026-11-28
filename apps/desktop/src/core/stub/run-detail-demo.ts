@@ -31,7 +31,16 @@ export interface Scenario {
 }
 
 const sc = (n: number[], status: RunState): Scenario => {
-  const [done = 0, failed = 0, running = 0, queued = 0, stopped = 0, retried = 0, spent = 0, elapsed = 0] = n;
+  const [
+    done = 0,
+    failed = 0,
+    running = 0,
+    queued = 0,
+    stopped = 0,
+    retried = 0,
+    spent = 0,
+    elapsed = 0,
+  ] = n;
   return { done, failed, running, queued, stopped, retried, spent, elapsed, status };
 };
 
@@ -46,7 +55,8 @@ const SCENARIOS: Record<string, Scenario> = {
 };
 const MANY = sc([301, 12, 4, 163, 0, 20, 168400, 276], "running");
 const ERRS = ["rpc", "gas", "captcha", "nonce", "eligible", "proxy"];
-const LONG_NAME = " — Nebula Layer-2 retroactive claim profile, first wave, EU region, second device";
+const LONG_NAME =
+  " — Nebula Layer-2 retroactive claim profile, first wave, EU region, second device";
 const STEPS = 2;
 const LIMITS = { maxCents: 80000, maxActions: 150, hours: 6 };
 const MANY_LIMITS = { maxCents: 300000, maxActions: 1200, hours: 6 };
@@ -70,7 +80,14 @@ function items(total: number, c: Scenario, long: boolean): RunTargetRow[] {
   while (failedAt.size < c.failed) failedAt.add(Math.floor(r() * (c.done + c.failed)));
   const out: RunTargetRow[] = [];
   const push = (status: ItemState, stepsDone: number, attempts: number, error: string | null) =>
-    out.push({ id: `i${out.length}`, name: name[out.length] ?? "", status, stepsDone, attempts, error });
+    out.push({
+      id: `i${out.length}`,
+      name: name[out.length] ?? "",
+      status,
+      stepsDone,
+      attempts,
+      error,
+    });
   let failLeft = c.failed;
   let retried = 0;
   for (let i = 0; i < c.done + c.failed; i++) {

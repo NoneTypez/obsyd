@@ -4,6 +4,7 @@ import { ExchangePage } from "../modules/exchanges/card/ExchangePage";
 import { PluginPage } from "../modules/plugins/page/PluginPage";
 import { ProfilePage } from "../modules/profiles/page/ProfilePage";
 import { ProjectPage } from "../modules/projects/page/ProjectPage";
+import { RunPage } from "../modules/runs/card/RunPage";
 import { NewRunPage } from "../modules/runs/new/NewRunPage";
 import { BatchPage } from "../modules/wallets/batch/BatchPage";
 import { sectionPath, sectionTitleKey } from "./sections";
@@ -81,6 +82,17 @@ const NEW_RUN: RouteObject = {
   } satisfies PageHandle,
 };
 
+// The card of one run under the runs section (RN04): «← Runs / Nebula L2 · claim».
+const RUN_CARD: RouteObject = {
+  path: "runs/:run",
+  element: <RunPage />,
+  handle: {
+    titleKey: sectionTitleKey("runs"),
+    titleFromPage: true,
+    parent: { titleKey: "rn.back", path: sectionPath("runs") },
+  } satisfies PageHandle,
+};
+
 /** The pages under a section that are not the section itself: the cards, the batch and the new-run wizard. */
 export const CARD_ROUTES: RouteObject[] = [
   EXCHANGE_CARD,
@@ -89,4 +101,5 @@ export const CARD_ROUTES: RouteObject[] = [
   PLUGIN_PAGE,
   BATCH,
   NEW_RUN,
+  RUN_CARD,
 ];

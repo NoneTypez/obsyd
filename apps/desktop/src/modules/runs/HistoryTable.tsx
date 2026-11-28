@@ -9,12 +9,12 @@ import { useHistoryColumns } from "./columns";
 const DEFAULT_SORT = { id: "start", desc: true };
 
 /**
- * The one list of a run's «⋯» (prototype `run-menu`): «New run like this» opens the wizard on that run's limits
- * (RN03); «Open run» (RN04) and «Open in log» (L01) are drawn without an action until their tasks (Q55).
+ * The one list of a run's «⋯» (prototype `run-menu`): «Open run» opens its card (RN04), «New run like this» the
+ * wizard on that run's limits (RN03); «Open in log» (L01) is drawn without an action until its task (Q55).
  */
-function runMenu(t: (key: string) => string, again: () => void): MenuEntry[] {
+function runMenu(t: (key: string) => string, open: () => void, again: () => void): MenuEntry[] {
   return [
-    { label: t("rn.menu.open"), icon: "runs" },
+    { label: t("rn.menu.open"), icon: "runs", onSelect: open },
     { label: t("rn.menu.log"), icon: "log" },
     { label: t("rn.menu.again"), icon: "plus", onSelect: again },
   ];
@@ -37,7 +37,13 @@ export function HistoryTable(props: {
       columns={columns}
       rows={props.rows}
       getRowId={(row) => row.id}
-      menu={(row) => runMenu(t, () => navigate("/runs/new", { state: { like: row.id } }))}
+      menu={(row) =>
+        runMenu(
+          t,
+          () => navigate(`/runs/${row.id}`),
+          () => navigate("/runs/new", { state: { like: row.id } }),
+        )
+      }
       {...(props.menuOpen ? { menuOpen: props.menuOpen } : {})}
       initialSort={props.sort ?? DEFAULT_SORT}
       labels={{

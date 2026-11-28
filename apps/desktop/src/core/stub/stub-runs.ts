@@ -78,7 +78,8 @@ export function createStubRuns(dev: ScreenSelection): RunsService {
     ...card.service,
     list: () => {
       // On the run card the list answers in every state: only the card's own read loads or fails.
-      if (dev.screen !== "run" && dev.state === "loading") return new Promise<RunRow[]>(() => undefined);
+      if (dev.screen !== "run" && dev.state === "loading")
+        return new Promise<RunRow[]>(() => undefined);
       if (dev.screen !== "run" && dev.state === "error") return Promise.reject("Storage");
       return Promise.resolve(rows);
     },

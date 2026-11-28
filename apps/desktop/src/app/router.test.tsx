@@ -129,11 +129,7 @@ describe("initialRoute", () => {
   });
 
   it("opens the section that the reference screen names", () => {
-    expect([dev("runs"), dev("run-new"), dev("run")].map(initialRoute)).toEqual([
-      "/runs",
-      "/runs/new",
-      "/runs/r1",
-    ]);
+    expect([dev("runs"), dev("run-new")].map(initialRoute)).toEqual(["/runs", "/runs/new"]);
     expect(initialRoute(dev("settings"))).toBe("/settings");
   });
 

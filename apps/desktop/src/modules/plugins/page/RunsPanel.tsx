@@ -26,11 +26,15 @@ function RunRow(props: { run: PluginRun }) {
   const { run } = props;
   const [kind, icon, word] = RUN[run.status];
   const total = run.actions.total ?? run.actions.done;
-  // The run card is RN04: the name is drawn as the reference draws it, without an action until then (Q55).
+  const navigate = useNavigate();
   return (
     <tr>
       <td>
-        <button type="button" className={cls(styles.rowlink, styles.name)}>
+        <button
+          type="button"
+          className={cls(styles.rowlink, styles.name)}
+          onClick={() => navigate(`/runs/${run.runId}`)}
+        >
           <span className={cls(styles.ellipsis)}>{run.project ?? "—"}</span>
           <span className={cls(styles.desc)}>
             <span>{formatDate(lang, run.startedAt)}</span>{" "}

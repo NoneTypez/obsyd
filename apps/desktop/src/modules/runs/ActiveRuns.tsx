@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router";
 import { formatDuration, formatNumber } from "../../core/format";
 import { useT } from "../../core/i18n/I18nProvider";
 import type { RunRow } from "../../core/runs-service";
@@ -18,11 +19,12 @@ function RunCard(props: { row: RunRow; now: number; onControl: (row: RunRow) => 
   const name = runName(row, t("lg.none"));
   const left = minutesLeft(row, props.now);
   const paused = row.status === "paused";
-  // The run card is RN04: the name and «Open» are drawn as the reference draws them, without an action (Q55).
+  const navigate = useNavigate();
+  const open = () => navigate(`/runs/${row.id}`);
   return (
     <article aria-label={name} className={cls(styles.run)}>
       <div className={cls(styles.row)}>
-        <button type="button" className={cls(styles.rowlink)}>
+        <button type="button" className={cls(styles.rowlink)} onClick={open}>
           <span className={cls(styles.ellipsis)}>{name}</span>
         </button>
         <RunPill status={row.status} />
@@ -45,7 +47,9 @@ function RunCard(props: { row: RunRow; now: number; onControl: (row: RunRow) => 
         </span>
       </div>
       <div className={cls(styles.buttons)}>
-        <Button size="sm">{t("rn.card.open")}</Button>
+        <Button size="sm" onClick={open}>
+          {t("rn.card.open")}
+        </Button>
         <Button
           kind="ghost"
           size="sm"
