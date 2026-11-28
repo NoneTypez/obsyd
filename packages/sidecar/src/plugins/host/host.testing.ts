@@ -89,6 +89,7 @@ export function specOf(
     runId: RUN,
     itemId: ITEM,
     ...place,
+    mode: "live",
     deadlineMs: Date.now() + 60_000,
     target: { kind: "wallet", profile: null, wallets: [{ network: "evm", address: "0x00a1" }] },
     accounts: [],

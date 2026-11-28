@@ -5,15 +5,19 @@ use std::thread;
 
 use tauri::{AppHandle, Manager};
 
+use tauri_specta::Event;
+
 use super::{
-    RunDraft, RunOptions, RunPlan, RunRequest, StartRun, StartRunError, like_with, options_with,
-    plan_with, start_with,
+    DryRunProgress, DryRunReport, RunDraft, RunOptions, RunPlan, RunRequest, StartRun,
+    StartRunError, dry_report, like_with, open_trial_with, options_with, plan_with, start_with,
 };
-use crate::commands::plugins::{PluginPins, PluginRoot, PluginRunner, run_plugin_with};
+use crate::commands::plugins::{
+    PluginPins, PluginRoot, PluginRunner, TrialPlugin, TrialRunner, run_plugin_with, run_trial_with,
+};
 use crate::commands::vault::emit_events;
 use crate::commands::{SidecarSlot, VaultHandle};
 use crate::db::{Database, Plugins, Runs};
-use crate::runs::{RunBook, Word};
+use crate::runs::{RunBook, TrialBook, Word};
 use crate::sidecar::SidecarError;
 use crate::vault::{Clock, SystemClock, VaultState};
 
@@ -107,4 +111,71 @@ pub async fn start_run(app: AppHandle, run: StartRun) -> Result<String, StartRun
 #[specta::specta]
 pub async fn run_like(app: AppHandle, run_id: String) -> Result<RunDraft, StartRunError> {
     blocking(app, move |app| like_with(&database(app)?, &run_id)).await
+}
+
+/// Carries the trial out target by target, telling the window after each one.
+fn spawn_trial(app: AppHandle, trial: String, plugin: TrialPlugin) {
+    thread::spawn(move || {
+        let supervisor = app.state::<SidecarSlot>().current();
+        let call = |method: &str, params, timeout| match &supervisor {
+            Some(supervisor) => supervisor.call(method, params, timeout),
+            None => Err(SidecarError::NotRunning),
+        };
+        let clock = || SystemClock.now_ms();
+        let progress = |done: usize, total: usize| {
+            let count = |n: usize| u32::try_from(n).unwrap_or(u32::MAX);
+            let event = DryRunProgress {
+                trial_id: trial.clone(),
+                done: count(done),
+                total: count(total),
+            };
+            drop(event.emit(&app));
+        };
+        let trials = app.state::<TrialBook>();
+        let runner = TrialRunner {
+            vault: &app.state::<VaultHandle>(),
+            trials: &trials,
+            pins: &app.state::<PluginPins>(),
+            call: &call,
+            root: &app.state::<PluginRoot>().0,
+            clock: &clock,
+            progress: &progress,
+        };
+        if run_trial_with(&runner, &trial, &plugin).is_err() {
+            trials.cancel(&trial);
+        }
+        progress(0, 0);
+    });
+}
+
+/// «Preview»: the trial of the plan (RN03b) — nothing is signed or sent. Returns the trial's id at once; a newer
+/// trial replaces an older one.
+#[tauri::command]
+#[specta::specta]
+pub async fn dry_run(app: AppHandle, request: RunRequest) -> Result<String, StartRunError> {
+    blocking(app, move |app| {
+        let database = database(app)?;
+        let (trial, plugin) = open_trial_with(&app.state::<TrialBook>(), &database, &request)?;
+        spawn_trial(app.clone(), trial.clone(), plugin);
+        Ok(trial)
+    })
+    .await
+}
+
+/// The report of the trial: each target's estimate and outcome, the totals, how far it is.
+#[tauri::command]
+#[specta::specta]
+pub async fn dry_run_report(
+    app: AppHandle,
+    trial_id: String,
+) -> Result<DryRunReport, StartRunError> {
+    dry_report(&app.state::<TrialBook>(), &trial_id).ok_or(StartRunError::UnknownRun)
+}
+
+/// «Back» or leaving the preview: the target in flight is aborted and no other starts.
+#[tauri::command]
+#[specta::specta]
+pub async fn cancel_dry_run(app: AppHandle, trial_id: String) -> Result<(), StartRunError> {
+    app.state::<TrialBook>().cancel(&trial_id);
+    Ok(())
 }

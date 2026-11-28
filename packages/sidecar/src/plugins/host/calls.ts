@@ -2,7 +2,8 @@
 // (`requests`, `hosts`, `steps`) before anything happens, then served by the host: steps go to the core's run log,
 // requests and chain reads leave from the sidecar, signatures are asked from the core. PL07 adds message signatures,
 // the token of an account in a request and the exchange reads, each served by the core for the target it named.
-// What v1 does not serve is refused: `browser.*` waits for PL03.
+// What v1 does not serve is refused: `browser.*` waits for PL03. In the trial (`dry`, RN03b) only reads leave: a
+// signature is estimated, a message is not signed, a request is GET or HEAD, a step is checked and not logged.
 import type { PluginRequest } from "@obsyd/plugin-sdk";
 import type { CoreRequest } from "../../core.ts";
 import { ErrorCode, RpcFailure } from "../../rpc.ts";
@@ -34,6 +35,8 @@ async function step(params: unknown, scope: CallScope): Promise<null> {
   const { step: name, result } = fieldsOf(params);
   const known = typeof name === "string" && (scope.manifest.steps ?? []).includes(name);
   if (!known || typeof result !== "string" || !RESULTS.includes(result)) refuse("invalid");
+  // A trial keeps no run log (RN03b).
+  if (scope.spec.mode === "dry") return null;
   try {
     await scope.core(
       "plugin_step",
@@ -46,6 +49,12 @@ async function step(params: unknown, scope: CallScope): Promise<null> {
     throw new Refused(stopped ? "stopped" : "invalid");
   }
   return null;
+}
+
+/** In the trial only reads leave (RN03b): a request that could change something on a site is not made. */
+function readsOnly(params: unknown): void {
+  const method = (params as { method?: unknown } | null)?.method ?? "GET";
+  if (method !== "GET" && method !== "HEAD") refuse("notAllowed");
 }
 
 const HEADER = /^[\x21-\x7e]+( [\x21-\x7e]+)?$/;
@@ -80,6 +89,7 @@ export async function dispatch(
   if (method === "log.step") return step(params, scope);
   if (method === "http.fetch") {
     needs(scope, "network");
+    if (scope.spec.mode === "dry") readsOnly(params);
     const hosts = scope.manifest.hosts ?? [];
     return httpFetch(params, {
       hosts,
@@ -95,11 +105,13 @@ export async function dispatch(
   }
   if (method === "sign.evm") {
     needs(scope, "signing");
-    const { runId, wallet, rpc } = scope.spec;
-    return signEvm(params, { runId, wallet, rpc, core: scope.core });
+    const { runId, mode, wallet, rpc } = scope.spec;
+    return signEvm(params, { runId, mode, wallet, rpc, core: scope.core });
   }
   if (method === "sign.evmMessage") {
     needs(scope, "signing");
+    // A signature is a signature: the trial signs nothing (RN03b).
+    if (scope.spec.mode === "dry") refuse("notAllowed");
     const { runId, itemId } = scope.spec;
     return signMessage(params, { runId, itemId, core: scope.core });
   }

@@ -64,7 +64,7 @@ pub(super) fn chain_id_of(network: &str) -> Option<u64> {
     (id > 0 && digits == id.to_string()).then_some(id)
 }
 
-fn canonical(allow: &[Allowed]) -> Result<Vec<Allowed>, RunError> {
+pub(super) fn canonical(allow: &[Allowed]) -> Result<Vec<Allowed>, RunError> {
     allow
         .iter()
         .map(|entry| {
@@ -347,15 +347,15 @@ pub(super) fn limit_line(run: &ActiveRun, hit: LimitHit) -> Line {
     }
 }
 
-/// Whether `address` is allowed as `kind` on `network` in the run.
-pub(super) fn allows(
-    run: &ActiveRun,
+/// Whether an allow list holds the address of this kind on this network.
+pub(super) fn allowed_in(
+    allow: &[Allowed],
     kind: AllowKind,
     network: &str,
     address: &EvmAddress,
 ) -> bool {
     let text = address.to_string();
-    run.allow
+    allow
         .iter()
         .any(|entry| entry.kind == kind && entry.chain_key == network && entry.address == text)
 }

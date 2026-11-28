@@ -11,7 +11,7 @@ use crate::db::{
     Database, NewAccount, NewProfile, NewWallet, ProfileAccounts, Profiles, WalletOrigin, Wallets,
 };
 use crate::limits::LimitInput;
-use crate::runs::{Permit, RunBook, Word};
+use crate::runs::{Permit, RunBook, TrialBook, TrialWallet, Word};
 use crate::vault::{Clock, EvmKey, SecretBytes, SecretKind, SystemClock};
 
 pub const KEY: &str = "0x1111111111111111111111111111111111111111111111111111111111111111";
@@ -21,6 +21,7 @@ pub const TOKEN: &str = "fictional-discord-token-5b9e";
 pub struct Stand {
     pub fixture: Fixture,
     pub book: RunBook,
+    pub trials: TrialBook,
     pub pins: PluginPins,
     pub profile: Option<String>,
     pub wallet: String,
@@ -105,6 +106,7 @@ impl Stand {
         Self {
             fixture,
             book,
+            trials: TrialBook::default(),
             pins,
             profile: owner,
             wallet,
@@ -153,6 +155,7 @@ impl Stand {
         let scope = CallScope {
             vault: &self.fixture,
             book: &self.book,
+            trials: &self.trials,
             pins: &self.pins,
             now_ms: SystemClock.now_ms(),
             exchange_url: self.exchange_url.as_deref(),
@@ -162,6 +165,28 @@ impl Stand {
 }
 
 impl Stand {
+    /// The profile's EVM wallet as the target in flight of a trial (RN03b) in place of the run's.
+    pub fn trial() -> Self {
+        let mut stand = Self::new();
+        let wallet = TrialWallet {
+            wallet_id: stand.wallet.clone(),
+            address: ADDRESS.to_owned(),
+        };
+        let trial = stand.trials.open(&[], &[wallet]).expect("opens");
+        let item = stand.trials.start_next(&trial).expect("a target").id;
+        stand.pins.hold(
+            &trial,
+            Held {
+                key: "farm".into(),
+                hash: "0".repeat(64),
+                steps: vec![],
+            },
+        );
+        stand.run = trial;
+        stand.item = item;
+        stand
+    }
+
     /// Another EVM wallet, in the pool: never the target.
     pub fn pool_wallet(stand: &Stand) -> String {
         let database = stand.database();

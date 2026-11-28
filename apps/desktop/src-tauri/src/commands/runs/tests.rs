@@ -9,7 +9,7 @@ use crate::commands::plugins::PluginStepHandler;
 use crate::commands::plugins::ctx::{CallError, PluginCallHandler};
 use crate::db::test_support::memory_database;
 use crate::db::{PriceUpdate, Prices, iso_utc};
-use crate::runs::{Pricing, RunError, RunSigningHandler};
+use crate::runs::{Pricing, RunError, RunSigningHandler, TrialEstimateHandler};
 use crate::sidecar::Handler;
 use crate::sidecar::rpc::{ErrorCode, RpcError};
 use crate::signer::exchange::{SignError, SigningHandler};
@@ -71,12 +71,15 @@ fn the_sidecar_s_signing_methods_reach_their_handlers() {
             "account_token" => Err(CallError::HostNotAllowed),
             _ => Err(CallError::NotFound),
         }),
+        TrialEstimateHandler::new(|_| Err(RunError::NoPrice)),
     );
     let exchange = router.handle(
         "sign_exchange_request",
         json!({"account": "a", "exchange": "okx", "request": {"method": "GET", "url": "https://x.test"}}),
     );
     assert_eq!(exchange, Err(RpcError::new(ErrorCode::Locked)));
+    let estimate = router.handle("estimate_request", json!({}));
+    assert_eq!(estimate, Err(RpcError::new(ErrorCode::InvalidParams)));
     let step = router.handle("plugin_step", json!({}));
     assert_eq!(step, Err(RpcError::new(ErrorCode::RunPaused)));
     let token = router.handle("account_token", json!({}));

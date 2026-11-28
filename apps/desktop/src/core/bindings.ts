@@ -296,6 +296,15 @@ export const commands = {
 	startRun: (run: StartRun_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<string>("start_run", { run }, options),
 	/**  «New run like this»: the project, the plugin and the limits of a run. */
 	runLike: (runId: string, options?: InvokeOptions) => __TAURI_INVOKE<RunDraft_Serialize>("run_like", { runId }, options),
+	/**
+	 *  «Preview»: the trial of the plan (RN03b) — nothing is signed or sent. Returns the trial's id at once; a newer
+	 *  trial replaces an older one.
+	 */
+	dryRun: (request: RunRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<string>("dry_run", { request }, options),
+	/**  The report of the trial: each target's estimate and outcome, the totals, how far it is. */
+	dryRunReport: (trialId: string, options?: InvokeOptions) => __TAURI_INVOKE<DryRunReport_Serialize>("dry_run_report", { trialId }, options),
+	/**  «Back» or leaving the preview: the target in flight is aborted and no other starts. */
+	cancelDryRun: (trialId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("cancel_dry_run", { trialId }, options),
 };
 
 /** Events */
@@ -303,6 +312,7 @@ export const events = {
 	addressImportProgress: makeEvent<AddressImportProgress, AddressImportProgress>("address-import-progress"),
 	balancesRefresh: makeEvent<BalancesRefresh, BalancesRefresh>("balances-refresh"),
 	batchProgress: makeEvent<BatchProgress_Serialize, BatchProgress_Deserialize>("batch-progress"),
+	dryRunProgress: makeEvent<DryRunProgress, DryRunProgress>("dry-run-progress"),
 	generationProgress: makeEvent<GenerationProgress, GenerationProgress>("generation-progress"),
 	importProgress: makeEvent<ImportProgress, ImportProgress>("import-progress"),
 	netStatusChanged: makeEvent<NetStatusChanged_Serialize, NetStatusChanged_Deserialize>("net-status-changed"),
@@ -909,6 +919,46 @@ export type DepositAddressRow_Serialize = {
 	source: AddressSource | null,
 };
 
+/**  How a target of the trial came out. */
+export type DryOutcome = "waiting" | "checking" | "passed" | 
+/**  The wallet's balance is below what its transactions would need (`rn.v.dry.problem`). */
+"lowBalance" | "failed";
+
+/**  `DryRunProgress`: how many targets of the trial are through. */
+export type DryRunProgress = {
+	trialId: string,
+	done: number,
+	total: number,
+};
+
+export type DryRunReport = DryRunReport_Serialize | DryRunReport_Deserialize;
+
+export type DryRunReport_Deserialize = {
+	done: number,
+	total: number,
+	/**  The trial still checks targets. */
+	going: boolean,
+	/**  Every target is through; a trial that stopped short (a broken plugin, a silent sidecar) is not. */
+	finished: boolean,
+	/**  The sums over the targets the plugin finished (a failed target counts nothing). */
+	spend: UsdAmount,
+	gas: UsdAmount,
+	targets: DryTarget_Deserialize[],
+};
+
+export type DryRunReport_Serialize = {
+	done: number,
+	total: number,
+	/**  The trial still checks targets. */
+	going: boolean,
+	/**  Every target is through; a trial that stopped short (a broken plugin, a silent sidecar) is not. */
+	finished: boolean,
+	/**  The sums over the targets the plugin finished (a failed target counts nothing). */
+	spend: UsdAmount,
+	gas: UsdAmount,
+	targets: DryTarget_Serialize[],
+};
+
 export type DryRunRow = DryRunRow_Serialize | DryRunRow_Deserialize;
 
 export type DryRunRow_Deserialize = {
@@ -919,6 +969,28 @@ export type DryRunRow_Deserialize = {
 export type DryRunRow_Serialize = {
 	walletId: string,
 	error: BatchOpError | null,
+};
+
+export type DryTarget = DryTarget_Serialize | DryTarget_Deserialize;
+
+export type DryTarget_Deserialize = {
+	address: string,
+	/**  Fee and the value of calls, the worst case; none until the target is through. */
+	spend?: UsdAmount | null,
+	gas?: UsdAmount | null,
+	outcome: DryOutcome,
+	/**  The word of a failure (`rpc`, `proxy`, `network`, …). */
+	reason?: string | null,
+};
+
+export type DryTarget_Serialize = {
+	address: string,
+	/**  Fee and the value of calls, the worst case; none until the target is through. */
+	spend: UsdAmount | null,
+	gas: UsdAmount | null,
+	outcome: DryOutcome,
+	/**  The word of a failure (`rpc`, `proxy`, `network`, …). */
+	reason: string | null,
 };
 
 export type EvmNetwork = {

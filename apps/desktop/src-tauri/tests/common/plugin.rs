@@ -8,13 +8,16 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use obsyd_core::commands::{
-    InstallRequest, InstallResult, PLUGIN_CALL_METHODS, PluginCallHandler, PluginCallScope,
-    PluginError, PluginPins, PluginRunner, PluginStepHandler, STEP_METHOD, install_plugin_with,
-    plugin_call_with, plugin_step_with, run_plugin_with,
+    CachedPricing, InstallRequest, InstallResult, PLUGIN_CALL_METHODS, PluginCallHandler,
+    PluginCallScope, PluginError, PluginPins, PluginRunner, PluginStepHandler, STEP_METHOD,
+    install_plugin_with, plugin_call_with, plugin_step_with, run_plugin_with,
 };
 use obsyd_core::db::{Allowed, Database, Plugins, RunPlugin, Runs};
 use obsyd_core::limits::LimitInput;
-use obsyd_core::runs::{Permit, RunSigningHandler, SIGN_REQUEST_METHOD};
+use obsyd_core::runs::{
+    ESTIMATE_REQUEST_METHOD, Permit, RunSigningHandler, SIGN_REQUEST_METHOD, TrialBook,
+    TrialEstimateHandler,
+};
 use obsyd_core::sidecar::rpc::{ErrorCode, RpcError};
 use obsyd_core::sidecar::{Handler, Sidecar, SidecarCommand, SidecarError, Tap};
 use obsyd_core::signer::exchange::{SIGN_METHOD, SigningHandler};
@@ -29,6 +32,7 @@ use super::transfer::{Bench, bench, serve_ethereum, signing};
 /// and, with a stub exchange, the exchange signing of its reads.
 struct Router {
     runs: RunSigningHandler,
+    trials: TrialEstimateHandler,
     steps: PluginStepHandler,
     calls: PluginCallHandler,
     exchange: Option<SigningHandler>,
@@ -38,6 +42,7 @@ impl Handler for Router {
     fn handle(&self, method: &str, params: Value) -> Result<Value, RpcError> {
         match (method, &self.exchange) {
             (SIGN_REQUEST_METHOD, _) => self.runs.handle(method, params),
+            (ESTIMATE_REQUEST_METHOD, _) => self.trials.handle(method, params),
             (STEP_METHOD, _) => self.steps.handle(method, params),
             (SIGN_METHOD, Some(exchange)) => exchange.handle(method, params),
             _ if PLUGIN_CALL_METHODS.contains(&method) => self.calls.handle(method, params),
@@ -52,16 +57,22 @@ pub struct ExchangeSide {
     pub signing: SigningHandler,
 }
 
-fn calls(bench: &Bench, pins: &Arc<PluginPins>, origin: Option<String>) -> PluginCallHandler {
-    let (vault, book, pins) = (
+fn calls(
+    bench: &Bench,
+    (pins, trials): (&Arc<PluginPins>, &Arc<TrialBook>),
+    origin: Option<String>,
+) -> PluginCallHandler {
+    let (vault, book, pins, trials) = (
         Arc::clone(&bench.vault),
         Arc::clone(&bench.book),
         Arc::clone(pins),
+        Arc::clone(trials),
     );
     PluginCallHandler::new(move |method, params| {
         let scope = PluginCallScope {
             vault: &vault,
             book: &book,
+            trials: &trials,
             pins: &pins,
             now_ms: SystemClock.now_ms(),
             exchange_url: origin.as_deref(),
@@ -75,12 +86,26 @@ pub struct PluginBench {
     pub sidecar: Sidecar,
     pub tap: Tap,
     pub pins: Arc<PluginPins>,
+    pub trials: Arc<TrialBook>,
     pub root: PathBuf,
     pub scratch: Scratch,
 }
 
+/// `estimate_request` of the trial of the bench, at the cached prices (as the application wires it).
+fn estimates(bench: &Bench, trials: &Arc<TrialBook>) -> TrialEstimateHandler {
+    let (vault, trials) = (Arc::clone(&bench.vault), Arc::clone(trials));
+    TrialEstimateHandler::new(move |request| {
+        let database = vault
+            .call(|v| Ok(v.store_mut().database()))
+            .0
+            .expect("database");
+        let pricing = CachedPricing::new(database, SystemClock.now_ms());
+        trials.estimate(&pricing, &request)
+    })
+}
+
 /// The sidecar from source; `trusting` adds the test certificate of `api.example.org` (the example's host).
-fn command(trusting: bool) -> SidecarCommand {
+pub fn command(trusting: bool) -> SidecarCommand {
     let mut args = Vec::new();
     if trusting {
         let trust = repository()
@@ -104,9 +129,18 @@ pub fn plugin_bench_with(
     trusting: bool,
     exchange: impl FnOnce(&Bench) -> Option<ExchangeSide>,
 ) -> PluginBench {
+    plugin_bench_on(command(trusting), exchange)
+}
+
+/// The bench on a sidecar of `command` (RN03b: a stand-in that ignores the trial's mode).
+pub fn plugin_bench_on(
+    command: SidecarCommand,
+    exchange: impl FnOnce(&Bench) -> Option<ExchangeSide>,
+) -> PluginBench {
     let bench = bench();
     let exchange = exchange(&bench);
     let pins = Arc::new(PluginPins::default());
+    let trials = Arc::new(TrialBook::default());
     let steps = {
         let (vault, book) = (Arc::clone(&bench.vault), Arc::clone(&bench.book));
         let pins = Arc::clone(&pins);
@@ -121,14 +155,14 @@ pub fn plugin_bench_with(
     let origin = exchange.as_ref().map(|side| side.origin.clone());
     let router = Router {
         runs: signing(&bench, None),
+        trials: estimates(&bench, &trials),
         steps,
-        calls: calls(&bench, &pins, origin),
+        calls: calls(&bench, (&pins, &trials), origin),
         exchange: exchange.map(|side| side.signing),
     };
     let tap: Tap = Arc::new(std::sync::Mutex::new(Vec::new()));
-    let sidecar =
-        Sidecar::start_tapped(command(trusting), Arc::new(router), Some(Arc::clone(&tap)))
-            .expect("the sidecar starts");
+    let sidecar = Sidecar::start_tapped(command, Arc::new(router), Some(Arc::clone(&tap)))
+        .expect("the sidecar starts");
     serve_ethereum(&bench, &sidecar);
     let scratch = Scratch::new();
     let root = scratch.file("plugins");
@@ -137,6 +171,7 @@ pub fn plugin_bench_with(
         sidecar,
         tap,
         pins,
+        trials,
         root,
         scratch,
     }

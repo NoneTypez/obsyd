@@ -52,8 +52,8 @@ export class Target {
     this.#listen();
     const left = Math.max(0, version.spec.deadlineMs - Date.now());
     this.#timers.push(setTimeout(() => this.abort(), left));
-    const { target, accounts } = version.spec;
-    this.#send({ jsonrpc: "2.0", method: "start", params: { target, accounts, mode: "live" } });
+    const { target, accounts, mode } = version.spec;
+    this.#send({ jsonrpc: "2.0", method: "start", params: { target, accounts, mode } });
   }
 
   abort(): void {
