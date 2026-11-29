@@ -29,6 +29,7 @@ import type {
   TargetSkip,
   TargetsOn,
 } from "./bindings";
+import type { Lang } from "./i18n/lang";
 
 export type {
   DryOutcome,
@@ -121,4 +122,6 @@ export interface RunsService {
   going: () => Promise<GoingRun[]>;
   /** Hears that a run's log has a new line; returns the way to stop hearing. */
   onLog: (listener: (runId: string) => void) => () => void;
+  /** The window's language for the core's system notifications of run ends (RN05); the stub core has none. */
+  setNoticeLanguage?: (lang: Lang) => Promise<void>;
 }
