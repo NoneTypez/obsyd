@@ -45,12 +45,13 @@ Every field below; any other field refuses the package.
 | `version` | Semantic Versioning 2.0.0: `1.0.0`, `2.0.0-rc.1`. |
 | `description` | 1 to 200 characters, one sentence. |
 | `entry` | the file Node starts: a relative path with `/`, inside the folder, `.ts`, `.mts`, `.js` or `.mjs`. |
-| `kind` | `task`. (`adapter`, an own exchange adapter, is reserved for a later version.) |
+| `kind` | `task`, or `adapter` for an own exchange adapter (section 11). |
 | `sdk` | `1`, the level of `ctx` this document describes. |
 | `requests` | what the code asks for, each at most once; the install dialog shows them and the person confirms: `network`, `browser`, `signing`, `exchange`. An empty list leaves `ctx.log`, `ctx.account` and `ctx.target`. |
 | `hosts` | required with `network`, forbidden without it: the only hosts `ctx.http` reaches, over https. `api.example.org` is that host; `*.example.org` its subdomains, not the host itself. Lower case, no scheme, port or path; a bare `*` is refused. |
 | `contracts` | optional: by network `evm:<chain id>`, the contracts the plugin signs calls to. The run permission offers them as its allow list; nothing outside it is signed. Addresses are `0x` and 40 hex digits; mixed case must be EIP-55. |
 | `steps` | optional: the step names `ctx.log.step` writes, `a-z`, `0-9`, `_`, at most 32, starting with a letter. A step outside this list is refused. |
+| `exchange` | required with `kind: "adapter"`, forbidden with `task`: the exchange, its reads and how it signs (section 11). |
 
 ## 4. `run(ctx)`
 
@@ -202,3 +203,67 @@ export default async function run(ctx: PluginContext): Promise<void> {
   else await ctx.log.step("claim", "skipped");
 }
 ```
+
+## 11. An own exchange adapter
+
+An adapter connects an exchange OBSYD does not list (E09, ADR 0091). It is a plugin of `kind: "adapter"`. It never sees the API key or the secret: its manifest describes how the exchange signs a request, and the core signs every request by that description.
+
+The manifest of an adapter:
+- requests `network` and `exchange` and nothing else;
+- names exactly one host in `hosts`, the exchange's API (no `*.`);
+- has no `contracts` or `steps`;
+- has an `exchange` block:
+
+```json
+"exchange": {
+  "name": "Acme",
+  "reads": [{ "method": "GET", "path": "/api/v1/key" }, { "method": "GET", "path": "/api/v1/balance" }],
+  "signing": {
+    "algorithm": "hmac-sha256",
+    "encoding": "hex",
+    "timestamp": { "unit": "ms", "in": "header:X-TS" },
+    "apiKey": "header:X-KEY",
+    "signature": "header:X-SIGN",
+    "prehash": ["timestamp", "method", "path", "query"],
+    "separator": ""
+  }
+}
+```
+
+The fields of the `exchange` block:
+- `reads`: 1 to 16 GET reads by their exact path. Nothing else is ever signed: no POST, no orders, no withdrawals, no transfers in v1.
+- `algorithm`: `hmac-sha256` or `hmac-sha512`.
+- `encoding`: `hex` (lower case) or `base64`.
+- `timestamp.unit`: `ms` or `s`.
+- `timestamp.in`, `apiKey`, `signature`: `header:<Name>` or `query:<name>`, each a different place.
+- `prehash`: the parts the core joins with `separator` (at most 8 printable characters) and signs:
+  - `timestamp`;
+  - `method` (`GET`);
+  - `path`;
+  - `query` (the adapter's parameters in its order, then the time and the key if they go into the query; never the signature);
+  - `apiKey`.
+- The query is percent-encoded by RFC 3986 (only `A-Z a-z 0-9 - _ . ~` stay as they are).
+- A signature in the query comes last.
+
+The entry's default export answers one operation (`AdapterRun` of `@obsyd/plugin-sdk`):
+
+```ts
+import type { AdapterContext, KeyRights } from "@obsyd/plugin-sdk";
+
+export default async function run(ctx: AdapterContext): Promise<KeyRights> {
+  const reply = await ctx.exchange.request({ method: "GET", path: "/api/v1/key", query: [["scope", "spot"]] });
+  if (reply.status !== 200) throw new Error(`the exchange answered ${reply.status}`);
+  const rights = JSON.parse(reply.body);
+  return { read: rights.read === true, spot: rights.spot ?? null, withdraw: rights.withdraw ?? null };
+}
+```
+
+How the adapter is run:
+- `ctx.operation` is `checkKey`, which answers `KeyRights`. A thrown error reads as a refused key; a failed request (`network`) reads as an exchange that does not answer.
+- `balances` (`AdapterBalance[]`) is declared for the exchange screens of E09b.
+- `ctx.exchange.request` takes the adapter's own query parameters only. A parameter with the name of the time, the key or the signature is refused.
+- An operation has a minute.
+- An exchange account of an adapter is `adapter:<id>`. Its keys are checked through the adapter when it is connected, and a passed check marks the adapter tested.
+- Give an adapter a key with the read right only.
+
+The control adapter of the tests is `packages/sidecar/test/fixtures/plugins/adapter-sample`.

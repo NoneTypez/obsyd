@@ -2,6 +2,7 @@
 //! ccxt built it, with placeholders where the credentials go; the core builds the string to sign from the request
 //! itself, has the vault compute the HMAC and fills the placeholders. The HMAC secret never leaves the vault.
 
+pub mod adapter;
 mod fields;
 mod handler;
 mod networks;

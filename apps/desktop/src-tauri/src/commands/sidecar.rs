@@ -81,6 +81,18 @@ fn signing_handler(app: AppHandle) -> SigningHandler {
     })
 }
 
+/// The reads of own exchange adapters (E09): signed only for a call this process started.
+fn adapter_sign_handler(app: AppHandle) -> super::exchanges::AdapterSignHandler {
+    super::exchanges::AdapterSignHandler::new(move |params| {
+        let calls = app.state::<super::exchanges::AdapterCalls>();
+        let vault = app.state::<VaultHandle>();
+        let now = SystemClock.now_ms();
+        let (result, events) = super::exchanges::adapter_sign_with(&vault, &calls, params, now);
+        emit_events(&app, events);
+        result
+    })
+}
+
 /// Starts the supervisor on a background thread so that the window does not wait for Node.
 pub fn spawn_sidecar(app: AppHandle) {
     let started = thread::Builder::new()
@@ -92,13 +104,16 @@ pub fn spawn_sidecar(app: AppHandle) {
             let Ok(command) = installed_sidecar(&resource_dir) else {
                 return;
             };
-            let handler = Arc::new(super::runs::CoreRequests::new(
-                signing_handler(app.clone()),
-                super::runs::run_signing_handler(app.clone()),
-                super::plugins::plugin_step_handler(app.clone()),
-                super::plugins::plugin_call_handler(app.clone()),
-                super::runs::trial_estimate_handler(app.clone()),
-            ));
+            let handler = Arc::new(
+                super::runs::CoreRequests::new(
+                    signing_handler(app.clone()),
+                    super::runs::run_signing_handler(app.clone()),
+                    super::plugins::plugin_step_handler(app.clone()),
+                    super::plugins::plugin_call_handler(app.clone()),
+                    super::runs::trial_estimate_handler(app.clone()),
+                )
+                .with_adapters(adapter_sign_handler(app.clone())),
+            );
             let timing = Arc::new(SystemTiming);
             let started = Supervisor::start(command, handler, RestartPolicy::default(), timing);
             if let Ok(supervisor) = started {

@@ -3,6 +3,7 @@
 import type { CoreRequest } from "../../core.ts";
 import { ErrorCode, type Handler, RpcFailure } from "../../rpc.ts";
 import { installHandlers } from "../install.ts";
+import { readAdapterSpec } from "./adapter.ts";
 import { ConsoleLog } from "./console.ts";
 import { PluginRunner, type RunnerOptions } from "./runner.ts";
 import { readSpec } from "./spec.ts";
@@ -26,5 +27,6 @@ export function pluginHandlers(
     "plugin.run": (params) => runner.run(readSpec(params)),
     "plugin.abort": async (params) => ({ aborted: runner.abort(runIdOf(params)) }),
     "plugin.console": async (params) => ({ targets: log.of(runIdOf(params)) }),
+    "adapter.call": (params) => runner.call(readAdapterSpec(params)),
   };
 }

@@ -196,6 +196,7 @@ fn manage_states(app: &tauri::App, data_dir: &std::path::Path) {
     app.manage(crate::runs::RunBook::default());
     app.manage(crate::runs::TrialBook::default());
     app.manage(NoticeLang::default());
+    app.manage(crate::commands::AdapterCalls::default());
     app.manage(crate::commands::PluginPins::default());
     app.manage(crate::commands::PickedPlugin::default());
     app.manage(crate::commands::PluginRoot(data_dir.join("plugins")));

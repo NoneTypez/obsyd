@@ -20,6 +20,8 @@ pub struct InstalledPlugin {
     pub manifest: String,
     pub created_at: String,
     pub updated_at: Option<String>,
+    /// When an exchange adapter last passed a key check (E09).
+    pub tested_at: Option<String>,
 }
 
 /// A plugin of the window's list (PL04): the row and the number of projects that use it (by a task or a run, PL05).
@@ -58,7 +60,7 @@ pub struct Installed {
 }
 
 const COLUMNS: &str =
-    "id, key, name, version, code_hash, enabled, manifest, created_at, updated_at";
+    "id, key, name, version, code_hash, enabled, manifest, created_at, updated_at, tested_at";
 
 fn plugin(row: &Row<'_>) -> rusqlite::Result<InstalledPlugin> {
     Ok(InstalledPlugin {
@@ -71,6 +73,7 @@ fn plugin(row: &Row<'_>) -> rusqlite::Result<InstalledPlugin> {
         manifest: row.get(6)?,
         created_at: row.get(7)?,
         updated_at: row.get(8)?,
+        tested_at: row.get(9)?,
     })
 }
 
@@ -130,7 +133,7 @@ impl Plugins {
         }
         self.0.with(|conn| {
             conn.execute(
-                "UPDATE plugins SET name = ?2, version = ?3, code_hash = ?4, manifest = ?5, \
+                "UPDATE plugins SET name = ?2, version = ?3, code_hash = ?4, manifest = ?5, tested_at = NULL, \
                  updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?1",
                 params![
                     found.id,
@@ -146,6 +149,17 @@ impl Plugins {
         Ok(Installed {
             id: found.id,
             kind: InstallKind::Updated { previous_hash },
+        })
+    }
+
+    /// Notes that the adapter of `key` passed a key check now (E09).
+    pub fn mark_tested(&self, key: &str) -> Result<(), DbError> {
+        self.0.with(|conn| {
+            conn.execute(
+                "UPDATE plugins SET tested_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE key = ?1",
+                [key],
+            )?;
+            Ok(())
         })
     }
 

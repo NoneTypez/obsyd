@@ -2,7 +2,7 @@
 
 use super::SignError;
 
-pub(super) fn hex(bytes: &[u8]) -> String {
+pub(in crate::signer::exchange) fn hex(bytes: &[u8]) -> String {
     const DIGITS: &[u8; 16] = b"0123456789abcdef";
     bytes
         .iter()

@@ -35,7 +35,7 @@ fn row_of(request: &NewSubaccount) -> Result<(NewRow, super::flow::CheckedKeys),
         return Err(ExchangeError::Invalid);
     }
     let row = NewRow {
-        exchange,
+        exchange: super::venue::Venue::Builtin(exchange),
         kind: ExchangeKind::Sub,
         parent_id: None,
         label: label.to_owned(),
@@ -114,7 +114,7 @@ pub fn replace_keys_with(
         let (exchange, old) = stored(database, id)?;
         let pass = keys.passphrase.as_ref().map(|p| p.as_str());
         let checked = checked_keys(exchange, &keys.api_key, &keys.secret, pass)?;
-        refuse_a_repeated_key(v, database, exchange, &checked.api_key, Some(id))?;
+        refuse_a_repeated_key(v, database, exchange.as_str(), &checked.api_key, Some(id))?;
         let new = put_keys(v, checked)?;
         swap(v, database, id, (new, None), None)?;
         Ok((exchange, old, new))

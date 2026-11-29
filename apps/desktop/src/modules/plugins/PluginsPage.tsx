@@ -75,7 +75,7 @@ function Dialogs(props: { screen: Screen; onInstalled: (name: string, enabled: b
 /**
  * The plugins screen (PL-01, PL-03, PL-04, PL04): the installed plugins and the exchange adapters, each with its
  * version, short code hash and switch; install, enable, disable, delete. «Export CSV» (O02), the plugin card (PL05)
- * and «Install adapter» (E09) have no action until their tasks (Q55).
+ * have no action until their tasks (Q55); «Install adapter» opens the wizard (E09).
  */
 export function PluginsPage() {
   const { t } = useT();
@@ -86,8 +86,9 @@ export function PluginsPage() {
   useReadyHold(
     load.kind === "loading" && screen.service !== undefined && screen.dev?.state !== "loading",
   );
-  const install =
-    tab === "plugins" ? () => screen.open({ kind: "install", install: "plugin" }) : undefined;
+  // The adapters tab opens the same wizard in the adapter's words (E09).
+  const install = () =>
+    screen.open({ kind: "install", install: tab === "plugins" ? "plugin" : "adapter" });
   const onInstalled = (name: string, enabled: boolean) => {
     screen.close();
     screen.reload();

@@ -2,6 +2,7 @@
 // missing field is a problem, and a manifest with any problem installs nothing.
 import type { PluginManifest } from "@obsyd/plugin-sdk";
 import { isAddress } from "viem";
+import { adapterProblems, exchangeRule } from "./exchange-spec.ts";
 import type { ManifestRule, Problem } from "./problems.ts";
 import { hasExtension } from "./rules.ts";
 
@@ -89,20 +90,17 @@ const RULES: Readonly<Record<keyof PluginManifest, Rule>> = {
   version: matches(SEMVER, "a version by Semantic Versioning 2.0.0, such as 1.0.0"),
   description: text(1, 200),
   entry,
-  kind: (value) =>
-    value === "task"
-      ? null
-      : value === "adapter"
-        ? "adapter plugins come with own exchange adapters (E09)"
-        : 'only "task"',
+  kind: (value) => (value === "task" || value === "adapter" ? null : '"task" or "adapter"'),
   sdk: (value) => (value === 1 ? null : "1: the SDK level of this OBSYD"),
   requests: list((item) => (REQUESTS.has(item) ? null : "not a request OBSYD knows"), true),
   hosts: list(host, false),
   contracts,
   steps: list((item) => (STEP.test(item) ? null : "1 to 32 of a-z, 0-9 and _, from a-z"), true),
+  exchange: exchangeRule,
 };
 
-const OPTIONAL = new Set(["name", "hosts", "contracts", "steps"]);
+const OPTIONAL = new Set(["name", "hosts", "contracts", "steps", "exchange"]);
+const PAIRED = new Set(["kind", "requests", "hosts", "contracts", "steps", "exchange"]);
 
 function fieldProblem(field: string, detail: string, rule: ManifestRule = "invalid"): Problem {
   return { code: "manifest", path: "manifest.json", field, rule, detail };
@@ -147,5 +145,11 @@ export function checkManifest(
   );
   const hosts = judged ? hostsProblem(fields) : null;
   if (hosts !== null) problems.push(hosts);
+  // What an adapter may ask (E09) is judged once the fields it pairs passed their own rules.
+  if (!problems.some((problem) => PAIRED.has(problem.field ?? ""))) {
+    for (const { field, detail, missing } of adapterProblems(fields)) {
+      problems.push(fieldProblem(field, detail, missing ? "missing" : "invalid"));
+    }
+  }
   return { manifest: problems.length === 0 ? (value as PluginManifest) : null, problems };
 }

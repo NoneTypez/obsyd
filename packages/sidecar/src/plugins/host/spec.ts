@@ -48,7 +48,7 @@ function textOf(value: unknown, form?: RegExp): string {
   return value as string;
 }
 
-function proxyOf(value: unknown): ProxySpec | null {
+export function proxyOf(value: unknown): ProxySpec | null {
   if (value === null) return null;
   if (!isObject(value) || !SCHEMES.includes(value.scheme as string)) return invalid();
   const port = value.port;

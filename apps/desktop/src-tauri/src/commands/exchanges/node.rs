@@ -36,6 +36,10 @@ pub trait ExchangeNode {
     ) -> Result<Option<FoundAddress>, ExchangeError> {
         Err(ExchangeError::Refused)
     }
+    /// What runs own exchange adapters (E09): none unless the application gives it.
+    fn adapters(&self) -> Option<&super::AdapterSide<'_>> {
+        None
+    }
     /// The balances of the funding account (E10): OKX and KuCoin keep one apart from the trading account.
     fn funding(
         &self,
@@ -99,7 +103,7 @@ impl<F: Fn(&str, Value) -> Result<Value, SidecarError>> SidecarExchanges<F> {
     }
 }
 
-fn from_sidecar(error: SidecarError) -> ExchangeError {
+pub(super) fn from_sidecar(error: SidecarError) -> ExchangeError {
     let rpc_code = |rpc: &crate::sidecar::rpc::RpcError| {
         [
             (ErrorCode::ExchangeAuth, ExchangeError::InvalidKey),

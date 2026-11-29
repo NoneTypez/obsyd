@@ -1,0 +1,116 @@
+{
+  "source": "tools/checks/adapter-sign.ts with node:crypto (E09)",
+  "vectors": [
+    {
+      "name": "headers-hex-sha256",
+      "host": "api.acme.example",
+      "signing": {
+        "algorithm": "hmac-sha256",
+        "encoding": "hex",
+        "timestamp": {
+          "unit": "ms",
+          "in": "header:X-TS"
+        },
+        "apiKey": "header:X-KEY",
+        "signature": "header:X-SIGN",
+        "prehash": ["timestamp", "method", "path", "query"],
+        "separator": ""
+      },
+      "path": "/api/v1/balance",
+      "query": [["currency", "USDT"], ["page", "1"]],
+      "apiKey": "fictional-api-key-1",
+      "secret": "fictional-secret-1",
+      "nowMs": 1795000000123,
+      "expected": {
+        "url": "https://api.acme.example/api/v1/balance?currency=USDT&page=1",
+        "headers": {
+          "X-TS": "1795000000123",
+          "X-KEY": "fictional-api-key-1",
+          "X-SIGN": "38c650a24c11b4b4fb9a1c31520df87e3d558de1f1f3ded5c791d1332ebfbf26"
+        }
+      }
+    },
+    {
+      "name": "query-like-binance",
+      "host": "api.zenith.example",
+      "signing": {
+        "algorithm": "hmac-sha256",
+        "encoding": "hex",
+        "timestamp": {
+          "unit": "ms",
+          "in": "query:timestamp"
+        },
+        "apiKey": "header:X-MBX-APIKEY",
+        "signature": "query:signature",
+        "prehash": ["query"]
+      },
+      "path": "/api/v3/account",
+      "query": [["recvWindow", "5000"]],
+      "apiKey": "fictional-api-key-2",
+      "secret": "fictional-secret-2",
+      "nowMs": 1795000000123,
+      "expected": {
+        "url": "https://api.zenith.example/api/v3/account?recvWindow=5000&timestamp=1795000000123&signature=0e05240337f2461550339a3045fc66b4ae584a9123cb222201b4003df8be7026",
+        "headers": {
+          "X-MBX-APIKEY": "fictional-api-key-2"
+        }
+      }
+    },
+    {
+      "name": "base64-sha512-seconds-separator",
+      "host": "open.orbit.example",
+      "signing": {
+        "algorithm": "hmac-sha512",
+        "encoding": "base64",
+        "timestamp": {
+          "unit": "s",
+          "in": "header:ACCESS-TIMESTAMP"
+        },
+        "apiKey": "query:access_key",
+        "signature": "query:sign",
+        "prehash": ["method", "path", "query", "timestamp", "apiKey"],
+        "separator": "|"
+      },
+      "path": "/v2/key-info",
+      "query": [["note", "a b/c+d=é"]],
+      "apiKey": "fictional-api-key-3",
+      "secret": "fictional-secret-3",
+      "nowMs": 1795000000123,
+      "expected": {
+        "url": "https://open.orbit.example/v2/key-info?note=a%20b%2Fc%2Bd%3D%C3%A9&access_key=fictional-api-key-3&sign=m983U%2B2TaGGUncf90I27j5CsOkXodrTbjTVV2LXXFHB5BAfFVZw88ScrgWG27CPmtE4lYlQfIedmIEoHflc7pQ%3D%3D",
+        "headers": {
+          "ACCESS-TIMESTAMP": "1795000000"
+        }
+      }
+    },
+    {
+      "name": "empty-query-base64",
+      "host": "api.acme.example",
+      "signing": {
+        "algorithm": "hmac-sha256",
+        "encoding": "base64",
+        "timestamp": {
+          "unit": "ms",
+          "in": "header:X-TS"
+        },
+        "apiKey": "header:X-KEY",
+        "signature": "header:X-SIGN",
+        "prehash": ["timestamp", "apiKey", "path"],
+        "separator": "."
+      },
+      "path": "/api/v1/key",
+      "query": [],
+      "apiKey": "fictional-api-key-4",
+      "secret": "fictional-secret-4",
+      "nowMs": 1795000000123,
+      "expected": {
+        "url": "https://api.acme.example/api/v1/key",
+        "headers": {
+          "X-TS": "1795000000123",
+          "X-KEY": "fictional-api-key-4",
+          "X-SIGN": "KcFU5nM9Olkv27kG77MLHJz3Lagpu0t0TBzuzmr0yTc="
+        }
+      }
+    }
+  ]
+}

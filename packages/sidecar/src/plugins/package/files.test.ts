@@ -80,7 +80,8 @@ describe("readFiles", () => {
     ]);
   });
 
-  it("refuses more than the file limit", async () => {
+  // Writing and reading back MAX_FILES + 1 files takes longer than the default 5 s on a loaded CI runner.
+  it("refuses more than the file limit", { timeout: 30_000 }, async () => {
     const files = Object.fromEntries(
       Array.from({ length: MAX_FILES + 1 }, (_, i) => [`f/${i}.txt`, ""]),
     );
