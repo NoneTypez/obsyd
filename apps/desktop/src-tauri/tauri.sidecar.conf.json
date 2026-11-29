@@ -4,7 +4,8 @@
     "externalBin": ["binaries/obsyd-node"],
     "resources": {
       "../../../packages/sidecar/dist/sidecar.mjs": "sidecar/sidecar.mjs",
-      "../../../packages/sidecar/dist/plugin-loader/boot.mjs": "sidecar/plugin-loader/boot.mjs"
+      "../../../packages/sidecar/dist/plugin-loader/boot.mjs": "sidecar/plugin-loader/boot.mjs",
+      "../../../packages/sidecar/dist/node_modules/playwright-core": "sidecar/node_modules/playwright-core"
     }
   }
 }

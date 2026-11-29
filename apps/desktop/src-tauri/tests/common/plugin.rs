@@ -88,6 +88,8 @@ pub struct PluginBench {
     pub pins: Arc<PluginPins>,
     pub trials: Arc<TrialBook>,
     pub root: PathBuf,
+    /// The folder of the profiles' browsers (PL03).
+    pub browsers: PathBuf,
     pub scratch: Scratch,
 }
 
@@ -166,6 +168,7 @@ pub fn plugin_bench_on(
     serve_ethereum(&bench, &sidecar);
     let scratch = Scratch::new();
     let root = scratch.file("plugins");
+    let browsers = scratch.file("browser");
     PluginBench {
         bench,
         sidecar,
@@ -173,6 +176,7 @@ pub fn plugin_bench_on(
         pins,
         trials,
         root,
+        browsers,
         scratch,
     }
 }
@@ -268,6 +272,7 @@ impl PluginBench {
             pins: &self.pins,
             call: &call,
             root: &self.root,
+            browsers: &self.browsers,
             clock: &clock,
         };
         run_plugin_with(&runner, run)

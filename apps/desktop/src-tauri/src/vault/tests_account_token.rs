@@ -61,3 +61,25 @@ fn a_locked_vault_gives_no_token() {
     vault.lock();
     assert!(vault.account_token(id).is_err());
 }
+
+/// PL03: the password of an account (`AccountPassword`, P04) leaves the vault only to be typed by the host into a page
+/// of the service's own host.
+#[test]
+fn an_account_password_is_read_back_for_one_page_and_nothing_else_is() {
+    let mut vault = open_vault();
+    let id = stored(&mut vault, SecretKind::AccountPassword);
+    assert_eq!(vault.account_password(id).expect("reads").as_str(), TOKEN);
+    for kind in [
+        SecretKind::ServiceApiKey,
+        SecretKind::ProxyPassword,
+        SecretKind::PrivateKey,
+    ] {
+        let other = stored(&mut vault, kind);
+        assert!(matches!(
+            vault.account_password(other),
+            Err(VaultError::WrongSecretKind)
+        ));
+    }
+    vault.lock();
+    assert!(vault.account_password(id).is_err());
+}

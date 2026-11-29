@@ -3,6 +3,7 @@
 #![allow(dead_code)]
 
 pub mod adapter_site;
+pub mod browser_site;
 pub mod btc_data;
 pub mod chain;
 pub mod cosmos_data;

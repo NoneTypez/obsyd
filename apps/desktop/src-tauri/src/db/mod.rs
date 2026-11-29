@@ -2,6 +2,7 @@
 
 mod backup_file;
 mod balances;
+mod browser_profiles;
 mod chain_sources;
 mod connection;
 pub mod decimal;
@@ -48,6 +49,7 @@ mod wallet_overview;
 mod wallets;
 
 pub use balances::{Balance, BalanceUpdate, Balances};
+pub use browser_profiles::{BROWSER_FOLDER, remove_browser_profile, remove_browser_profiles};
 pub use chain_sources::ChainSources;
 pub use deposit_addresses::{
     AddressSource, Binding, DepositAddresses, DepositRow, NewAddress, Waiting,

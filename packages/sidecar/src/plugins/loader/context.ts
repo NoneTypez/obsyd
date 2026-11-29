@@ -1,10 +1,12 @@
 // The `ctx` a plugin gets (PL02, ADR 0082): every call is a request on the channel, which the host checks against
 // the manifest, the run and its limits. The target, the mode and the accounts come with `start`; nothing the
 // plugin passes chooses another target or run. `ctx.signal` aborts when the host says `abort`. An exchange adapter
-// (E09) starts with its operation instead and gets only `ctx.exchange.request`.
+// (E09) starts with its operation instead and gets only `ctx.exchange.request`. A page of `ctx.browser` (PL03) is a
+// number the host gave; its methods name it, and the host serves only the pages of this target.
 import type {
   AdapterContext,
   AdapterOperation,
+  BrowserPage,
   PluginContext,
   RunMode,
   StepResult,
@@ -57,13 +59,34 @@ export function readStart(params: unknown): Start | null {
   return { target: target as unknown as Target, accounts: accounts as TargetAccount[], mode };
 }
 
-/** A part of `ctx` whose every function is one host method `<area>.<name>`. */
-function area<T extends object>(channel: Channel, name: string): T {
-  return new Proxy({} as T, {
-    get: (_, key) =>
-      typeof key === "string"
-        ? (...args: unknown[]) => channel.request(`${name}.${key}`, args)
-        : undefined,
+type Ask = (method: string, params: unknown) => Promise<unknown>;
+
+/** A page of the target's browser (PL03): each method is one host call `browser.<method>` naming the page. */
+function pageOf(ask: Ask, page: number): BrowserPage {
+  const on = (method: string, params: object = {}) => ask(`browser.${method}`, { page, ...params });
+  const done = async (method: string, params: object = {}) => {
+    await on(method, params);
+  };
+  return Object.freeze({
+    goto: (url: string) => done("goto", { url }),
+    click: (selector: string) => done("click", { selector }),
+    fill: (selector: string, text: string) => done("fill", { selector, text }),
+    fillAccount: (selector: string, account: string, field: string, login?: string) =>
+      done("fillAccount", { selector, account, field, ...(login === undefined ? {} : { login }) }),
+    text: async (selector: string) => String(await on("text", { selector })),
+    waitFor: (selector: string, timeoutMs?: number) =>
+      done("waitFor", { selector, ...(timeoutMs === undefined ? {} : { timeoutMs }) }),
+    play: (selector: string, seconds: number) => done("play", { selector, seconds }),
+    close: () => done("close"),
+  } as BrowserPage);
+}
+
+function browserOf(ask: Ask): PluginContext["browser"] {
+  return Object.freeze({
+    open: async () => {
+      const { page } = (await ask("browser.open", {})) as { page: number };
+      return pageOf(ask, page);
+    },
   });
 }
 
@@ -91,7 +114,7 @@ export function contextOf(start: Start, channel: Channel, signal: AbortSignal): 
       },
     } as PluginContext["chain"],
     http: { fetch: (request) => ask("http.fetch", request) } as PluginContext["http"],
-    browser: area<PluginContext["browser"]>(channel, "browser"),
+    browser: browserOf(ask),
     account: { list: async () => copy(accounts) },
     exchange: {
       balances: (exchange) => ask("exchange.balances", { exchange }),

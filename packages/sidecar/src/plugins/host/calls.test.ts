@@ -1,10 +1,11 @@
-// The calls a plugin may make (PL02, ADR 0082; PL07): what its manifest does not request is `notRequested`, what v1
-// does not serve is `notAllowed` (`browser.*` until PL03), a step outside `steps`, typed data or an unknown method is
-// `invalid` — each without asking the core.
+// The calls a plugin may make (PL02, ADR 0082; PL07, PL03): what its manifest does not request is `notRequested`, a
+// step outside `steps`, typed data or an unknown method is `invalid` — each without asking the core. `browser.*` goes
+// to the target's browser, whose password of an account the core gives for the page's host only.
 import type { PluginManifest } from "@obsyd/plugin-sdk";
 import { describe, expect, it } from "vitest";
-import { type CallScope, dispatch } from "./calls.ts";
-import { recordingCore, specOf } from "./host.testing.ts";
+import { ErrorCode, RpcFailure } from "../../rpc.ts";
+import { type CallScope, dispatch, passwordOf } from "./calls.ts";
+import { ITEM, RUN, recordingCore, specOf } from "./host.testing.ts";
 
 const MANIFEST: PluginManifest = {
   id: "calls",
@@ -83,5 +84,53 @@ describe("dispatch", () => {
     );
     expect(await codeOf(call)).toBe("stopped");
     expect(asked).toEqual([]);
+  });
+
+  it("hands browser calls to the target's browser with the call's signal", async () => {
+    const { value } = scope({ ...MANIFEST, requests: ["browser"], hosts: ["x.com"] });
+    const seen: unknown[][] = [];
+    const browser = {
+      call: async (...args: unknown[]) => {
+        seen.push(args);
+        return { page: 1 };
+      },
+      dispose: async () => undefined,
+    };
+    expect(await dispatch("browser.open", {}, { ...value, browser })).toEqual({ page: 1 });
+    expect(seen).toEqual([["open", {}, value.signal]]);
+    expect(await codeOf(dispatch("browser.open", {}, value))).toBe("missing");
+  });
+});
+
+describe("passwordOf", () => {
+  const ask = { service: "twitter", login: null, host: "x.com" };
+
+  it("asks the core for the account's password with the run, the target and the page's host", async () => {
+    const core = recordingCore(() => ({ password: "fictional-pass" }));
+    const { value } = scope();
+    const password = passwordOf({ ...value, core: core.core });
+    expect(await password(ask)).toBe("fictional-pass");
+    expect(core.asked).toEqual([
+      { method: "account_password", params: { runId: RUN, itemId: ITEM, ...ask } },
+    ]);
+  });
+
+  it.each([
+    [ErrorCode.NotAllowlisted, "hostNotAllowed"],
+    [ErrorCode.NotFound, "missing"],
+    [ErrorCode.InvalidParams, "invalid"],
+    [ErrorCode.RunStopped, "stopped"],
+  ])("turns the core's code %i into %s", async (code, refusal) => {
+    const core = recordingCore(() => {
+      throw new RpcFailure(code);
+    });
+    const { value } = scope();
+    expect(await codeOf(passwordOf({ ...value, core: core.core })(ask))).toBe(refusal);
+  });
+
+  it("does not take an answer that is not a password", async () => {
+    const core = recordingCore(() => ({ password: 7 }));
+    const { value } = scope();
+    expect(await codeOf(passwordOf({ ...value, core: core.core })(ask))).toBe("network");
   });
 });

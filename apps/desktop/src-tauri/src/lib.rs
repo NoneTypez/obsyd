@@ -200,6 +200,9 @@ fn manage_states(app: &tauri::App, data_dir: &std::path::Path) {
     app.manage(crate::commands::PluginPins::default());
     app.manage(crate::commands::PickedPlugin::default());
     app.manage(crate::commands::PluginRoot(data_dir.join("plugins")));
+    app.manage(crate::commands::BrowserRoot(
+        data_dir.join(crate::db::BROWSER_FOLDER),
+    ));
 }
 
 /// Starts the application window with the core behind it.

@@ -336,3 +336,20 @@ fn a_profile_is_made_and_edited_with_a_known_proxy_or_none() {
     );
     assert_eq!(log[1].2, "group=no; proxy=yes");
 }
+
+/// PL03: a profile's browser folder (its cookies and sessions, not encrypted by OBSYD) goes with the profile.
+#[test]
+fn a_deleted_profile_takes_its_browser_folder_and_a_kept_one_keeps_its_own() {
+    let fixture = opened();
+    let (first, second, kept) = stocked(&fixture);
+    let browsers = fixture.dir().join(crate::db::BROWSER_FOLDER);
+    for id in [&first, &second, &kept] {
+        std::fs::create_dir_all(browsers.join(id).join("Default")).expect("creates");
+    }
+    let ids = vec![first.clone(), second.clone()];
+    let (deleted, _) = fixture.call(|v| Ok(delete_profiles_with(v, &ids)));
+    deleted.expect("runs").expect("deletes");
+    assert!(!browsers.join(&first).exists());
+    assert!(!browsers.join(&second).exists());
+    assert!(browsers.join(&kept).join("Default").exists());
+}

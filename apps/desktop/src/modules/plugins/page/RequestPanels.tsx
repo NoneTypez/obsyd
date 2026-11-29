@@ -32,6 +32,10 @@ function RequestItem(props: { request: PluginRequest; asked: boolean }) {
       <div className={cls(styles.reqtext)}>
         <p className={cls(styles.reqname)}>{t(`pl.req.${request}`)}</p>
         <p className={cls(styles.muted)}>{t(`pl.req.${request}.text`)}</p>
+        {/* Q15 (PL03): the browser's profile folder is not encrypted by OBSYD. */}
+        {asked && request === "browser" && (
+          <p className={cls(styles.muted)}>{t("pl.req.browser.disk")}</p>
+        )}
       </div>
       {asked ? (
         <Pill kind="run" icon="check">

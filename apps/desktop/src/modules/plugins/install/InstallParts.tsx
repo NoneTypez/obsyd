@@ -119,6 +119,10 @@ export function Passed(props: { package: CheckedPackage }) {
           </dd>
         </div>
       </dl>
+      {/* Q15 (PL03): the browser's profile folder is not encrypted by OBSYD. */}
+      {pkg.requests.includes("browser") && (
+        <Banner tone="caution">{t("pl.req.browser.disk")}</Banner>
+      )}
     </>
   );
 }

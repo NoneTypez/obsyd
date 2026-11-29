@@ -65,7 +65,7 @@ fn the_stock_sqlite_cannot_open_the_database_of_the_vault() {
     let scratch = Scratch::new();
     let (mut vault, _, _) = filled(&scratch);
     vault.lock();
-    let Paths { database, keys } = paths(&scratch);
+    let Paths { database, keys, .. } = paths(&scratch);
 
     let reader = StockReader::find();
     let (ok, printed) = reader.query(&database, "SELECT name FROM sqlite_master");

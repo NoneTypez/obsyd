@@ -33,6 +33,8 @@ pub struct PluginRunner<'a> {
     pub call: SidecarCall<'a>,
     /// The folder of installed plugins.
     pub root: &'a Path,
+    /// The folder of the profiles' browsers (PL03).
+    pub browsers: &'a Path,
     pub clock: &'a (dyn Fn() -> u64 + Sync),
 }
 
@@ -194,12 +196,12 @@ pub(super) struct Version<'a> {
 
 /// `plugin.run` for one item of a run or a trial (`mode` `live` or `dry`, RN03b); none when its target cannot be read.
 pub(super) fn plugin_params(
-    (vault, root): (&VaultHandle, &Path),
+    (vault, root, browsers): (&VaultHandle, &Path, &Path),
     (run, item): (&str, &RunItem),
     version: &Version<'_>,
     (mode, deadline_ms): (&str, u64),
 ) -> Option<Value> {
-    let (parts, _) = vault.call(|vault| Ok(target_of(vault, item)));
+    let (parts, _) = vault.call(|vault| Ok(target_of(vault, item, browsers)));
     let mut params = parts.ok()?.ok()?;
     params["runId"] = json!(run);
     params["itemId"] = json!(item.id);
@@ -234,7 +236,7 @@ fn run_target(runner: &PluginRunner<'_>, run: &str, item: &RunItem, pinned: &Pin
         hash: &pinned.hash,
     };
     let Some(params) = plugin_params(
-        (runner.vault, runner.root),
+        (runner.vault, runner.root, runner.browsers),
         (run, item),
         &version,
         ("live", pinned.deadline_ms),

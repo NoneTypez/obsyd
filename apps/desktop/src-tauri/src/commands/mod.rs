@@ -110,14 +110,14 @@ pub use plugins::ctx::{
     PluginCallHandler, plugin_call_with,
 };
 pub use plugins::{
-    CheckedPackage, Held, INSTALL_TIMEOUT, InstallRequest, InstallResult, ManifestRule,
-    PackageProblem, PickedPlugin, PluginCheck, PluginError, PluginFolderInfo, PluginInstalled,
-    PluginKind, PluginPins, PluginRequest, PluginRoot, PluginRow, PluginRunner, PluginStepHandler,
-    ProblemCode, RUN_STEP, STEP_METHOD, SidecarCall, check_plugin_folder, check_with,
-    delete_plugin, delete_with, forget_plugin_folder, install_plugin, install_plugin_with,
-    install_with, list_plugins, list_with as list_plugins_with, pick_plugin_folder, pick_with,
-    plugin_page, plugin_step_with, run_plugin_with, set_enabled_with, set_plugin_enabled,
-    target_of,
+    BrowserRoot, CheckedPackage, Held, INSTALL_TIMEOUT, InstallRequest, InstallResult,
+    ManifestRule, PackageProblem, PickedPlugin, PluginCheck, PluginError, PluginFolderInfo,
+    PluginInstalled, PluginKind, PluginPins, PluginRequest, PluginRoot, PluginRow, PluginRunner,
+    PluginStepHandler, ProblemCode, RUN_STEP, STEP_METHOD, SidecarCall, check_plugin_folder,
+    check_with, delete_plugin, delete_with, forget_plugin_folder, install_plugin,
+    install_plugin_with, install_with, list_plugins, list_with as list_plugins_with,
+    pick_plugin_folder, pick_with, plugin_page, plugin_step_with, run_plugin_with,
+    set_enabled_with, set_plugin_enabled, target_of,
 };
 pub use plugins::{TRIAL_TARGET_MS, TrialPlugin, TrialRunner, run_trial_with};
 pub use portfolio::{

@@ -1,10 +1,11 @@
 //! The core side of a plugin's `ctx` calls the sidecar cannot serve alone (PL07): an EIP-191 message signature, the
 //! token of an account for one request to its service, the main account of an exchange for a balance read and the
-//! target wallet's own deposit address. The sidecar names only the run and the target (`runId`, `itemId`); the core
+//! target wallet's own deposit address; PL03 adds the password of an account for one page of the browser. The sidecar names only the run and the target (`runId`, `itemId`); the core
 //! serves the target in flight of a run its runner carries out, and takes the wallet, the profile and the account from
 //! that target — never from the call.
 
 mod exchange;
+mod password;
 mod services;
 mod token;
 
@@ -21,13 +22,15 @@ use crate::signer::evm::message::Message;
 
 pub const SIGN_MESSAGE_METHOD: &str = "sign_message";
 pub const ACCOUNT_TOKEN_METHOD: &str = "account_token";
+pub const ACCOUNT_PASSWORD_METHOD: &str = "account_password";
 pub const EXCHANGE_ACCOUNT_METHOD: &str = "plugin_exchange_account";
 pub const DEPOSIT_ADDRESS_METHOD: &str = "plugin_deposit_address";
 
 /// The methods this module serves.
-pub const METHODS: [&str; 4] = [
+pub const METHODS: [&str; 5] = [
     SIGN_MESSAGE_METHOD,
     ACCOUNT_TOKEN_METHOD,
+    ACCOUNT_PASSWORD_METHOD,
     EXCHANGE_ACCOUNT_METHOD,
     DEPOSIT_ADDRESS_METHOD,
 ];
@@ -36,7 +39,7 @@ pub const METHODS: [&str; 4] = [
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CallError {
     Run(RunError),
-    /// The host is not one of the service's own (or the service keeps no token).
+    /// The host is not one of the service's own (or the service keeps no token, or no password host: PL03).
     HostNotAllowed,
     /// Nothing of the kind is stored for the target.
     NotFound,
@@ -66,6 +69,7 @@ pub fn plugin_call_with(
     match method {
         SIGN_MESSAGE_METHOD => sign_message(scope, params),
         ACCOUNT_TOKEN_METHOD => token::account_token(scope, params),
+        ACCOUNT_PASSWORD_METHOD => password::account_password(scope, params),
         EXCHANGE_ACCOUNT_METHOD => exchange::exchange_account(scope, params),
         DEPOSIT_ADDRESS_METHOD => exchange::deposit_address(scope, params),
         _ => Err(CallError::Unknown),
@@ -148,7 +152,11 @@ mod stand;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
+mod tests_browser;
+#[cfg(test)]
 mod tests_exchange;
+#[cfg(test)]
+mod tests_password;
 #[cfg(test)]
 mod tests_trial;
 

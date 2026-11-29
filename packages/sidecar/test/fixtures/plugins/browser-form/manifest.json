@@ -1,0 +1,11 @@
+{
+  "id": "browser-form",
+  "version": "1.0.0",
+  "description": "Signs in on a form page with the target's Twitter account, sends the form and plays a video (PL03)",
+  "entry": "src/index.ts",
+  "kind": "task",
+  "sdk": 1,
+  "requests": ["browser"],
+  "hosts": ["x.com", "forms.example.org"],
+  "steps": ["form", "video"]
+}

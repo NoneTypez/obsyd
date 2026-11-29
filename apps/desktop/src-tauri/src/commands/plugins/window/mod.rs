@@ -34,6 +34,9 @@ pub use pick::{PickedPlugin, pick_with};
 /// The folder of installed plugins, `<app data>/plugins` (ADR 0080 p. 7).
 pub struct PluginRoot(pub PathBuf);
 
+/// The folder of the profiles' browsers, `<app data>/browser` (PL03, ADR 0093): one folder per profile, by its id.
+pub struct BrowserRoot(pub PathBuf);
+
 /// The chosen folder as the window shows it: its name and its regular files (hidden ones left out, as the check does).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
