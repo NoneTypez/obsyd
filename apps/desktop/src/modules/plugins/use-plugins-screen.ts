@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useLocation } from "react-router";
 import { useT } from "../../core/i18n/I18nProvider";
 import type { PluginRow } from "../../core/plugins-service";
 import { useService } from "../../core/services";
@@ -59,13 +60,20 @@ function usePresetDialog(rows: PluginRow[] | undefined, open: (dialog: PluginDia
   }, [rows, preset, open]);
 }
 
+/** The tab another screen leads to (`state.tab`): «Own exchange» of the exchanges screen opens the adapters (E09b). */
+function tabOfEntry(state: unknown): PluginsTab {
+  const tab = (state as { tab?: unknown } | null)?.tab;
+  return tab === "adapters" ? "adapters" : "plugins";
+}
+
 /** The state of the plugins screen: the core's list, the tab, the status filter, the search and the open dialog. */
 export function usePluginsScreen() {
   const service = useService("plugins");
   const dev = useService("dev");
   const preset = dev?.plugins;
   const { load, retry, reload } = usePlugins(service);
-  const [tab, setTab] = useState<PluginsTab>(preset?.tab ?? "plugins");
+  const entry = useLocation().state;
+  const [tab, setTab] = useState<PluginsTab>(preset?.tab ?? tabOfEntry(entry));
   const [filter, setFilter] = useState<StatusFilter>(preset?.filter ?? "all");
   const [query, setQuery] = useState("");
   const [dialog, setDialog] = useState<PluginDialog | undefined>(undefined);

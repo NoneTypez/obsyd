@@ -7,14 +7,15 @@ import { useService } from "../../../core/services";
 import { Banner } from "../../../ui/Banner";
 import { Button } from "../../../ui/Button";
 import { cls } from "../../../ui/cls";
-import { PageActions } from "../../../ui/PageHead";
+import { PageActions, PageOwnTitle } from "../../../ui/PageHead";
 import { useReadyHold } from "../../../ui/ReadySignal";
-import { type ExchangeInfo, exchangeInfo } from "../exchanges-view";
+import { type ExchangeInfo, exchangeInfo, infoOf } from "../exchanges-view";
+import { useExchanges } from "../use-exchanges";
 import styles from "./Card.module.css";
 import { CardOverlays } from "./CardOverlays";
 import { CardSummary } from "./CardSummary";
 import { CardTabs } from "./CardTabs";
-import type { CardTab } from "./card-route";
+import { type CardTab, cardTabs } from "./card-route";
 import { useExchangeRefresh } from "./use-balances";
 import { type CardOverlay, useCardOverlays } from "./use-card-overlays";
 import { useExchangeCard } from "./use-exchange-card";
@@ -29,16 +30,20 @@ function HeadActions(props: { info: ExchangeInfo; onOpen: (overlay: CardOverlay)
   return (
     <PageActions>
       <Button icon="download">{t("ex2.btn")}</Button>
-      <Button
-        icon="download"
-        disabled={props.info.withdrawals === false}
-        onClick={transfer("withdraw")}
-      >
-        {t("ex.action.withdraw")}
-      </Button>
-      <Button kind="primary" icon="send" onClick={transfer("deposit")}>
-        {t("ex.action.deposit")}
-      </Button>
+      {props.info.own ? null : (
+        <>
+          <Button
+            icon="download"
+            disabled={props.info.withdrawals === false}
+            onClick={transfer("withdraw")}
+          >
+            {t("ex.action.withdraw")}
+          </Button>
+          <Button kind="primary" icon="send" onClick={transfer("deposit")}>
+            {t("ex.action.deposit")}
+          </Button>
+        </>
+      )}
     </PageActions>
   );
 }
@@ -55,23 +60,41 @@ function DownBanner(props: { info: ExchangeInfo; row: ExchangeRow; onRetry: () =
   return <Banner action={retry}>{t("ex.down.banner", { name: props.info.name, time })}</Banner>;
 }
 
-/** The tab the route names; anything else opens the accounts. */
-function tabOf(name: string | undefined): CardTab {
-  return name === "balances" || name === "addresses" || name === "spot" ? name : "accounts";
+/** The tab the route names when the exchange has it; anything else opens the accounts. */
+function tabOf(name: string | undefined, info: ExchangeInfo): CardTab {
+  return cardTabs(info).find((tab) => tab === name) ?? "accounts";
 }
 
 /** The card of one exchange (EX-03, E03–E05, E07): the summary and the four tabs (the route names one): the
  * accounts with their keys and rights, the balances of an account, the deposit addresses, the spot assets with
  * orders and sales. An unknown exchange, or one without accounts, goes back to the list. */
 export function ExchangePage() {
-  const info = exchangeInfo(useParams().exchange ?? "");
+  const id = useParams().exchange ?? "";
+  const info = exchangeInfo(id);
+  if (info) return <Card key={info.id} info={info} />;
+  if (!id.startsWith("adapter:")) return <Navigate to="/exchanges" replace />;
+  return <OwnExchange key={id} id={id} />;
+}
+
+/** An own exchange (E09b): named by the core's list, which also says whether it is known; the page names itself. */
+function OwnExchange(props: { id: string }) {
+  const service = useService("exchanges");
+  const { load } = useExchanges(service);
+  useReadyHold(load.kind === "loading" && service !== undefined);
+  if (load.kind === "loading") return null;
+  const info = load.kind === "ready" ? infoOf(load.list, props.id) : undefined;
   if (!info) return <Navigate to="/exchanges" replace />;
-  return <Card key={info.id} info={info} />;
+  return (
+    <>
+      <PageOwnTitle title={info.name} />
+      <Card info={info} />
+    </>
+  );
 }
 
 function Card(props: { info: ExchangeInfo }) {
   const { info } = props;
-  const tab = tabOf(useParams().tab);
+  const tab = tabOf(useParams().tab, info);
   const service = useService("exchanges");
   const dev = useService("dev");
   const preset = dev?.exchangeCard?.exchange === info.id ? dev.exchangeCard : undefined;

@@ -51,6 +51,9 @@ impl Handler for Router {
     }
 }
 
+/// A stored asset: symbol, free and locked as raw digits with their decimals.
+type Held = (String, (String, u32), (String, u32));
+
 /// No built-in exchange is asked in these tests.
 struct NoBuiltins;
 
@@ -174,7 +177,7 @@ impl Stand {
     }
 
     /// The stored assets of the one account: symbol, free and locked as raw digits with their decimals.
-    fn held(&self) -> Vec<(String, (String, u32), (String, u32))> {
+    fn held(&self) -> Vec<Held> {
         let database = self
             .vault
             .call(|v| Ok(v.store_mut().database()))

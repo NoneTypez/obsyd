@@ -12,7 +12,7 @@ import { startOf } from "./connect-start";
 import { DisconnectDialog } from "./DisconnectDialog";
 import styles from "./Exchanges.module.css";
 import { ExchangesBody } from "./ExchangesBody";
-import { EXCHANGES, exchangeInfo } from "./exchanges-view";
+import { connectable, type ExchangeInfo, infoOf } from "./exchanges-view";
 import { ListRefresh } from "./RowMenu";
 import type { ConnectStart } from "./use-connect";
 import { useExchanges } from "./use-exchanges";
@@ -22,14 +22,18 @@ type Open =
   | { kind: "disconnect"; exchange: string; still?: boolean };
 
 /** Export (with the exchange export task) has no action yet (Q74); «Refresh balances» reads every exchange (E04);
- * «Connect exchange» asks which of the eight. */
+ * «Connect exchange» asks which of the eight or of the enabled adapters (E09b). */
 function HeadActions(props: {
+  choices: ExchangeInfo[];
   refreshing: boolean;
   onRefresh: () => void;
   onConnect: (id: string) => void;
 }) {
   const { t } = useT();
-  const items = EXCHANGES.map((e) => ({ label: e.name, onSelect: () => props.onConnect(e.id) }));
+  const items = props.choices.map((e) => ({
+    label: e.name,
+    onSelect: () => props.onConnect(e.id),
+  }));
   return (
     <PageActions>
       <Button icon="download">{t("ex2.btn")}</Button>
@@ -77,10 +81,16 @@ export function ExchangesPage() {
     setOpen(null);
     reload();
   };
-  const info = open ? exchangeInfo(open.exchange) : undefined;
+  const list = load.kind === "ready" ? load.list : null;
+  const info = open ? infoOf(list, open.exchange) : undefined;
   return (
     <>
-      <HeadActions refreshing={all.busy} onRefresh={all.run} onConnect={connect} />
+      <HeadActions
+        choices={connectable(list)}
+        refreshing={all.busy}
+        onRefresh={all.run}
+        onConnect={connect}
+      />
       <section className={cls(styles.main)}>
         <ListRefresh.Provider value={one}>
           <ExchangesBody

@@ -6,13 +6,8 @@
   "entry": "src/index.ts",
   "kind": "adapter",
   "sdk": 1,
-  "requests": [
-    "network",
-    "exchange"
-  ],
-  "hosts": [
-    "api.example.org"
-  ],
+  "requests": ["network", "exchange"],
+  "hosts": ["api.example.org"],
   "exchange": {
     "name": "Sample",
     "reads": [
@@ -34,12 +29,7 @@
       },
       "apiKey": "header:X-KEY",
       "signature": "header:X-SIGN",
-      "prehash": [
-        "timestamp",
-        "method",
-        "path",
-        "query"
-      ]
+      "prehash": ["timestamp", "method", "path", "query"]
     }
   }
 }

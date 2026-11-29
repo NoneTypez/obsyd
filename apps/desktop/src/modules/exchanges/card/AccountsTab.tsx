@@ -36,7 +36,8 @@ export function AccountsToolbar(props: {
   onQuery: (query: string) => void;
   refreshing: boolean;
   onRefresh: () => void;
-  onAdd: () => void;
+  /** «Add subaccount keys»; none for an own exchange (E09b). */
+  onAdd?: (() => void) | undefined;
 }) {
   const { t } = useT();
   return (
@@ -52,9 +53,11 @@ export function AccountsToolbar(props: {
         loading={props.refreshing}
         onClick={props.onRefresh}
       />
-      <Button size="sm" icon="plus" onClick={props.onAdd}>
-        {t("ex.acc.add")}
-      </Button>
+      {props.onAdd ? (
+        <Button size="sm" icon="plus" onClick={props.onAdd}>
+          {t("ex.acc.add")}
+        </Button>
+      ) : null}
     </div>
   );
 }

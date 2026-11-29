@@ -40,15 +40,17 @@ function PageHead() {
   const handle = isPageHandle(match?.handle) ? match.handle : undefined;
   if (!handle) return <PageTitle title="" />;
   const parent = handle.parent;
-  // A sub-page is named by its route (an exchange card), by its own data (a profile, P03) or by its own title key
-  // (the batch), under the way back.
-  const own = handle.titleOf
-    ? handle.titleOf(match?.params ?? {})
-    : handle.titleFromPage
+  // A sub-page is named by its route (an exchange card), by its own data (a profile, P03; an own exchange, E09b) or
+  // by its own title key (the batch), under the way back.
+  // A route may name its page and leave the rest to the page (an own exchange, E09b).
+  const named = handle.titleOf?.(match?.params ?? {});
+  const own =
+    named ??
+    (handle.titleFromPage
       ? (ownTitle ?? "")
-      : parent
+      : parent && !handle.titleOf
         ? t(handle.titleKey)
-        : undefined;
+        : undefined);
   if (own === undefined || !parent) return <PageTitle title={t(handle.titleKey)} />;
   return (
     <PageTitle

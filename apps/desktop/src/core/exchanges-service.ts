@@ -2,6 +2,7 @@ import type {
   AccountBalances_Serialize,
   AccountKind,
   AccountRow_Serialize,
+  AdapterExchange,
   ConnectedExchange_Serialize,
   ExchangeError,
   ExchangeList_Serialize,
@@ -23,7 +24,8 @@ export type AccountRow = AccountRow_Serialize;
  * only for a priced asset. */
 export type AccountBalances = AccountBalances_Serialize;
 export type BalanceRow = AccountBalances["rows"][number];
-export type { AccountKind, ExchangeError, ExchangeStatus };
+/** An installed exchange adapter (E09b, ADR 0092): `adapter:<key>`, the name of its manifest and its switch. */
+export type { AccountKind, AdapterExchange, ExchangeError, ExchangeStatus };
 
 /** What the connect dialog sends. `passphrase` only for OKX and KuCoin, otherwise `null`. */
 export interface ConnectRequest {
