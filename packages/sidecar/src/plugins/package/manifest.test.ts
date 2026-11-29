@@ -41,7 +41,7 @@ describe("checkManifest", () => {
       checkManifest(value, FILES).problems.map((problem) => [problem.field, problem.rule]);
     expect(rules(noVersion)).toEqual([["version", "missing"]]);
     expect(rules({ ...GOOD, author: "x" })).toEqual([["author", "unknown"]]);
-    expect(rules({ ...GOOD, kind: "adapter" })).toEqual([["kind", "invalid"]]);
+    expect(rules({ ...GOOD, kind: "plugin" })).toEqual([["kind", "invalid"]]);
     expect(rules({ ...GOOD, requests: ["signing"] })).toEqual([["hosts", "invalid"]]);
     expect(checkManifest(null, FILES).problems[0]?.rule).toBeUndefined();
   });
@@ -87,10 +87,10 @@ describe("checkManifest", () => {
     expect(fieldsOf({ ...GOOD, entry: "src/main.mjs", version: "2.0.0-rc.1+build.5" })).toEqual([]);
   });
 
-  it("keeps adapter plugins for E09", () => {
-    const { problems } = checkManifest({ ...GOOD, kind: "adapter" }, FILES);
-    expect(problems.map((problem) => problem.field)).toEqual(["kind"]);
-    expect(problems[0]?.detail).toContain("E09");
+  it("takes an adapter only with its exchange block (E09)", () => {
+    const fields = fieldsOf({ ...GOOD, kind: "adapter" });
+    expect(fields).toContain("exchange");
+    expect(fields).not.toContain("kind");
   });
 
   it("asks for hosts exactly when the plugin asks for the network", () => {

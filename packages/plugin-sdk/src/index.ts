@@ -11,6 +11,24 @@ export type {
   StepResult,
   TargetAccount,
 } from "./accounts.ts";
+export type {
+  AdapterBalance,
+  AdapterContext,
+  AdapterExchangeApi,
+  AdapterOperation,
+  AdapterRead,
+  AdapterReply,
+  AdapterRequest,
+  AdapterResults,
+  AdapterRun,
+  AdapterSigning,
+  ExchangeSpec,
+  KeyRights,
+  Placement,
+  PrehashPart,
+  SignatureEncoding,
+  SigningAlgorithm,
+} from "./adapter.ts";
 export type { BrowserApi, BrowserPage, Selector } from "./browser.ts";
 export type { PluginContext, RunMode, Target, TargetWallet, WalletNetwork } from "./context.ts";
 export type { HttpApi, HttpMethod, HttpReply, HttpRequest } from "./http.ts";

@@ -1,5 +1,6 @@
 // The manifest of a plugin package (PL01, ADR 0080): `manifest.json` at the root of the plugin folder.
 // OBSYD reads it at install; a missing or unknown field refuses the package and installs nothing.
+import type { ExchangeSpec } from "./adapter.ts";
 
 /** `task` does the work of a project for each target; `adapter` connects an own exchange (E09). */
 export type PluginKind = "task" | "adapter";
@@ -52,4 +53,9 @@ export interface PluginManifest {
   readonly contracts?: Readonly<Record<EvmNetworkKey, readonly Hex[]>>;
   /** The steps `ctx.log.step` names: 1 to 32 of `a-z`, `0-9` and `_`, starting with a letter. */
   readonly steps?: readonly string[];
+  /**
+   * Required with `kind: "adapter"`, forbidden with `task` (E09): the exchange, its reads and how it signs. An
+   * adapter requests `network` and `exchange` and names exactly one host, the exchange's API.
+   */
+  readonly exchange?: ExchangeSpec;
 }
