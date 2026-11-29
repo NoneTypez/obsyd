@@ -17,6 +17,14 @@ const SIGNING_FIELDS = new Set([
 
 type Fields = Record<string, unknown>;
 
+/** Whether a text holds a control character (below the space, or DEL). */
+function hasControl(text: string): boolean {
+  return [...text].some((char) => {
+    const code = char.charCodeAt(0);
+    return code < 0x20 || code === 0x7f;
+  });
+}
+
 function object(value: unknown): Fields | null {
   return typeof value === "object" && value !== null && !Array.isArray(value)
     ? (value as Fields)
@@ -99,7 +107,7 @@ export function exchangeRule(value: unknown): string | null {
   const extra = only(fields, new Set(["name", "reads", "signing"]));
   if (extra !== null) return extra;
   const name = fields.name;
-  if (typeof name !== "string" || name.length < 1 || name.length > 32 || /[\x00-\x1f]/.test(name)) {
+  if (typeof name !== "string" || name.length < 1 || name.length > 32 || hasControl(name)) {
     return "a name of 1 to 32 characters";
   }
   return reads(fields.reads) ?? signing(fields.signing);
