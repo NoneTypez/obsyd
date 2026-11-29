@@ -4,6 +4,7 @@
 //! (E02); these are the core functions they wrap.
 
 mod accounts;
+mod adapter;
 mod address_commands;
 mod address_csv;
 mod address_file;
@@ -18,8 +19,13 @@ mod holdings;
 mod manage;
 mod node;
 mod sub;
+mod venue;
 
 pub use accounts::DbAccounts;
+pub use adapter::{
+    ADAPTER_SIGN_METHOD, AdapterCalls, AdapterSide, AdapterSignHandler, WithAdapters,
+    adapter_sign_with, check_adapter_key_with,
+};
 pub use address_commands::{
     AddressImportCancel, AddressImportProgress, PullProgress, cancel_address_import,
     clear_deposit_addresses, forget_address_file, import_address_file, list_deposit_addresses,
@@ -44,6 +50,7 @@ pub use manage::{
 };
 pub use node::{EXCHANGE_CALL_TIMEOUT, ExchangeNode, FoundAddress, SidecarExchanges};
 pub use sub::{NewSubaccount, add_subaccount_with, replace_keys_with};
+pub use venue::Venue;
 
 use serde::Serialize;
 use specta::Type;
@@ -136,6 +143,8 @@ impl ExchangeError {
     }
 }
 
+#[cfg(test)]
+mod adapter_tests;
 #[cfg(test)]
 mod address_csv_tests;
 #[cfg(test)]

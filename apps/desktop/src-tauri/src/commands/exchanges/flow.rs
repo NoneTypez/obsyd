@@ -5,6 +5,7 @@
 use zeroize::Zeroizing;
 
 use super::node::ExchangeNode;
+use super::venue::Venue;
 use super::{ConnectExchange, ExchangeError, KeyPermissions, SpotBalance};
 use crate::commands::{AppVault, VaultHandle};
 use crate::db::{ActivityLog, Database, DbError, ExchangeKind, Exchanges, NewExchangeAccount};
@@ -22,10 +23,6 @@ pub(super) fn from_vault(error: VaultError) -> ExchangeError {
         VaultError::Locked => ExchangeError::Locked,
         _ => ExchangeError::Refused,
     }
-}
-
-fn needs_passphrase(exchange: ExchangeId) -> bool {
-    matches!(exchange, ExchangeId::Okx | ExchangeId::Kucoin)
 }
 
 /// The keys as the person typed them (E03): the API key, the secret and, for OKX and KuCoin, the passphrase.
@@ -55,11 +52,20 @@ pub(super) fn checked_keys(
     secret: &str,
     passphrase: Option<&str>,
 ) -> Result<CheckedKeys, ExchangeError> {
+    venue_keys(&Venue::Builtin(exchange), api_key, secret, passphrase)
+}
+
+fn venue_keys(
+    venue: &Venue,
+    api_key: &str,
+    secret: &str,
+    passphrase: Option<&str>,
+) -> Result<CheckedKeys, ExchangeError> {
     let api_key = api_key.trim();
     let secret = Zeroizing::new(secret.trim().to_owned());
     let fits = match passphrase {
-        Some(passphrase) => needs_passphrase(exchange) && !passphrase.is_empty(),
-        None => !needs_passphrase(exchange),
+        Some(passphrase) => venue.needs_passphrase() && !passphrase.is_empty(),
+        None => !venue.needs_passphrase(),
     };
     if api_key.is_empty() || secret.is_empty() || !fits {
         return Err(ExchangeError::Invalid);
@@ -82,7 +88,7 @@ pub(super) fn keys_of(exchange: ExchangeId, keys: &NewKeys) -> Result<CheckedKey
 
 /// The account row a connection writes: a main account, or a sub-account under its main one with its UID.
 pub(super) struct NewRow {
-    pub(super) exchange: ExchangeId,
+    pub(super) exchange: Venue,
     pub(super) kind: ExchangeKind,
     pub(super) parent_id: Option<String>,
     pub(super) label: String,
@@ -94,11 +100,11 @@ pub fn connect_with(
     vault: &VaultHandle,
     request: ConnectExchange,
 ) -> (Result<String, ExchangeError>, Events) {
-    let checked = ExchangeId::parse(&request.exchange)
+    let checked = Venue::parse(&request.exchange)
         .ok_or(ExchangeError::Invalid)
         .and_then(|exchange| {
-            let keys = checked_keys(
-                exchange,
+            let keys = venue_keys(
+                &exchange,
                 &request.api_key,
                 &request.secret,
                 request.passphrase.as_ref().map(|p| p.as_str()),
@@ -140,7 +146,7 @@ pub(super) fn store_account(
     keys: CheckedKeys,
     action: &str,
 ) -> Result<String, ExchangeError> {
-    refuse_a_repeated_key(vault, database, row.exchange, &keys.api_key, None)?;
+    refuse_a_repeated_key(vault, database, row.exchange.as_str(), &keys.api_key, None)?;
     let batch = database.begin_batch().map_err(from_db)?;
     let secret = vault
         .put_exchange_credentials(&keys.api_key, keys.secret, keys.passphrase)
@@ -176,12 +182,12 @@ pub(super) fn put_keys(vault: &mut AppVault, keys: CheckedKeys) -> Result<Secret
 pub(super) fn refuse_a_repeated_key(
     vault: &mut AppVault,
     database: &Database,
-    exchange: ExchangeId,
+    exchange: &str,
     api_key: &str,
     except: Option<&str>,
 ) -> Result<(), ExchangeError> {
     let accounts = Exchanges::new(database.clone())
-        .accounts_of(exchange.as_str())
+        .accounts_of(exchange)
         .map_err(from_db)?;
     let others = accounts
         .into_iter()
@@ -197,12 +203,12 @@ pub(super) fn refuse_a_repeated_key(
     Ok(())
 }
 
-/// The database of an unlocked vault and the exchange of a stored account.
+/// The database of an unlocked vault and where a stored account trades.
 fn account(
     vault: &VaultHandle,
     id: &str,
     events: &mut Events,
-) -> Result<(Database, ExchangeId), ExchangeError> {
+) -> Result<(Database, Venue), ExchangeError> {
     let (result, more) = vault.call(|v| match v.status()? {
         VaultState::Unlocked => Ok(v.store_mut().database()),
         _ => Err(VaultError::Locked),
@@ -213,8 +219,20 @@ fn account(
         .signing_account(id)
         .map_err(from_db)?
         .ok_or(ExchangeError::UnknownAccount)?;
-    let exchange = ExchangeId::parse(&exchange).ok_or(ExchangeError::UnknownAccount)?;
+    let exchange = Venue::parse(&exchange).ok_or(ExchangeError::UnknownAccount)?;
     Ok((database, exchange))
+}
+
+/// The exchange of a stored account the core signs for itself.
+fn builtin(
+    vault: &VaultHandle,
+    id: &str,
+    events: &mut Events,
+) -> Result<(Database, ExchangeId), ExchangeError> {
+    match account(vault, id, events)? {
+        (database, Venue::Builtin(exchange)) => Ok((database, exchange)),
+        (_, Venue::Adapter(_)) => Err(ExchangeError::Refused),
+    }
 }
 
 /// Checks the key of a stored account; the audit log gets the exchange and the kind of the result.
@@ -225,7 +243,16 @@ pub fn check_key_with(
 ) -> (Result<KeyPermissions, ExchangeError>, Events) {
     let mut events = Vec::new();
     let result = account(vault, id, &mut events).and_then(|(database, exchange)| {
-        let checked = node.check_key(exchange, id);
+        let checked = match (&exchange, node.adapters()) {
+            (Venue::Builtin(builtin), _) => node.check_key(*builtin, id),
+            (Venue::Adapter(_), Some(side)) => {
+                let key = exchange.adapter_key().unwrap_or_default();
+                let (checked, more) = super::adapter::check_adapter_key_with(vault, side, key, id);
+                events.extend(more);
+                checked
+            }
+            (Venue::Adapter(_), None) => Err(ExchangeError::Refused),
+        };
         let word = checked.as_ref().map_or_else(|error| error.word(), |_| "ok");
         let details = format!("exchange={}; result={word}", exchange.as_str());
         ActivityLog::new(database)
@@ -244,6 +271,6 @@ pub fn spot_balances_with(
 ) -> (Result<Vec<SpotBalance>, ExchangeError>, Events) {
     let mut events = Vec::new();
     let result =
-        account(vault, id, &mut events).and_then(|(_, exchange)| node.balances(exchange, id));
+        builtin(vault, id, &mut events).and_then(|(_, exchange)| node.balances(exchange, id));
     (result, events)
 }

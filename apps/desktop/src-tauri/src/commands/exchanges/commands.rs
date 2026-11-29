@@ -117,6 +117,21 @@ pub(super) async fn with_node<T: Send + 'static>(
             Some(supervisor) => supervisor.call(method, params, EXCHANGE_CALL_TIMEOUT),
             None => Err(SidecarError::NotRunning),
         });
+        // Own exchange adapters (E09): their call waits for the adapter's minute.
+        let ask = |method: &str, params, wait| match &supervisor {
+            Some(supervisor) => supervisor.call(method, params, wait),
+            None => Err(SidecarError::NotRunning),
+        };
+        let root = app.state::<crate::commands::PluginRoot>();
+        let calls = app.state::<super::AdapterCalls>();
+        let now = || crate::vault::Clock::now_ms(&crate::vault::SystemClock);
+        let side = super::AdapterSide {
+            ask: &ask,
+            root: &root.0,
+            calls: &calls,
+            now_ms: &now,
+        };
+        let node = super::WithAdapters { node: &node, side };
         let (result, events) = flow(&app.state::<VaultHandle>(), &node);
         emit_events(&app, events);
         result

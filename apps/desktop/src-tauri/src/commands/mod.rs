@@ -67,6 +67,10 @@ pub use exchange_transfer::{
     targets_with as transfer_targets_with, transfer_options, transfer_targets, withdraw_with,
 };
 pub use exchanges::{
+    ADAPTER_SIGN_METHOD, AdapterCalls, AdapterSide, AdapterSignHandler, Venue, WithAdapters,
+    adapter_sign_with, check_adapter_key_with,
+};
+pub use exchanges::{
     AccountBalances, BalanceRow, SidecarExchanges, SpotBalance,
     balances_with as exchange_balances_with, check_key_with, connect_checked_with,
     connect_exchange, connect_with as connect_exchange_with, disconnect_exchange, disconnect_with,

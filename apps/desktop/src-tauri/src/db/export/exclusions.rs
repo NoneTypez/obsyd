@@ -88,6 +88,7 @@ pub const EXCLUDED: &[(&str, &[&str], &str)] = &[
         "the manifest's id (PL02): the plugin is named by `name` and `version`",
     ),
     ("plugins", &["updated_at"], SERVICE_TIME),
+    ("plugins", &["tested_at"], SERVICE_TIME),
     (
         "runs",
         &["plugin_hash"],

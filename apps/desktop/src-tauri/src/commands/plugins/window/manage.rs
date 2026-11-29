@@ -24,7 +24,7 @@ fn row_of(summary: PluginSummary) -> PluginRow {
         enabled: plugin.enabled,
         used_in: summary.used_in,
         installed_at: plugin.created_at,
-        tested_at: None,
+        tested_at: plugin.tested_at,
     }
 }
 
