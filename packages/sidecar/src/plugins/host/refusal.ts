@@ -41,6 +41,8 @@ export function coreRefusal(error: unknown): Refused {
     case ErrorCode.NoPrice:
     case ErrorCode.ExchangeAuth:
     case ErrorCode.ExchangePermission:
+    case ErrorCode.OperationNotAllowed:
+    case ErrorCode.HostNotAllowed:
       return new Refused("notAllowed");
     case ErrorCode.NotFound:
       return new Refused("missing");

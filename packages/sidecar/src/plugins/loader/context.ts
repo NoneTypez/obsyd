@@ -1,7 +1,16 @@
 // The `ctx` a plugin gets (PL02, ADR 0082): every call is a request on the channel, which the host checks against
 // the manifest, the run and its limits. The target, the mode and the accounts come with `start`; nothing the
-// plugin passes chooses another target or run. `ctx.signal` aborts when the host says `abort`.
-import type { PluginContext, RunMode, StepResult, Target, TargetAccount } from "@obsyd/plugin-sdk";
+// plugin passes chooses another target or run. `ctx.signal` aborts when the host says `abort`. An exchange adapter
+// (E09) starts with its operation instead and gets only `ctx.exchange.request`.
+import type {
+  AdapterContext,
+  AdapterOperation,
+  PluginContext,
+  RunMode,
+  StepResult,
+  Target,
+  TargetAccount,
+} from "@obsyd/plugin-sdk";
 import type { Channel } from "./channel.ts";
 
 export interface Start {
@@ -12,6 +21,31 @@ export interface Start {
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
+
+export interface AdapterStart {
+  readonly operation: AdapterOperation;
+}
+
+/** The params of an adapter's `start`, or null when they are not one. */
+export function readAdapterStart(params: unknown): AdapterStart | null {
+  if (!isObject(params) || "target" in params) return null;
+  const { operation } = params;
+  return operation === "checkKey" || operation === "balances" ? { operation } : null;
+}
+
+export function adapterContextOf(
+  start: AdapterStart,
+  channel: Channel,
+  signal: AbortSignal,
+): AdapterContext {
+  return Object.freeze({
+    operation: start.operation,
+    signal,
+    exchange: Object.freeze({
+      request: (request) => channel.request("adapter.request", request),
+    } as AdapterContext["exchange"]),
+  });
+}
 
 /** The params of `start`, or null when they are not one. */
 export function readStart(params: unknown): Start | null {
