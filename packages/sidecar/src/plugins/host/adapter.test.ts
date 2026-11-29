@@ -10,8 +10,12 @@ const CALL = "00000000-0000-4000-8000-0000000000c1";
 const KEY = "fictional-adapter-api-key-7d2";
 const SIGNATURE = "fictional-signature-91c4";
 
-async function bench(answerUrl = "https://api.example.org/api/v1/key?scope=spot") {
-  const page = await site('{"read":true,"spot":true,"withdraw":false}');
+const RIGHTS = '{"read":true,"spot":true,"withdraw":false}';
+const HELD =
+  '{"balances":[{"coin":"usdt","available":"1250.75","frozen":"0"},{"coin":"ETH","available":"0.000000000000000001","frozen":"2.5"}]}';
+
+async function bench(answerUrl = "https://api.example.org/api/v1/key?scope=spot", body = RIGHTS) {
+  const page = await site(body);
   const proxy = await forwarder(page.port);
   const core = recordingCore(({ method }) =>
     method === "adapter_sign_request"
@@ -49,6 +53,27 @@ describe("adapter.call", () => {
     const traffic = lines.join("\n");
     expect(traffic).not.toContain(KEY);
     expect(traffic).not.toContain(SIGNATURE);
+  });
+
+  it("reads the balances: the adapter turns the exchange's answer into exact amounts", async () => {
+    const { page, core, runner } = await bench("https://api.example.org/api/v1/balances", HELD);
+    const place = await installed("adapter-sample");
+    const outcome = await runner.call({ callId: CALL, ...place, operation: "balances", via: null });
+    expect(outcome).toEqual({
+      outcome: "done",
+      code: null,
+      value: [
+        { asset: "USDT", free: "1250.75", locked: "0" },
+        { asset: "ETH", free: "0.000000000000000001", locked: "2.5" },
+      ],
+    });
+    expect(core.asked).toEqual([
+      {
+        method: "adapter_sign_request",
+        params: { callId: CALL, method: "GET", path: "/api/v1/balances", query: [] },
+      },
+    ]);
+    expect(page.paths).toEqual(["/api/v1/balances"]);
   });
 
   it("does not send a request the core signed for another host", async () => {

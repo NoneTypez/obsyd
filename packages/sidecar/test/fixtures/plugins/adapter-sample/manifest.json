@@ -2,22 +2,44 @@
   "id": "adapter-sample",
   "name": "Sample Exchange",
   "version": "0.1.0",
-  "description": "The key check of a fictional exchange, for the tests of own exchange adapters",
+  "description": "The key check and balances of a fictional exchange, for the tests of own exchange adapters",
   "entry": "src/index.ts",
   "kind": "adapter",
   "sdk": 1,
-  "requests": ["network", "exchange"],
-  "hosts": ["api.example.org"],
+  "requests": [
+    "network",
+    "exchange"
+  ],
+  "hosts": [
+    "api.example.org"
+  ],
   "exchange": {
     "name": "Sample",
-    "reads": [{ "method": "GET", "path": "/api/v1/key" }],
+    "reads": [
+      {
+        "method": "GET",
+        "path": "/api/v1/key"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/balances"
+      }
+    ],
     "signing": {
       "algorithm": "hmac-sha256",
       "encoding": "hex",
-      "timestamp": { "unit": "ms", "in": "header:X-TS" },
+      "timestamp": {
+        "unit": "ms",
+        "in": "header:X-TS"
+      },
       "apiKey": "header:X-KEY",
       "signature": "header:X-SIGN",
-      "prehash": ["timestamp", "method", "path", "query"]
+      "prehash": [
+        "timestamp",
+        "method",
+        "path",
+        "query"
+      ]
     }
   }
 }
