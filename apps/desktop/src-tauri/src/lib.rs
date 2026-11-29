@@ -50,7 +50,8 @@ use crate::commands::{
     new_run_options, pause_run, plan_run, resume_run, run_like, start_run,
 };
 use crate::commands::{
-    RunLogged, follow_up_run, going_runs, retry_failed_items, run_detail, run_log, stop_run,
+    NoticeLang, RunLogged, follow_up_run, going_runs, retry_failed_items, run_detail, run_log,
+    set_notice_language, stop_run,
 };
 use crate::commands::{
     SaleGate, SaleProgress, place_order, preview_sale, quote_order, retry_sale, run_sale,
@@ -117,6 +118,7 @@ fn builder() -> Builder<tauri::Wry> {
         list_runs, pause_run, resume_run, new_run_options, plan_run, start_run, run_like,
         dry_run, dry_run_report, cancel_dry_run,
         run_detail, run_log, stop_run, retry_failed_items, follow_up_run, going_runs,
+        set_notice_language,
     ]);
     with_events(builder)
 }
@@ -193,6 +195,7 @@ fn manage_states(app: &tauri::App, data_dir: &std::path::Path) {
     app.manage(BatchBook::default());
     app.manage(crate::runs::RunBook::default());
     app.manage(crate::runs::TrialBook::default());
+    app.manage(NoticeLang::default());
     app.manage(crate::commands::PluginPins::default());
     app.manage(crate::commands::PickedPlugin::default());
     app.manage(crate::commands::PluginRoot(data_dir.join("plugins")));
@@ -204,6 +207,8 @@ pub fn run() {
     tauri::Builder::default()
         // Only the core opens system file dialogs (ADR 0030): the window has no `dialog:*` permission.
         .plugin(tauri_plugin_dialog::init())
+        // Only the core shows system notifications (ADR 0090): the window has no `notification:*` permission.
+        .plugin(tauri_plugin_notification::init())
         .invoke_handler(builder.invoke_handler())
         .setup(move |app| {
             let data_dir = app.path().app_data_dir()?;
@@ -211,6 +216,7 @@ pub fn run() {
             manage_states(app, &data_dir);
             builder.mount_events(app);
             commands::listen_runs(app.handle());
+            commands::listen_notices(app.handle());
             commands::spawn_ticker(app.handle().clone());
             spawn_sidecar(app.handle().clone());
             spawn_net_monitor(app.handle().clone());

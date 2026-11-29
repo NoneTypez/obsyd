@@ -10,6 +10,7 @@ mod exchange_transfer;
 mod exchanges;
 mod export;
 pub(crate) mod net;
+mod notices;
 pub(crate) mod plugins;
 mod portfolio;
 mod prices;
@@ -98,6 +99,7 @@ pub use net::{
     ROUND_PERIOD, Source, SourceKind, SourceStatus, check_sources, iso_utc, net_status,
     resolve_sources, spawn_net_monitor,
 };
+pub use notices::{NoticeLang, NoticeLanguage, listen_notices, set_notice_language};
 pub use plugins::ctx::{
     CallError as PluginCallError, CallScope as PluginCallScope, METHODS as PLUGIN_CALL_METHODS,
     PluginCallHandler, plugin_call_with,
