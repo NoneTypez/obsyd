@@ -119,7 +119,8 @@ export class PluginRunner {
   async call(spec: AdapterCallSpec): Promise<AdapterOutcome> {
     const version = await installedAt(spec);
     if (version === null || version.manifest.kind !== "adapter") return { ...BROKEN, value: null };
-    const { core, ca, adapterVia: via } = this.#options;
+    const { core, ca, adapterVia } = this.#options;
+    const via = spec.via ?? adapterVia;
     const scope = { callId: spec.callId, manifest: version.manifest, core, ca, via };
     const target = await this.#start(version, {
       start: { operation: spec.operation },

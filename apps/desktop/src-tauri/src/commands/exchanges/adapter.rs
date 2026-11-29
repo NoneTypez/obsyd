@@ -76,6 +76,8 @@ pub struct AdapterSide<'a> {
     pub root: &'a Path,
     pub calls: &'a AdapterCalls,
     pub now_ms: &'a dyn Fn() -> u64,
+    /// Test seam: how the sidecar reaches the adapter's host (a forwarding proxy); the application gives none.
+    pub via: Option<Value>,
 }
 
 #[derive(Deserialize)]
@@ -234,13 +236,16 @@ pub fn check_adapter_key_with(
             until_ms,
         },
     );
-    let params = json!({
+    let mut params = json!({
         "callId": call_id,
         "root": side.root.to_string_lossy(),
         "key": key,
         "hash": hash,
         "operation": "checkKey",
     });
+    if let Some(via) = &side.via {
+        params["via"] = via.clone();
+    }
     let reply = (side.ask)("adapter.call", params, CALL_TIMEOUT);
     side.calls.take(&call_id);
     let mut events = events;

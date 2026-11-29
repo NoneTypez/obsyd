@@ -2,6 +2,7 @@
 //! SQLite reader (the `sqlite3` tool, otherwise the `sqlite3` module of Python).
 #![allow(dead_code)]
 
+pub mod adapter_site;
 pub mod btc_data;
 pub mod chain;
 pub mod cosmos_data;

@@ -130,6 +130,7 @@ pub(super) async fn with_node<T: Send + 'static>(
             root: &root.0,
             calls: &calls,
             now_ms: &now,
+            via: None,
         };
         let node = super::WithAdapters { node: &node, side };
         let (result, events) = flow(&app.state::<VaultHandle>(), &node);

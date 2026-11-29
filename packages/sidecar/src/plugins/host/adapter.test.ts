@@ -33,7 +33,7 @@ describe("adapter.call", () => {
   it("checks a key: the core signs, the host sends, the adapter answers the rights", async () => {
     const { page, core, lines, runner } = await bench();
     const place = await installed("adapter-sample");
-    const outcome = await runner.call({ callId: CALL, ...place, operation: "checkKey" });
+    const outcome = await runner.call({ callId: CALL, ...place, operation: "checkKey", via: null });
     expect(outcome).toEqual({
       outcome: "done",
       code: null,
@@ -54,7 +54,7 @@ describe("adapter.call", () => {
   it("does not send a request the core signed for another host", async () => {
     const { page, runner } = await bench("https://api.example.net/api/v1/key");
     const place = await installed("adapter-sample");
-    const outcome = await runner.call({ callId: CALL, ...place, operation: "checkKey" });
+    const outcome = await runner.call({ callId: CALL, ...place, operation: "checkKey", via: null });
     expect(outcome.outcome).toBe("failed");
     expect(page.paths).toEqual([]);
   });
@@ -62,7 +62,7 @@ describe("adapter.call", () => {
   it("runs only an adapter: a task plugin is broken here", async () => {
     const { runner } = await bench();
     const place = await installed("echo");
-    const outcome = await runner.call({ callId: CALL, ...place, operation: "checkKey" });
+    const outcome = await runner.call({ callId: CALL, ...place, operation: "checkKey", via: null });
     expect(outcome).toEqual({ outcome: "broken", code: null, value: null });
   });
 });

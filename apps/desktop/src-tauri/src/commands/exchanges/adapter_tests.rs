@@ -105,6 +105,7 @@ fn check(
             root: Path::new("/fictional/plugins"),
             calls: &calls,
             now_ms: &|| NOW,
+            via: None,
         };
         check_adapter_key_with(vault, &side, "adapter-sample", &account).0
     };

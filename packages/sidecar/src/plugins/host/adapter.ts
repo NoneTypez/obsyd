@@ -8,6 +8,7 @@ import type { ProxySpec } from "../../proxy/tunnel.ts";
 import { ErrorCode, RpcFailure } from "../../rpc.ts";
 import { httpFetch } from "./http.ts";
 import { coreRefusal, fieldsOf, refuse } from "./refusal.ts";
+import { proxyOf } from "./spec.ts";
 
 export const SIGN_TIMEOUT_MS = 30_000;
 /** How long an operation may take: a few reads of the exchange. */
@@ -26,6 +27,8 @@ export interface AdapterCallSpec {
   readonly key: string;
   readonly hash: string;
   readonly operation: AdapterOperation;
+  /** Test seam of the core's integration tests: a forwarding proxy to the loopback. */
+  readonly via: ProxySpec | null;
 }
 
 export interface AdapterScope {
@@ -53,6 +56,7 @@ export function readAdapterSpec(params: unknown): AdapterCallSpec {
     key: text(fields.key, KEY),
     hash: text(fields.hash, HASH),
     operation,
+    via: fields.via === undefined ? null : proxyOf(fields.via),
   };
 }
 
