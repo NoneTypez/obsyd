@@ -412,6 +412,14 @@ export type AccountRow_Serialize = {
 	usd: UsdAmount | null,
 };
 
+/**  An installed exchange adapter: its exchange as accounts name it, the name of its manifest and its switch. */
+export type AdapterExchange = {
+	/**  `adapter:<key>`. */
+	exchange: string,
+	name: string,
+	enabled: boolean,
+};
+
 /**  What the person typed into «Add subaccount keys» (E03). No `Debug`: it holds the secret. */
 export type AddSubaccountRequest = AddSubaccountRequest_Serialize | AddSubaccountRequest_Deserialize;
 
@@ -1050,12 +1058,16 @@ export type ExchangeList_Deserialize = {
 	rows: ExchangeRow_Deserialize[],
 	/**  Every wallet of the vault, the «of N» of the coverage column. */
 	walletCount: number,
+	/**  The installed exchange adapters (E09b): the own exchanges the screen may offer. */
+	adapters: AdapterExchange[],
 };
 
 export type ExchangeList_Serialize = {
 	rows: ExchangeRow_Serialize[],
 	/**  Every wallet of the vault, the «of N» of the coverage column. */
 	walletCount: number,
+	/**  The installed exchange adapters (E09b): the own exchanges the screen may offer. */
+	adapters: AdapterExchange[],
 };
 
 /**  One connected exchange of the list. Exchanges without an account are not in it: the window knows all eight. */

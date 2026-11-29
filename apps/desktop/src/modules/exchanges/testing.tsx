@@ -2,6 +2,7 @@ import { render } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { vi } from "vitest";
 import type {
+  AdapterExchange,
   ConnectedExchange,
   ExchangeRow,
   ExchangesService,
@@ -29,9 +30,10 @@ export type FakeExchanges = ExchangesService & { [K in keyof ExchangesService]: 
 export function fakeExchanges(
   rows: ExchangeRow[] = demoExchanges(),
   connect: () => Promise<ConnectedExchange> = () => Promise.resolve(GOOD),
+  adapters: AdapterExchange[] = [],
 ): FakeExchanges {
   return {
-    list: vi.fn(() => Promise.resolve({ rows, walletCount: DEMO_WALLET_COUNT })),
+    list: vi.fn(() => Promise.resolve({ rows, walletCount: DEMO_WALLET_COUNT, adapters })),
     connect: vi.fn(connect),
     forget: vi.fn(() => Promise.resolve()),
     disconnect: vi.fn(() => Promise.resolve()),
@@ -66,6 +68,7 @@ export function openExchanges(services: Partial<CoreServices>, lang: Lang = "en"
     [
       { path: "/exchanges", element: <ExchangesPage /> },
       { path: "/exchanges/:exchange/:tab?", element: <p>exchange card</p> },
+      { path: "/plugins", element: <p>plugins</p> },
     ],
     { initialEntries: ["/exchanges"] },
   );

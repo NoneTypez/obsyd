@@ -21,6 +21,19 @@ describe("the stand-in exchanges (E02)", () => {
     expect(okx?.usd).toEqual({ raw: "2210000", decimals: 2 });
   });
 
+  it("offers a fictional own exchange only with `adapter=acme` (E09b), none in a reference state", async () => {
+    expect(
+      (await createStubExchanges(of("?screen=exchanges&state=normal")).list()).adapters,
+    ).toEqual([]);
+    const list = await createStubExchanges(
+      of("?screen=exchanges&state=normal&adapter=acme"),
+    ).list();
+    expect(list.adapters).toEqual([
+      { exchange: "adapter:acme-ex", name: "Acme Exchange", enabled: true },
+    ]);
+    expect(list.rows.some((row) => row.exchange === "adapter:acme-ex")).toBe(false);
+  });
+
   it("has nothing connected in the empty state and refuses in the error state", async () => {
     expect((await createStubExchanges(of("?state=empty")).list()).rows).toEqual([]);
     await expect(createStubExchanges(of("?state=error")).list()).rejects.toBeDefined();

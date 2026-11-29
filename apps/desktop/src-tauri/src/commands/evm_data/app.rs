@@ -22,10 +22,9 @@ use crate::commands::net::{
 use crate::commands::vault::emit_events;
 use crate::commands::{
     EXCHANGE_CALL_TIMEOUT, ExchangeReport, NODE_CALL_TIMEOUT, SidecarExchanges, SidecarNode,
-    SidecarSlot, VaultHandle,
+    SidecarSlot, VaultHandle, Venue, WithAdapters, with_adapter_side,
 };
 use crate::sidecar::SidecarError;
-use crate::signer::exchange::ExchangeId;
 use crate::vault::{Clock, SystemClock};
 
 /// One page of history may wait out a rate limit (up to 10 s) between two requests of up to 30 s each.
@@ -49,12 +48,12 @@ const SLOW_METHODS: [&str; 12] = [
     "sui.history",
 ];
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 enum Kind {
     Balances,
     History,
     /// The balances of the exchanges only (E04): every exchange, or one.
-    Exchanges(Option<ExchangeId>),
+    Exchanges(Option<Venue>),
 }
 
 /// A balance refresh began or ended, manual or automatic (D02, ADR 0048): the window keeps «Refresh balances»
@@ -141,29 +140,36 @@ fn read(
     });
     let vault = app.state::<VaultHandle>();
     let now = iso_utc(SystemClock.now_ms());
-    let (report, events) = match (kind, wallet_ids) {
-        (Kind::Balances, None) => {
-            let (both, events) = refresh_all_with(&vault, &node, &exchanges, sources, &now);
-            (both.map(|both| (both.0, Some((both.1, true)))), events)
+    if let Kind::History = kind {
+        let (history, events) = refresh_history_with(&vault, &node, sources, wallet_ids, &now);
+        emit_events(app, events);
+        return history;
+    }
+    // Own exchanges are read through their adapters (E09b).
+    let (report, events) = with_adapter_side(app, supervisor.as_ref(), |side| {
+        let exchanges = WithAdapters {
+            node: &exchanges,
+            side,
+        };
+        match (kind, wallet_ids) {
+            (Kind::Balances, None) => {
+                let (both, events) = refresh_all_with(&vault, &node, &exchanges, sources, &now);
+                (both.map(|both| (both.0, Some((both.1, true)))), events)
+            }
+            (Kind::Balances, Some(ids)) => {
+                let (wallets, events) =
+                    refresh_portfolio_with(&vault, &node, sources, Some(ids), &now);
+                (wallets.map(|w| (w, None)), events)
+            }
+            (Kind::Exchanges(only), _) => {
+                let whole = only.is_none();
+                let (both, events) =
+                    refresh_exchange_values_with(&vault, &node, &exchanges, only, &now);
+                (both.map(|both| (both.0, Some((both.1, whole)))), events)
+            }
+            (Kind::History, _) => (Err(DataError::Storage), Vec::new()),
         }
-        (Kind::Balances, Some(ids)) => {
-            let (wallets, events) = refresh_portfolio_with(&vault, &node, sources, Some(ids), &now);
-            (wallets.map(|w| (w, None)), events)
-        }
-        (Kind::Exchanges(only), _) => {
-            let (both, events) =
-                refresh_exchange_values_with(&vault, &node, &exchanges, only, &now);
-            (
-                both.map(|both| (both.0, Some((both.1, only.is_none())))),
-                events,
-            )
-        }
-        (Kind::History, _) => {
-            let (history, events) = refresh_history_with(&vault, &node, sources, wallet_ids, &now);
-            emit_events(app, events);
-            return history;
-        }
-    };
+    });
     emit_events(app, events);
     let (report, exchanges) = report?;
     app.state::<AutoRefresh>().ran(SystemClock.now_ms());
@@ -207,7 +213,7 @@ pub async fn refresh_exchange_balances(
     exchange: Option<String>,
 ) -> Result<RefreshReport, DataError> {
     let only = match exchange {
-        Some(name) => Some(ExchangeId::parse(&name).ok_or(DataError::Storage)?),
+        Some(name) => Some(Venue::parse(&name).ok_or(DataError::Storage)?),
         None => None,
     };
     spawn(app, Kind::Exchanges(only), None).await

@@ -259,8 +259,8 @@ export default async function run(ctx: AdapterContext): Promise<KeyRights> {
 ```
 
 How the adapter is run:
-- `ctx.operation` is `checkKey`, which answers `KeyRights`. A thrown error reads as a refused key; a failed request (`network`) reads as an exchange that does not answer.
-- `balances` (`AdapterBalance[]`) is declared for the exchange screens of E09b.
+- `ctx.operation` is `checkKey`, which answers `KeyRights`, or `balances`, which answers `AdapterBalance[]`. A thrown error reads as a refused key; a failed request (`network`) reads as an exchange that does not answer.
+- `balances` runs with every balance refresh, once per account of the adapter's exchange. It answers at most 1000 assets, each `{ asset, free, locked }` and nothing else: the symbol is 1 to 16 letters and digits, an amount is digits with at most one point (no sign, no exponent). Any other answer is a failed read: the account keeps its last balances and the exchange reads «not responding», as does a switched-off adapter.
 - `ctx.exchange.request` takes the adapter's own query parameters only. A parameter with the name of the time, the key or the signature is refused.
 - An operation has a minute.
 - An exchange account of an adapter is `adapter:<id>`. Its keys are checked through the adapter when it is connected, and a passed check marks the adapter tested.

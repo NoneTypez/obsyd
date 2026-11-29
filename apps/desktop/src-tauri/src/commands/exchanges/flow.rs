@@ -55,7 +55,7 @@ pub(super) fn checked_keys(
     venue_keys(&Venue::Builtin(exchange), api_key, secret, passphrase)
 }
 
-fn venue_keys(
+pub(super) fn venue_keys(
     venue: &Venue,
     api_key: &str,
     secret: &str,

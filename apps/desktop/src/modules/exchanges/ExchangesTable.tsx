@@ -3,13 +3,13 @@ import type { ExchangeList } from "../../core/exchanges-service";
 import { formatNumber, formatTime, formatUsdRaw } from "../../core/format";
 import { useT } from "../../core/i18n/I18nProvider";
 import { Button } from "../../ui/Button";
-import { Logo } from "../../ui/brand/Logo";
 import { cls } from "../../ui/cls";
 import { Icon } from "../../ui/Icon";
 import { cardPath } from "./card/card-route";
+import { ExchangeMark } from "./ExchangeMark";
 import { Status } from "./ExchangeStatus";
 import styles from "./Exchanges.module.css";
-import { type ExchangeView, exchangeViews } from "./exchanges-view";
+import { type ExchangeView, listViews } from "./exchanges-view";
 import { RowMenu } from "./RowMenu";
 
 function Row(props: {
@@ -44,7 +44,7 @@ function Row(props: {
     <tr>
       <td>
         <span className={cls(styles.cell)}>
-          <Logo name={info.id} />
+          <ExchangeMark info={info} />
           {name}
         </span>
       </td>
@@ -72,7 +72,31 @@ function Row(props: {
   );
 }
 
-/** The eight exchanges and the own-adapter row (EX-01); the adapters come with E09 (Q74). */
+/** «Own exchange»: the exchange adapters of the plugins screen, where an adapter is installed (E09b). */
+function OwnExchangeRow() {
+  const { t } = useT();
+  const navigate = useNavigate();
+  return (
+    <tr className={cls(styles.missing)}>
+      <td colSpan={7}>
+        <button
+          type="button"
+          className={cls(styles.rowlink)}
+          onClick={() => navigate("/plugins", { state: { tab: "adapters" } })}
+        >
+          <span className={cls(styles.cell)}>
+            <span className={cls(styles.mono)} aria-hidden="true">
+              <Icon name="plugins" size="sm" />
+            </span>
+            <span>{t("ex.custom")}</span>
+          </span>
+        </button>
+      </td>
+    </tr>
+  );
+}
+
+/** The eight exchanges, the own exchanges of the installed adapters (E09b) and the own-adapter row (EX-01). */
 export function ExchangesTable(props: {
   list: ExchangeList;
   onConnect: (id: string) => void;
@@ -94,7 +118,7 @@ export function ExchangesTable(props: {
         </tr>
       </thead>
       <tbody>
-        {exchangeViews(props.list.rows).map((view) => (
+        {listViews(props.list).map((view) => (
           <Row
             key={view.info.id}
             view={view}
@@ -104,18 +128,7 @@ export function ExchangesTable(props: {
             onDisconnect={() => props.onDisconnect(view.info.id)}
           />
         ))}
-        <tr className={cls(styles.missing)}>
-          <td colSpan={7}>
-            <button type="button" className={cls(styles.rowlink)}>
-              <span className={cls(styles.cell)}>
-                <span className={cls(styles.mono)} aria-hidden="true">
-                  <Icon name="plugins" size="sm" />
-                </span>
-                <span>{t("ex.custom")}</span>
-              </span>
-            </button>
-          </td>
-        </tr>
+        <OwnExchangeRow />
       </tbody>
     </table>
   );

@@ -37,7 +37,7 @@ export function AccountsPanel(props: {
         onQuery={setQuery}
         refreshing={props.refresh.busy}
         onRefresh={props.refresh.run}
-        onAdd={() => onOpen({ kind: "add" })}
+        onAdd={props.info.own ? undefined : () => onOpen({ kind: "add" })}
       />
       <AccountsBody
         load={props.load}
@@ -51,7 +51,9 @@ export function AccountsPanel(props: {
           keys: (row) => onOpen({ kind: "keys", row }),
           remove: (row) =>
             onOpen(row.kind === "main" ? { kind: "disconnect" } : { kind: "remove", row }),
-          addresses: () => navigate(cardPath(props.info.id, "addresses")),
+          ...(props.info.own
+            ? {}
+            : { addresses: () => navigate(cardPath(props.info.id, "addresses")) }),
         }}
       />
     </>

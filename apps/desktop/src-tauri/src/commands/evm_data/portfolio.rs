@@ -8,10 +8,10 @@ use super::{
 use crate::commands::net::Source;
 use crate::commands::prices::{PRICE_SOURCE, PriceNode, refresh_prices, value_portfolio};
 use crate::commands::{
-    ExchangeError, ExchangeNode, ExchangeReport, VaultHandle, exchange_name, refresh_exchanges_with,
+    ExchangeError, ExchangeNode, ExchangeReport, VaultHandle, Venue, exchange_name,
+    refresh_exchanges_with,
 };
 use crate::db::{Database, Prices};
-use crate::signer::exchange::ExchangeId;
 
 /// A node that reads balances and prices (the sidecar does both), from several threads at once.
 pub trait PortfolioNode: DataNode + PriceNode {}
@@ -63,7 +63,9 @@ fn from_exchange(error: ExchangeError) -> DataError {
 
 /// Some exchange answered whole, or some account wrote assets.
 fn exchanges_answered(report: &ExchangeReport) -> bool {
-    report.written > 0 || report.read.iter().any(|e| !report.failed.contains(e))
+    report.written > 0
+        || report.read.iter().any(|e| !report.failed.contains(e))
+        || report.adapters.iter().any(|own| own.whole)
 }
 
 /// Reads the exchanges, then values everything when the wallets or the exchanges answered (E04, ADR 0062). The
@@ -72,7 +74,7 @@ fn with_exchanges(
     vault: &VaultHandle,
     node: &dyn PriceNode,
     exchanges: &(dyn ExchangeNode + Sync),
-    only: Option<ExchangeId>,
+    only: Option<Venue>,
     wallets: RefreshReport,
     now: &str,
 ) -> Outcome<(RefreshReport, ExchangeReport)> {
@@ -86,6 +88,12 @@ fn with_exchanges(
     report
         .failed
         .extend(read.failed.iter().map(|e| exchange_name(*e).to_owned()));
+    report.failed.extend(
+        read.adapters
+            .iter()
+            .filter(|own| !own.whole)
+            .map(|own| own.name.clone()),
+    );
     if !answered {
         return (Ok((report, read)), events);
     }
@@ -120,7 +128,7 @@ pub fn refresh_exchange_values_with(
     vault: &VaultHandle,
     node: &dyn PriceNode,
     exchanges: &(dyn ExchangeNode + Sync),
-    only: Option<ExchangeId>,
+    only: Option<Venue>,
     now: &str,
 ) -> Outcome<(RefreshReport, ExchangeReport)> {
     let none = RefreshReport {

@@ -6,13 +6,14 @@
 use serde::Serialize;
 use specta::Type;
 
+use super::adapter_list::{AdapterExchange, installed_adapters};
 use super::flow::{from_db, from_vault};
 use super::node::ExchangeNode;
+use super::venue::Venue;
 use super::{ConnectExchange, ExchangeError, KeyPermissions, check_key_with, connect_with};
 use crate::commands::wallets::UsdAmount;
 use crate::commands::{AppVault, VaultHandle};
 use crate::db::{ActivityLog, Database, DbError, ExchangeOverview, Exchanges};
-use crate::signer::exchange::ExchangeId;
 use crate::vault::{VaultError, VaultEvent, VaultState};
 
 type Events = Vec<VaultEvent>;
@@ -47,6 +48,8 @@ pub struct ExchangeList {
     pub rows: Vec<ExchangeRow>,
     /// Every wallet of the vault, the «of N» of the coverage column.
     pub wallet_count: u32,
+    /// The installed exchange adapters (E09b): the own exchanges the screen may offer.
+    pub adapters: Vec<AdapterExchange>,
 }
 
 /// A key the exchange accepted: the new account and what the key may do.
@@ -102,6 +105,7 @@ pub fn list_with(vault: &VaultHandle) -> (Result<ExchangeList, ExchangeError>, E
         Ok(ExchangeList {
             rows,
             wallet_count: counts.wallet_count,
+            adapters: installed_adapters(database).map_err(from_db)?,
         })
     })
 }
@@ -211,7 +215,7 @@ pub fn forget_with(vault: &VaultHandle, id: &str) -> (Result<(), ExchangeError>,
 
 /// «Disconnect»: every account of the exchange, sub-accounts first, with their records and deposit addresses.
 pub fn disconnect_with(vault: &VaultHandle, exchange: &str) -> (Result<(), ExchangeError>, Events) {
-    let Some(exchange) = ExchangeId::parse(exchange) else {
+    let Some(exchange) = Venue::parse(exchange) else {
         return (Err(ExchangeError::Invalid), Vec::new());
     };
     with_database(vault, |v, database| {

@@ -120,7 +120,7 @@ fn a_deposit_on_the_funding_account_shows_after_a_refresh() {
         let (api_key, secret) = key(id, "ok");
         let account = connect(&bench, id, &api_key, &secret);
         let node = node(&bench, &bench.stub.origin);
-        let report = refresh_exchanges_with(&bench.vault, &node, Some(id), &iso_utc(now()))
+        let report = refresh_exchanges_with(&bench.vault, &node, Some(id.into()), &iso_utc(now()))
             .0
             .expect("refreshes");
         assert!(report.failed.is_empty(), "{id:?}");

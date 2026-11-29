@@ -1,5 +1,6 @@
 //! E09 criterion 1 (ADR 0091): a test adapter connects an exchange the core does not know and passes the key
-//! check, on the real sidecar, with nothing about that exchange in the core. The adapter (`adapter-sample`) and
+//! check, on the real sidecar, with nothing about that exchange in the core. E09b criteria 1 and 2 (ADR 0092): its
+//! balances come with the refresh, and a silent adapter makes its exchange «not responding». The adapter (`adapter-sample`) and
 //! its exchange (`api.example.org`, which checks the HMAC itself) are fixtures of the tests only. All keys are
 //! fictional.
 
@@ -11,11 +12,12 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use obsyd_core::commands::{
-    ADAPTER_SIGN_METHOD, AdapterCalls, AdapterSide, ConnectExchange, ExchangeError, ExchangeNode,
-    InstallRequest, KeyPermissions, PluginPins, SpotBalance, VaultHandle, WithAdapters,
-    adapter_sign_with, connect_checked_with, install_plugin_with,
+    ADAPTER_SIGN_METHOD, AdapterCalls, AdapterReport, AdapterSide, ConnectExchange, ExchangeError,
+    ExchangeNode, ExchangeReport, ExchangeStatus, InstallRequest, KeyPermissions, NetMonitor,
+    PluginPins, SourceStatus, SpotBalance, VaultHandle, WithAdapters, adapter_sign_with,
+    connect_checked_with, install_plugin_with, list_exchanges_with, refresh_exchanges_with,
 };
-use obsyd_core::db::{Exchanges, Plugins};
+use obsyd_core::db::{ExchangeBalances, Exchanges, Plugins};
 use obsyd_core::sidecar::rpc::{ErrorCode, RpcError};
 use obsyd_core::sidecar::{Handler, Sidecar, SidecarError, Tap};
 use obsyd_core::signer::exchange::ExchangeId;
@@ -48,6 +50,9 @@ impl Handler for Router {
         adapter_sign_with(&self.vault, &self.calls, params, SystemClock.now_ms()).0
     }
 }
+
+/// A stored asset: symbol, free and locked as raw digits with their decimals.
+type Held = (String, (String, u32), (String, u32));
 
 /// No built-in exchange is asked in these tests.
 struct NoBuiltins;
@@ -123,7 +128,8 @@ fn stand(enabled: bool) -> Stand {
 }
 
 impl Stand {
-    fn connect(&self, secret: &str) -> Result<KeyPermissions, ExchangeError> {
+    /// Runs `flow` with the built-in exchanges refused and this stand's sidecar running the adapters.
+    fn with_node<T>(&self, flow: impl FnOnce(&WithAdapters<'_, NoBuiltins>) -> T) -> T {
         let ask = |method: &str, params: Value, wait: Duration| -> Result<Value, SidecarError> {
             self.sidecar.call(method, params, wait)
         };
@@ -135,10 +141,18 @@ impl Stand {
             now_ms: &now,
             via: Some(self.via.clone()),
         };
-        let node = WithAdapters {
+        flow(&WithAdapters {
             node: &NoBuiltins,
             side,
-        };
+        })
+    }
+
+    fn refresh(&self, at: &str) -> ExchangeReport {
+        self.with_node(|node| refresh_exchanges_with(&self.vault, node, None, at).0)
+            .expect("refreshes")
+    }
+
+    fn connect(&self, secret: &str) -> Result<KeyPermissions, ExchangeError> {
         let request = ConnectExchange {
             exchange: ADAPTER.to_owned(),
             label: "Sample main".to_owned(),
@@ -146,8 +160,7 @@ impl Stand {
             secret: Zeroizing::new(secret.to_owned()),
             passphrase: None,
         };
-        connect_checked_with(&self.vault, &node, request)
-            .0
+        self.with_node(|node| connect_checked_with(&self.vault, node, request).0)
             .map(|connected| connected.rights)
     }
 
@@ -161,6 +174,35 @@ impl Stand {
             .accounts_of(ADAPTER)
             .expect("reads")
             .len()
+    }
+
+    /// The stored assets of the one account: symbol, free and locked as raw digits with their decimals.
+    fn held(&self) -> Vec<Held> {
+        let database = self
+            .vault
+            .call(|v| Ok(v.store_mut().database()))
+            .0
+            .expect("database");
+        let account = Exchanges::new(database.clone())
+            .accounts_of(ADAPTER)
+            .expect("reads")[0]
+            .id
+            .clone();
+        let mut held: Vec<_> = ExchangeBalances::new(database)
+            .of_account(&account)
+            .expect("reads")
+            .holdings
+            .into_iter()
+            .map(|h| (h.asset, h.free, h.locked))
+            .collect();
+        held.sort();
+        held
+    }
+
+    fn status(&self) -> ExchangeStatus {
+        let list = list_exchanges_with(&self.vault).0.expect("lists");
+        let row = list.rows.into_iter().find(|row| row.exchange == ADAPTER);
+        row.expect("the own exchange's row").status
     }
 
     fn seen(&self) -> Vec<String> {
@@ -264,4 +306,48 @@ fn the_core_knows_nothing_of_the_test_exchange() {
             assert!(!text.contains(word), "{path} names {word}");
         }
     }
+}
+
+const T1: &str = "2026-11-29T10:00:00Z";
+const T2: &str = "2026-11-29T10:05:00Z";
+
+fn digits(raw: &str, decimals: u32) -> (String, u32) {
+    (raw.to_owned(), decimals)
+}
+
+#[test]
+fn own_exchange_balances_come_with_the_refresh_and_a_silent_adapter_reads_down() {
+    let mut stand = stand(true);
+    stand.connect(SECRET).expect("connects");
+    let monitor = NetMonitor::default();
+    let read = stand.refresh(T1);
+    let own = |whole| AdapterReport {
+        exchange: ADAPTER.to_owned(),
+        name: "Sample".to_owned(),
+        whole,
+    };
+    assert_eq!(read.adapters, [own(true)]);
+    let held = [
+        ("ETH".to_owned(), digits("1", 18), digits("25", 1)),
+        ("USDT".to_owned(), digits("125075", 2), digits("0", 0)),
+    ];
+    assert_eq!(stand.held(), held);
+    assert_eq!(stand.status(), ExchangeStatus::Ok);
+    let up = monitor.record_exchanges(&read, true, T1).expect("tells");
+    let sample = |up: bool| SourceStatus {
+        name: "Sample".to_owned(),
+        up,
+        last_ok: Some(T1.to_owned()),
+    };
+    assert_eq!(up.exchanges, [sample(true)]);
+    assert!(stand.seen().contains(&"path /api/v1/balances".to_owned()));
+
+    stand.site.stop();
+    let silent = stand.refresh(T2);
+    assert_eq!(silent.adapters, [own(false)]);
+    assert_eq!(stand.held(), held, "the last data stay");
+    assert_eq!(stand.status(), ExchangeStatus::Down);
+    let down = monitor.record_exchanges(&silent, true, T2).expect("tells");
+    assert_eq!(down.exchanges, [sample(false)]);
+    assert!(!stand.traffic().contains(SECRET));
 }

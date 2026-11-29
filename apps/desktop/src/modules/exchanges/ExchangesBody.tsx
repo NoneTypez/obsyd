@@ -1,13 +1,13 @@
 import { useT } from "../../core/i18n/I18nProvider";
 import { Button } from "../../ui/Button";
-import { Logo } from "../../ui/brand/Logo";
 import { cls } from "../../ui/cls";
 import { EmptyState } from "../../ui/EmptyState";
 import { ErrorState } from "../../ui/ErrorState";
 import { Skeleton } from "../../ui/Skeleton";
+import { ExchangeMark } from "./ExchangeMark";
 import styles from "./Exchanges.module.css";
 import { ExchangesTable } from "./ExchangesTable";
-import { EXCHANGES } from "./exchanges-view";
+import { connectable, type ExchangeInfo } from "./exchanges-view";
 import type { ExchangesLoad } from "./use-exchanges";
 
 // The placeholder rows of the reference: eight rows, five lines in the columns of the table.
@@ -29,16 +29,16 @@ function Loading() {
   );
 }
 
-/** Nothing connected: a button per exchange opens its connect dialog. */
-function NoExchanges(props: { onConnect: (id: string) => void }) {
+/** Nothing connected: a button per exchange (and per enabled adapter, E09b) opens its connect dialog. */
+function NoExchanges(props: { choices: ExchangeInfo[]; onConnect: (id: string) => void }) {
   const { t } = useT();
   const buttons = (
     <div className={cls(styles.choices)}>
-      {EXCHANGES.map((exchange) => (
+      {props.choices.map((exchange) => (
         <Button
           key={exchange.id}
           size="sm"
-          lead={<Logo name={exchange.id} />}
+          lead={<ExchangeMark info={exchange} />}
           onClick={() => props.onConnect(exchange.id)}
         >
           {exchange.name}
@@ -83,7 +83,7 @@ export function ExchangesBody(props: {
   if (load.list.rows.length === 0) {
     return (
       <div className={cls(styles.list, styles.page)}>
-        <NoExchanges onConnect={props.onConnect} />
+        <NoExchanges choices={connectable(load.list)} onConnect={props.onConnect} />
       </div>
     );
   }

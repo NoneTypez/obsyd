@@ -13,7 +13,8 @@ import { sectionPath, sectionTitleKey } from "./sections";
 export interface PageHandle {
   titleKey: string;
   titleOf?: (params: Record<string, string | undefined>) => string | undefined;
-  /** The page names itself with `PageOwnTitle` (a profile is named by its data, P03). */
+  /** The page names itself with `PageOwnTitle` (a profile is named by its data, P03); with `titleOf`, where the
+   * route does not know the name (an own exchange, E09b). */
   titleFromPage?: true;
   parent?: { titleKey: string; path: string };
 }
@@ -25,6 +26,8 @@ const EXCHANGE_CARD: RouteObject = {
   handle: {
     titleKey: sectionTitleKey("exchanges"),
     titleOf: cardTitle,
+    // An own exchange (E09b) is named by its page, from the core's list.
+    titleFromPage: true,
     parent: { titleKey: sectionTitleKey("exchanges"), path: sectionPath("exchanges") },
   } satisfies PageHandle,
 };

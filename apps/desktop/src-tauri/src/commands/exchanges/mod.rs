@@ -5,6 +5,8 @@
 
 mod accounts;
 mod adapter;
+mod adapter_balances;
+mod adapter_list;
 mod address_commands;
 mod address_csv;
 mod address_file;
@@ -26,6 +28,8 @@ pub use adapter::{
     ADAPTER_SIGN_METHOD, AdapterCalls, AdapterSide, AdapterSignHandler, WithAdapters,
     adapter_sign_with, check_adapter_key_with,
 };
+pub use adapter_balances::balances_adapter_with;
+pub use adapter_list::AdapterExchange;
 pub use address_commands::{
     AddressImportCancel, AddressImportProgress, PullProgress, cancel_address_import,
     clear_deposit_addresses, forget_address_file, import_address_file, list_deposit_addresses,
@@ -34,13 +38,13 @@ pub use address_commands::{
 pub use address_file::PickedAddressFile;
 pub use address_pull::{PullGate, PullReport, pull_with};
 pub use addresses::{AddressRefusal, DepositAddressList, SetAddressRequest, list_addresses_with};
-pub use balances::{ExchangeReport, exchange_name, refresh_exchanges_with};
+pub use balances::{AdapterReport, ExchangeReport, exchange_name, refresh_exchanges_with};
 pub(in crate::commands) use card::rights_of;
 pub use card::{AccountKind, AccountRow, card_with};
 pub use commands::{
     AddSubaccountRequest, ConnectExchangeRequest, ReplaceKeysRequest, add_exchange_subaccount,
     connect_exchange, disconnect_exchange, forget_exchange_account, list_exchange_accounts,
-    list_exchanges, replace_exchange_keys,
+    list_exchanges, replace_exchange_keys, with_adapter_side,
 };
 pub use flow::{NewKeys, check_key_with, connect_with, spot_balances_with};
 pub use holdings::{AccountBalances, BalanceRow, balances_with, exchange_balances};
@@ -144,6 +148,8 @@ impl ExchangeError {
 }
 
 #[cfg(test)]
+mod adapter_screens_tests;
+#[cfg(test)]
 mod adapter_tests;
 #[cfg(test)]
 mod address_csv_tests;
@@ -153,6 +159,8 @@ mod address_file_tests;
 mod address_pull_tests;
 #[cfg(test)]
 mod addresses_tests;
+#[cfg(test)]
+mod balances_adapter_tests;
 #[cfg(test)]
 mod balances_funding_tests;
 #[cfg(test)]

@@ -232,6 +232,7 @@ impl NetMonitor {
                 exchanges.push(kept.clone());
             }
         }
+        exchanges.extend(own_statuses(&before, report, whole, now));
         inner.exchanges = exchanges;
         let networks = inner.status.networks.clone();
         inner.publish(networks)
@@ -258,4 +259,47 @@ impl NetMonitor {
         inner.woken = false;
         !inner.stopped
     }
+}
+
+/// The own exchanges (E09b) after the built-in ones, by the name of their adapter: those the read asked, then, after
+/// a read of one exchange, the others as they were.
+fn own_statuses(
+    before: &[SourceStatus],
+    report: &ExchangeReport,
+    whole: bool,
+    now: &str,
+) -> Vec<SourceStatus> {
+    let last = |name: &str| {
+        before
+            .iter()
+            .find(|s| s.name == name)
+            .and_then(|s| s.last_ok.clone())
+    };
+    let mut own: Vec<SourceStatus> = report
+        .adapters
+        .iter()
+        .map(|read| SourceStatus {
+            name: read.name.clone(),
+            up: read.whole,
+            last_ok: if read.whole {
+                Some(now.to_owned())
+            } else {
+                last(&read.name)
+            },
+        })
+        .collect();
+    if !whole {
+        let builtin: Vec<&str> = crate::signer::exchange::ExchangeId::ALL
+            .into_iter()
+            .map(exchange_name)
+            .collect();
+        let kept: Vec<SourceStatus> = before
+            .iter()
+            .filter(|s| !builtin.contains(&s.name.as_str()))
+            .filter(|s| own.iter().all(|asked| asked.name != s.name))
+            .cloned()
+            .collect();
+        own.extend(kept);
+    }
+    own
 }

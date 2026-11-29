@@ -6,7 +6,7 @@ import type {
   SubaccountRequest,
 } from "../exchanges-service";
 import type { ScreenSelection } from "./dev-params";
-import { DEMO_FORM, DEMO_WALLET_COUNT, demoExchanges } from "./exchanges-demo";
+import { DEMO_ADAPTER, DEMO_FORM, DEMO_WALLET_COUNT, demoExchanges } from "./exchanges-demo";
 import { stubBalances } from "./stub-exchange-balances";
 import { stubCard } from "./stub-exchange-card";
 
@@ -92,7 +92,8 @@ export function createStubExchanges(dev: ScreenSelection): ExchangesService {
       const card = dev.screen === "exchange";
       if (!card && dev.state === "loading") return new Promise(() => undefined);
       if (!card && dev.state === "error") return Promise.reject("Refused");
-      return Promise.resolve({ rows: [...rows], walletCount: DEMO_WALLET_COUNT });
+      const adapters = dev.extra.adapter === "acme" ? [DEMO_ADAPTER] : [];
+      return Promise.resolve({ rows: [...rows], walletCount: DEMO_WALLET_COUNT, adapters });
     },
     connect: (request) => {
       const id = nextId();

@@ -1,4 +1,4 @@
-import type { ExchangeRow } from "../exchanges-service";
+import type { AdapterExchange, ExchangeRow } from "../exchanges-service";
 
 // The exchanges of the reference (prototype data.js `EXCH`): six connected, OKX not responding, BingX and HTX not
 // connected; values in cents of whole dollars. Times carry no zone, so they read as local time and show 21:42 on
@@ -40,4 +40,11 @@ export const DEMO_FORM = {
   // check:secrets-allow: the reference demo field, fictional
   apiSecret: "secret-demo-value",
   passphrase: "passphrase",
+};
+
+/** A fictional own exchange (E09b): not in the reference, offered by the stub core only with `adapter=acme`. */
+export const DEMO_ADAPTER: AdapterExchange = {
+  exchange: "adapter:acme-ex",
+  name: "Acme Exchange",
+  enabled: true,
 };

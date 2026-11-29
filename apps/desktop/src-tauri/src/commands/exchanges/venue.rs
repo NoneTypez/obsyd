@@ -22,6 +22,12 @@ fn is_key(key: &str) -> bool {
         && chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
 }
 
+impl From<ExchangeId> for Venue {
+    fn from(id: ExchangeId) -> Self {
+        Self::Builtin(id)
+    }
+}
+
 impl Venue {
     pub fn parse(text: &str) -> Option<Self> {
         if let Some(id) = ExchangeId::parse(text) {

@@ -89,3 +89,26 @@ fn the_api_secret_and_the_passphrase_go_into_three_commands_only() {
         assert!(code.contains(command), "no {command}");
     }
 }
+
+/// An installed adapter on the exchanges screen (E09b, ADR 0092) is its exchange, its manifest's name and its switch:
+/// no code hash, no manifest, no key of an account.
+#[test]
+fn an_own_exchange_in_the_list_is_named_only() {
+    let code = generated_code();
+    let block = code
+        .split("export type AdapterExchange = ")
+        .nth(1)
+        .and_then(|rest| rest.split("\nexport ").next())
+        .expect("AdapterExchange is in the bindings");
+    let fields: Vec<&str> = block
+        .split([',', '{', '}'])
+        .filter_map(|part| part.split(':').next())
+        .map(str::trim)
+        .filter(|name| !name.is_empty() && *name != ";")
+        .collect();
+    assert_eq!(fields, ["exchange", "name", "enabled"]);
+    assert!(
+        code.contains("adapters: AdapterExchange[]"),
+        "the list has no adapters"
+    );
+}

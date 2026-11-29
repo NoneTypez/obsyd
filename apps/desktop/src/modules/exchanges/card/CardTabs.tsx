@@ -8,15 +8,13 @@ import type { ExchangeInfo } from "../exchanges-view";
 import { AddressesPanel } from "./addresses/AddressesPanel";
 import styles from "./Card.module.css";
 import { AccountsPanel, BalancesPanel, type CardRefresh } from "./CardPanels";
-import { CARD_TABS, type CardTab, cardPath } from "./card-route";
+import { type CardTab, cardPath, cardTabs } from "./card-route";
 import { SpotPanel } from "./spot/SpotPanel";
 import type { CardOverlay } from "./use-card-overlays";
 import type { AccountsLoad } from "./use-exchange-card";
 
-// Every tab works: «Accounts» (E03), «Balances» (E04), «Deposit addresses» (E05) and «Spot» (E07).
-const WORKING: readonly CardTab[] = ["accounts", "balances", "addresses", "spot"];
-
-/** The tabs of the card; the route names the open one, and choosing a working tab changes the route. */
+/** The tabs of the card: «Accounts» (E03), «Balances» (E04), «Deposit addresses» (E05) and «Spot» (E07), the first
+ * two only for an own exchange (E09b); the route names the open one, and choosing a tab changes the route. */
 export function CardTabs(props: {
   tab: CardTab;
   info: ExchangeInfo;
@@ -65,13 +63,13 @@ export function CardTabs(props: {
     ),
     spot: <SpotPanel info={info} accounts={props.accounts} preset={preset} />,
   };
-  const tabs = CARD_TABS.map((value) => ({
+  const tabs = cardTabs(info).map((value) => ({
     value,
     label: t(`ex.tab.${value}`),
     content: value === props.tab ? (panels[value] ?? null) : null,
   }));
   const choose = (value: string) => {
-    const next = WORKING.find((working) => working === value);
+    const next = cardTabs(info).find((working) => working === value);
     if (next) navigate(cardPath(info.id, next));
   };
   return (

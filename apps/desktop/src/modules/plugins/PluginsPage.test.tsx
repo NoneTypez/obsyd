@@ -66,6 +66,18 @@ describe("the plugins screen (PL04)", () => {
     expect(screen.queryByRole("searchbox")).toBeNull();
   });
 
+  it("opens on the adapters when the exchanges screen leads there (E09b)", async () => {
+    openPlugins({ plugins: fakePlugins() }, "en", {
+      pathname: "/plugins",
+      state: { tab: "adapters" },
+    });
+    expect(await screen.findByText("acme-ex")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Exchange adapters 1" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+  });
+
   it("invites to the first plugin when there is none and offers to retry a failed read", async () => {
     const empty = openPlugins({ plugins: fakePlugins([]) });
     expect(await screen.findByText("No plugins installed")).toBeInTheDocument();

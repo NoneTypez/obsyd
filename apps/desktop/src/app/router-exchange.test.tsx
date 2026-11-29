@@ -3,12 +3,13 @@ import { RouterProvider } from "react-router";
 import { describe, expect, it } from "vitest";
 import { I18nProvider } from "../core/i18n/I18nProvider";
 import type { Lang } from "../core/i18n/lang";
-import { ServicesProvider } from "../core/services";
+import { type CoreServices, ServicesProvider } from "../core/services";
+import { fakeExchanges, GOOD } from "../modules/exchanges/testing";
 import { createAppRouter, initialRoute } from "./router";
 
-function open(path: string, lang: Lang = "en") {
+function open(path: string, lang: Lang = "en", services: Partial<CoreServices> = {}) {
   return render(
-    <ServicesProvider services={{}}>
+    <ServicesProvider services={services}>
       <I18nProvider initial={lang}>
         <RouterProvider router={createAppRouter("memory", path)} />
       </I18nProvider>
@@ -32,6 +33,24 @@ describe("the exchange card route (E03)", () => {
     first.unmount();
     open("/exchanges/huobi");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Exchanges");
+  });
+});
+
+describe("the card of an own exchange (E09b)", () => {
+  it("is titled with the name of its adapter under the way back", async () => {
+    const acme = { exchange: "adapter:acme-ex", name: "Acme", enabled: true };
+    const row = {
+      exchange: "adapter:acme-ex",
+      accounts: 1,
+      withAddress: 0,
+      status: "ok" as const,
+      usd: null,
+      updatedAt: null,
+    };
+    const exchanges = fakeExchanges([row], () => Promise.resolve(GOOD), [acme]);
+    open("/exchanges/adapter:acme-ex", "en", { exchanges });
+    expect(await screen.findByRole("heading", { level: 1, name: "Acme" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Exchanges" })).toBeInTheDocument();
   });
 });
 
