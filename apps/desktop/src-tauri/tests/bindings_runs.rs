@@ -176,3 +176,17 @@ fn the_run_card_carries_no_secret_and_a_follow_up_is_typed() {
         }
     }
 }
+
+#[test]
+fn the_window_tells_the_notifications_its_language_and_nothing_more() {
+    assert!(
+        command_line("setNoticeLanguage")
+            .contains("setNoticeLanguage: (lang: NoticeLanguage, options?: InvokeOptions)"),
+        "{}",
+        command_line("setNoticeLanguage")
+    );
+    assert_eq!(
+        type_block("NoticeLanguage"),
+        "export type NoticeLanguage = \"en\" | \"ru\";"
+    );
+}

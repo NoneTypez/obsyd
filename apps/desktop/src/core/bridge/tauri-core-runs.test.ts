@@ -23,6 +23,7 @@ describe("the run card of the real core (RN04)", () => {
     await core.retryFailed("r1");
     await core.followUp("r1", "rest", 18);
     await core.going();
+    await core.setNoticeLanguage?.("ru");
     expect(calls).toEqual([
       { command: "run_detail", args: { runId: "r1" } },
       { command: "run_log", args: { request: { runId: "r1", before: null, after: null } } },
@@ -32,6 +33,7 @@ describe("the run card of the real core (RN04)", () => {
       { command: "retry_failed_items", args: { runId: "r1" } },
       { command: "follow_up_run", args: { followUp: { runId: "r1", which: "rest", typed: 18 } } },
       { command: "going_runs", args: {} },
+      { command: "set_notice_language", args: { lang: "ru" } },
     ]);
   });
 });

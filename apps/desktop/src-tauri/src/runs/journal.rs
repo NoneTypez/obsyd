@@ -70,6 +70,7 @@ impl RunBook {
         self.write_or_wait(database, change);
         if let Some((run, status)) = status {
             self.changed(&run, status);
+            self.ended_run(&run, status);
         }
         if let Some(run) = line {
             self.logged(&run);

@@ -27,6 +27,7 @@ export function runsCore(): RunsService {
     retryFailed: (runId) => commands.retryFailedItems(runId),
     followUp: (runId, which, typed) => commands.followUpRun({ runId, which, typed }),
     going: () => commands.goingRuns(),
+    setNoticeLanguage: (lang) => commands.setNoticeLanguage(lang),
     onLog: (listener) => {
       const listening = events.runLogged.listen((event) => listener(event.payload.runId));
       return () => {

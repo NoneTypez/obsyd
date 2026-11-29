@@ -320,6 +320,8 @@ export const commands = {
 	followUpRun: (followUp: FollowUp, options?: InvokeOptions) => __TAURI_INVOKE<string>("follow_up_run", { followUp }, options),
 	/**  The runs of projects that go on, from the memory of this process: also while the vault is locked. */
 	goingRuns: (options?: InvokeOptions) => __TAURI_INVOKE<GoingRunRow_Serialize[]>("going_runs", undefined, options),
+	/**  The window's language for the words of the notices. */
+	setNoticeLanguage: (lang: NoticeLanguage, options?: InvokeOptions) => __TAURI_INVOKE<void>("set_notice_language", { lang }, options),
 };
 
 /** Events */
@@ -1457,6 +1459,9 @@ export type NewTask_Serialize = {
 	label: string,
 	pluginId: string | null,
 };
+
+/**  The language of the window. */
+export type NoticeLanguage = "en" | "ru";
 
 /**  The estimate of an order before it is placed. */
 export type OrderQuote = {

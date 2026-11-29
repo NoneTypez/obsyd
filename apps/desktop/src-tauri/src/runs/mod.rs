@@ -37,6 +37,7 @@ pub use handler::{
     TrialEstimateHandler,
 };
 pub use items::item_error;
+pub use notify::RunEnd;
 pub use orders::{BookGate, OrderEnd, PermittedOrder};
 pub use plugin_items::StepResult;
 pub use transfers::{PermittedTransfer, TransferAsset};

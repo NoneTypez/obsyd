@@ -53,6 +53,10 @@ pub struct RunBook {
     pub(super) listener: Mutex<Option<super::notify::Listener>>,
     /// Hears every new line of a run's log (RN04).
     pub(super) log_listener: Mutex<Option<super::notify::LogListener>>,
+    /// Hears the end of every run of a project (RN05).
+    pub(super) end_listener: Mutex<Option<super::notify::EndListener>>,
+    /// The names of each run of a project of this process: kept after it ends, for the notification (RN05).
+    pub(super) labels: Mutex<HashMap<String, RunLabel>>,
 }
 
 const HOUR_MS: u64 = 3_600_000;
@@ -135,6 +139,10 @@ impl RunBook {
             allow.len()
         );
         ActivityLog::new(database.clone()).append("runs", "permit", &details)?;
+        let label = Runs::new(database.clone()).label(&id).ok().flatten();
+        if let Some(label) = &label {
+            guard(&self.labels).insert(id.clone(), label.clone());
+        }
         let run = ActiveRun {
             limits,
             tally: Tally::default(),
@@ -142,7 +150,7 @@ impl RunBook {
             allow,
             keys,
             exact: None,
-            label: Runs::new(database.clone()).label(&id).ok().flatten(),
+            label,
         };
         self.load_items(database, &id)?;
         self.started(database, &id, &run.limits, now_ms);
