@@ -106,13 +106,17 @@ function fieldProblem(field: string, detail: string, rule: ManifestRule = "inval
   return { code: "manifest", path: "manifest.json", field, rule, detail };
 }
 
+/** `hosts` go with the requests that leave for a site: `network` (`ctx.http`) and `browser` (its pages, PL03). */
+const HOSTED = ["network", "browser"];
+
 function hostsProblem(manifest: Record<string, unknown>): Problem | null {
-  const network = Array.isArray(manifest.requests) && manifest.requests.includes("network");
-  if (network && manifest.hosts === undefined) {
-    return fieldProblem("hosts", "required with the network request", "missing");
+  const requests: unknown[] = Array.isArray(manifest.requests) ? manifest.requests : [];
+  const leaves = requests.some((request) => HOSTED.includes(request as string));
+  if (leaves && manifest.hosts === undefined) {
+    return fieldProblem("hosts", "required with the network or browser request", "missing");
   }
-  if (!network && manifest.hosts !== undefined) {
-    return fieldProblem("hosts", "only with the network request");
+  if (!leaves && manifest.hosts !== undefined) {
+    return fieldProblem("hosts", "only with the network or browser request");
   }
   return null;
 }

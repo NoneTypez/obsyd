@@ -3,13 +3,16 @@
 // serves its `ctx` calls until it ends. `plugin.abort` aborts every target of a run: the plugin's `ctx.signal`
 // fires, its waiting calls are refused, and a process that does not end within the grace is killed. The answer is
 // how the target ended; the core moves the item. `adapter.call` runs one operation of an exchange adapter (E09)
-// the same way, outside any run, and answers the adapter's value.
+// the same way, outside any run, and answers the adapter's value. A target whose manifest requests the browser gets
+// the profile's browser (PL03) for its calls, given back when the target ends.
 import { spawn } from "node:child_process";
 import { realpath } from "node:fs/promises";
 import { join } from "node:path";
 import type { RefusalCode } from "@obsyd/plugin-sdk";
 import type { CoreRequest } from "../../core.ts";
 import type { ProxySpec } from "../../proxy/tunnel.ts";
+import { BrowserPool } from "../browser/pool.ts";
+import { browserOfTarget, testTrust } from "../browser/target.ts";
 import { readFiles } from "../package/files.ts";
 import { packageHash } from "../package/hash.ts";
 import { checkManifest } from "../package/manifest.ts";
@@ -48,6 +51,8 @@ export interface RunnerOptions {
   readonly readBalances?: ReadBalances;
   /** Test seam: the way an adapter's requests reach its host (a forwarding proxy to the loopback). */
   readonly adapterVia?: ProxySpec;
+  /** The browsers of profiles (PL03); the runner makes its own when absent. */
+  readonly browsers?: BrowserPool;
 }
 
 const BROKEN: Outcome = { outcome: "broken", code: null };
@@ -75,9 +80,11 @@ async function installedAt(place: Place): Promise<Omit<Installed, "spec"> | null
 export class PluginRunner {
   readonly #options: RunnerOptions;
   readonly #running = new Map<string, Set<Target>>();
+  readonly #browsers: BrowserPool;
 
   constructor(options: RunnerOptions) {
     this.#options = options;
+    this.#browsers = options.browsers ?? new BrowserPool({ trust: testTrust(), ca: options.ca });
   }
 
   async #start(version: Omit<Installed, "spec">, plan: ProcessPlan): Promise<Target> {
@@ -98,18 +105,20 @@ export class PluginRunner {
     const version: Installed = { ...found, spec };
     const { core, ca, readBalances } = this.#options;
     const { target: who, accounts, mode } = spec;
+    const browser = browserOfTarget(spec, version.manifest, this.#browsers, core);
     const target = await this.#start(version, {
       start: { target: who, accounts, mode },
       deadlineMs: spec.deadlineMs,
       log: (text) => this.#options.console.add(spec.runId, spec.itemId, text),
       serve: (method, params, signal) =>
-        dispatch(method, params, { ...version, signal, core, ca, readBalances }),
+        dispatch(method, params, { ...version, signal, core, ca, readBalances, browser }),
     });
     const of = this.#running.get(spec.runId) ?? new Set<Target>();
     this.#running.set(spec.runId, of.add(target));
     try {
       return await target.ended;
     } finally {
+      await browser?.dispose();
       of.delete(target);
       if (of.size === 0) this.#running.delete(spec.runId);
     }

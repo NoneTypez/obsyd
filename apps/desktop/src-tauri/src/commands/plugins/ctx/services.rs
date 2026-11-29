@@ -1,7 +1,9 @@
 //! The services whose accounts keep a token (P04: Discord and GitHub, `ServiceApiKey`) and the only hosts their token
 //! goes to (PL07). The table is the core's: a plugin's manifest names the hosts it may reach, this table names the
 //! hosts a token may reach. A host matches exactly (the URL parser gives it in lower case); a subdomain, a longer name
-//! or another service's host gets nothing.
+//! or another service's host gets nothing. Every other service keeps a password (P04, `AccountPassword`), and PL03's
+//! table names the only hosts the host may type it into a page of; a service with no host of its own (e-mail, phone,
+//! other) has no password typed at all (Q107).
 
 use zeroize::Zeroizing;
 
@@ -41,4 +43,28 @@ impl ServiceAuth {
             None => token.to_owned(),
         })
     }
+}
+
+/// The hosts whose pages a service's password may be typed into (PL03): its sign-in pages, nothing else.
+pub struct ServiceLogin {
+    pub service: &'static str,
+    pub hosts: &'static [&'static str],
+}
+
+pub const PASSWORD_HOSTS: [ServiceLogin; 2] = [
+    ServiceLogin {
+        service: "twitter",
+        hosts: &["x.com", "twitter.com"],
+    },
+    ServiceLogin {
+        service: "telegram",
+        hosts: &["web.telegram.org"],
+    },
+];
+
+/// Whether a password of `service` may be typed into a page of `host`.
+pub fn password_host(service: &str, host: &str) -> bool {
+    PASSWORD_HOSTS
+        .iter()
+        .any(|login| login.service == service && login.hosts.contains(&host))
 }

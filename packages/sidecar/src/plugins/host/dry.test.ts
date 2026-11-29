@@ -46,6 +46,7 @@ function params(mode: unknown) {
     wallet: null,
     proxy: null,
     rpc: {},
+    browser: null,
   };
 }
 

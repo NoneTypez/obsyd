@@ -12,7 +12,8 @@ use super::{
     StartRunError, dry_report, like_with, open_trial_with, options_with, plan_with, start_with,
 };
 use crate::commands::plugins::{
-    PluginPins, PluginRoot, PluginRunner, TrialPlugin, TrialRunner, run_plugin_with, run_trial_with,
+    BrowserRoot, PluginPins, PluginRoot, PluginRunner, TrialPlugin, TrialRunner, run_plugin_with,
+    run_trial_with,
 };
 use crate::commands::vault::emit_events;
 use crate::commands::{SidecarSlot, VaultHandle};
@@ -64,6 +65,7 @@ pub(crate) fn spawn_runner(app: AppHandle, database: Database, run: String) {
             pins: &app.state::<PluginPins>(),
             call: &call,
             root: &app.state::<PluginRoot>().0,
+            browsers: &app.state::<BrowserRoot>().0,
             clock: &clock,
         };
         if run_plugin_with(&runner, &run).is_err() {
@@ -138,6 +140,7 @@ fn spawn_trial(app: AppHandle, trial: String, plugin: TrialPlugin) {
             pins: &app.state::<PluginPins>(),
             call: &call,
             root: &app.state::<PluginRoot>().0,
+            browsers: &app.state::<BrowserRoot>().0,
             clock: &clock,
             progress: &progress,
         };

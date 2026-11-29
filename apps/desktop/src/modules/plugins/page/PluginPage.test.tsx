@@ -39,6 +39,18 @@ describe("the card of a plugin (PL05)", () => {
     expect(within(exchange[0]?.closest("li") as HTMLElement).getByText("Requests")).toBeVisible();
   });
 
+  it("warns that the browser's cookies and sessions are not encrypted, only when the browser is asked (Q15)", async () => {
+    const disk = /not encrypted by OBSYD/;
+    openPlugin({ plugins: fakePlugins() });
+    await screen.findByText("The plugin never sees keys or secrets");
+    expect(within(requestRow("Browser")).queryByText(disk)).toBeNull();
+    openPlugin({ plugins: fakePlugins() }, "form");
+    await screen.findByRole("heading", { level: 1, name: "form" });
+    const browser = screen.getAllByText("Browser");
+    const row = browser.at(-1)?.closest("li") as HTMLElement;
+    expect(within(row).getByText(disk)).toBeVisible();
+  });
+
   it("shows the manifest with the whole hash", async () => {
     openPlugin({ plugins: fakePlugins() });
     await screen.findByText("src/index.ts");

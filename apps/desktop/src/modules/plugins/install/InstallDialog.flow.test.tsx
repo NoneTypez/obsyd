@@ -46,6 +46,17 @@ describe("the install wizard (PL04)", () => {
     expect(service.forget).not.toHaveBeenCalled();
   });
 
+  it("warns that a browser plugin's cookies and sessions stay on this disk unencrypted (Q15)", async () => {
+    const service = fakePlugins();
+    const browser = { ...pkg, requests: ["network" as const, "browser" as const] };
+    service.check.mockResolvedValueOnce({ Passed: { ...browser, expected: false } });
+    openPlugins({ plugins: service });
+    const dialog = await openWizard();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Choose a plugin folder" }));
+    fireEvent.click(await within(dialog).findByRole("button", { name: "Check the package" }));
+    expect(await within(dialog).findByText(/not encrypted by OBSYD/)).toBeInTheDocument();
+  });
+
   it("says only that the manifest is valid when no hash was entered", async () => {
     openPlugins({ plugins: fakePlugins() });
     const dialog = await openWizard();

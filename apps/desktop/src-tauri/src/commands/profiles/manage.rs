@@ -192,7 +192,8 @@ pub fn deletion_with(
     })
 }
 
-/// Deletes the profiles, all or none: their wallets go to the pool, their accounts and the accounts' secrets go.
+/// Deletes the profiles, all or none: their wallets go to the pool, their accounts and the accounts' secrets go, and
+/// then their browser folders.
 pub fn delete_profiles_with(vault: &mut AppVault, ids: &[String]) -> Result<(), ProfileError> {
     let database = open_database(vault)?;
     let busy = Runs::new(database.clone())
@@ -220,7 +221,13 @@ pub fn delete_profiles_with(vault: &mut AppVault, ids: &[String]) -> Result<(), 
         counts.accounts
     );
     audit(&database, "delete", &details)?;
-    batch.commit().map_err(from_db)
+    batch.commit().map_err(from_db)?;
+    // Their browser folders (PL03) hold cookies and sessions OBSYD does not encrypt: they go once the rows are gone.
+    // A folder that cannot be removed now (a file still held open) goes with the next wipe of the vault.
+    for id in ids {
+        let _ = vault.store_mut().remove_browser_profile(id);
+    }
+    Ok(())
 }
 
 /// «Create profile»: returns the id of the new profile.

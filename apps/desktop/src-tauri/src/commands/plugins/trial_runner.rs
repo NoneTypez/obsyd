@@ -28,6 +28,8 @@ pub struct TrialRunner<'a> {
     pub call: SidecarCall<'a>,
     /// The folder of installed plugins.
     pub root: &'a Path,
+    /// The folder of the profiles' browsers (PL03): a trial names it, its browser never starts.
+    pub browsers: &'a Path,
     pub clock: &'a (dyn Fn() -> u64 + Sync),
     /// Hears how many targets are through, of how many, after each one.
     pub progress: &'a (dyn Fn(usize, usize) + Sync),
@@ -90,7 +92,7 @@ fn check_target(
     };
     let deadline = (runner.clock)() + TRIAL_TARGET_MS;
     let Some(params) = plugin_params(
-        (runner.vault, runner.root),
+        (runner.vault, runner.root, runner.browsers),
         (trial, item),
         &version,
         ("dry", deadline),

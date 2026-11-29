@@ -125,10 +125,19 @@ impl Stand {
 
     /// An account of the target's profile; with `token` its record holds it.
     pub fn account(&self, kind: &str, login: &str, token: Option<&str>) {
-        let secret = token.map(|token| {
-            let bytes = SecretBytes::new(token.as_bytes().to_vec());
+        self.account_of(kind, login, token, SecretKind::ServiceApiKey);
+    }
+
+    /// An account of the target's profile that keeps a password (PL03).
+    pub fn password_account(&self, kind: &str, login: &str, password: Option<&str>) {
+        self.account_of(kind, login, password, SecretKind::AccountPassword);
+    }
+
+    fn account_of(&self, kind: &str, login: &str, secret: Option<&str>, record: SecretKind) {
+        let secret = secret.map(|text| {
+            let bytes = SecretBytes::new(text.as_bytes().to_vec());
             self.fixture
-                .call(|v| v.put(SecretKind::ServiceApiKey, bytes))
+                .call(|v| v.put(record, bytes))
                 .0
                 .expect("stores")
         });

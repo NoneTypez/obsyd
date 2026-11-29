@@ -21,6 +21,7 @@ impl PluginBench {
             pins: &self.pins,
             call: &call,
             root: &self.root,
+            browsers: &self.browsers,
             clock: &clock,
             progress: &progress,
         };

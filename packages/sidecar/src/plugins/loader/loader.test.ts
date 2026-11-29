@@ -123,4 +123,39 @@ describe("the plugin loader", () => {
     expect(run.status).toBe(2);
     expect(methods(run)).toEqual([]);
   });
+
+  it("gives a page of the browser whose every method is one host call naming that page (PL03)", async () => {
+    const run = await drive("browser-form", (message) => {
+      if (message.method === "browser.open") return { result: { page: 3 } };
+      if (message.method === "browser.text") return { result: "" };
+      if (message.method === "browser.fillAccount" && message.params?.selector === "#plain")
+        return { refusal: "invalid" };
+      return undefined;
+    });
+    expect(run.status).toBe(0);
+    const calls = run.messages.filter((message) => message.method?.startsWith("browser."));
+    expect(calls.map((message) => [message.method, message.params])).toEqual([
+      ["browser.open", {}],
+      ["browser.goto", { page: 3, url: "https://x.com/login" }],
+      ["browser.fillAccount", { page: 3, selector: "#login", account: "twitter", field: "login" }],
+      [
+        "browser.fillAccount",
+        { page: 3, selector: "#password", account: "twitter", field: "password" },
+      ],
+      ["browser.fill", { page: 3, selector: "#name", text: "Farm 014" }],
+      ["browser.text", { page: 3, selector: "#password" }],
+      ["browser.text", { page: 3, selector: "form" }],
+      [
+        "browser.fillAccount",
+        { page: 3, selector: "#plain", account: "twitter", field: "password" },
+      ],
+      ["browser.click", { page: 3, selector: "#send" }],
+      ["browser.waitFor", { page: 3, selector: "#result" }],
+      ["browser.text", { page: 3, selector: "body" }],
+      ["browser.goto", { page: 3, url: "https://forms.example.org/video" }],
+      ["browser.play", { page: 3, selector: "#clip", seconds: 2 }],
+      ["browser.close", { page: 3 }],
+    ]);
+    expect(run.stderr).toContain("refused invalid");
+  });
 });

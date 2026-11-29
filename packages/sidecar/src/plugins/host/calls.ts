@@ -2,16 +2,18 @@
 // (`requests`, `hosts`, `steps`) before anything happens, then served by the host: steps go to the core's run log,
 // requests and chain reads leave from the sidecar, signatures are asked from the core. PL07 adds message signatures,
 // the token of an account in a request and the exchange reads, each served by the core for the target it named.
-// What v1 does not serve is refused: `browser.*` waits for PL03. In the trial (`dry`, RN03b) only reads leave: a
-// signature is estimated, a message is not signed, a request is GET or HEAD, a step is checked and not logged.
+// PL03 adds `browser.*`, served by the target's browser (`../browser/`), which asks the core for an account's password
+// for the page's host only. In the trial (`dry`, RN03b) only reads leave: a signature is estimated, a message is not
+// signed, a request is GET or HEAD, a step is checked and not logged, and the browser only judges its calls.
 import type { PluginRequest } from "@obsyd/plugin-sdk";
 import type { CoreRequest } from "../../core.ts";
 import { ErrorCode, RpcFailure } from "../../rpc.ts";
+import type { PasswordAsk } from "../browser/session.ts";
 import { chainRead } from "./chain.ts";
 import { depositAddress, exchangeBalances, type ReadBalances } from "./exchange.ts";
 import { httpFetch, type TokenAsk } from "./http.ts";
 import { signMessage } from "./message.ts";
-import { fieldsOf, Refused, refuse } from "./refusal.ts";
+import { coreRefusal, fieldsOf, Refused, refuse } from "./refusal.ts";
 import { signEvm } from "./sign.ts";
 import type { Installed } from "./spec.ts";
 
@@ -25,6 +27,14 @@ export interface CallScope extends Installed {
   readonly ca?: string | undefined;
   /** Test seam: the read of an exchange account's balances. */
   readonly readBalances?: ReadBalances | undefined;
+  /** The target's browser (PL03), when the manifest requests one. */
+  readonly browser?: BrowserCalls | undefined;
+}
+
+/** The browser of one target: a real one in a run, a judge of calls in the trial. */
+export interface BrowserCalls {
+  call(method: string, params: unknown, signal: AbortSignal): Promise<unknown>;
+  dispose(): Promise<void>;
 }
 
 function needs(scope: CallScope, request: PluginRequest): void {
@@ -67,6 +77,23 @@ function tokenOf(scope: CallScope) {
     const header = (reply as { header?: unknown } | null)?.header;
     if (typeof header !== "string" || !HEADER.test(header)) throw new Refused("network");
     return header;
+  };
+}
+
+/** The password of the target's account for the page's host, from the core (PL03); the core judges the host. */
+export function passwordOf(scope: Pick<CallScope, "spec" | "core">) {
+  return async (ask: PasswordAsk): Promise<string> => {
+    const { runId, itemId } = scope.spec;
+    let reply: unknown;
+    try {
+      reply = await scope.core("account_password", { runId, itemId, ...ask }, STEP_TIMEOUT_MS);
+    } catch (error) {
+      const outside = error instanceof RpcFailure && error.code === ErrorCode.NotAllowlisted;
+      throw outside ? new Refused("hostNotAllowed") : coreRefusal(error);
+    }
+    const password = (reply as { password?: unknown } | null)?.password;
+    if (typeof password !== "string" || password === "") throw new Refused("network");
+    return password;
   };
 }
 
@@ -118,7 +145,8 @@ export async function dispatch(
   if (method.startsWith("exchange.")) return exchangeCall(method, params, scope);
   if (method.startsWith("browser.")) {
     needs(scope, "browser");
-    return refuse("notAllowed");
+    const browser = scope.browser ?? refuse("missing");
+    return browser.call(method.slice("browser.".length), params, scope.signal);
   }
   return refuse("invalid");
 }

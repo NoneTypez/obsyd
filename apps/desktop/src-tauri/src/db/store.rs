@@ -8,15 +8,17 @@ use crate::vault::{
     SecretId, SecretKind, SecretStore, VaultError,
 };
 
+use super::browser_profiles::{BROWSER_FOLDER, remove_browser_profile, remove_browser_profiles};
 use super::error::DbError;
 use super::handle::Database;
 use super::{backup_file, connection, keyfile, snapshot};
 
-/// Where the two files of the vault live.
+/// Where the two files of the vault live, and the folder of the profiles' browsers (PL03), which goes with them.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Paths {
     pub database: PathBuf,
     pub keys: PathBuf,
+    pub browsers: PathBuf,
 }
 
 impl Paths {
@@ -24,6 +26,7 @@ impl Paths {
         Self {
             database: dir.join("obsyd.db"),
             keys: dir.join("vault.keys"),
+            browsers: dir.join(BROWSER_FOLDER),
         }
     }
 }
@@ -45,6 +48,11 @@ impl SqliteStore {
     /// The shared handle of the open connection, for the repositories.
     pub fn database(&self) -> Database {
         self.database.clone()
+    }
+
+    /// Removes the browser folder of a deleted profile (PL03); one that cannot be removed is reported.
+    pub fn remove_browser_profile(&self, profile_id: &str) -> Result<(), DbError> {
+        remove_browser_profile(&self.paths.browsers, profile_id).map_err(|_| DbError::Io)
     }
 }
 
@@ -90,7 +98,8 @@ impl SecretStore for SqliteStore {
     fn wipe(&mut self) -> Result<(), VaultError> {
         self.database.close();
         connection::remove_with_siblings(&self.paths.database).map_err(vault_error)?;
-        keyfile::remove(&self.paths.keys).map_err(vault_error)
+        keyfile::remove(&self.paths.keys).map_err(vault_error)?;
+        remove_browser_profiles(&self.paths.browsers).map_err(|_| VaultError::Storage)
     }
 
     fn load_keys(&self) -> Result<Option<KeySet>, VaultError> {

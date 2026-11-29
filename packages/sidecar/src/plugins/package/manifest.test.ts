@@ -99,6 +99,12 @@ describe("checkManifest", () => {
     expect(fieldsOf({ ...GOOD, requests: ["signing"] })).toEqual(["hosts"]);
   });
 
+  it("asks for hosts with the browser too: the only hosts its pages may go to (PL03)", () => {
+    const { hosts, ...noHosts } = GOOD;
+    expect(fieldsOf({ ...GOOD, requests: ["browser"] })).toEqual([]);
+    expect(fieldsOf({ ...noHosts, requests: ["browser"] })).toEqual(["hosts"]);
+  });
+
   it.each([
     "*",
     "*.org",

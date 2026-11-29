@@ -10,7 +10,7 @@ use super::services::{ServiceAuth, auth_of};
 use super::{CallError, CallScope, from_db, parse, target};
 use crate::commands::AppVault;
 use crate::db::{ProfileAccounts, RunItem, Wallets};
-use crate::vault::VaultError;
+use crate::vault::{SecretId, VaultError};
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -39,6 +39,19 @@ fn header_of(
     request: &TokenRequest,
     auth: &ServiceAuth,
 ) -> Result<Zeroizing<String>, CallError> {
+    let secret = secret_of(vault, item, &request.service, request.login.as_deref())?;
+    let token = vault.account_token(secret).map_err(from_vault)?;
+    Ok(auth.header(&token))
+}
+
+/// The record of the target profile's account of `service`: chosen by `login` when given, the only one otherwise
+/// (several without a login are `Invalid`); none, or one without a secret, is `NotFound`.
+pub(super) fn secret_of(
+    vault: &mut AppVault,
+    item: &RunItem,
+    service: &str,
+    login: Option<&str>,
+) -> Result<SecretId, CallError> {
     let database = vault.store_mut().database();
     let wallet_id = item.wallet_id.as_deref().ok_or(CallError::NotFound)?;
     let wallet = Wallets::new(database.clone())
@@ -46,19 +59,22 @@ fn header_of(
         .map_err(from_db)?;
     let profile = wallet.profile_id.ok_or(CallError::NotFound)?;
     let accounts = ProfileAccounts::new(database)
-        .of_service(&profile, &request.service)
+        .of_service(&profile, service)
         .map_err(from_db)?;
-    let account = match &request.login {
-        Some(login) => accounts.iter().find(|it| &it.login == login),
+    let account = match login {
+        Some(login) => accounts.iter().find(|it| it.login == login),
         None if accounts.len() > 1 => return Err(CallError::Invalid),
         None => accounts.first(),
     };
-    let secret = account
+    account
         .and_then(|it| it.secret_id)
-        .ok_or(CallError::NotFound)?;
-    let token = vault.account_token(secret).map_err(|error| match error {
+        .ok_or(CallError::NotFound)
+}
+
+/// A record of another kind than asked is nothing to give.
+pub(super) fn from_vault(error: VaultError) -> CallError {
+    match error {
         VaultError::Locked => CallError::Locked,
         _ => CallError::NotFound,
-    })?;
-    Ok(auth.header(&token))
+    }
 }

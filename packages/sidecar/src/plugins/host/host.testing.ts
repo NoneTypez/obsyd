@@ -52,6 +52,8 @@ export async function site(
 export function forwarder(port: number): Promise<number> {
   const server = createServer((client) => {
     sockets.push(client);
+    // A browser behind it drops connections at will (PL03): a reset ends the pair quietly.
+    client.on("error", () => client.destroy());
     let stage = 0;
     client.on("data", (chunk: Buffer) => {
       if (stage === 0) client.write(Buffer.from([5, 0]));
@@ -60,6 +62,7 @@ export function forwarder(port: number): Promise<number> {
           client.write(Buffer.from([5, 0, 0, 1, 127, 0, 0, 1, 0, 0]));
           client.pipe(upstream).pipe(client);
         });
+        upstream.on("error", () => client.destroy());
         sockets.push(upstream);
       }
       if (stage <= 1) stage += 1;
@@ -96,6 +99,7 @@ export function specOf(
     wallet: null,
     proxy: null,
     rpc: {},
+    browser: null,
     ...overrides,
   };
 }

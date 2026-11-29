@@ -1,6 +1,8 @@
 // The params of `plugin.run` (PL02, ADR 0082): one target of a run, as the core names it. The run, the item and the
 // signing wallet are the core's; the plugin sees the target, its accounts (no secrets) and the mode only. The proxy
-// password is a class 2 secret (ADR 0011): it is used for this target's requests and kept nowhere.
+// password is a class 2 secret (ADR 0011): it is used for this target's requests and kept nowhere. The profile's
+// browser folder (PL03) is the core's too: the plugin never names a folder.
+import { isAbsolute } from "node:path";
 import type { PluginManifest, RunMode, Target, TargetAccount } from "@obsyd/plugin-sdk";
 import type { ProxySpec } from "../../proxy/tunnel.ts";
 import { ErrorCode, RpcFailure } from "../../rpc.ts";
@@ -22,6 +24,8 @@ export interface TargetSpec {
   readonly wallet: { readonly id: string; readonly address: string } | null;
   readonly proxy: ProxySpec | null;
   readonly rpc: Rpc;
+  /** The target profile's browser folder (PL03), the core's; none for a wallet of the pool. */
+  readonly browser: { readonly dir: string } | null;
 }
 
 /** The manifest the installed version carries, as the host checks the plugin's calls against it. */
@@ -78,6 +82,14 @@ function walletOf(value: unknown): TargetSpec["wallet"] {
   return { id: textOf(value.id, ID), address: textOf(value.address) };
 }
 
+function browserOf(value: unknown): TargetSpec["browser"] {
+  if (value === null) return null;
+  if (!isObject(value) || Object.keys(value).length !== 1) return invalid();
+  const dir = textOf(value.dir);
+  if (!isAbsolute(dir)) invalid();
+  return { dir };
+}
+
 export function readSpec(params: unknown): TargetSpec {
   if (!isObject(params) || (params.mode !== "live" && params.mode !== "dry")) return invalid();
   const target = params.target;
@@ -98,5 +110,6 @@ export function readSpec(params: unknown): TargetSpec {
     wallet: walletOf(params.wallet),
     proxy: proxyOf(params.proxy),
     rpc: rpcOf(params.rpc),
+    browser: browserOf(params.browser),
   };
 }

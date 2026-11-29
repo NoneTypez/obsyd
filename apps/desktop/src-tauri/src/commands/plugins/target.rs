@@ -1,7 +1,10 @@
 //! The target of one item of a plugin's run as the sidecar gets it (PL02, ADR 0080 p. 8): the wallet of the item — or
 //! its profile with the profile's wallets, by public address — the profile's accounts by service and login (never a
 //! secret), the EVM wallet that signs, the profile's proxy with its password (a class 2 secret, ADR 0011: the
-//! sidecar uses it for this target's requests; the plugin never sees it) and the EVM sources the core asks.
+//! sidecar uses it for this target's requests; the plugin never sees it) and the EVM sources the core asks. A profile's
+//! target also names the folder of the profile's browser (PL03, ADR 0093): `<app data>/browser/<profile id>`.
+
+use std::path::Path;
 
 use serde_json::{Value, json};
 use zeroize::Zeroizing;
@@ -76,8 +79,13 @@ fn rpc_json(database: &Database) -> Value {
     Value::Object(rpc)
 }
 
-/// `target`, `accounts`, `wallet`, `proxy` and `rpc` of `plugin.run` for one item.
-pub fn target_of(vault: &mut AppVault, item: &RunItem) -> Result<Value, PluginError> {
+/// `target`, `accounts`, `wallet`, `proxy`, `rpc` and `browser` of `plugin.run` for one item; `browsers` is the
+/// application's folder of profile browsers.
+pub fn target_of(
+    vault: &mut AppVault,
+    item: &RunItem,
+    browsers: &Path,
+) -> Result<Value, PluginError> {
     let database = database(vault);
     let wallet_id = item.wallet_id.as_deref().ok_or(PluginError::Storage)?;
     let wallet = Wallets::new(database.clone()).get(wallet_id)?;
@@ -90,6 +98,7 @@ pub fn target_of(vault: &mut AppVault, item: &RunItem) -> Result<Value, PluginEr
             "wallet": signer,
             "proxy": null,
             "rpc": rpc_json(&database),
+            "browser": null,
         }));
     };
     let profile = Profiles::new(database.clone()).get(&profile_id)?;
@@ -104,5 +113,6 @@ pub fn target_of(vault: &mut AppVault, item: &RunItem) -> Result<Value, PluginEr
         "wallet": signer,
         "proxy": proxy_json(vault, profile.proxy_id.as_deref())?,
         "rpc": rpc_json(&database),
+        "browser": { "dir": browsers.join(&profile.id).to_str().ok_or(PluginError::Storage)? },
     }))
 }

@@ -8,7 +8,7 @@ export type PluginKind = "task" | "adapter";
 /**
  * What the code asks OBSYD for; the install dialog shows each one and the person confirms them.
  * - `network`: `ctx.http` to the manifest's `hosts` through the profile's proxy, and `ctx.chain` reads.
- * - `browser`: `ctx.browser`, the profile's own browser (PL03).
+ * - `browser`: `ctx.browser`, the profile's own browser, its pages on the manifest's `hosts` (PL03).
  * - `signing`: `ctx.sign`, within the run's allow list and limits.
  * - `exchange`: `ctx.exchange` reads of the target's exchange accounts.
  */
@@ -42,7 +42,8 @@ export interface PluginManifest {
   /** Each request at most once; an empty list asks for nothing but `ctx.log` and `ctx.account`. */
   readonly requests: readonly PluginRequest[];
   /**
-   * Required with `network`, forbidden without it: the only hosts `ctx.http` reaches, over https.
+   * Required with `network` or `browser`, forbidden without both: the only hosts `ctx.http` reaches and a browser
+   * page may go to, over https.
    * `api.example.org` is that host; `*.example.org` its subdomains (not the host itself). A bare `*` is refused.
    */
   readonly hosts?: readonly string[];

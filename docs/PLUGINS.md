@@ -48,7 +48,7 @@ Every field below; any other field refuses the package.
 | `kind` | `task`, or `adapter` for an own exchange adapter (section 11). |
 | `sdk` | `1`, the level of `ctx` this document describes. |
 | `requests` | what the code asks for, each at most once; the install dialog shows them and the person confirms: `network`, `browser`, `signing`, `exchange`. An empty list leaves `ctx.log`, `ctx.account` and `ctx.target`. |
-| `hosts` | required with `network`, forbidden without it: the only hosts `ctx.http` reaches, over https. `api.example.org` is that host; `*.example.org` its subdomains, not the host itself. Lower case, no scheme, port or path; a bare `*` is refused. |
+| `hosts` | required with `network` or `browser`, forbidden without both: the only hosts `ctx.http` reaches and a browser page may go to, over https. `api.example.org` is that host; `*.example.org` its subdomains, not the host itself. Lower case, no scheme, port or path; a bare `*` is refused. |
 | `contracts` | optional: by network `evm:<chain id>`, the contracts the plugin signs calls to. The run permission offers them as its allow list; nothing outside it is signed. Addresses are `0x` and 40 hex digits; mixed case must be EIP-55. |
 | `steps` | optional: the step names `ctx.log.step` writes, `a-z`, `0-9`, `_`, at most 32, starting with a letter. A step outside this list is refused. |
 | `exchange` | required with `kind: "adapter"`, forbidden with `task`: the exchange, its reads and how it signs (section 11). |
@@ -74,7 +74,9 @@ export default async function run(ctx: PluginContext): Promise<void> {
   account's token too), `ctx.sign.evm` builds the transaction, has the core estimate it by the run's rules (allow list,
   network, price) and returns `{ hash: null, simulated: true }` — nothing is signed or sent. In `dry`,
   `ctx.sign.evmMessage` and any other HTTP method are refused with `notAllowed`, and `ctx.log.step` is checked but
-  not logged. Check `ctx.mode` before a sign-in or a write, and keep each step working without the one before it
+  not logged. No browser starts in `dry`: each `ctx.browser` call is judged as in a run (a page on a host of
+  `hosts`, the selector, the account) and answers as if done — `text` is empty, `waitFor` and `play` end at once,
+  nothing is typed. Check `ctx.mode` before a sign-in or a write, and keep each step working without the one before it
   (an `approve` of the trial is never mined, so a swap after it may not estimate).
 - **`ctx.signal`** aborts when the run is stopped, paused or reaches its deadline; pending calls then fail
   with `stopped`, and a process that does not end within 5 seconds is killed. Stop at once. The abort may come
@@ -94,14 +96,13 @@ export default async function run(ctx: PluginContext): Promise<void> {
 | `ctx.chain.evm.call / balance / receipt` | `network` | EVM reads through OBSYD's sources. Amounts are exact decimal text of the smallest unit. |
 | `ctx.sign.evm(transaction)` | `signing` | asks the core to sign and send one EVM transaction from the target's wallet: `chainId`, `to`, `value?`, `data?`. The core picks nonce and fees and refuses anything outside the run's network, allow list and limits. One signature is one action of the run. |
 | `ctx.sign.evmMessage(text)` | `signing` | an EIP-191 (`personal_sign`) signature by the target's EVM wallet for a site's sign-in: 1 to 2048 bytes of UTF-8 text without control characters (tab and line breaks are fine), one action of the run at no cost; returns `{ signature }` (`0x`, r, s, v 27/28). The core always signs the prefixed text, so a raw hash or typed data (EIP-712) is never signed. |
-| `ctx.browser` | `browser` | a tab of the profile's own browser: `goto`, `click`, `fill`, `fillAccount` (the host types the login or password), `text`, `waitFor`, `play`, `close`. |
+| `ctx.browser.open()` | `browser` | a tab of the target profile's own browser (its cookies and sessions stay between runs), at most four per target; a wallet of the pool has no browser (`missing`). The browser is the system's Google Chrome (Microsoft Edge on Windows without Chrome; neither: `missing`), without a window, and every connection goes through the profile's proxy — never around it (`proxy`). A tab has `goto(url)` (https to `hosts`, at most 60 s), `click`, `fill(selector, text)` (at most 4 KiB), `text(selector)` (visible text, at most 4 KiB; a field's value is not its text), `waitFor(selector, timeoutMs?)` (30 s default, 60 s at most), `play(selector, seconds)` (a video or audio element played muted for 1–600 s within the run's time; one that does not play is `network`) and `close()`. A selector is CSS of the page's main frame, at most 512 characters, the first match; other Playwright engines and `>>` are `invalid`. A tab acts only while its page stays on a host of `hosts` (a redirect elsewhere is `hostNotAllowed`). `fillAccount(selector, service, field, login?)`: the host types the login or the password of the target's account of that service (`login` chooses among several). A password goes only into an `<input type="password">` (else `invalid`) of a page whose host the core's table names for the service — `twitter` → `x.com`, `twitter.com`; `telegram` → `web.telegram.org`; any other host or service (`email`, `phone`, `other`) is `hostNotAllowed`. The plugin never sees it, and there is no call to read a page's HTML, a field's value, a screenshot or the page's URL. |
 | `ctx.exchange.balances(exchange)` | `exchange` | spot balances of the exchange's main account (`asset`, `free`, `locked`, exact text; empty assets left out), read with its key in the core — reads only. `missing` when the exchange is not connected. |
 | `ctx.exchange.depositAddress(exchange, network)` | `exchange` | `network` is a network key (`evm:1`, `evm:56`, `bitcoin`, `solana`, `cosmos`, `ton`, `sui`). The address the target's own wallet of that network has on the exchange as OBSYD keeps it (the main account's first), or `null`: none stored, an address with a memo, no wallet of that network. The exchange is never asked here, so an address several wallets share is never given. |
 
 `console.*` writes only to a short log in memory while the app runs; it never reaches the run log.
 
-**Not in this version** (the call is refused with `notAllowed`, or `notRequested` when the manifest does not
-request it): `ctx.browser` (the plugin browser). Exchange orders and withdrawals are no plugin calls at all. A `ctx.sign.evm` with `data` is a contract call: `to` must be a contract the
+Exchange orders and withdrawals are no plugin calls at all. A `ctx.sign.evm` with `data` is a contract call: `to` must be a contract the
 person allowed for the run, its `value` counts into the run's spend, and token moves inside it (`transfer` and
 `approve` to an address outside the allow list, `transferFrom`, `increaseAllowance`, `setApprovalForAll`,
 `permit`, `safeTransferFrom`, `safeBatchTransferFrom`) are refused.
@@ -126,11 +127,11 @@ A refused or failed `ctx` call rejects with an error whose `code` is one of:
 | `code` | Meaning | What to do |
 |--------|---------|------------|
 | `notRequested` | the manifest does not request this capability | add it to `requests` |
-| `hostNotAllowed` | a host outside `hosts`, or not https; with `auth`, a host that is not the service's own | add the host, use https; send a token only to its service |
+| `hostNotAllowed` | a host outside `hosts`, or not https; with `auth` or a typed password, a host that is not the service's own; a browser tab whose page left `hosts` | add the host, use https; send a token or a password only to its service |
 | `notAllowed` | a contract or recipient outside the run's allow list, another network, or an exchange key the exchange refused | list it in `contracts` |
 | `limit` | the run's spend, action or time limit is reached; the run stops | rethrow: do not retry |
 | `stopped` | the run was stopped or paused | rethrow: do not retry |
-| `missing` | the target has no wallet of that network, no such account or token, the exchange is not connected | log the step `skipped` |
+| `missing` | the target has no wallet of that network, no such account, token or password, the exchange is not connected; no browser (a wallet of the pool, or neither Chrome nor Edge installed) | log the step `skipped` |
 | `proxy` | the profile's proxy does not answer; nothing was sent | log the step `failed` |
 | `network` | the node, site or exchange did not answer or answered with an error | log the step `failed` |
 | `invalid` | a field, a size or a time-out out of its bounds | a bug in the plugin |
@@ -144,7 +145,9 @@ failed targets only, and a target whose signature was given is never repeated.
 
 A plugin never holds a secret, so it can never leak one. Keys, seed phrases, exchange secrets, passwords,
 tokens and proxy passwords stay in the core; the host puts an account's token into a request or types a
-password into a page for the plugin. Never write a secret, a real address or real personal data into the
+password into a page for the plugin. The browser's cookies and sessions are kept in the profile's folder on this
+computer and are not encrypted by OBSYD (the disk's own encryption covers them); deleting the profile deletes them.
+Never write a secret, a real address or real personal data into the
 plugin, its `SPEC.md`, its tests or its log steps.
 
 ## 9. Check, hash, install
