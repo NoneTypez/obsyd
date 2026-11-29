@@ -218,7 +218,8 @@ fn the_list_names_each_connected_exchange_with_counts_and_no_key() {
         list_with(&fixture).0,
         Ok(ExchangeList {
             rows: Vec::new(),
-            wallet_count: 0
+            wallet_count: 0,
+            adapters: Vec::new()
         })
     );
     connect(&fixture, &node(Ok(FULL)), "okx", API_KEY).expect("connects");

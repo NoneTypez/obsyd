@@ -130,6 +130,18 @@ impl Exchanges {
         })
     }
 
+    /// The own exchanges (E09b) that have an account: `adapter:<key>` once each, by name.
+    pub fn adapter_exchanges(&self) -> Result<Vec<String>, DbError> {
+        self.0.with(|conn| {
+            let mut query = conn.prepare(
+                "SELECT DISTINCT exchange FROM exchange_accounts \
+                 WHERE exchange LIKE 'adapter:%' ORDER BY exchange",
+            )?;
+            let rows = query.query_map([], |row| row.get(0))?;
+            Ok(rows.collect::<Result<_, _>>()?)
+        })
+    }
+
     /// The main account of an exchange (E03), the parent of its sub-accounts.
     pub fn main_of(&self, exchange: &str) -> Result<Option<String>, DbError> {
         self.0.with(|conn| {

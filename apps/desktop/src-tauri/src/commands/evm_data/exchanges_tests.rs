@@ -120,7 +120,7 @@ fn the_exchange_refresh_reads_one_exchange_and_values_it() {
         &fixture,
         &node,
         &exchange(false),
-        Some(ExchangeId::Binance),
+        Some(ExchangeId::Binance.into()),
         NOW,
     )
     .0

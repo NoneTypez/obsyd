@@ -274,3 +274,16 @@ fn a_main_account_with_sub_accounts_is_not_deleted() {
     assert!(exchanges.delete_account(&main).is_err());
     assert_eq!(exchanges.accounts_of("binance").expect("reads").len(), 2);
 }
+
+#[test]
+fn the_own_exchanges_with_accounts_are_listed_once_each_by_name() {
+    let db = memory_database();
+    main_account(&db, "binance");
+    main_account(&db, "adapter:zeta-ex");
+    main_account(&db, "adapter:acme-ex");
+    main_account(&db, "adapter:acme-ex");
+    let own = Exchanges::new(db.clone())
+        .adapter_exchanges()
+        .expect("reads");
+    assert_eq!(own, vec!["adapter:acme-ex", "adapter:zeta-ex"]);
+}

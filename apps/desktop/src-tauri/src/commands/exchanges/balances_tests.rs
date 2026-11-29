@@ -174,7 +174,7 @@ fn one_exchange_is_read_alone_when_named() {
     connect(&fixture, "bybit", "key-2");
     let node = Node::default();
     node.answer(&binance, Ok(vec![spot("BTC", "1", "0")]));
-    let report = refresh_exchanges_with(&fixture, &node, Some(ExchangeId::Binance), NOW)
+    let report = refresh_exchanges_with(&fixture, &node, Some(ExchangeId::Binance.into()), NOW)
         .0
         .expect("refreshes");
     assert_eq!(report.read, [ExchangeId::Binance]);

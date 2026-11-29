@@ -3,6 +3,8 @@
 //! from the window; nothing they or any other command return carries them back
 //! (`tests/bindings.rs`).
 
+use std::sync::Arc;
+
 use serde::Deserialize;
 use specta::Type;
 use tauri::{AppHandle, Manager, State};
@@ -18,7 +20,7 @@ use super::{
 };
 use crate::commands::vault::emit_events;
 use crate::commands::{SidecarSlot, VaultHandle};
-use crate::sidecar::SidecarError;
+use crate::sidecar::{SidecarError, Supervisor};
 use crate::vault::VaultEvent;
 
 /// What the person typed into the connect dialog. `passphrase` only for OKX and KuCoin. No `Debug`: it holds the
@@ -104,6 +106,30 @@ pub async fn list_exchanges(
     result
 }
 
+/// Runs `flow` with what runs own exchange adapters in the application (E09): the sidecar, the folder of installed
+/// plugins, the calls in flight and the system clock; no test seam.
+pub fn with_adapter_side<T>(
+    app: &AppHandle,
+    supervisor: Option<&Arc<Supervisor>>,
+    flow: impl FnOnce(super::AdapterSide<'_>) -> T,
+) -> T {
+    // Own exchange adapters (E09): their call waits for the adapter's minute.
+    let ask = |method: &str, params, wait| match supervisor {
+        Some(supervisor) => supervisor.call(method, params, wait),
+        None => Err(SidecarError::NotRunning),
+    };
+    let root = app.state::<crate::commands::PluginRoot>();
+    let calls = app.state::<super::AdapterCalls>();
+    let now = || crate::vault::Clock::now_ms(&crate::vault::SystemClock);
+    flow(super::AdapterSide {
+        ask: &ask,
+        root: &root.0,
+        calls: &calls,
+        now_ms: &now,
+        via: None,
+    })
+}
+
 /// Runs `flow` on a blocking thread with the sidecar as the exchange node, outside the vault lock.
 pub(super) async fn with_node<T: Send + 'static>(
     app: AppHandle,
@@ -117,23 +143,10 @@ pub(super) async fn with_node<T: Send + 'static>(
             Some(supervisor) => supervisor.call(method, params, EXCHANGE_CALL_TIMEOUT),
             None => Err(SidecarError::NotRunning),
         });
-        // Own exchange adapters (E09): their call waits for the adapter's minute.
-        let ask = |method: &str, params, wait| match &supervisor {
-            Some(supervisor) => supervisor.call(method, params, wait),
-            None => Err(SidecarError::NotRunning),
-        };
-        let root = app.state::<crate::commands::PluginRoot>();
-        let calls = app.state::<super::AdapterCalls>();
-        let now = || crate::vault::Clock::now_ms(&crate::vault::SystemClock);
-        let side = super::AdapterSide {
-            ask: &ask,
-            root: &root.0,
-            calls: &calls,
-            now_ms: &now,
-            via: None,
-        };
-        let node = super::WithAdapters { node: &node, side };
-        let (result, events) = flow(&app.state::<VaultHandle>(), &node);
+        let (result, events) = with_adapter_side(&app, supervisor.as_ref(), |side| {
+            let node = super::WithAdapters { node: &node, side };
+            flow(&app.state::<VaultHandle>(), &node)
+        });
         emit_events(&app, events);
         result
     });

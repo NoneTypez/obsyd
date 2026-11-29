@@ -12,7 +12,6 @@ use super::{ExchangeError, KeyPermissions};
 use crate::commands::VaultHandle;
 use crate::commands::wallets::UsdAmount;
 use crate::db::{AccountView, ExchangeAccountsView, ExchangeKind};
-use crate::signer::exchange::ExchangeId;
 use crate::vault::VaultEvent;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
@@ -79,7 +78,7 @@ pub fn card_with(
     vault: &VaultHandle,
     exchange: &str,
 ) -> (Result<Vec<AccountRow>, ExchangeError>, Vec<VaultEvent>) {
-    let Some(exchange) = ExchangeId::parse(exchange) else {
+    let Some(exchange) = super::venue::Venue::parse(exchange) else {
         return (Err(ExchangeError::Invalid), Vec::new());
     };
     with_database(vault, |_, database| {

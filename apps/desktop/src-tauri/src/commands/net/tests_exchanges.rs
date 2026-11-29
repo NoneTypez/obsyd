@@ -3,7 +3,7 @@
 //! answer. The monitor never asks an exchange itself.
 
 use super::{Connection, NetMonitor, SourceStatus};
-use crate::commands::ExchangeReport;
+use crate::commands::{AdapterReport, ExchangeReport};
 use crate::signer::exchange::ExchangeId;
 
 const T1: &str = "2026-11-22T10:00:00Z";
@@ -22,6 +22,15 @@ fn report(read: &[ExchangeId], failed: &[ExchangeId]) -> ExchangeReport {
         written: 1,
         read: read.to_vec(),
         failed: failed.to_vec(),
+        adapters: Vec::new(),
+    }
+}
+
+fn own(whole: bool) -> AdapterReport {
+    AdapterReport {
+        exchange: "adapter:sample".to_owned(),
+        name: "Sample".to_owned(),
+        whole,
     }
 }
 
@@ -69,6 +78,37 @@ fn a_read_of_one_exchange_keeps_the_others_and_a_full_read_drops_the_gone() {
             status("OKX", false, Some(T1))
         ]
     );
+    let full = monitor
+        .record_exchanges(&report(&[ExchangeId::Binance], &[]), true, T2)
+        .expect("tells");
+    assert_eq!(full.exchanges, [status("Binance", true, Some(T2))]);
+}
+
+#[test]
+fn an_own_exchange_joins_the_popover_after_the_built_in_ones_as_they_do() {
+    let monitor = NetMonitor::default();
+    let with_own = |whole: bool| ExchangeReport {
+        adapters: vec![own(whole)],
+        ..report(&[ExchangeId::Binance], &[])
+    };
+    let first = monitor
+        .record_exchanges(&with_own(true), true, T1)
+        .expect("tells");
+    assert_eq!(
+        first.exchanges,
+        [
+            status("Binance", true, Some(T1)),
+            status("Sample", true, Some(T1))
+        ]
+    );
+    let silent = monitor
+        .record_exchanges(&with_own(false), true, T2)
+        .expect("tells");
+    assert_eq!(silent.connection, Connection::Partial);
+    assert_eq!(silent.exchanges[1], status("Sample", false, Some(T1)));
+    // A read of Binance alone changes nothing: the own exchange stays as it was (nothing to tell).
+    let one = monitor.record_exchanges(&report(&[ExchangeId::Binance], &[]), false, T2);
+    assert_eq!(one, None);
     let full = monitor
         .record_exchanges(&report(&[ExchangeId::Binance], &[]), true, T2)
         .expect("tells");

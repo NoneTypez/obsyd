@@ -2,8 +2,8 @@
 //! to sign, as the real one does: the core signs only for a call it started, by the adapter's manifest, and reads
 //! the rights the adapter answers. The real sidecar is in `tests/adapter_flow.rs`.
 
-use std::cell::RefCell;
 use std::path::Path;
+use std::sync::Mutex;
 use std::time::Duration;
 
 use serde_json::{Value, json};
@@ -17,9 +17,9 @@ use crate::sidecar::SidecarError;
 
 const KEY: &str = "fictional-adapter-key-0001";
 const SECRET: &str = "fictional-adapter-secret-0001";
-const NOW: u64 = 1_795_000_000_000;
+pub(super) const NOW: u64 = 1_795_000_000_000;
 
-fn manifest() -> Value {
+pub(super) fn manifest() -> Value {
     json!({
         "id": "adapter-sample", "version": "0.1.0", "description": "x", "entry": "src/index.ts",
         "kind": "adapter", "sdk": 1, "requests": ["network", "exchange"], "hosts": ["api.sample.example"],
@@ -37,7 +37,7 @@ fn manifest() -> Value {
 }
 
 /// An installed adapter (on or off) and a connected account of its exchange; returns the account's id.
-fn bench(enabled: bool) -> (Fixture, String, String) {
+pub(super) fn bench(enabled: bool) -> (Fixture, String, String) {
     let vault = opened();
     let (plugin, _) = vault.call(|v| {
         let database = v.store_mut().database();
@@ -73,18 +73,19 @@ fn bench(enabled: bool) -> (Fixture, String, String) {
 
 /// The stand-in sidecar: on `adapter.call` it asks the core to sign `path`, keeps the signed request and answers
 /// `outcome` with `value`.
-fn sidecar<'a>(
+pub(super) fn sidecar<'a>(
     vault: &'a VaultHandle,
     calls: &'a AdapterCalls,
     path: &'a str,
     answer: Value,
-    seen: &'a RefCell<Vec<Value>>,
-) -> impl Fn(&str, Value, Duration) -> Result<Value, SidecarError> + 'a {
+    seen: &'a Mutex<Vec<Value>>,
+) -> impl Fn(&str, Value, Duration) -> Result<Value, SidecarError> + Sync + 'a {
     move |method, params, _| {
         assert_eq!(method, "adapter.call");
         let ask = json!({ "callId": params["callId"], "method": "GET", "path": path, "query": [["scope", "spot"]] });
         let (signed, _) = adapter_sign_with(vault, calls, ask, NOW);
-        seen.borrow_mut()
+        seen.lock()
+            .expect("lock")
             .push(json!({ "params": params, "signed": signed.ok() }));
         Ok(answer.clone())
     }
@@ -96,7 +97,7 @@ fn check(
     path: &str,
 ) -> (Result<KeyPermissions, ExchangeError>, Vec<Value>) {
     let calls = AdapterCalls::default();
-    let seen = RefCell::new(Vec::new());
+    let seen = Mutex::new(Vec::new());
     let account = account_of(vault);
     let result = {
         let ask = sidecar(vault, &calls, path, answer, &seen);
@@ -110,7 +111,7 @@ fn check(
         check_adapter_key_with(vault, &side, "adapter-sample", &account).0
     };
     assert!(calls.is_empty(), "the call is forgotten after it");
-    (result, seen.into_inner())
+    (result, seen.into_inner().expect("lock"))
 }
 
 fn account_of(vault: &VaultHandle) -> String {
@@ -122,7 +123,7 @@ fn account_of(vault: &VaultHandle) -> String {
     id.expect("an account")
 }
 
-const DONE: &str =
+pub(super) const DONE: &str =
     r#"{"outcome":"done","code":null,"value":{"read":true,"spot":true,"withdraw":null}}"#;
 
 #[test]
@@ -246,4 +247,89 @@ fn a_passed_check_marks_the_adapter_tested_and_a_failed_one_does_not() {
     );
     assert!(rights.is_ok());
     assert!(tested_at(&vault, &plugin).is_some_and(|at| at.ends_with('Z')));
+}
+
+fn balances(
+    vault: &VaultHandle,
+    answer: &str,
+    path: &str,
+) -> (Result<Vec<SpotBalance>, ExchangeError>, Vec<Value>) {
+    let calls = AdapterCalls::default();
+    let seen = Mutex::new(Vec::new());
+    let account = account_of(vault);
+    let answer = serde_json::from_str(answer).expect("json");
+    let result = {
+        let ask = sidecar(vault, &calls, path, answer, &seen);
+        let side = AdapterSide {
+            ask: &ask,
+            root: Path::new("/fictional/plugins"),
+            calls: &calls,
+            now_ms: &|| NOW,
+            via: None,
+        };
+        balances_adapter_with(vault, &side, "adapter-sample", &account).0
+    };
+    assert!(calls.is_empty(), "the call is forgotten after it");
+    (result, seen.into_inner().expect("lock"))
+}
+
+pub(super) const HELD: &str = r#"{"outcome":"done","code":null,"value":[
+    {"asset":"usdt","free":"12.50","locked":"0"},
+    {"asset":"BTC","free":"0.00000001","locked":"1"}]}"#;
+
+#[test]
+fn the_balances_come_exact_from_the_adapter_after_the_core_signed_its_read() {
+    let (vault, _, _) = bench(true);
+    let (read, seen) = balances(&vault, HELD, "/api/v1/key");
+    let spot = |asset: &str, free: &str, locked: &str| SpotBalance {
+        asset: asset.to_owned(),
+        free: free.to_owned(),
+        locked: locked.to_owned(),
+    };
+    assert_eq!(
+        read,
+        Ok(vec![
+            spot("USDT", "12.50", "0"),
+            spot("BTC", "0.00000001", "1")
+        ])
+    );
+    assert_eq!(seen[0]["params"]["operation"], "balances");
+    assert!(seen[0]["signed"]["url"].is_string());
+}
+
+#[test]
+fn a_balances_answer_out_of_shape_is_a_failure() {
+    let (vault, _, _) = bench(true);
+    let bad = [
+        r#"{"outcome":"done","code":null,"value":[{"asset":"BTC","free":"1e3","locked":"0"}]}"#,
+        r#"{"outcome":"done","code":null,"value":[{"asset":"BTC","free":1,"locked":"0"}]}"#,
+        r#"{"outcome":"done","code":null,"value":[{"asset":"BTC","free":"1","locked":"0","usd":"9"}]}"#,
+        r#"{"outcome":"done","code":null,"value":[{"asset":"B T C","free":"1","locked":"0"}]}"#,
+        r#"{"outcome":"done","code":null,"value":[{"asset":"","free":"1","locked":"0"}]}"#,
+        r#"{"outcome":"done","code":null,"value":{"BTC":"1"}}"#,
+    ];
+    for answer in bad {
+        let (read, _) = balances(&vault, answer, "/api/v1/key");
+        assert_eq!(read, Err(ExchangeError::Refused), "{answer}");
+    }
+    let silent = r#"{"outcome":"failed","code":"network","value":null}"#;
+    assert_eq!(
+        balances(&vault, silent, "/api/v1/key").0,
+        Err(ExchangeError::Unreachable)
+    );
+}
+
+#[test]
+fn a_disabled_adapter_is_not_asked_for_balances() {
+    let (vault, _, _) = bench(false);
+    let (read, seen) = balances(&vault, HELD, "/api/v1/key");
+    assert_eq!(read, Err(ExchangeError::Refused));
+    assert!(seen.is_empty());
+}
+
+#[test]
+fn a_passed_balances_read_does_not_mark_the_adapter_tested() {
+    let (vault, plugin, _) = bench(true);
+    let _ = balances(&vault, HELD, "/api/v1/key");
+    assert_eq!(tested_at(&vault, &plugin), None);
 }

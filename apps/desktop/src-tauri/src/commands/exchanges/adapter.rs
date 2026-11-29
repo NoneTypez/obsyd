@@ -29,7 +29,7 @@ const CALL_MS: u64 = 75_000;
 const CALL_TIMEOUT: Duration = Duration::from_secs(75);
 
 type Events = Vec<VaultEvent>;
-type Ask<'a> = &'a dyn Fn(&str, Value, Duration) -> Result<Value, SidecarError>;
+type Ask<'a> = &'a (dyn Fn(&str, Value, Duration) -> Result<Value, SidecarError> + Sync);
 
 struct Call {
     secret: SecretId,
@@ -75,7 +75,7 @@ pub struct AdapterSide<'a> {
     pub ask: Ask<'a>,
     pub root: &'a Path,
     pub calls: &'a AdapterCalls,
-    pub now_ms: &'a dyn Fn() -> u64,
+    pub now_ms: &'a (dyn Fn() -> u64 + Sync),
     /// Test seam: how the sidecar reaches the adapter's host (a forwarding proxy); the application gives none.
     pub via: Option<Value>,
 }
@@ -204,23 +204,15 @@ fn rights_of(value: &Value) -> Result<KeyPermissions, ExchangeError> {
     }
 }
 
-fn ending_of(reply: &Value) -> Result<KeyPermissions, ExchangeError> {
-    match (reply["outcome"].as_str(), reply["code"].as_str()) {
-        (Some("done"), _) => rights_of(&reply["value"]),
-        (Some("failed"), Some("network" | "proxy")) => Err(ExchangeError::Unreachable),
-        (Some("failed"), Some("notAllowed" | "invalid")) => Err(ExchangeError::Refused),
-        (Some("failed"), _) => Err(ExchangeError::InvalidKey),
-        _ => Err(ExchangeError::Refused),
-    }
-}
-
-/// Checks the key of an account of an own exchange through the adapter installed under `key`.
-pub fn check_adapter_key_with(
+/// Runs one operation of the adapter installed under `key` for an account of its exchange: the core starts the
+/// call (the account's record and the adapter's spec), the sidecar runs it, the call is forgotten after it.
+pub(super) fn call_adapter(
     vault: &VaultHandle,
     side: &AdapterSide<'_>,
     key: &str,
     account: &str,
-) -> (Result<KeyPermissions, ExchangeError>, Events) {
+    operation: &str,
+) -> (Result<Value, ExchangeError>, Events) {
     let (found, events) = lookup(vault, key, account);
     let (hash, spec, secret) = match found {
         Ok(found) => found,
@@ -241,17 +233,36 @@ pub fn check_adapter_key_with(
         "root": side.root.to_string_lossy(),
         "key": key,
         "hash": hash,
-        "operation": "checkKey",
+        "operation": operation,
     });
     if let Some(via) = &side.via {
         params["via"] = via.clone();
     }
     let reply = (side.ask)("adapter.call", params, CALL_TIMEOUT);
     side.calls.take(&call_id);
-    let mut events = events;
-    let checked = reply
-        .map_err(from_sidecar)
-        .and_then(|reply| ending_of(&reply));
+    (reply.map_err(from_sidecar), events)
+}
+
+/// The value of a finished operation; a failure as the key check reads it.
+pub(super) fn value_of(reply: &Value) -> Result<&Value, ExchangeError> {
+    match (reply["outcome"].as_str(), reply["code"].as_str()) {
+        (Some("done"), _) => Ok(&reply["value"]),
+        (Some("failed"), Some("network" | "proxy")) => Err(ExchangeError::Unreachable),
+        (Some("failed"), Some("notAllowed" | "invalid")) => Err(ExchangeError::Refused),
+        (Some("failed"), _) => Err(ExchangeError::InvalidKey),
+        _ => Err(ExchangeError::Refused),
+    }
+}
+
+/// Checks the key of an account of an own exchange through the adapter installed under `key`.
+pub fn check_adapter_key_with(
+    vault: &VaultHandle,
+    side: &AdapterSide<'_>,
+    key: &str,
+    account: &str,
+) -> (Result<KeyPermissions, ExchangeError>, Events) {
+    let (reply, mut events) = call_adapter(vault, side, key, account, "checkKey");
+    let checked = reply.and_then(|reply| value_of(&reply).and_then(rights_of));
     if checked.is_ok() {
         let (_, more) = vault.call(|v| {
             let _ = Plugins::new(v.store_mut().database()).mark_tested(key);

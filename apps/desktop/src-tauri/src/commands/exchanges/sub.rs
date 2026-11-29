@@ -4,11 +4,12 @@
 //! keys by account; an accepted key drops the old record, a refused one points the account back and drops the new.
 
 use super::flow::{
-    NewKeys, NewRow, checked_keys, from_db, from_vault, keys_of, put_keys, refuse_a_repeated_key,
-    store_account,
+    NewKeys, NewRow, from_db, from_vault, keys_of, put_keys, refuse_a_repeated_key, store_account,
+    venue_keys,
 };
 use super::manage::{ConnectedExchange, rights_text, settle, with_database};
 use super::node::ExchangeNode;
+use super::venue::Venue;
 use super::{ExchangeError, KeyPermissions, check_key_with};
 use crate::commands::{AppVault, VaultHandle};
 use crate::db::{ActivityLog, Database, ExchangeKind, Exchanges};
@@ -71,12 +72,12 @@ pub fn add_subaccount_with(
 }
 
 /// The exchange and the record of a stored account, under the vault lock.
-fn stored(database: &Database, id: &str) -> Result<(ExchangeId, SecretId), ExchangeError> {
+fn stored(database: &Database, id: &str) -> Result<(Venue, SecretId), ExchangeError> {
     let (exchange, secret) = Exchanges::new(database.clone())
         .signing_account(id)
         .map_err(from_db)?
         .ok_or(ExchangeError::UnknownAccount)?;
-    let exchange = ExchangeId::parse(&exchange).ok_or(ExchangeError::UnknownAccount)?;
+    let exchange = Venue::parse(&exchange).ok_or(ExchangeError::UnknownAccount)?;
     Ok((exchange, secret.ok_or(ExchangeError::UnknownAccount)?))
 }
 
@@ -113,7 +114,7 @@ pub fn replace_keys_with(
     let (switched, mut events) = with_database(vault, |v, database| {
         let (exchange, old) = stored(database, id)?;
         let pass = keys.passphrase.as_ref().map(|p| p.as_str());
-        let checked = checked_keys(exchange, &keys.api_key, &keys.secret, pass)?;
+        let checked = venue_keys(&exchange, &keys.api_key, &keys.secret, pass)?;
         refuse_a_repeated_key(v, database, exchange.as_str(), &checked.api_key, Some(id))?;
         let new = put_keys(v, checked)?;
         swap(v, database, id, (new, None), None)?;
