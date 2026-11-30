@@ -9,6 +9,7 @@ import { PluginsPage } from "../modules/plugins/PluginsPage";
 import { ProfilesPage } from "../modules/profiles/ProfilesPage";
 import { ProjectsPage } from "../modules/projects/ProjectsPage";
 import { RunsPage } from "../modules/runs/RunsPage";
+import { SettingsPage } from "../modules/settings/SettingsPage";
 import { WalletsPage } from "../modules/wallets/WalletsPage";
 import { CARD_ROUTES } from "./card-routes";
 import { Shell } from "./Shell";
@@ -28,6 +29,7 @@ const PAGES: Partial<Record<SectionId, () => React.JSX.Element>> = {
   plugins: PluginsPage,
   projects: ProjectsPage,
   runs: RunsPage,
+  settings: SettingsPage,
   wallets: WalletsPage,
 };
 
@@ -35,7 +37,9 @@ export type { PageHandle } from "./card-routes";
 
 // Nine sections under one shell; the title comes from the route.
 function sectionRoute(id: SectionId, dev: ScreenSelection | undefined): RouteObject {
-  const route: RouteObject = { path: id, handle: { titleKey: sectionTitleKey(id) } };
+  // The settings name their tab in the path (S01); the general tab is the bare path.
+  const path = id === "settings" ? "settings/:tab?" : id;
+  const route: RouteObject = { path, handle: { titleKey: sectionTitleKey(id) } };
   const Page = PAGES[id];
   if (Page) route.element = <Page />;
   // The reference `kit` board fills the dashboard, so that the rail keeps "Dashboard" highlighted.

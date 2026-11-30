@@ -23,6 +23,7 @@ mod migrate;
 mod plugin_page;
 mod plugins;
 mod portfolio_history;
+mod prefs;
 mod prices;
 mod profile_accounts;
 mod profile_detail;
@@ -80,6 +81,7 @@ pub use migrate::{
 pub use plugin_page::{PluginDetail, PluginRunSummary, PluginUse};
 pub use plugins::{InstallKind, Installed, InstalledPlugin, PluginInstall, PluginSummary, Plugins};
 pub use portfolio_history::{AssetQuote, ChartGrid, HistoryPoint, PortfolioHistory, SnapshotScope};
+pub use prefs::{Language, PREFS_FILE, read_language, write_language};
 pub use prices::{Price, PriceUpdate, Prices};
 pub use profile_accounts::{Account, NewAccount, ProfileAccounts};
 pub use profile_detail::{

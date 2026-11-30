@@ -1,0 +1,177 @@
+/* The settings screen (prototype settings.css: .st, .st__nav, .st__head, .st__body, .st__rows, .st__row, .st__sec,
+   .st__tbl; profiles.css: .pr, .pr__groups, .grp; brand.css: .st__brand). Sizes and colors come from tokens only. */
+.layout {
+  display: grid;
+  flex: 1;
+  grid-template-columns: var(--groups-width) minmax(0, 1fr);
+  gap: var(--card-gap);
+  min-height: 0;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--surface-card-lit), var(--surface-card) 60%);
+  border: var(--border-width) solid var(--border-subtle);
+  border-top-color: var(--border-card-top);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.nav {
+  gap: var(--space-2);
+  padding: var(--space-3);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-1);
+  overflow: auto;
+}
+
+.item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-md);
+}
+
+.current {
+  background: var(--wash-bleed);
+}
+
+.itemButton {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  height: var(--control-height);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-weight: var(--weight-medium);
+  text-align: left;
+}
+
+.current .itemButton {
+  color: var(--text-primary);
+}
+
+.cell {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-width: 0;
+}
+
+.ellipsis {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.head {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  min-height: calc(var(--control-height) + var(--space-8));
+  padding: var(--space-4) var(--space-5);
+  border-bottom: var(--border-width) solid var(--border-subtle);
+}
+
+.title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-height: 0;
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  overflow: auto;
+}
+
+.rows {
+  display: grid;
+}
+
+.row {
+  display: flex;
+  gap: var(--space-6);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) 0;
+  border-bottom: var(--border-width) solid var(--border-subtle);
+}
+
+.row:first-child {
+  padding-top: 0;
+}
+
+.text {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  max-width: calc(var(--field-width) * 2);
+}
+
+.label,
+.hint {
+  margin: 0;
+}
+
+.label {
+  font-weight: var(--weight-medium);
+}
+
+.hint,
+.muted {
+  color: var(--text-secondary);
+}
+
+.control {
+  display: flex;
+  flex: none;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.brand {
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.brand > svg:first-child {
+  width: var(--brand-about-symbol);
+  height: auto;
+}
+
+.brand > svg:last-child {
+  width: var(--brand-about-word);
+  height: auto;
+}
+
+.sec {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.secTitle {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+}

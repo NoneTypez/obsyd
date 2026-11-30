@@ -14,6 +14,7 @@ import type { ProjectsService } from "../projects-service";
 import type { ProxiesService } from "../proxies-service";
 import type { RunsService } from "../runs-service";
 import type { VaultService } from "../services";
+import type { SettingsService } from "../settings-service";
 import type { SpotService } from "../spot-service";
 import type { TransferService } from "../transfer-service";
 import type { TransfersService } from "../transfers-service";
@@ -22,6 +23,7 @@ import { logCore } from "./log-core";
 import { pluginsCore } from "./plugins-core";
 import { projectsCore } from "./projects-core";
 import { runsCore } from "./runs-core";
+import { settingsCore } from "./settings-core";
 import { spotCore } from "./spot-core";
 
 /** The transfers with exchanges (E06, W09): three commands that only read. */
@@ -109,6 +111,7 @@ export function createTauriCore(): {
   projects: ProjectsService;
   proxies: ProxiesService;
   runs: RunsService;
+  settings: SettingsService;
   spot: SpotService;
   transfer: TransferService;
   transfers: TransfersService;
@@ -138,6 +141,7 @@ export function createTauriCore(): {
     projects: projectsCore(),
     proxies: proxiesCore(),
     runs: runsCore(),
+    settings: settingsCore(),
     spot: spotCore(),
     transfer: {
       quote: (request) => commands.quoteTransfer(request),
