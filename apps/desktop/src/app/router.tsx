@@ -4,6 +4,7 @@ import { LockLayout } from "../modules/access/LockWatcher";
 import { accessRoute } from "../modules/access/routes";
 import { VaultGate } from "../modules/access/vault-state";
 import { ExchangesPage } from "../modules/exchanges/ExchangesPage";
+import { LogPage } from "../modules/log/LogPage";
 import { PluginsPage } from "../modules/plugins/PluginsPage";
 import { ProfilesPage } from "../modules/profiles/ProfilesPage";
 import { ProjectsPage } from "../modules/projects/ProjectsPage";
@@ -22,6 +23,7 @@ const STUB = import.meta.env.DEV || import.meta.env.MODE === "stub";
 // The sections that have their page; the others are empty stubs until their module task.
 const PAGES: Partial<Record<SectionId, () => React.JSX.Element>> = {
   exchanges: ExchangesPage,
+  log: LogPage,
   profiles: ProfilesPage,
   plugins: PluginsPage,
   projects: ProjectsPage,

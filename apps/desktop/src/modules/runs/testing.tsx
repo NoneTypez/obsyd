@@ -93,6 +93,11 @@ function OpenedRun() {
   return <p>the card {useParams().run}</p>;
 }
 
+/** The journal's place in these tests: which run it opened on. */
+function OpenedLog() {
+  return <p>the log {JSON.stringify(useLocation().state)}</p>;
+}
+
 /** The runs page with the slot of the shell head, toasts, a language and services. */
 export function openRuns(services: Partial<CoreServices>, lang: Lang = "en") {
   const router = createMemoryRouter(
@@ -100,6 +105,7 @@ export function openRuns(services: Partial<CoreServices>, lang: Lang = "en") {
       { path: "/runs", element: <RunsPage /> },
       { path: "/runs/new", element: <Opened /> },
       { path: "/runs/:run", element: <OpenedRun /> },
+      { path: "/log", element: <OpenedLog /> },
     ],
     { initialEntries: ["/runs"] },
   );

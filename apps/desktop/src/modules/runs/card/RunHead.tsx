@@ -19,8 +19,8 @@ const LOOK: Record<ActionId, { icon: IconName; key: string }> = {
 };
 
 /**
- * The buttons of the card in the shell head (prototype runs.js `runActions`). «Open in log» has no action until
- * the journal (L01, Q55); a retry or a rest with no targets of its kind is off.
+ * The buttons of the card in the shell head (prototype runs.js `runActions`). «Open in log» opens the journal on
+ * this run's lines (L01); a retry or a rest with no targets of its kind is off.
  */
 export function RunHead(props: { detail: RunDetail; actions: RunActions }) {
   const { t } = useT();
@@ -32,6 +32,7 @@ export function RunHead(props: { detail: RunDetail; actions: RunActions }) {
     resume: () => void actions.control(),
     retry: () => actions.open("retry"),
     stop: () => actions.open("stop"),
+    log: () => navigate("/log", { state: { run: detail.id } }),
     new: () => navigate("/runs/new"),
     again: () => actions.open("again"),
     rest: () => actions.open("rest"),

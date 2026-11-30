@@ -192,10 +192,10 @@ fn every_sensitive_action_is_written_and_shown_on_the_audit_tab() {
     assert_eq!(page.total, 7);
     let objects: Vec<&AuditObject> = page.rows.iter().map(|row| &row.object).collect();
     assert!(
-        matches!(objects[0], AuditObject::Exchange { exchange, account: None } if exchange == "okx")
+        matches!(objects[0], AuditObject::Exchange { exchange, account: None } if exchange == "OKX")
     );
     assert!(
-        matches!(objects[1], AuditObject::Exchange { exchange, account: Some(label) } if exchange == "bybit" && label == "Main")
+        matches!(objects[1], AuditObject::Exchange { exchange, account: Some(label) } if exchange == "Bybit" && label == "Main")
     );
     assert!(matches!(objects[2], AuditObject::Export { set } if set == "wallets"));
     assert!(

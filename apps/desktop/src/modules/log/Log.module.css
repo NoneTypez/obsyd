@@ -1,0 +1,229 @@
+/* The journal (prototype profiles.css .pr__main, .pr__toolbar, .pr__search, .pr__table, .skelrow and log.css .lg__*).
+   Sizes and colors come from tokens only. */
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--surface-card-lit), var(--surface-card) 60%);
+  border: var(--border-width) solid var(--border-subtle);
+  border-top-color: var(--border-card-top);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.tabs {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.root {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.root > [role="tablist"] {
+  display: flex;
+  padding: var(--space-4) var(--space-5);
+  border-bottom: var(--border-width) solid var(--border-subtle);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+.count {
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* prototype .lg__unread: at the end of the tab row, centred on the tabs. */
+.unread {
+  position: absolute;
+  top: calc(var(--space-4) + (var(--control-height) - var(--target-min)) / 2);
+  right: var(--space-5);
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: var(--target-min);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--negative);
+  cursor: pointer;
+}
+
+.unread:hover {
+  background: var(--negative-soft);
+}
+
+.unread strong {
+  font-weight: var(--weight-bold);
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-4) var(--space-5);
+  border-bottom: var(--border-width) solid var(--border-subtle);
+}
+
+/* prototype .lg__select: a filter of three quarters of a field, a field's height. */
+.choice {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+  width: calc(var(--field-width) * 0.75);
+  height: var(--control-height);
+  padding: 0 calc(var(--space-4) - var(--border-width)) 0 var(--space-4);
+  background: var(--surface-sunken);
+  border: var(--border-width) solid var(--control-border);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-size: var(--text-base);
+  text-align: left;
+  cursor: pointer;
+}
+
+.choice > svg {
+  flex: none;
+  color: var(--text-secondary);
+}
+
+.note {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.ellipsis {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
+.time {
+  color: var(--text-secondary);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.step {
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.sort {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  min-height: var(--target-min);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sort:hover {
+  color: var(--text-primary);
+}
+
+.sort > svg {
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.sort[data-dir="asc"] > svg {
+  transform: rotate(180deg);
+}
+
+/* prototype .rowlink: the message opens the event's details (L02). */
+.message {
+  display: flex;
+  padding: 0;
+  align-items: center;
+  width: 100%;
+  min-height: var(--target-min);
+  min-width: 0;
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: var(--weight-medium);
+  text-align: left;
+  cursor: pointer;
+}
+
+.message:hover {
+  color: var(--accent);
+}
+
+.result {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  min-width: 0;
+}
+
+.result > span:first-child {
+  flex: none;
+}
+
+.more {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4) 0 0;
+}
+
+.pad {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0 var(--space-5) var(--space-4);
+}
+
+.page {
+  padding-top: var(--space-12);
+  padding-bottom: calc(var(--space-12) + var(--space-4));
+}
+
+/* prototype .lg__emptytext: the text of an empty tab wraps at a field's width. */
+.page p:last-child {
+  max-width: var(--field-width);
+}
+
+.skelrow {
+  display: grid;
+  grid-template-columns: 4% 14% 18% 12% 40%;
+  gap: var(--space-5);
+  align-items: center;
+  height: calc(var(--control-height) + var(--space-3));
+}
+
+/* A header only a screen reader reads (prototype `.sr-only` of the «Unread» column). */
+.hidden {
+  position: absolute;
+  width: var(--border-width);
+  height: var(--border-width);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

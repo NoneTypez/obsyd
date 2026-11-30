@@ -7,6 +7,7 @@ import { createStubEvm } from "./stub-evm";
 import { cardPreset } from "./stub-exchange-card";
 import { createStubExchanges, exchangesPreset } from "./stub-exchanges";
 import { createStubExport } from "./stub-export";
+import { createStubLog, logPreset } from "./stub-log";
 import { createStubNet } from "./stub-net";
 import { createStubPlugins, pluginsPreset } from "./stub-plugins";
 import { createStubPortfolio } from "./stub-portfolio";
@@ -34,6 +35,7 @@ export function createStubCore(search: string): CoreServices {
     batch: batchPreset(selection),
     exchanges: exchangesPreset(selection),
     exchangeCard: cardPreset(selection),
+    log: logPreset(selection),
     plugins: pluginsPreset(selection),
     profiles: profilesPreset(selection),
     profilePage: profilePagePreset(selection),
@@ -51,6 +53,7 @@ export function createStubCore(search: string): CoreServices {
     evm: createStubEvm(),
     exchanges: createStubExchanges(selection),
     export: createStubExport(selection.state),
+    log: createStubLog(selection),
     net: createStubNet(dev),
     plugins: createStubPlugins(selection),
     portfolio: createStubPortfolio(selection),
@@ -59,8 +62,8 @@ export function createStubCore(search: string): CoreServices {
     proxies: createStubProxies(proxyBook),
     runs: createStubRuns(selection),
     shell: {
-      runsActive: quietRuns(selection) ? 0 : DEMO_RUNS.length,
-      logErrors: 3,
+      runsActive: quiet(selection, "runs") ? 0 : DEMO_RUNS.length,
+      logErrors: quiet(selection, "log") ? 0 : 3,
       runs: DEMO_RUNS,
     },
     spot: createStubSpot(selection),
@@ -72,8 +75,11 @@ export function createStubCore(search: string): CoreServices {
 }
 
 // The reference hides the counter of the screen it shows in its empty, loading and error states (app.js `quiet`).
-function quietRuns(dev: { screen: string | undefined; state: string | undefined }): boolean {
-  return dev.screen === "runs" && ["empty", "loading", "error"].includes(dev.state ?? "");
+function quiet(
+  dev: { screen: string | undefined; state: string | undefined },
+  screen: string,
+): boolean {
+  return dev.screen === screen && ["empty", "loading", "error"].includes(dev.state ?? "");
 }
 
 /** The two runs of the reference (prototype data.js): proper names and fictional figures. */

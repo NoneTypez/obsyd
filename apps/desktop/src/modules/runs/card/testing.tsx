@@ -30,6 +30,7 @@ export function openRunCard(services: Partial<CoreServices>, runId = "r1", lang:
       { path: "/runs", element: <Landed name="list" /> },
       { path: "/runs/new", element: <Landed name="wizard" /> },
       { path: "/runs/:run", element: <RunPage /> },
+      { path: "/log", element: <Landed name="log" /> },
     ],
     { initialEntries: [`/runs/${runId}`] },
   );

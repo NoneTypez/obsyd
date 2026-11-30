@@ -129,7 +129,7 @@ fn reveals_exports_and_key_checks_are_read_with_their_results() {
     assert_eq!(page.total, 5);
     let objects: Vec<&AuditObject> = page.rows.iter().map(|row| &row.object).collect();
     assert!(
-        matches!(objects[1], AuditObject::Exchange { exchange, account: None } if exchange == "okx")
+        matches!(objects[1], AuditObject::Exchange { exchange, account: None } if exchange == "OKX")
     );
     assert!(matches!(objects[3], AuditObject::Export { set } if set == "wallets"));
     assert_eq!(objects[4], &AuditObject::WalletKey { wallet: None });

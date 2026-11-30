@@ -552,16 +552,26 @@ export type AuditObject_Deserialize = { kind: "walletKey"; wallet?: AuditWallet_
 { kind: "account"; account?: AuditAccount | null } | 
 /**  An export of one data set (`ex2.ds.<set>`). */
 { kind: "export"; set: string } | 
-/**  An exchange (its id) and the label of the account the key is for, while it exists. */
-{ kind: "exchange"; exchange: string; account?: string | null } | { kind: "permit"; run: PermitRun_Deserialize; limit?: UsdAmount | null } | { kind: "vault" };
+/**
+ *  An exchange by its name (an own exchange by its adapter's key) and the label of the account the key is
+ *  for, while it exists.
+ */
+{ kind: "exchange"; exchange: string; account?: string | null } | 
+/**  A backup file by its name without the extension (S05 writes its record). */
+{ kind: "backup"; name: string } | { kind: "permit"; run: PermitRun_Deserialize; limit?: UsdAmount | null } | { kind: "vault" };
 
 export type AuditObject_Serialize = { kind: "walletKey"; wallet: AuditWallet_Serialize | null } | 
 /**  The account of a profile whose stored value was shown. */
 { kind: "account"; account: AuditAccount | null } | 
 /**  An export of one data set (`ex2.ds.<set>`). */
 { kind: "export"; set: string } | 
-/**  An exchange (its id) and the label of the account the key is for, while it exists. */
-{ kind: "exchange"; exchange: string; account: string | null } | { kind: "permit"; run: PermitRun_Serialize; limit: UsdAmount | null } | { kind: "vault" };
+/**
+ *  An exchange by its name (an own exchange by its adapter's key) and the label of the account the key is
+ *  for, while it exists.
+ */
+{ kind: "exchange"; exchange: string; account: string | null } | 
+/**  A backup file by its name without the extension (S05 writes its record). */
+{ kind: "backup"; name: string } | { kind: "permit"; run: PermitRun_Serialize; limit: UsdAmount | null } | { kind: "vault" };
 
 /**  A page, newest first; `total` counts every shown record. */
 export type AuditPage = AuditPage_Serialize | AuditPage_Deserialize;

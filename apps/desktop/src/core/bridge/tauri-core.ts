@@ -5,6 +5,7 @@ import type { EvmService } from "../evm-service";
 import type { ExchangesService } from "../exchanges-service";
 import type { ExportService } from "../export-service";
 import { localDate } from "../format";
+import type { LogService } from "../log-service";
 import type { NetService } from "../net-service";
 import type { PluginsService } from "../plugins-service";
 import type { PortfolioService } from "../portfolio-service";
@@ -17,6 +18,7 @@ import type { SpotService } from "../spot-service";
 import type { TransferService } from "../transfer-service";
 import type { TransfersService } from "../transfers-service";
 import { asChainKeys, type WalletsService } from "../wallets-service";
+import { logCore } from "./log-core";
 import { pluginsCore } from "./plugins-core";
 import { projectsCore } from "./projects-core";
 import { runsCore } from "./runs-core";
@@ -99,6 +101,7 @@ export function createTauriCore(): {
   evm: EvmService;
   exchanges: ExchangesService;
   export: ExportService;
+  log: LogService;
   net: NetService;
   plugins: PluginsService;
   portfolio: PortfolioService;
@@ -124,6 +127,7 @@ export function createTauriCore(): {
       run: (request, password, word) => commands.exportData(request, password, word),
       fileDate: () => localDate(new Date()),
     },
+    log: logCore(),
     net: netCore(),
     plugins: pluginsCore(),
     portfolio: {

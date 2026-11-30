@@ -20,6 +20,8 @@ export interface TableColumn<Row extends RowData> {
   grow?: boolean;
   /** Its share of the table's width (`"22%"`) in a table with `layout="fixed"` (prototype .tbl--fixed). */
   width?: string;
+  /** A header the page draws itself (the journal's time: an order the core reads in, L01), and that order. */
+  head?: { content: ReactNode; sort?: "ascending" | "descending" };
 }
 
 export interface TableLabels<Row extends RowData> {

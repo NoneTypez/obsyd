@@ -7,9 +7,10 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 
 use super::LogError;
-use crate::commands::UsdAmount;
+use crate::commands::{UsdAmount, exchange_name};
 use crate::db::decimal::parse_decimal_text;
 use crate::db::{AuditEntry, Database, Journal, Runs};
+use crate::signer::exchange::ExchangeId;
 
 /// Records a page reads: the window of the reference.
 const PAGE: u32 = 400;
@@ -111,10 +112,15 @@ pub enum AuditObject {
     Export {
         set: String,
     },
-    /// An exchange (its id) and the label of the account the key is for, while it exists.
+    /// An exchange by its name (an own exchange by its adapter's key) and the label of the account the key is
+    /// for, while it exists.
     Exchange {
         exchange: String,
         account: Option<String>,
+    },
+    /// A backup file by its name without the extension (S05 writes its record).
+    Backup {
+        name: String,
     },
     Permit {
         run: PermitRun,
@@ -209,10 +215,12 @@ fn exchange_of(journal: &Journal, details: &str) -> Result<AuditObject, LogError
         Some(id) => journal.exchange_label(id)?,
         None => None,
     };
-    Ok(AuditObject::Exchange {
-        exchange: field(details, "exchange").unwrap_or_default().to_owned(),
-        account,
-    })
+    let id = field(details, "exchange").unwrap_or_default();
+    let exchange = ExchangeId::parse(id).map_or_else(
+        || id.strip_prefix("adapter:").unwrap_or(id).to_owned(),
+        |known| exchange_name(known).to_owned(),
+    );
+    Ok(AuditObject::Exchange { exchange, account })
 }
 
 /// The result of a key check by its word: a refused key is said, other failures are not explained.

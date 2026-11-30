@@ -9,7 +9,7 @@ mod evm_data;
 mod exchange_transfer;
 mod exchanges;
 mod export;
-mod log;
+mod journal;
 pub(crate) mod net;
 mod notices;
 pub(crate) mod plugins;
@@ -101,7 +101,7 @@ pub use export::{
     SetInfo, export_data, export_preview, export_sets, export_with, pick_export_place,
     pick_export_with,
 };
-pub use log::{
+pub use journal::{
     AuditAccount, AuditAction, AuditObject, AuditPage, AuditRequest, AuditResult, AuditRow,
     AuditWallet, AuditWhy, LogCounts, LogError, LogEventsPage, LogFilters, LogLine, LogQuery,
     LogRunRef, LogSource, PermitRun, audit_log, audit_with, counts_with as log_counts_with,
