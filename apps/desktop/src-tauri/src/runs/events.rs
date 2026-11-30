@@ -290,6 +290,7 @@ impl Line {
             level: self.level.as_str(),
             step: self.step.as_str().to_owned(),
             message: self.message(),
+            attempt: None,
         }
     }
 }

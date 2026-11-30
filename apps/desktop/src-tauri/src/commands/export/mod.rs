@@ -8,18 +8,21 @@ mod place;
 mod plan;
 mod run;
 mod shape;
+mod shape_log;
 mod types;
 
 pub use place::{PickedExport, pick_with as pick_export_with};
 pub use run::export_with;
 pub use types::{
-    ExportError, ExportPlace, ExportReport, ExportRequest, PreviewSet, SetChoice, SetInfo,
+    ExportError, ExportPlace, ExportReport, ExportRequest, FileContext, PreviewSet, SetChoice,
+    SetInfo,
 };
 
 use tauri::{AppHandle, State};
 use tauri_plugin_dialog::DialogExt;
 
 use super::VaultHandle;
+use super::notices::NoticeLang;
 use super::vault::{AppVault, emit_events};
 use crate::db::ExportSet;
 
@@ -74,15 +77,18 @@ pub async fn pick_export_place(
     Ok(place::pick_with(&picked, path, folder, &date))
 }
 
-/// A few rows of each chosen set for the dialog; a gated cell is `null`.
+/// A few rows of each chosen set for the dialog; a gated cell is `null`. The journal's sets are in the words of the
+/// window's language (`set_notice_language`).
 #[tauri::command]
 #[specta::specta]
 pub async fn export_preview(
     app: AppHandle,
     vault: State<'_, VaultHandle>,
+    lang: State<'_, NoticeLang>,
     request: ExportRequest,
 ) -> Result<Vec<PreviewSet>, ExportError> {
-    run(&app, &vault, |v| run::preview_with(v, &request))
+    let context = FileContext::now(lang.get());
+    run(&app, &vault, |v| run::preview_in(v, &request, context))
 }
 
 /// Writes the chosen sets to the chosen place. The fifth command that takes the master password (ADR 0033); it
@@ -93,12 +99,14 @@ pub async fn export_data(
     app: AppHandle,
     vault: State<'_, VaultHandle>,
     picked: State<'_, PickedExport>,
+    lang: State<'_, NoticeLang>,
     request: ExportRequest,
     password: Option<String>,
     word: Option<String>,
 ) -> Result<ExportReport, ExportError> {
+    let context = FileContext::now(lang.get());
     run(&app, &vault, |v| {
-        run::export_with(v, &picked, &request, password, word)
+        run::export_in(v, &picked, &request, (password, word), context)
     })
 }
 
@@ -114,6 +122,8 @@ mod tests_build;
 mod tests_flow;
 #[cfg(test)]
 mod tests_flow_more;
+#[cfg(test)]
+mod tests_log_file;
 #[cfg(test)]
 mod tests_place;
 #[cfg(test)]

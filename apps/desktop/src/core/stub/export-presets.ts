@@ -24,6 +24,19 @@ type Start = ExportPreset["start"];
 
 const ALL = demo.normal.map((entry) => entry.set as ExportSet);
 const SECRET_SETS: ExportSet[] = ["wallets", "profiles", "exchanges", "settings"];
+/**
+ * The journal's export (L02, prototype exports.js `family("log-export")`, `family("log-export-audit")`). The
+ * reference's `log-export-done` is the run log's result on either tab (its shot `log-audit__normal-log-export-done`
+ * too); the page itself exports the set of the open tab.
+ */
+function logPreset(overlay: string): ExportPreset | undefined {
+  if (overlay !== "log-export" && overlay !== "log-export-audit" && overlay !== "log-export-done") {
+    return undefined;
+  }
+  const set: ExportSet = overlay === "log-export-audit" ? "audit" : "run_events";
+  return { start: { sets: [set], focus: set }, submit: overlay === "log-export-done" };
+}
+
 /** The overlays of the tables: the set each table shows. */
 const TABLES: Record<string, ExportSet> = { export: "wallets", "profile-export": "profiles" };
 /** The Data tab of Settings: its own choices (prototype exports.js, `data-export-*`). */
@@ -77,6 +90,7 @@ function dataPreset(dev: ScreenSelection, overlay: string): ExportPreset | undef
 export function exportPreset(dev: ScreenSelection): ExportPreset | undefined {
   const overlay = dev.overlay ?? "";
   if (overlay.startsWith("data-export")) return dataPreset(dev, overlay);
+  if (overlay.startsWith("log-export")) return logPreset(overlay);
   for (const prefix of Object.keys(TABLES)) {
     const step = overlay.slice(prefix.length);
     if (overlay.startsWith(prefix) && STEPS.includes(step)) return tablePreset(dev, prefix, step);

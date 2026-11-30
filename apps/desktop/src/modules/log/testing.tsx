@@ -21,6 +21,7 @@ export function openLog(services: Partial<CoreServices>, lang: Lang = "en", stat
     [
       { path: "/log", element: <LogPage /> },
       { path: "/elsewhere", element: <p>elsewhere</p> },
+      { path: "/runs/:run", element: <p>run card</p> },
     ],
     { initialEntries: [{ pathname: "/log", state }] },
   );

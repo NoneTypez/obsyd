@@ -39,6 +39,7 @@ pub struct AuditRequest {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(serde::Deserialize))]
 pub enum AuditAction {
     Reveal,
     Export,
@@ -68,6 +69,7 @@ pub enum AuditWhy {
 /// A wallet by its profile, label, public address and network key.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(serde::Deserialize))]
 pub struct AuditWallet {
     pub profile: Option<String>,
     pub label: String,
@@ -78,6 +80,7 @@ pub struct AuditWallet {
 /// An account of a profile by the profile and the service (`profile_accounts.kind`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(serde::Deserialize))]
 pub struct AuditAccount {
     pub profile: String,
     pub service: String,
@@ -86,6 +89,7 @@ pub struct AuditAccount {
 /// The run a permit allowed: a run of a project by its names, another by its kind; `unknown` for an old record.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(tag = "kind", rename_all = "camelCase")]
+#[cfg_attr(test, derive(serde::Deserialize))]
 pub enum PermitRun {
     Project {
         project: String,
@@ -100,6 +104,7 @@ pub enum PermitRun {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(tag = "kind", rename_all = "camelCase")]
+#[cfg_attr(test, derive(serde::Deserialize))]
 pub enum AuditObject {
     WalletKey {
         wallet: Option<AuditWallet>,
@@ -235,7 +240,8 @@ fn check_result(details: &str) -> (AuditResult, Option<AuditWhy>) {
 const DENIED: (AuditResult, Option<AuditWhy>) = (AuditResult::Denied, Some(AuditWhy::Unconfirmed));
 const DONE: (AuditResult, Option<AuditWhy>) = (AuditResult::Ok, None);
 
-fn row_of(
+/// A record of the audit log as the tab shows it; `None` for a record of another kind.
+pub(crate) fn row_of(
     (journal, runs): (&Journal, &Runs),
     entry: AuditEntry,
 ) -> Result<Option<AuditRow>, LogError> {

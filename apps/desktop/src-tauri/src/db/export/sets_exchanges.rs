@@ -5,6 +5,7 @@ use super::registry::{Reading, SetDef, number, secret, text};
 
 pub(super) const EXCHANGES: SetDef = SetDef {
     id: "exchanges",
+    period: false,
     columns: &[
         text("exchange", &["exchange_accounts.exchange"]),
         text(
@@ -62,6 +63,7 @@ pub(super) const EXCHANGES: SetDef = SetDef {
 /// Every stored asset of every account (E04, ADR 0062): the amounts of its last read and its value, when priced.
 pub(super) const EXCHANGE_BALANCES: SetDef = SetDef {
     id: "exchange_balances",
+    period: false,
     columns: &[
         text("exchange", &["exchange_balances.account_id"]),
         text("account", &[]),
@@ -102,6 +104,7 @@ pub(super) const EXCHANGE_BALANCES: SetDef = SetDef {
 
 pub(super) const EXCHANGE_ADDRESSES: SetDef = SetDef {
     id: "exchange_addresses",
+    period: false,
     columns: &[
         text("wallet", &["wallet_exchange_addresses.wallet_id"]),
         text(

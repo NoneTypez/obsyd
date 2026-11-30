@@ -57,6 +57,7 @@ fn line(database: &Database, run: &str, item: Option<&str>, n: u32) {
         level: "info",
         step: "run".to_owned(),
         message: format!("start; n={n}"),
+        attempt: None,
     };
     Runs::new(database.clone())
         .event(run, &row)

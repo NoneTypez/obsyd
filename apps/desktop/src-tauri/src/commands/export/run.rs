@@ -3,7 +3,10 @@
 //! confirmation is written to the audit log with names and counts only (item 9).
 
 use crate::commands::AppVault;
-use crate::db::{ALL_SETS, ActivityLog, Exports, Gate, Reading, set_def};
+use crate::db::{
+    ALL_SETS, ActivityLog, Database, ExportRow, Exports, Gate, Reading, iso_utc, set_def,
+};
+use crate::notify::Lang;
 use crate::vault::{
     ExportPart, ExportPass, PasswordInput, SecretBytes, SecretId, SecretKind, VaultError,
 };
@@ -12,7 +15,10 @@ use super::build::{csv_file, preview_rows};
 use super::place::{ExportFile, PickedExport, file_name, write_files};
 use super::plan::{Plan, plans};
 use super::shape::{Networks, shape_rows};
-use super::types::{ColumnInfo, ExportError, ExportReport, ExportRequest, PreviewSet, SetInfo};
+use super::shape_log::shape_log_rows;
+use super::types::{
+    ColumnInfo, ExportError, ExportReport, ExportRequest, FileContext, PreviewSet, SetInfo,
+};
 
 /// The word of confirmation in both languages of the catalog (`wl.exp.keys.word`).
 pub const WORDS: [&str; 2] = ["EXPORT", "ЭКСПОРТ"];
@@ -40,23 +46,49 @@ pub fn sets_with(vault: &mut AppVault) -> Result<Vec<SetInfo>, ExportError> {
                 set,
                 rows: exports.count(set)?,
                 columns,
+                period: set_def(set).period,
             })
         })
         .collect()
 }
 
-/// A few rows of each chosen set; gated cells stay `null` and no password is asked.
+/// The rows of a plan in the shape of the file: its period, the wallets' networks, the journal's words.
+fn rows_of(
+    (exports, database): (&Exports, &Database),
+    plan: &Plan,
+    context: FileContext,
+    limit: Option<u32>,
+) -> Result<Vec<ExportRow>, ExportError> {
+    let since = plan
+        .period
+        .map(|period| iso_utc(context.now_ms.saturating_sub(period.millis())));
+    let mut rows = exports.read_since(plan.set, (plan.ids.as_deref(), since.as_deref()), limit)?;
+    shape_rows(plan.set, &mut rows, &Networks::of(database));
+    shape_log_rows(plan.set, &mut rows, database, context.lang)?;
+    Ok(rows)
+}
+
+/// A few rows of each chosen set in English words; gated cells stay `null` and no password is asked.
+#[cfg(test)]
 pub fn preview_with(
     vault: &mut AppVault,
     request: &ExportRequest,
 ) -> Result<Vec<PreviewSet>, ExportError> {
+    preview_in(vault, request, FileContext::now(Lang::En))
+}
+
+/// A few rows of each chosen set, the journal's in the words of `context`; gated cells stay `null`.
+pub fn preview_in(
+    vault: &mut AppVault,
+    request: &ExportRequest,
+    context: FileContext,
+) -> Result<Vec<PreviewSet>, ExportError> {
     let exports = exports(vault);
-    let networks = Networks::of(&vault.store_mut().database());
+    let database = vault.store_mut().database();
     plans(request)?
         .iter()
         .map(|plan| {
-            let mut rows = exports.read(plan.set, plan.ids.as_deref(), Some(PREVIEW_ROWS))?;
-            shape_rows(plan.set, &mut rows, &networks);
+            let rows = rows_of((&exports, &database), plan, context, Some(PREVIEW_ROWS))?;
             let total = match &plan.ids {
                 None => exports.count(plan.set)?,
                 Some(ids) => u32::try_from(exports.read(plan.set, Some(ids), None)?.len())
@@ -148,15 +180,14 @@ fn resolve(
 fn build_files(
     vault: &mut AppVault,
     plans: &[Plan],
-    pass: Option<&ExportPass>,
+    (pass, context): (Option<&ExportPass>, FileContext),
     date: &str,
 ) -> Result<Vec<ExportFile>, ExportError> {
     let exports = exports(vault);
-    let networks = Networks::of(&vault.store_mut().database());
+    let database = vault.store_mut().database();
     let mut files = Vec::with_capacity(plans.len());
     for plan in plans {
-        let mut rows = exports.read(plan.set, plan.ids.as_deref(), None)?;
-        shape_rows(plan.set, &mut rows, &networks);
+        let rows = rows_of((&exports, &database), plan, context, None)?;
         let bytes = csv_file(plan, &rows, &mut |reading, id| {
             resolve(vault, pass, reading, id)
         })?;
@@ -180,13 +211,26 @@ fn report(name: String, plans: &[Plan], files: &[ExportFile]) -> ExportReport {
     }
 }
 
-/// Exports the request to the chosen place. A success forgets the place.
+/// Exports the request to the chosen place, the journal's sets in English words. A success forgets the place.
 pub fn export_with(
     vault: &mut AppVault,
     picked: &PickedExport,
     request: &ExportRequest,
     password: Option<String>,
     word: Option<String>,
+) -> Result<ExportReport, ExportError> {
+    let context = FileContext::now(Lang::En);
+    export_in(vault, picked, request, (password, word), context)
+}
+
+/// Exports the request to the chosen place, the journal's sets in the words and period of `context`. A success
+/// forgets the place.
+pub fn export_in(
+    vault: &mut AppVault,
+    picked: &PickedExport,
+    request: &ExportRequest,
+    (password, word): (Option<String>, Option<String>),
+    context: FileContext,
 ) -> Result<ExportReport, ExportError> {
     let plans = plans(request)?;
     let place = picked.get().ok_or(ExportError::NoPlace)?;
@@ -196,7 +240,7 @@ pub fn export_with(
     let log = ActivityLog::new(vault.store_mut().database());
     let pass = confirm(vault, &plans, &log, password, word)?;
     let date = today_with(vault)?;
-    let files = build_files(vault, &plans, pass.as_ref(), &date)?;
+    let files = build_files(vault, &plans, (pass.as_ref(), context), &date)?;
     let name = write_files(&place, &date, &files)?;
     for (plan, file) in plans.iter().zip(&files) {
         let details = format!(

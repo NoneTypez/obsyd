@@ -1,7 +1,7 @@
 import type { LogLevel, LogLine, LogRunRef } from "../log-service";
 import type { LogVar, RunLogLine } from "../runs-service";
 import { rng } from "./project-progress-demo";
-import { demoRunLog } from "./run-detail-demo";
+import { demoRunLog, demoTargets } from "./run-detail-demo";
 
 // The journal of the reference, as prototype/data.js builds it (module 8: `fromDetail`, `LG_HIST`, the tile events
 // of `D.log`, `lgFiller`), in the core's words: catalog events, values as the core writes them (dollars as decimal
@@ -64,7 +64,7 @@ function line(
   at: string,
   level: LogLevel,
   run: LogRunRef | null,
-  rest: { step: string; event: string; vars: Vars; data?: boolean },
+  rest: { step: string; event: string; vars: Vars; data?: boolean; attempt?: number },
 ): Demo {
   const { vars, target } = rest.data
     ? {
@@ -83,13 +83,14 @@ function line(
     event: rest.event,
     vars,
     target,
+    attempt: rest.attempt || null,
     unread: level === "error" && at > SEEN,
   };
 }
 
-type Row = [number, LogLevel, string, string, Vars?];
+type Row = [number, LogLevel, string, string, Vars?, number?];
 
-/** Hand-written timelines of the history: minutes after the start, level, step, event, values. */
+/** Hand-written timelines of the history: minutes after the start, level, step, event, values, attempt. */
 const HIST: [string, string, string, Row[]][] = [
   [
     "r2",
@@ -97,12 +98,12 @@ const HIST: [string, string, string, Row[]][] = [
     "2026-11-13T19:50:00",
     [
       [0, "info", "run", "start", { limit: 30000, actions: 100, hours: 6 }],
-      [6, "info", "daily", "itemDone", { profile: "Farm 003" }],
-      [21, "info", "daily", "itemDone", { profile: "Farm 008" }],
-      [44, "warn", "daily", "retry", { profile: "Farm 011", n: "2", err: "gas" }],
-      [47, "info", "daily", "itemDone", { profile: "Farm 011" }],
-      [78, "info", "daily", "itemDone", { profile: "Farm 029" }],
-      [101, "info", "daily", "itemStart", { profile: "Farm 038" }],
+      [6, "info", "daily", "itemDone", { profile: "Farm 003" }, 1],
+      [21, "info", "daily", "itemDone", { profile: "Farm 008" }, 1],
+      [44, "warn", "daily", "retry", { profile: "Farm 011", n: "2", err: "gas" }, 2],
+      [47, "info", "daily", "itemDone", { profile: "Farm 011" }, 2],
+      [78, "info", "daily", "itemDone", { profile: "Farm 029" }, 1],
+      [101, "info", "daily", "itemStart", { profile: "Farm 038" }, 1],
     ],
   ],
   [
@@ -111,9 +112,9 @@ const HIST: [string, string, string, Row[]][] = [
     "2026-11-13T14:10:00",
     [
       [0, "info", "run", "start", { limit: 150000, actions: 120, hours: 6 }],
-      [20, "info", "bridge", "itemDone", { profile: "Farm 004" }],
-      [70, "warn", "bridge", "retry", { profile: "Farm 017", n: "2", err: "rpc" }],
-      [112, "error", "bridge", "failedItem", { profile: "Farm 017", err: "gas" }],
+      [20, "info", "bridge", "itemDone", { profile: "Farm 004" }, 1],
+      [70, "warn", "bridge", "retry", { profile: "Farm 017", n: "2", err: "rpc" }, 2],
+      [112, "error", "bridge", "failedItem", { profile: "Farm 017", err: "gas" }, 4],
       [172, "warn", "limit", "nearLimit", { spent: 142000, limit: 150000 }],
       [214, "error", "limit", "limitReached", { spent: 150000, limit: 150000 }],
       [214, "info", "run", "limitStop"],
@@ -125,9 +126,9 @@ const HIST: [string, string, string, Row[]][] = [
     "2026-11-13T09:05:00",
     [
       [0, "info", "run", "start", { limit: 120000, actions: 160, hours: 6 }],
-      [40, "info", "swap", "itemDone", { profile: "Farm 012" }],
-      [95, "warn", "swap", "retry", { profile: "Farm 022", n: "2", err: "proxy" }],
-      [150, "info", "swap", "itemDone", { profile: "Farm 031" }],
+      [40, "info", "swap", "itemDone", { profile: "Farm 012" }, 1],
+      [95, "warn", "swap", "retry", { profile: "Farm 022", n: "2", err: "proxy" }, 2],
+      [150, "info", "swap", "itemDone", { profile: "Farm 031" }, 1],
       [188, "info", "run", "done"],
     ],
   ],
@@ -137,8 +138,8 @@ const HIST: [string, string, string, Row[]][] = [
     "2026-11-11T21:15:00",
     [
       [0, "info", "run", "start", { limit: 20000, actions: 60, hours: 3 }],
-      [9, "info", "form", "itemDone", { profile: "Farm 006" }],
-      [21, "error", "form", "failedItem", { profile: "Farm 040", err: "captcha" }],
+      [9, "info", "form", "itemDone", { profile: "Farm 006" }, 1],
+      [21, "error", "form", "failedItem", { profile: "Farm 040", err: "captcha" }, 4],
       [43, "error", "run", "crash", { plugin: "form" }],
     ],
   ],
@@ -146,11 +147,12 @@ const HIST: [string, string, string, Row[]][] = [
 
 function history(): Demo[] {
   return HIST.flatMap(([id, label, start, rows]) =>
-    rows.map(([min, level, step, event, vars], i) =>
+    rows.map(([min, level, step, event, vars, attempt], i) =>
       line(`${id}-${i}`, plus(start, min), level, runRef(id, label), {
         step,
         event,
         vars: vars ?? {},
+        ...(attempt ? { attempt } : {}),
       }),
     ),
   );
@@ -162,8 +164,13 @@ function current(state: "running" | "long"): Demo[] {
     state === "long"
       ? "Nebula Layer-2 Mainnet Season 2 Retroactive Claim Campaign · claim"
       : "Nebula L2 · claim";
+  // The attempt of a line is its target's on the card (the prototype's `fromDetail`).
+  const targets = demoTargets(state);
+  const attempts = (name: string | null) =>
+    targets.find((t) => name !== null && t.name.slice(0, 8) === name)?.attempts || null;
   return demoRunLog(state).map((l: RunLogLine, i) => ({
     ...l,
+    attempt: attempts(l.target),
     id: `r1-${i}`,
     source: "run",
     run: runRef("r1", label),
@@ -251,6 +258,7 @@ function filler(base: Demo[], n: number): Demo[] {
         step,
         event,
         vars: { profile, n: "2", err },
+        attempt: level === "info" ? 1 : level === "warn" ? 2 : 4,
       }),
       unread: false,
     };
@@ -259,15 +267,26 @@ function filler(base: Demo[], n: number): Demo[] {
 
 export type LogSize = "normal" | "long" | "many";
 
-/** The journal of a state, newest first, each line numbered by its place (the newest has the highest). */
-export function demoLog(size: LogSize): LogLine[] {
+function demoLines(size: LogSize): Demo[] {
   const base = newestFirst([
     ...current(size === "long" ? "long" : "running"),
     ...history(),
     ...tiles(),
   ]);
-  const all = size === "many" ? [...base, ...filler(base, LOG_WINDOW - base.length)] : base;
+  return size === "many" ? [...base, ...filler(base, LOG_WINDOW - base.length)] : base;
+}
+
+/** The journal of a state, newest first, each line numbered by its place (the newest has the highest). */
+export function demoLog(size: LogSize): LogLine[] {
+  const all = demoLines(size);
   return all.map(({ id: _, ...rest }, i) => ({ ...rest, seq: all.length - i }));
+}
+
+/** The place of the line the prototype calls `id` (`r1-5`, `t0`), as `demoLog` numbers it. */
+export function demoLogSeq(size: LogSize, id: string): number | null {
+  const all = demoLines(size);
+  const at = all.findIndex((line) => line.id === id);
+  return at < 0 ? null : all.length - at;
 }
 
 /** The runs the reference's filter offers. */

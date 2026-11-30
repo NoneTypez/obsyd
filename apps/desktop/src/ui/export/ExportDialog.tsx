@@ -18,6 +18,8 @@ export interface ExportDialogProps extends OpenProps {
   /** For the stub reference states: export as soon as the data is in. */
   submitOnOpen?: boolean;
   autoFocus?: boolean;
+  /** Where the focus goes on close when no `trigger` opened the dialog (`Dialog.returnFocus`). */
+  returnFocus?: () => HTMLElement | null | undefined;
 }
 
 /**
@@ -72,6 +74,7 @@ function Connected(props: ExportDialogProps & { service: ExportService }) {
       open={open}
       onOpenChange={onOpenChange}
       trigger={props.trigger}
+      {...(props.returnFocus ? { returnFocus: props.returnFocus } : {})}
       autoFocus={props.autoFocus ?? true}
       size={done ? "sm" : "xl"}
       tall={!done}

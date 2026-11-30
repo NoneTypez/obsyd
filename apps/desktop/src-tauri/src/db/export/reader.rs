@@ -88,6 +88,17 @@ impl Exports {
         ids: Option<&[String]>,
         limit: Option<u32>,
     ) -> Result<Vec<ExportRow>, DbError> {
+        self.read_since(set, (ids, None), limit)
+    }
+
+    /// As `read`, the rows of a set with a period (`SetDef::period`) at or after `since` (ISO UTC) too; other sets
+    /// ignore `since`.
+    pub fn read_since(
+        &self,
+        set: ExportSet,
+        (ids, since): (Option<&[String]>, Option<&str>),
+        limit: Option<u32>,
+    ) -> Result<Vec<ExportRow>, DbError> {
         let def = set_def(set);
         let filter = ids
             .map(serde_json::to_string)
@@ -97,8 +108,17 @@ impl Exports {
         self.0.with(|conn| {
             decimal::register(conn)?;
             let mut query = conn.prepare_cached(def.query)?;
-            let rows = query.query_map(rusqlite::params![filter, limit], |row| decode(row, def))?;
-            Ok(rows.collect::<Result<_, _>>()?)
+            let read_row = |row: &Row<'_>| decode(row, def);
+            let rows = if def.period {
+                query
+                    .query_map(rusqlite::params![filter, limit, since], read_row)?
+                    .collect::<Result<_, _>>()?
+            } else {
+                query
+                    .query_map(rusqlite::params![filter, limit], read_row)?
+                    .collect::<Result<_, _>>()?
+            };
+            Ok(rows)
         })
     }
 
@@ -106,11 +126,15 @@ impl Exports {
         let def = set_def(set);
         self.0.with(|conn| {
             decimal::register(conn)?;
-            let count: i64 = conn.query_row(
-                &format!("SELECT count(*) FROM ({})", def.query),
-                rusqlite::params![Option::<String>::None, -1_i64],
-                |row| row.get(0),
-            )?;
+            let sql = format!("SELECT count(*) FROM ({})", def.query);
+            let none = Option::<String>::None;
+            let count: i64 = if def.period {
+                conn.query_row(&sql, rusqlite::params![none, -1_i64, none], |row| {
+                    row.get(0)
+                })?
+            } else {
+                conn.query_row(&sql, rusqlite::params![none, -1_i64], |row| row.get(0))?
+            };
             Ok(u32::try_from(count).unwrap_or(u32::MAX))
         })
     }

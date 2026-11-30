@@ -1,5 +1,6 @@
-//! The words of a notification come from the string catalog of the interface (`strings.json`, the frozen copy of
-//! the reference), built into the core: no second copy of a text. Only the keys a notification uses are kept.
+//! The words of a notification and of a journal file come from the string catalog of the interface (`strings.json`,
+//! the frozen copy of the reference), built into the core: no second copy of a text. Only the keys they use are kept
+//! (a notification since RN05, the run events and audit records of an export since L02).
 
 use std::collections::HashMap;
 use std::sync::OnceLock;
@@ -12,8 +13,22 @@ const CATALOG: &str = include_str!(concat!(
     "/../src/core/i18n/strings.json"
 ));
 
-/// The beginnings of the keys a notification may use.
-const KEPT: [&str; 4] = ["rn.toast.", "rn.status.", "rn.b.doneErr.", "lg.none"];
+/// The beginnings of the keys a notification or a journal file may use.
+const KEPT: [&str; 13] = [
+    "rn.toast.",
+    "rn.status.",
+    "rn.b.doneErr.",
+    "lg.none",
+    "rn.ev.",
+    "rn.err.",
+    "lg.aud.",
+    "pr.acc.kind.",
+    "ex2.ds.",
+    "wl.send.title",
+    "wl.batch.title",
+    "ex.ord.title",
+    "lg.system",
+];
 
 struct Words {
     en: HashMap<String, String>,
@@ -57,7 +72,7 @@ fn fill(template: &str, vars: &[(&str, &str)]) -> String {
 }
 
 /// The text of `key` with its `{name}` places filled; the key itself when the catalog has no such text.
-pub(super) fn text(lang: Lang, key: &str, vars: &[(&str, &str)]) -> String {
+pub fn text(lang: Lang, key: &str, vars: &[(&str, &str)]) -> String {
     table(lang)
         .get(key)
         .map_or_else(|| key.to_owned(), |template| fill(template, vars))
@@ -65,7 +80,7 @@ pub(super) fn text(lang: Lang, key: &str, vars: &[(&str, &str)]) -> String {
 
 /// `key.one|few|many|other` by the count (`other` when the form is missing), `{count}` written as the window
 /// writes it.
-pub(super) fn plural(lang: Lang, key: &str, n: u64, vars: &[(&str, &str)]) -> String {
+pub fn plural(lang: Lang, key: &str, n: u64, vars: &[(&str, &str)]) -> String {
     let wanted = format!("{key}.{}", form(lang, n));
     let key = if table(lang).contains_key(&wanted) {
         wanted

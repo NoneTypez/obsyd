@@ -89,9 +89,20 @@ pub struct ColumnDef {
 pub struct SetDef {
     pub id: &'static str,
     pub columns: &'static [ColumnDef],
+    /// The rows have a time and can be narrowed to a period (L02): the query takes `?3`, the oldest time (ISO UTC)
+    /// or NULL for all time.
+    pub period: bool,
     /// Returns `row_id` and then one value per column, in order. `?1` is a JSON array of row ids or NULL for all
     /// rows, `?2` the row limit (-1 for none). A gated column returns secret ids, one per line.
     pub(super) query: &'static str,
+}
+
+impl SetDef {
+    /// The query, for the checks of the lists it names (L02).
+    #[cfg(test)]
+    pub fn query_text(&self) -> &'static str {
+        self.query
+    }
 }
 
 pub const fn text(key: &'static str, covers: &'static [&'static str]) -> ColumnDef {

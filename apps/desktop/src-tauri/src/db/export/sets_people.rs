@@ -6,6 +6,7 @@ use super::registry::{Reading, SetDef, number, secret, text};
 
 pub(super) const WALLETS: SetDef = SetDef {
     id: "wallets",
+    period: false,
     columns: &[
         text("address", &["wallets.address"]),
         text("network", &["wallets.chain_key"]),
@@ -38,6 +39,7 @@ pub(super) const WALLETS: SetDef = SetDef {
 
 pub(super) const PROFILES: SetDef = SetDef {
     id: "profiles",
+    period: false,
     columns: &[
         text("name", &["profiles.label"]),
         text("group", &["profiles.group_id", "profile_groups.name"]),
@@ -122,6 +124,7 @@ pub(super) const PROFILES: SetDef = SetDef {
 
 pub(super) const BALANCES: SetDef = SetDef {
     id: "balances",
+    period: false,
     columns: &[
         text(
             "wallet",
@@ -146,6 +149,7 @@ pub(super) const BALANCES: SetDef = SetDef {
 
 pub(super) const TRANSACTIONS: SetDef = SetDef {
     id: "transactions",
+    period: false,
     columns: &[
         text("wallet", &["transactions.wallet_id"]),
         text("network", &["transactions.chain_key"]),

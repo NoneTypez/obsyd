@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router";
-import type { LogCounts, LogLevel } from "../../core/log-service";
+import type { LogCounts, LogLevel, LogLine } from "../../core/log-service";
 import { useService } from "../../core/services";
 import { useAlive } from "../../ui/useAlive";
 
@@ -42,6 +42,8 @@ export function useLogScreen() {
   const [step, setStep] = useState<string | null>(null);
   const [oldestFirst, setOldestFirst] = useState(preset?.oldestFirst ?? false);
   const [query, setQuery] = useState("");
+  // The line whose details stand open (L02); a reference state names one.
+  const [event, setEvent] = useState<LogLine | null>(null);
   const counts = useCounts(run);
   const newest = useRef(0);
   const onRead = useCallback((seq: number) => {
@@ -67,5 +69,10 @@ export function useLogScreen() {
     setRun,
     setStep,
     toggleOrder: () => setOldestFirst((value) => !value),
+    event,
+    openEvent: setEvent,
+    closeEvent: () => setEvent(null),
+    presetEvent: preset?.event ?? null,
+    exporting: preset?.exporting,
   };
 }

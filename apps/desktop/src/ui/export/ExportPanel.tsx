@@ -1,5 +1,5 @@
 import { useId } from "react";
-import type { ColumnInfo, PreviewSet, SetInfo } from "../../core/bindings";
+import type { ColumnInfo, ExportPeriod, PreviewSet, SetInfo } from "../../core/bindings";
 import { useT } from "../../core/i18n/I18nProvider";
 import { Checkbox } from "../Checkbox";
 import { cls } from "../cls";
@@ -7,6 +7,7 @@ import fieldStyles from "../Field.module.css";
 import { Icon } from "../Icon";
 import { KeyValue } from "../KeyValue";
 import styles from "./Export.module.css";
+import { ExportPeriodField } from "./ExportPeriodField";
 import { ExportPreview } from "./ExportPreview";
 import type { ExportScope } from "./export-state";
 
@@ -22,6 +23,9 @@ export interface PanelProps {
   preview: PreviewSet | undefined;
   onColumn: (key: string, on: boolean) => void;
   onAllColumns: (on: boolean) => void;
+  /** The period of a set with a time (L02). */
+  period: ExportPeriod | null;
+  onPeriod: (period: ExportPeriod | null) => void;
 }
 
 function useScopeText(info: SetInfo, rows: number, scope: ExportScope | undefined): string {
@@ -75,6 +79,9 @@ export function ExportPanel(props: PanelProps) {
       <KeyValue
         rows={[{ key: t("wl.exp.scope"), value: useScopeText(info, props.rows, props.scope) }]}
       />
+      {info.period ? (
+        <ExportPeriodField set={info.set} period={props.period} onPeriod={props.onPeriod} />
+      ) : null}
       <div className={cls(fieldStyles.field)}>
         <span className={cls(fieldStyles.label)}>{t("ex2.cols")}</span>
         <Checkbox

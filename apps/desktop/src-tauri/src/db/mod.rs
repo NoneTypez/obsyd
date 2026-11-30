@@ -202,4 +202,6 @@ mod wallet_overview_tests;
 #[cfg(test)]
 pub(crate) use export::fixture as export_fixture;
 #[cfg(test)]
+pub(crate) use export::journal_fixture;
+#[cfg(test)]
 pub(crate) mod test_support;

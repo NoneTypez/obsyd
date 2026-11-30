@@ -14,6 +14,7 @@ use crate::db::{WalletOverview, WalletSummary};
 /// An exact USD amount: `raw` digits with `decimals` of them after the point. Only the screen rounds.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(serde::Deserialize))]
 pub struct UsdAmount {
     pub raw: String,
     pub decimals: u32,

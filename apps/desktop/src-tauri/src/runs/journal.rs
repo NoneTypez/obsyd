@@ -49,7 +49,7 @@ impl RunBook {
     pub(super) fn log(&self, database: &Database, run: &str, line: &Line, now_ms: u64) {
         let change = Change::Event {
             run: run.to_owned(),
-            row: line.row(now_ms),
+            row: self.row_of(run, line, now_ms),
             refusal: false,
         };
         self.record(database, change);
@@ -58,10 +58,23 @@ impl RunBook {
     pub(super) fn log_refusal(&self, database: &Database, run: &str, line: &Line, now_ms: u64) {
         let change = Change::Event {
             run: run.to_owned(),
-            row: line.row(now_ms),
+            row: self.row_of(run, line, now_ms),
             refusal: true,
         };
         self.record(database, change);
+    }
+
+    /// The row of `line` with the attempt its target is on now (L02): written with the line, so it stays true when
+    /// the target tries again. No attempt for a line about the whole run or a target that never started. The items
+    /// are locked alone and let go at once (no caller logs while it holds them).
+    fn row_of(&self, run: &str, line: &Line, now_ms: u64) -> EventRow {
+        let mut row = line.row(now_ms);
+        row.attempt = row.item.as_deref().and_then(|item| {
+            let items = guard(&self.items);
+            let found = items.get(run)?.iter().find(|it| it.id == item)?;
+            Some(found.attempts).filter(|n| *n > 0)
+        });
+        row
     }
 
     pub(super) fn record(&self, database: &Database, change: Change) {

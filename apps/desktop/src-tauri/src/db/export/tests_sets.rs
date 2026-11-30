@@ -80,27 +80,31 @@ fn runs_hold_limits_spending_and_item_counts() {
 }
 
 #[test]
-fn run_events_name_the_item_and_its_attempts() {
+fn run_events_are_the_journal_s_lines_newest_first_with_the_run_s_names_the_item_and_its_attempt() {
+    // As the journal shows them (L02): runs of projects, lines with catalog words, the target by the journal's
+    // name (the wallet's label «Pool» before its address); the words come later (`commands/export/shape_log.rs`).
+    // A signature line and a run without a project are not shown.
     assert_eq!(
         all_rows(ExportSet::RunEvents),
         [
-            format!(
-                "2026-11-13T19:51:00Z|{}|info|swap|done, 1 tx|Alpha|1",
-                id(80)
-            ),
-            format!(
-                "2026-11-13T19:52:00Z|{}|error|bridge|timeout|So1ccc3|3",
-                id(80)
-            ),
+            "2026-11-13T19:52:00Z|Nebula · swap|error|bridge|failedItem; err=timeout|Pool|3",
+            "2026-11-13T19:51:00Z|Nebula · swap|info|swap|itemDone|Alpha|1",
         ]
     );
 }
 
 #[test]
-fn the_audit_log_reads_act_object_and_result() {
+fn the_audit_log_reads_the_records_of_the_audit_tab_newest_first() {
+    // Only the five kinds of the tab (L02); the words come later (`commands/export/shape_log.rs`).
     assert_eq!(
         all_rows(ExportSet::Audit),
-        ["2026-11-13T10:00:00.000Z|reveal|wallet Main|ok"]
+        [
+            "2026-11-13T10:10:00.000Z|export/ok|set=run_events; rows=2|ok".to_owned(),
+            format!(
+                "2026-11-13T10:00:00.000Z|wallets/reveal_key|wallet={}|reveal_key",
+                id(10)
+            )
+        ]
     );
 }
 
@@ -150,5 +154,31 @@ fn a_snapshot_of_all_networks_says_all() {
             "2026-11-13T19:00:00Z|all|3025",
             "2026-11-13T19:00:00Z|ethereum|3000"
         ]
+    );
+}
+
+#[test]
+fn a_period_keeps_the_lines_and_records_written_since_its_start() {
+    // L02: `?3` is the oldest time kept; the two clocks of the schema (with and without milliseconds) compare alike.
+    let exports = super::reader::Exports::new(super::fixture::database());
+    let since = |set, at: Option<&str>| {
+        exports
+            .read_since(set, (None, at), None)
+            .expect("reads")
+            .len()
+    };
+    assert_eq!(since(ExportSet::RunEvents, Some("2026-11-13T19:51:30Z")), 1);
+    assert_eq!(
+        since(ExportSet::RunEvents, Some("2026-11-13T19:51:00.000Z")),
+        2
+    );
+    assert_eq!(since(ExportSet::RunEvents, None), 2);
+    assert_eq!(since(ExportSet::Audit, Some("2026-11-13T10:05:00Z")), 1);
+    // A set without a time ignores the period.
+    assert_eq!(since(ExportSet::Plugins, Some("2099-01-01T00:00:00Z")), 2);
+    assert_eq!(
+        exports.count(ExportSet::RunEvents).expect("counts"),
+        2,
+        "the dialog counts every row of the set"
     );
 }

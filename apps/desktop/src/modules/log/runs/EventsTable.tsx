@@ -26,7 +26,11 @@ function SortTime(props: { oldestFirst: boolean; onToggle: () => void }) {
   );
 }
 
-function useColumns(oldestFirst: boolean, onToggle: () => void): TableColumn<LogLine>[] {
+function useColumns(
+  oldestFirst: boolean,
+  onToggle: () => void,
+  onOpen: (line: LogLine) => void,
+): TableColumn<LogLine>[] {
   const { t, lang } = useT();
   const text = (line: LogLine) => messageOf(line, t, lang);
   return [
@@ -77,9 +81,15 @@ function useColumns(oldestFirst: boolean, onToggle: () => void): TableColumn<Log
     {
       id: "message",
       header: t("lg.col.message"),
-      // The details of an event open with L02 (Q55).
+      // The message opens the line's details (LG-03, L02).
       cell: (line) => (
-        <button type="button" className={cls(styles.message)} aria-label={t("lg.row.open")}>
+        <button
+          type="button"
+          className={cls(styles.message)}
+          aria-label={t("lg.row.open")}
+          data-event={line.seq}
+          onClick={() => onOpen(line)}
+        >
           <span className={cls(styles.ellipsis)} title={text(line)}>
             {text(line)}
           </span>
@@ -94,10 +104,11 @@ export function EventsTable(props: {
   lines: LogLine[];
   oldestFirst: boolean;
   onToggle: () => void;
+  onOpen: (line: LogLine) => void;
   after?: React.ReactNode;
 }) {
   const { t, lang } = useT();
-  const columns = useColumns(props.oldestFirst, props.onToggle);
+  const columns = useColumns(props.oldestFirst, props.onToggle, props.onOpen);
   return (
     <Table
       aria-label={t("lg.tab.runs")}

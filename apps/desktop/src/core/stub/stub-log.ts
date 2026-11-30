@@ -8,19 +8,26 @@ import type {
 } from "../log-service";
 import { AUDIT_MANY_TOTAL, demoAudit } from "./audit-demo";
 import type { ScreenSelection } from "./dev-params";
-import { DEMO_LOG_RUNS, demoLog, LOG_MANY_TOTAL, type LogSize } from "./log-demo";
+import { type ExportPreset, exportPreset } from "./export-presets";
+import { DEMO_LOG_RUNS, demoLog, demoLogSeq, LOG_MANY_TOTAL, type LogSize } from "./log-demo";
 
 const LEVELS: readonly LogLevel[] = ["info", "warn", "error"];
 /** The steps the reference's filter offers. */
 const STEPS = ["run", "check", "claim", "daily", "limit", "sign"];
 const PAGE = 400;
 
-/** How the journal opens in a reference state: its tab, the level filter, the order and the run filter. */
+/**
+ * How the journal opens in a reference state: its tab, the level filter, the order, the run filter, and the line
+ * whose details stand open (`overlay=log-event&target=<prototype id>`, L02).
+ */
 export interface LogPreset {
   tab: "runs" | "audit";
   level: LogLevel | null;
   oldestFirst: boolean;
   run: string | null;
+  event: number | null;
+  /** The export dialog of the journal in a reference state (`overlay=log-export*`). */
+  exporting: ExportPreset | undefined;
 }
 
 export function logPreset(dev: ScreenSelection): LogPreset | undefined {
@@ -30,6 +37,11 @@ export function logPreset(dev: ScreenSelection): LogPreset | undefined {
     level: LEVELS.find((level) => level === dev.extra.group) ?? null,
     oldestFirst: dev.extra.sort === "asc",
     run: dev.extra.run ?? null,
+    event:
+      dev.overlay === "log-event"
+        ? demoLogSeq(sizeOf(dev.state), dev.extra.target ?? "r1-5")
+        : null,
+    exporting: dev.overlay?.startsWith("log-export") ? exportPreset(dev) : undefined,
   };
 }
 

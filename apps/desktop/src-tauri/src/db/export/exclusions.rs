@@ -77,6 +77,11 @@ pub const EXCLUDED: &[(&str, &[&str], &str)] = &[
         "the progress of a target (RN01b): the reference export has targets, done and failed only (Q43)",
     ),
     (
+        "run_items",
+        &["attempts"],
+        "the attempts of a target now: the run log gives each line's own (`run_events.attempt`, L02)",
+    ),
+    (
         "runs",
         &["retry_of"],
         "the run a retry repeats (RN01b): no column in the frozen reference yet (Q43)",

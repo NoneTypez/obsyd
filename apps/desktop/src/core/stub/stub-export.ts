@@ -5,13 +5,17 @@ import {
   exportFileName,
   exportFolderName,
 } from "../export-service";
+import type { Lang } from "../i18n/lang";
 import demo from "./export-demo.json";
+import { RU_LOG_CELLS } from "./export-log-ru";
 import { STUB_PASSWORD } from "./stub-vault";
 
 /** The master password the reference types into the export gate (prototype exports.js): fictional. */
 export const STUB_EXPORT_PASSWORD = "harbor-lamp-4821";
 /** The date in the file names of the reference (prototype exportdata.js). */
 const STUB_DATE = "2026-11-13";
+/** The sets with a time, which offer a period (prototype exportdata.js `period: true`, L02). */
+const PERIOD_SETS: readonly ExportSet[] = ["run_events", "audit"];
 /** The word of confirmation in both languages, as the core checks it (`wl.exp.keys.word`). */
 const WORDS = ["EXPORT", "ЭКСПОРТ"];
 
@@ -19,9 +23,20 @@ interface DemoSet extends SetInfo {
   sample: { id: string; cells: (string | null)[] }[];
 }
 
+/** The journal's sets in the window's language, as the core writes them (L02). */
+function inLanguage(entry: DemoSet, lang: Lang): DemoSet {
+  const words = lang === "ru" ? RU_LOG_CELLS[entry.set] : undefined;
+  if (!words) return entry;
+  const sample = entry.sample.map((row) => ({
+    ...row,
+    cells: row.cells.map((cell, i) => words[row.id]?.[i] ?? cell),
+  }));
+  return { ...entry, sample };
+}
+
 /** The demo sets of a reference state: `many` has its own wallets and profiles. */
-function demoSets(state: string | undefined): DemoSet[] {
-  const base = demo.normal as DemoSet[];
+function demoSets(state: string | undefined, lang: Lang): DemoSet[] {
+  const base = (demo.normal as DemoSet[]).map((entry) => inLanguage(entry, lang));
   if (state !== "many") return base;
   const many = demo.many as DemoSet[];
   return base.map((entry) => many.find((other) => other.set === entry.set) ?? entry);
@@ -69,12 +84,21 @@ function confirmation(gated: number, password: string | null, word: string | nul
     : "WrongPassword";
 }
 
-/** The export of the stub core: the demo sets of the reference, checked the way the Rust core checks them. */
-export function createStubExport(state: string | undefined): ExportService {
-  const sets = demoSets(state);
+/**
+ * The export of the stub core: the demo sets of the reference, checked the way the Rust core checks them; the
+ * journal's words in the language of the reference state.
+ */
+export function createStubExport(state: string | undefined, lang: Lang = "en"): ExportService {
+  const sets = demoSets(state, lang);
   let place: ExportPlace | null = null;
   return {
-    sets: async () => sets.map(({ set, rows, columns }) => ({ set, rows, columns })),
+    sets: async () =>
+      sets.map(({ set, rows, columns }) => ({
+        set,
+        rows,
+        columns,
+        period: PERIOD_SETS.includes(set),
+      })),
     preview: async (request) => choose(sets, request).map(preview),
     pickPlace: async (chosen: ExportSet[]) => {
       const [first] = chosen;

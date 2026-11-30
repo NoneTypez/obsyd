@@ -145,6 +145,8 @@ pub struct RunEvent {
     pub level: String,
     pub step: String,
     pub message: String,
+    /// The attempt its target was on (L02); `None` for a line about the whole run.
+    pub attempt: Option<u32>,
 }
 
 /// The items of a run cut short (RN01b): a waiting target did not start; one in flight that was given a
@@ -341,7 +343,7 @@ impl Runs {
                     params![id, at],
                 )?;
                 tx.execute(SETTLE_INTERRUPTED, [id])?;
-                insert_event(&tx, id, None, at, ("warn", "run"), "interrupted")?;
+                insert_event(&tx, id, None, at, ("warn", "run"), ("interrupted", None))?;
             }
             tx.commit()?;
             Ok(ids.len())
@@ -368,7 +370,7 @@ pub(super) fn insert_row(
         row.item.as_deref(),
         &row.ts,
         (row.level, &row.step),
-        &row.message,
+        (&row.message, row.attempt),
     )
 }
 
@@ -379,10 +381,11 @@ fn insert_event(
     item: Option<&str>,
     ts: &str,
     (level, step): (&str, &str),
-    message: &str,
+    (message, attempt): (&str, Option<u32>),
 ) -> rusqlite::Result<usize> {
     conn.execute(
-        "INSERT INTO run_events (id, run_id, item_id, ts, level, step, message) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
-        params![new_id(), run_id, item, ts, level, step, message],
+        "INSERT INTO run_events (id, run_id, item_id, ts, level, step, message, attempt) \
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+        params![new_id(), run_id, item, ts, level, step, message, attempt],
     )
 }

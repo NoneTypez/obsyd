@@ -50,6 +50,7 @@ fn an_event_may_name_its_item() {
         level: "info",
         step: "claim".to_owned(),
         message: "itemStart".to_owned(),
+        attempt: None,
     };
     runs.event(&run.id, &row).expect("writes");
     let events = runs.events(&run.id).expect("reads");

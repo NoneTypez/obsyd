@@ -1,4 +1,4 @@
-import type { ExportSet, SetChoice_Deserialize, SetInfo } from "../../core/bindings";
+import type { ExportPeriod, ExportSet, SetChoice_Deserialize, SetInfo } from "../../core/bindings";
 import type { ExportRequest } from "../../core/export-service";
 
 type PerSet<T> = Partial<Record<ExportSet, T>>;
@@ -14,7 +14,12 @@ export interface ExportForm {
   word: string;
   /** Every set in the order of the core: the ticked ones keep it. */
   order: ExportSet[];
+  /** The period of each set with a time (L02); `null` is all time. */
+  periods: PerSet<ExportPeriod | null>;
 }
+
+/** The period a set with a time starts at (prototype exports.js: the last seven days). */
+const FIRST_PERIOD: ExportPeriod = "week";
 
 /** The rows selected in the table that opened the dialog: they apply to that table's set only. */
 export interface ExportScope {
@@ -54,7 +59,14 @@ export function initialForm(infos: SetInfo[], start: ExportStart): ExportForm {
     columns,
     password: start.password ?? "",
     word: start.word ?? "",
+    periods: Object.fromEntries(
+      infos.filter((info) => info.period).map((info) => [info.set, FIRST_PERIOD]),
+    ),
   };
+}
+
+export function setPeriod(form: ExportForm, set: ExportSet, period: ExportPeriod | null) {
+  return { ...form, periods: { ...form.periods, [set]: period } };
 }
 
 export function toggleSet(form: ExportForm, set: ExportSet, on: boolean): ExportForm {
@@ -96,7 +108,13 @@ export function exportRequest(form: ExportForm, scope: ExportScope | undefined):
   return {
     sets: form.chosen.map((set): SetChoice_Deserialize => {
       const rows = scope && scope.set === set && scope.ids.length > 0 ? [...scope.ids] : null;
-      return { set, ...(rows ? { rows } : {}), columns: form.columns[set] ?? [] };
+      const period = form.periods[set];
+      return {
+        set,
+        ...(rows ? { rows } : {}),
+        columns: form.columns[set] ?? [],
+        ...(period ? { period } : {}),
+      };
     }),
   };
 }
