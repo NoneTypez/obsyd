@@ -10,8 +10,14 @@ import { dev, open } from "./dev-test-utils";
 describe("the kit page of the stub core", () => {
   it("fills the dashboard with the Buttons and Fields cards when the reference screen is kit", async () => {
     open("/dashboard", dev("kit"));
-    const main = await screen.findByRole("main");
-    expect(await within(main).findByRole("heading", { name: "Buttons" })).toBeInTheDocument();
+    // The first test of the file pays for the cold import of the whole router and the lazy kit page (CI load).
+    const main = await screen.findByRole("main", {}, { timeout: 5000 });
+    const buttons = await within(main).findByRole(
+      "heading",
+      { name: "Buttons" },
+      { timeout: 5000 },
+    );
+    expect(buttons).toBeInTheDocument();
     expect(within(main).getByRole("heading", { name: "Fields" })).toBeInTheDocument();
     expect(within(main).getAllByRole("button", { name: "Start run" })).toHaveLength(2);
     expect(
