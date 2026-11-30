@@ -102,7 +102,7 @@ describe("shell layout", () => {
   });
 
   it("leaves the page body empty for a section stub", () => {
-    open("/settings");
+    open("/dashboard");
     expect(screen.getByRole("main")).toBeEmptyDOMElement();
   });
 

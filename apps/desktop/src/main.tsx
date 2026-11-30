@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./app/App";
 import { createAppRouter, initialRoute } from "./app/router";
+import { startLanguage } from "./app/start-language";
 import { I18nProvider } from "./core/i18n/I18nProvider";
 import { type CoreServices, ServicesProvider } from "./core/services";
 import "./ui/fonts.css";
@@ -37,13 +38,14 @@ if (!container) {
 }
 
 const services = await createServices();
+const language = await startLanguage(services);
 // The stub core opens the section that the URL asks for (the screenshot tool uses it).
 if (services.dev && !window.location.hash) window.location.hash = initialRoute(services.dev);
 
 createRoot(container).render(
   <StrictMode>
     <ServicesProvider services={services}>
-      <I18nProvider initial={services.dev?.lang}>
+      <I18nProvider initial={language}>
         <App router={createAppRouter("hash", undefined, services.dev)} />
       </I18nProvider>
     </ServicesProvider>

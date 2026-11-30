@@ -21,6 +21,7 @@ export function initialRoute(dev: ScreenSelection | undefined): string {
   if (dev?.screen === "profile") return profileRoute(dev);
   if (dev?.screen === "project") return projectRoute(dev);
   if (dev?.screen === "plugin") return `/plugins/${dev.extra.target ?? "claim"}`;
+  if (dev?.screen === "settings") return settingsRoute(dev);
   if (dev?.screen === "exchange") {
     const tab =
       dev.extra.tab === undefined || dev.extra.tab === "accounts" ? "" : `/${dev.extra.tab}`;
@@ -42,4 +43,10 @@ function projectRoute(dev: ScreenSelection): string {
   const tab =
     dev.extra.tab === undefined || dev.extra.tab === "checklist" ? "" : `/${dev.extra.tab}`;
   return `/projects/nebula${tab}`;
+}
+
+/** The reference settings tab: the general one has no tab in its path (S01). */
+function settingsRoute(dev: ScreenSelection): string {
+  const tab = dev.extra.tab;
+  return tab === undefined || tab === "general" ? "/settings" : `/settings/${tab}`;
 }

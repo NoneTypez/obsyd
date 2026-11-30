@@ -21,6 +21,7 @@ mod proxies;
 mod recovery;
 mod restore;
 mod runs;
+mod settings;
 mod sidecar;
 mod sol_data;
 mod spot;
@@ -199,6 +200,9 @@ pub use runs::{
 };
 pub use runs::{
     RunLogged, follow_up_run, going_runs, retry_failed_items, run_detail, run_log, stop_run,
+};
+pub use settings::{
+    InterfaceLanguage, PrefsPath, SettingsError, get_language, set_language, starting_notices,
 };
 pub use sidecar::{SidecarSlot, installed_sidecar, spawn_sidecar};
 pub use spot::{

@@ -325,6 +325,10 @@ export const commands = {
 	goingRuns: (options?: InvokeOptions) => __TAURI_INVOKE<GoingRunRow_Serialize[]>("going_runs", undefined, options),
 	/**  The window's language for the words of the notices. */
 	setNoticeLanguage: (lang: NoticeLanguage, options?: InvokeOptions) => __TAURI_INVOKE<void>("set_notice_language", { lang }, options),
+	/**  The language of the interface; works while the vault is locked. */
+	getLanguage: (options?: InvokeOptions) => __TAURI_INVOKE<InterfaceLanguage>("get_language", undefined, options),
+	/**  Keeps the language chosen on the settings screen. */
+	setLanguage: (language: InterfaceLanguage, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_language", { language }, options),
 	/**  A page of the lines of every run of a project. */
 	logEvents: (query: LogQuery_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<LogEventsPage_Serialize>("log_events", { query }, options),
 	/**  The counts of the tabs and the unread errors of one run, or of all. */
@@ -1396,6 +1400,9 @@ export type ImportSummary = {
 	accepted: number,
 	refused: RefusedLine[],
 };
+
+/**  The language of the interface. */
+export type InterfaceLanguage = "en" | "ru";
 
 /**  The recovery key of a new vault, handed to the interface once. The core's copy is wiped when it is dropped. */
 export type IssuedRecoveryKey = {
@@ -2978,6 +2985,10 @@ export type SetInfo = {
 	/**  The rows have a time: the dialog offers a period. */
 	period: boolean,
 };
+
+export type SettingsError = 
+/**  The preferences file could not be written; the window keeps the language for this run. */
+{ kind: "Storage" };
 
 export type SkipReason = 
 /**  Below the exchange minimum on every account (`ex.sell.dust.min`). */

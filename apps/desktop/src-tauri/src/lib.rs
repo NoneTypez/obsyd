@@ -50,8 +50,8 @@ use crate::commands::{
     new_run_options, pause_run, plan_run, resume_run, run_like, start_run,
 };
 use crate::commands::{
-    NoticeLang, RunLogged, follow_up_run, going_runs, retry_failed_items, run_detail, run_log,
-    set_notice_language, stop_run,
+    PrefsPath, RunLogged, follow_up_run, get_language, going_runs, retry_failed_items, run_detail,
+    run_log, set_language, set_notice_language, starting_notices, stop_run,
 };
 use crate::commands::{
     SaleGate, SaleProgress, place_order, preview_sale, quote_order, retry_sale, run_sale,
@@ -119,7 +119,7 @@ fn builder() -> Builder<tauri::Wry> {
         list_runs, pause_run, resume_run, new_run_options, plan_run, start_run, run_like,
         dry_run, dry_run_report, cancel_dry_run,
         run_detail, run_log, stop_run, retry_failed_items, follow_up_run, going_runs,
-        set_notice_language,
+        set_notice_language, get_language, set_language,
         log_events, log_counts, log_filters, mark_log_seen, audit_log,
     ]);
     with_events(builder)
@@ -197,7 +197,10 @@ fn manage_states(app: &tauri::App, data_dir: &std::path::Path) {
     app.manage(BatchBook::default());
     app.manage(crate::runs::RunBook::default());
     app.manage(crate::runs::TrialBook::default());
-    app.manage(NoticeLang::default());
+    // The notices start in the stored language of the interface (S01), before the window says it.
+    let prefs = PrefsPath::in_dir(data_dir);
+    app.manage(starting_notices(&prefs));
+    app.manage(prefs);
     app.manage(crate::commands::AdapterCalls::default());
     app.manage(crate::commands::PluginPins::default());
     app.manage(crate::commands::PickedPlugin::default());

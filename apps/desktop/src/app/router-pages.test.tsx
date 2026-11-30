@@ -75,3 +75,23 @@ describe("the Profiles section (P01)", () => {
     expect(screen.getByRole("button", { name: "New profile" })).toBeInTheDocument();
   });
 });
+
+describe("the Settings section (S01)", () => {
+  it("opens the settings under the shell's title on the general tab and on «About»", async () => {
+    const settings = {
+      language: vi.fn(async () => "en" as const),
+      setLanguage: vi.fn(async () => null),
+      about: vi.fn(async () => ({ version: "0.1.0" })),
+    };
+    render(
+      <ServicesProvider services={{ settings }}>
+        <I18nProvider initial="en">
+          <RouterProvider router={createAppRouter("memory", "/settings/about")} />
+        </I18nProvider>
+      </ServicesProvider>,
+    );
+    expect(await screen.findByRole("heading", { level: 1, name: "Settings" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "About" })).toBeInTheDocument();
+    expect(await screen.findByText("0.1.0")).toBeInTheDocument();
+  });
+});
