@@ -8,27 +8,10 @@ use specta::Type;
 
 use super::super::RunControlError;
 use crate::db::{Database, DbError, LogPage, LogRow, Runs};
+use crate::runs::CATALOG_KEYS;
 
 /// Lines a page reads from the database.
 const PAGE: u32 = 200;
-
-/// The keys of the reference's log (`rn.ev.*`).
-const SHOWN: [&str; 14] = [
-    "start",
-    "itemStart",
-    "itemDone",
-    "retry",
-    "failedItem",
-    "pause",
-    "resume",
-    "userStop",
-    "nearLimit",
-    "limitReached",
-    "limitStop",
-    "done",
-    "doneErrors",
-    "crash",
-];
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
@@ -40,7 +23,7 @@ pub struct RunLogRequest {
     pub after: Option<u32>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub enum LogLevel {
     Info,
@@ -83,7 +66,17 @@ fn place(seq: i64) -> u32 {
     u32::try_from(seq).unwrap_or(u32::MAX)
 }
 
-fn level(text: &str) -> LogLevel {
+impl LogLevel {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Info => "info",
+            Self::Warn => "warn",
+            Self::Error => "error",
+        }
+    }
+}
+
+pub(crate) fn level_of(text: &str) -> LogLevel {
     match text {
         "error" => LogLevel::Error,
         "warn" => LogLevel::Warn,
@@ -91,29 +84,35 @@ fn level(text: &str) -> LogLevel {
     }
 }
 
-/// The key and values of a stored message; none for a line the card has no words for. A limit other than the
-/// spend limit is said by the meter and `limitStop`, not by `limitReached` (its words name the spend).
-fn line_of(row: LogRow) -> Option<RunLogLine> {
-    let mut parts = row.message.split("; ");
+/// The key and the values of a stored message `key; name=value`.
+pub(crate) fn split_line(message: &str) -> Option<(String, Vec<LogVar>)> {
+    let mut parts = message.split("; ");
     let key = parts.next()?.to_owned();
-    let vars: Vec<LogVar> = parts
+    let vars = parts
         .filter_map(|part| part.split_once('='))
         .map(|(name, value)| LogVar {
             name: name.to_owned(),
             value: value.to_owned(),
         })
         .collect();
+    Some((key, vars))
+}
+
+/// The key and values of a stored message; none for a line the card has no words for. A limit other than the
+/// spend limit is said by the meter and `limitStop`, not by `limitReached` (its words name the spend).
+fn line_of(row: LogRow) -> Option<RunLogLine> {
+    let (key, vars) = split_line(&row.message)?;
     let not_spend = key == "limitReached"
         && !vars
             .iter()
             .any(|var| var.name == "limit" && var.value == "spend");
-    if !SHOWN.contains(&key.as_str()) || not_spend {
+    if !CATALOG_KEYS.contains(&key.as_str()) || not_spend {
         return None;
     }
     Some(RunLogLine {
         seq: place(row.seq),
         at: row.ts,
-        level: level(&row.level),
+        level: level_of(&row.level),
         step: row.step,
         event: key,
         vars,

@@ -112,6 +112,15 @@ describe("the runs screen (RN02)", () => {
     expect(await screen.findByText('the wizard {"like":"h2"}')).toBeInTheDocument();
   });
 
+  it("«Open in log» of a row opens the journal on that run (L01)", async () => {
+    openRuns({
+      runs: fakeRuns().service,
+      dev: devState("normal", { filter: "all", menuOpen: "h2" }),
+    });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Open in log" }));
+    expect(await screen.findByText('the log {"run":"h2"}')).toBeInTheDocument();
+  });
+
   it("opens the card of a run from its card, its name and its row menu (RN04)", async () => {
     const { service } = fakeRuns();
     const first = openRuns({ runs: service });

@@ -222,7 +222,7 @@ fn a_check_asks_the_node_for_the_stored_account_and_logs_the_result() {
     assert!(log(&fixture).contains(&(
         "exchanges".to_owned(),
         "check".to_owned(),
-        "exchange=binance; result=ok".to_owned()
+        format!("exchange=binance; account={id}; result=ok")
     )));
 }
 
@@ -237,7 +237,7 @@ fn a_failed_check_names_its_kind_and_logs_it() {
     ] {
         let node = Node::answering(Err(failure));
         assert_eq!(check_key_with(&fixture, &node, &id).0, Err(failure));
-        let details = format!("exchange=bybit; result={word}");
+        let details = format!("exchange=bybit; account={id}; result={word}");
         assert!(
             log(&fixture).iter().any(|entry| entry.2 == details),
             "{word}"

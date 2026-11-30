@@ -171,7 +171,11 @@ impl RunBook {
         let run = ActiveOrders::of_withdrawals(limits, withdrawals);
         let id = new_id();
         Runs::new(database.clone()).create(&new_run(&id, &run, now_ms))?;
-        let details = format!("exchange={}; withdrawals={count}", exchange.as_str());
+        let details = format!(
+            "run={id}; exchange={}; withdrawals={count}; limit={}",
+            exchange.as_str(),
+            run.limits.max_usd().to_text()
+        );
         ActivityLog::new(database.clone()).append("exchanges", "withdraw_permit", &details)?;
         self.load_items(database, &id)?;
         self.started(database, &id, &run.limits, now_ms);

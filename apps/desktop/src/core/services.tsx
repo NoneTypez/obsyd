@@ -13,6 +13,7 @@ import type { DepositsService } from "./deposits-service";
 import type { EvmService } from "./evm-service";
 import type { ExchangesService } from "./exchanges-service";
 import type { ExportService } from "./export-service";
+import type { LogService } from "./log-service";
 import type { NetService } from "./net-service";
 import type { PluginsService } from "./plugins-service";
 import type { PortfolioService } from "./portfolio-service";
@@ -37,6 +38,7 @@ export interface CoreServices {
   evm: EvmService;
   exchanges: ExchangesService;
   export: ExportService;
+  log: LogService;
   net: NetService;
   plugins: PluginsService;
   portfolio: PortfolioService;

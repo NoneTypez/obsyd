@@ -69,6 +69,13 @@ describe("the run card (RN04)", () => {
     expect(service.stop).toHaveBeenCalledWith("r1");
   });
 
+  it("opens the journal on this run's lines (L01)", async () => {
+    const { service } = withDetail(demoRunDetail("done", NOW));
+    openRunCard({ runs: service });
+    fireEvent.click(await screen.findByRole("button", { name: "Open in log" }));
+    expect(await screen.findByText('the log {"run":"r1"}')).toBeInTheDocument();
+  });
+
   it("retries the failed targets of a running run within the same limits", async () => {
     const { service } = fakeRuns();
     openRunCard({ runs: service });

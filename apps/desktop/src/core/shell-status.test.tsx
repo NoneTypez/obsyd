@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
+import type { LogService } from "./log-service";
 import type { GoingRun, RunState, RunsService } from "./runs-service";
 import { type CoreServices, ServicesProvider } from "./services";
 import { useShellStatus } from "./shell-status";
@@ -65,5 +66,26 @@ describe("the rail counter and the auto-lock runs (RN04, Q99 item 7)", () => {
   it("counts nothing without a core", () => {
     const { result } = renderHook(() => useShellStatus(NOW), { wrapper: wrap({}) });
     expect(result.current).toEqual({ runsActive: 0, logErrors: 0 });
+  });
+});
+
+describe("the rail counter of the journal (L01)", () => {
+  it("counts the unread errors of the core and reads them again on each change", async () => {
+    let unread = 3;
+    let heard: (() => void) | undefined;
+    const log = {
+      counts: vi.fn(() => Promise.resolve({ events: 39, audit: 15, unread })),
+      onChange: vi.fn((listener: () => void) => {
+        heard = listener;
+        return () => undefined;
+      }),
+    } as unknown as LogService;
+    const { runs } = liveRuns([]);
+    const { result } = renderHook(() => useShellStatus(NOW), { wrapper: wrap({ runs, log }) });
+    await waitFor(() => expect(result.current.logErrors).toBe(3));
+    expect(log.counts).toHaveBeenCalledWith(null);
+    unread = 0;
+    act(() => heard?.());
+    await waitFor(() => expect(result.current.logErrors).toBe(0));
   });
 });

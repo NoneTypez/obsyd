@@ -113,7 +113,7 @@ impl RunBook {
             retry_of: None,
         })?;
         let details = format!(
-            "exchange={}; orders={}; limit={}",
+            "run={id}; exchange={}; orders={}; limit={}",
             orders[0].exchange.as_str(),
             orders.len(),
             limits.max_usd().to_text()

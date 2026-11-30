@@ -64,7 +64,7 @@ pub struct LogRow {
 }
 
 /// The name of the target of an item: the profile of its wallet or its own, the wallet's label, its address.
-const TARGET_NAME: &str = "coalesce(\
+pub(super) const TARGET_NAME: &str = "coalesce(\
     (SELECT p.label FROM wallets w JOIN profiles p ON p.id = w.profile_id WHERE w.id = i.wallet_id), \
     (SELECT p.label FROM profiles p WHERE p.id = i.profile_id), \
     (SELECT nullif(w.label, '') FROM wallets w WHERE w.id = i.wallet_id), \

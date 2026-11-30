@@ -1,10 +1,10 @@
-import type { UsdAmount } from "../../core/bindings";
-import { formatUsdRaw } from "../../core/format";
-import type { Lang } from "../../core/i18n/lang";
 import { usdSortKey } from "../../core/money";
+import { usdShort } from "../../core/run-words";
 import { GOING, type RunRow, type RunState } from "../../core/runs-service";
 import type { IconName } from "../../ui/Icon";
 import type { PillKind } from "../../ui/Pill";
+
+export { usdShort };
 
 export type RunFilter = "all" | "done" | "stopped" | "failed";
 export const RUN_FILTERS: readonly RunFilter[] = ["all", "done", "stopped", "failed"];
@@ -51,19 +51,6 @@ export function durationMinutes(row: RunRow): number | null {
 export function minutesLeft(row: RunRow, now: number): number | null {
   if (!row.deadline) return null;
   return Math.max(0, Math.floor((Date.parse(row.deadline) - now) / MINUTE));
-}
-
-/** Dollars as the reference shows them («$412»), with cents only when the amount has them («$0.37»). */
-export function usdShort(lang: Lang, usd: UsdAmount): string {
-  const value = BigInt(usd.raw);
-  const unit = usd.decimals > 2 ? 10n ** BigInt(usd.decimals - 2) : 1n;
-  const cents =
-    usd.decimals > 2 ? (value + unit / 2n) / unit : value * 10n ** BigInt(2 - usd.decimals);
-  const fraction = cents % 100n === 0n ? 0 : 2;
-  return formatUsdRaw(lang, usd.raw, usd.decimals, {
-    minimumFractionDigits: fraction,
-    maximumFractionDigits: fraction,
-  });
 }
 
 /** The spend against the limit in whole percent, half up, at most 100 (none without a limit). */

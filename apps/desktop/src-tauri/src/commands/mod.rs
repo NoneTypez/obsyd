@@ -9,6 +9,7 @@ mod evm_data;
 mod exchange_transfer;
 mod exchanges;
 mod export;
+mod journal;
 pub(crate) mod net;
 mod notices;
 pub(crate) mod plugins;
@@ -97,7 +98,15 @@ pub use exchanges::{
 };
 pub use export::{
     ExportError, ExportPlace, ExportReport, ExportRequest, PickedExport, PreviewSet, SetChoice,
-    SetInfo, export_data, export_preview, export_sets, pick_export_place,
+    SetInfo, export_data, export_preview, export_sets, export_with, pick_export_place,
+    pick_export_with,
+};
+pub use journal::{
+    AuditAccount, AuditAction, AuditObject, AuditPage, AuditRequest, AuditResult, AuditRow,
+    AuditWallet, AuditWhy, LogCounts, LogError, LogEventsPage, LogFilters, LogLine, LogQuery,
+    LogRunRef, LogSource, PermitRun, audit_log, audit_with, counts_with as log_counts_with,
+    events_with as log_events_with, filters_with as log_filters_with, log_counts, log_events,
+    log_filters, mark_log_seen, mark_seen_with as mark_log_seen_with,
 };
 pub use net::{
     Connection, DEFAULT_SOURCES, DefaultSource, NetMonitor, NetStatus, NetStatusChanged,
@@ -205,7 +214,10 @@ pub use transfer::{
     send_with,
 };
 pub use transfer::{Looked, Receipt, Watch, send_watched, watch_with};
-pub use wallets::{AssignWallets, RevealedKey, assign_wallets, delete_wallets, reveal_wallet_key};
+pub use wallets::{
+    AssignWallets, RevealedKey, assign_wallets, delete_wallets,
+    reveal_key_with as reveal_wallet_key_with, reveal_wallet_key,
+};
 pub use wallets::{
     ChainKey, CreatedWallet, GenerateBatch, GenerateWallets, GenerationCancel, GenerationProgress,
     GenerationReport, ImportCancel, ImportProgress, ImportReport, ImportSummary, KeyFileInfo,

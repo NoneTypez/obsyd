@@ -16,6 +16,8 @@ mod exchanges;
 mod export;
 mod handle;
 mod ids;
+mod journal;
+mod journal_audit;
 mod keyfile;
 mod migrate;
 mod plugin_page;
@@ -70,6 +72,8 @@ pub use export::{
 };
 pub use handle::{Batch, Database};
 pub use ids::new_id;
+pub use journal::{Journal, JournalFilter, JournalPage, JournalRow, JournalRun};
+pub use journal_audit::{AccountName, AuditEntry, WalletName};
 pub use migrate::{
     MIGRATIONS, Migration, apply as apply_migrations, current_version, latest_version,
 };
@@ -123,6 +127,10 @@ mod exchange_balances_tests;
 mod exchange_funding_tests;
 #[cfg(test)]
 mod exchanges_tests;
+#[cfg(test)]
+mod journal_audit_tests;
+#[cfg(test)]
+mod journal_tests;
 #[cfg(test)]
 mod migrate_deposit_tests;
 #[cfg(test)]

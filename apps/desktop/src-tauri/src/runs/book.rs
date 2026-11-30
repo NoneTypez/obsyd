@@ -107,6 +107,22 @@ impl RunBook {
         (permit, retry_of): (&Permit, Option<&str>),
         now_ms: u64,
     ) -> Result<String, RunError> {
+        let kind = if permit.project_id.is_some() {
+            "project"
+        } else {
+            "transfer"
+        };
+        self.approve_as(vault, database, (permit, retry_of, kind), now_ms)
+    }
+
+    /// `approve_linked`, the audit naming the kind of the run (`project`, `transfer`, `batch`) for the journal (L01).
+    pub(super) fn approve_as<S: SecretStore, C: Clock>(
+        &self,
+        vault: &mut Vault<S, C>,
+        database: &Database,
+        (permit, retry_of, kind): (&Permit, Option<&str>, &str),
+        now_ms: u64,
+    ) -> Result<String, RunError> {
         let limits = RunLimits::new(&permit.limits, now_ms)?;
         if permit.wallet_ids.is_empty() {
             return Err(RunError::NoWallets);
@@ -132,7 +148,7 @@ impl RunBook {
             retry_of: retry_of.map(str::to_owned),
         })?;
         let details = format!(
-            "limit={}; actions={}; wallets={}; allowed={}",
+            "run={id}; kind={kind}; limit={}; actions={}; wallets={}; allowed={}",
             limits.max_usd().to_text(),
             limits.max_actions(),
             wallets.len(),

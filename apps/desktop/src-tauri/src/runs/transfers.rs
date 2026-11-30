@@ -139,7 +139,8 @@ impl RunBook {
         if transfers.is_empty() {
             return Err(RunError::NoWallets);
         }
-        let id = self.approve(vault, database, &permit_of(&transfers, limits), now_ms)?;
+        let permit = permit_of(&transfers, limits);
+        let id = self.approve_as(vault, database, (&permit, None, "batch"), now_ms)?;
         let run = self.active(&id)?;
         guard(&run).exact = Some(transfers.into_iter().map(|t| (t, false)).collect());
         Ok(id)

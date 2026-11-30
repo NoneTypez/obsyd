@@ -1,15 +1,10 @@
 import type { UsdAmount } from "../../../core/bindings";
-import type { Lang } from "../../../core/i18n/lang";
 import { usdSortKey } from "../../../core/money";
-import type {
-  ItemState,
-  RunDetail,
-  RunLogLine,
-  RunState,
-  RunTargetRow,
-} from "../../../core/runs-service";
+import { errorKey, logText, usdOfText } from "../../../core/run-words";
+import type { ItemState, RunDetail, RunState, RunTargetRow } from "../../../core/runs-service";
 import type { IconName } from "../../../ui/Icon";
-import { usdShort } from "../runs-view";
+
+export { errorKey, logText, usdOfText };
 
 const MINUTE = 60_000;
 
@@ -80,26 +75,6 @@ export function plannedOf(detail: RunDetail): { done: number; total: number } {
   };
 }
 
-// The words of the catalog (`rn.err.*`); a node that went silent reads as the RPC node.
-const ERRORS: Record<string, string> = {
-  rpc: "rn.err.rpc",
-  gas: "rn.err.gas",
-  captcha: "rn.err.captcha",
-  nonce: "rn.err.nonce",
-  eligible: "rn.err.eligible",
-  proxy: "rn.err.proxy",
-  long: "rn.err.long",
-  network: "rn.err.rpc",
-  timeout: "rn.err.rpc",
-  unreachable: "rn.err.rpc",
-  dropped: "rn.err.rpc",
-};
-
-/** The catalog key of an error word; none for a word the catalog has no words for. */
-export function errorKey(word: string | null): string | null {
-  return word ? (ERRORS[word] ?? null) : null;
-}
-
 export interface BannerView {
   key: string;
   icon: IconName;
@@ -160,31 +135,4 @@ export function actionsOf(status: RunState): ActionView[] {
     default:
       return [LOG, { id: "again" }, { id: "rest", kind: "primary" }];
   }
-}
-
-/** Exact decimal dollars as the core writes them in a line (`412.5`). */
-export function usdOfText(text: string): UsdAmount {
-  const [whole = "0", fraction = ""] = text.split(".");
-  const raw = `${whole}${fraction}`.replace(/^0+(?=\d)/, "");
-  return { raw, decimals: fraction.length };
-}
-
-const MONEY = new Set(["limit", "spent", "max"]);
-
-type Translate = (key: string, vars?: Record<string, string | number>) => string;
-
-/** A line of the live log in the catalog's words (`rn.ev.*`): money in dollars, an error word in its words, the
- * target's name as `{profile}`. `limitReached` names the spend limit by its amount. */
-export function logText(line: RunLogLine, t: Translate, lang: Lang): string {
-  const vars: Record<string, string> = {};
-  for (const { name, value } of line.vars) {
-    if (line.event === "limitReached" && name === "limit") continue;
-    if (MONEY.has(name)) vars[name === "max" ? "limit" : name] = usdShort(lang, usdOfText(value));
-    else if (name === "err") {
-      const key = errorKey(value);
-      vars.err = key ? t(key) : "";
-    } else vars[name] = value;
-  }
-  if (line.target !== null) vars.profile = line.target;
-  return t(`rn.ev.${line.event}`, vars).trim();
 }

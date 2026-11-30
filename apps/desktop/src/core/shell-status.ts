@@ -19,14 +19,39 @@ function activeRun(run: GoingRun, now: number): ActiveRun {
   };
 }
 
+/** The unread errors of the journal (L01), read again on every new line and when the place seen moves. */
+function useLogErrors(active: boolean): number {
+  const log = useService("log");
+  const [errors, setErrors] = useState(0);
+  useEffect(() => {
+    if (!active || !log) return;
+    let alive = true;
+    const read = () =>
+      log.counts(null).then(
+        (counts) => {
+          if (alive) setErrors(counts.unread);
+        },
+        () => undefined,
+      );
+    void read();
+    const stop = log.onChange(() => void read());
+    return () => {
+      alive = false;
+      stop();
+    };
+  }, [active, log]);
+  return errors;
+}
+
 /**
- * The rail counters and the runs behind them (Q99 item 7, RN04). The stub core gives the reference's counters
+ * The rail counters and the runs behind them (Q99 item 7, RN04, L01). The stub core gives the reference's counters
  * (`shell`); the real core gives the runs of projects that go on from its memory — also while the vault is locked —
- * read again on every change of a run. The journal's counter comes with L01.
+ * read again on every change of a run, and the journal's unread errors.
  */
 export function useShellStatus(now?: number): ShellStatus {
   const shell = useService("shell");
   const runs = useService("runs");
+  const logErrors = useLogErrors(!shell);
   const [live, setLive] = useState<ShellStatus>(NONE);
   useEffect(() => {
     if (shell || !runs?.going) return;
@@ -51,5 +76,5 @@ export function useShellStatus(now?: number): ShellStatus {
       stop();
     };
   }, [shell, runs, now]);
-  return shell ?? live;
+  return shell ?? { ...live, logErrors };
 }
