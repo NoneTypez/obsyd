@@ -20,6 +20,7 @@ pub use start::{
     RunProjectOption, RunRequest, SkippedTarget, StartRun, StartRunError, TargetSkip, TargetsOn,
     like_with, new_run_options, options_with, plan_run, plan_with, run_like, start_run, start_with,
 };
+pub(crate) use window::{LogLevel, LogVar, database, level_of, split_line};
 pub use window::{
     RunActions, RunControlError, RunRow, RunState, RunsChanged, list_runs, listen_runs, pause_run,
     resume_run,

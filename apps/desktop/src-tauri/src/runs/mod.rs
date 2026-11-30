@@ -28,7 +28,7 @@ mod withdrawals;
 use serde::Deserialize;
 
 pub use book::RunBook;
-pub use events::{Key, Level, Line, Var, Word};
+pub use events::{CATALOG_KEYS, Key, Level, Line, Var, Word};
 pub use fees::GasPaid;
 pub use finish::RunOutcome;
 pub use going::GoingRun;

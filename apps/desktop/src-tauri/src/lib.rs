@@ -68,6 +68,7 @@ use crate::commands::{
     mark_task_done, move_project_task, project_page, project_progress, project_volume,
     save_project_notes, update_project, update_project_task,
 };
+use crate::commands::{audit_log, log_counts, log_events, log_filters, mark_log_seen};
 use crate::commands::{
     check_plugin_folder, delete_plugin, forget_plugin_folder, install_plugin, list_plugins,
     pick_plugin_folder, plugin_page, set_plugin_enabled,
@@ -119,6 +120,7 @@ fn builder() -> Builder<tauri::Wry> {
         dry_run, dry_run_report, cancel_dry_run,
         run_detail, run_log, stop_run, retry_failed_items, follow_up_run, going_runs,
         set_notice_language,
+        log_events, log_counts, log_filters, mark_log_seen, audit_log,
     ]);
     with_events(builder)
 }

@@ -20,7 +20,7 @@ pub struct RunsChanged {
     pub status: RunState,
 }
 
-pub(super) fn database(app: &AppHandle) -> Option<Database> {
+pub(crate) fn database(app: &AppHandle) -> Option<Database> {
     let (database, events) = app.state::<VaultHandle>().call(|vault| {
         Ok(matches!(vault.status()?, VaultState::Unlocked).then(|| vault.store_mut().database()))
     });

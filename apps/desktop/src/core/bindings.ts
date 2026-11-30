@@ -322,6 +322,16 @@ export const commands = {
 	goingRuns: (options?: InvokeOptions) => __TAURI_INVOKE<GoingRunRow_Serialize[]>("going_runs", undefined, options),
 	/**  The window's language for the words of the notices. */
 	setNoticeLanguage: (lang: NoticeLanguage, options?: InvokeOptions) => __TAURI_INVOKE<void>("set_notice_language", { lang }, options),
+	/**  A page of the lines of every run of a project. */
+	logEvents: (query: LogQuery_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<LogEventsPage_Serialize>("log_events", { query }, options),
+	/**  The counts of the tabs and the unread errors of one run, or of all. */
+	logCounts: (run: string | null, options?: InvokeOptions) => __TAURI_INVOKE<LogCounts>("log_counts", { run }, options),
+	/**  The runs and steps the filters offer. */
+	logFilters: (options?: InvokeOptions) => __TAURI_INVOKE<LogFilters_Serialize>("log_filters", undefined, options),
+	/**  The person saw the lines up to `seq` (on leaving the journal). */
+	markLogSeen: (seq: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("mark_log_seen", { seq }, options),
+	/**  A page of the audit records, newest first. */
+	auditLog: (request: AuditRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<AuditPage_Serialize>("audit_log", { request }, options),
 };
 
 /** Events */
@@ -524,6 +534,112 @@ export type AssignWallets_Serialize = {
 	walletIds: string[],
 	profileId: string | null,
 };
+
+/**  An account of a profile by the profile and the service (`profile_accounts.kind`). */
+export type AuditAccount = {
+	profile: string,
+	service: string,
+};
+
+export type AuditAction = "reveal" | "export" | "permit" | "connect" | 
+/**  A change of the master password (S04, Q13): the vault is keyed anew. */
+"rekey";
+
+export type AuditObject = AuditObject_Serialize | AuditObject_Deserialize;
+
+export type AuditObject_Deserialize = { kind: "walletKey"; wallet?: AuditWallet_Deserialize | null } | 
+/**  The account of a profile whose stored value was shown. */
+{ kind: "account"; account?: AuditAccount | null } | 
+/**  An export of one data set (`ex2.ds.<set>`). */
+{ kind: "export"; set: string } | 
+/**  An exchange (its id) and the label of the account the key is for, while it exists. */
+{ kind: "exchange"; exchange: string; account?: string | null } | { kind: "permit"; run: PermitRun_Deserialize; limit?: UsdAmount | null } | { kind: "vault" };
+
+export type AuditObject_Serialize = { kind: "walletKey"; wallet: AuditWallet_Serialize | null } | 
+/**  The account of a profile whose stored value was shown. */
+{ kind: "account"; account: AuditAccount | null } | 
+/**  An export of one data set (`ex2.ds.<set>`). */
+{ kind: "export"; set: string } | 
+/**  An exchange (its id) and the label of the account the key is for, while it exists. */
+{ kind: "exchange"; exchange: string; account: string | null } | { kind: "permit"; run: PermitRun_Serialize; limit: UsdAmount | null } | { kind: "vault" };
+
+/**  A page, newest first; `total` counts every shown record. */
+export type AuditPage = AuditPage_Serialize | AuditPage_Deserialize;
+
+/**  A page, newest first; `total` counts every shown record. */
+export type AuditPage_Deserialize = {
+	rows: AuditRow_Deserialize[],
+	total: number,
+	oldest?: number | null,
+	more: boolean,
+};
+
+/**  A page, newest first; `total` counts every shown record. */
+export type AuditPage_Serialize = {
+	rows: AuditRow_Serialize[],
+	total: number,
+	oldest: number | null,
+	more: boolean,
+};
+
+export type AuditRequest = AuditRequest_Serialize | AuditRequest_Deserialize;
+
+export type AuditRequest_Deserialize = {
+	/**  Records written before this place (the next page). */
+	before?: number | null,
+};
+
+export type AuditRequest_Serialize = {
+	/**  Records written before this place (the next page). */
+	before: number | null,
+};
+
+export type AuditResult = "ok" | "denied" | "failed";
+
+export type AuditRow = AuditRow_Serialize | AuditRow_Deserialize;
+
+export type AuditRow_Deserialize = {
+	seq: number,
+	at: string,
+	action: AuditAction,
+	object: AuditObject_Deserialize,
+	result: AuditResult,
+	why?: AuditWhy | null,
+};
+
+export type AuditRow_Serialize = {
+	seq: number,
+	at: string,
+	action: AuditAction,
+	object: AuditObject_Serialize,
+	result: AuditResult,
+	why: AuditWhy | null,
+};
+
+/**  A wallet by its profile, label, public address and network key. */
+export type AuditWallet = AuditWallet_Serialize | AuditWallet_Deserialize;
+
+/**  A wallet by its profile, label, public address and network key. */
+export type AuditWallet_Deserialize = {
+	profile?: string | null,
+	label: string,
+	address: string,
+	chain: string,
+};
+
+/**  A wallet by its profile, label, public address and network key. */
+export type AuditWallet_Serialize = {
+	profile: string | null,
+	label: string,
+	address: string,
+	chain: string,
+};
+
+export type AuditWhy = 
+/**  The master password did not confirm the action. */
+"unconfirmed" | 
+/**  The exchange refused the API key. */
+"keyRefused";
 
 /**  What the restore screen shows about the chosen file: its name without the extension and its size. */
 export type BackupFileInfo = {
@@ -1308,7 +1424,132 @@ export type LineRefusal = "Format" | "OutOfRange" | "Duplicate" |
 /**  A key the core does not take: of the Bitcoin test network, or a Sui key of a scheme other than Ed25519 (Q71). */
 "Unsupported";
 
+/**  The lines of the run filter (or all), the audit records and the unread errors of the run filter (or all). */
+export type LogCounts = {
+	events: number,
+	audit: number,
+	unread: number,
+};
+
+export type LogError = { kind: "Locked" } | { kind: "Storage" };
+
+/**  A page, oldest first; `total` counts the filter's lines, `more` says lines are left past the page. */
+export type LogEventsPage = LogEventsPage_Serialize | LogEventsPage_Deserialize;
+
+/**  A page, oldest first; `total` counts the filter's lines, `more` says lines are left past the page. */
+export type LogEventsPage_Deserialize = {
+	lines: LogLine_Deserialize[],
+	total: number,
+	oldest?: number | null,
+	newest?: number | null,
+	more: boolean,
+};
+
+/**  A page, oldest first; `total` counts the filter's lines, `more` says lines are left past the page. */
+export type LogEventsPage_Serialize = {
+	lines: LogLine_Serialize[],
+	total: number,
+	oldest: number | null,
+	newest: number | null,
+	more: boolean,
+};
+
+/**  The choices of the filters: the runs that have lines, newest first, and their steps. */
+export type LogFilters = LogFilters_Serialize | LogFilters_Deserialize;
+
+/**  The choices of the filters: the runs that have lines, newest first, and their steps. */
+export type LogFilters_Deserialize = {
+	runs: LogRunRef_Deserialize[],
+	steps: string[],
+};
+
+/**  The choices of the filters: the runs that have lines, newest first, and their steps. */
+export type LogFilters_Serialize = {
+	runs: LogRunRef_Serialize[],
+	steps: string[],
+};
+
 export type LogLevel = "info" | "warn" | "error";
+
+/**  One line: place, time (ISO UTC), level, who wrote it, step, catalog event, values, target and whether unread. */
+export type LogLine = LogLine_Serialize | LogLine_Deserialize;
+
+/**  One line: place, time (ISO UTC), level, who wrote it, step, catalog event, values, target and whether unread. */
+export type LogLine_Deserialize = {
+	seq: number,
+	at: string,
+	level: LogLevel,
+	source: LogSource,
+	run?: LogRunRef_Deserialize | null,
+	step: string,
+	event: string,
+	vars: LogVar[],
+	target?: string | null,
+	unread: boolean,
+};
+
+/**  One line: place, time (ISO UTC), level, who wrote it, step, catalog event, values, target and whether unread. */
+export type LogLine_Serialize = {
+	seq: number,
+	at: string,
+	level: LogLevel,
+	source: LogSource,
+	run: LogRunRef_Serialize | null,
+	step: string,
+	event: string,
+	vars: LogVar[],
+	target: string | null,
+	unread: boolean,
+};
+
+/**  Which lines: one run, level and step (each optional), the order, and the place to go on from. */
+export type LogQuery = LogQuery_Serialize | LogQuery_Deserialize;
+
+/**  Which lines: one run, level and step (each optional), the order, and the place to go on from. */
+export type LogQuery_Deserialize = {
+	run?: string | null,
+	level?: LogLevel | null,
+	step?: string | null,
+	/**  The oldest lines first (the first page and its next ones); otherwise the newest first. */
+	oldestFirst?: boolean,
+	/**  Lines written before this place (the next page of the newest first). */
+	before?: number | null,
+	/**  Lines written after this place (the next page of the oldest first, or the new lines). */
+	after?: number | null,
+};
+
+/**  Which lines: one run, level and step (each optional), the order, and the place to go on from. */
+export type LogQuery_Serialize = {
+	run: string | null,
+	level: LogLevel | null,
+	step: string | null,
+	/**  The oldest lines first (the first page and its next ones); otherwise the newest first. */
+	oldestFirst: boolean,
+	/**  Lines written before this place (the next page of the newest first). */
+	before: number | null,
+	/**  Lines written after this place (the next page of the oldest first, or the new lines). */
+	after: number | null,
+};
+
+/**  A run by its names (the window shows «project · plugin»; `plugin` none when it was deleted). */
+export type LogRunRef = LogRunRef_Serialize | LogRunRef_Deserialize;
+
+/**  A run by its names (the window shows «project · plugin»; `plugin` none when it was deleted). */
+export type LogRunRef_Deserialize = {
+	id: string,
+	project: string,
+	plugin?: string | null,
+};
+
+/**  A run by its names (the window shows «project · plugin»; `plugin` none when it was deleted). */
+export type LogRunRef_Serialize = {
+	id: string,
+	project: string,
+	plugin: string | null,
+};
+
+/**  Who wrote a line: a run, or a data source (none yet; the reference shows them as «System», Q108). */
+export type LogSource = "run" | "data";
 
 export type LogVar = {
 	name: string,
@@ -1592,6 +1833,15 @@ export type PanelTx_Serialize = {
 	fee: TokenAmount | null,
 	status: TxStatus,
 };
+
+/**  The run a permit allowed: a run of a project by its names, another by its kind; `unknown` for an old record. */
+export type PermitRun = PermitRun_Serialize | PermitRun_Deserialize;
+
+/**  The run a permit allowed: a run of a project by its names, another by its kind; `unknown` for an old record. */
+export type PermitRun_Deserialize = { kind: "project"; project: string; plugin?: string | null } | { kind: "transfer" } | { kind: "batch" } | { kind: "order" } | { kind: "withdraw" } | { kind: "unknown" };
+
+/**  The run a permit allowed: a run of a project by its names, another by its kind; `unknown` for an old record. */
+export type PermitRun_Serialize = { kind: "project"; project: string; plugin: string | null } | { kind: "transfer" } | { kind: "batch" } | { kind: "order" } | { kind: "withdraw" } | { kind: "unknown" };
 
 /**  The exchange's answer to an order: filled at once, or placed on its book. */
 export type PlacedOrder = {

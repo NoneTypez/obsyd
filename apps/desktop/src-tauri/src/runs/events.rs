@@ -27,6 +27,25 @@ impl Level {
     }
 }
 
+/// The keys the window has words for (`rn.ev.*`): the run card (RN04) and the journal (L01) show these lines only;
+/// signatures, sends, receipts and refusals are the core's own.
+pub const CATALOG_KEYS: [&str; 14] = [
+    "start",
+    "itemStart",
+    "itemDone",
+    "retry",
+    "failedItem",
+    "pause",
+    "resume",
+    "userStop",
+    "nearLimit",
+    "limitReached",
+    "limitStop",
+    "done",
+    "doneErrors",
+    "crash",
+];
+
 /// What a line says: the keys of the reference first, then the core's own.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Key {

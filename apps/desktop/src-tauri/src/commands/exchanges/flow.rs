@@ -254,7 +254,10 @@ pub fn check_key_with(
             (Venue::Adapter(_), None) => Err(ExchangeError::Refused),
         };
         let word = checked.as_ref().map_or_else(|error| error.word(), |_| "ok");
-        let details = format!("exchange={}; result={word}", exchange.as_str());
+        let details = format!(
+            "exchange={}; account={id}; result={word}",
+            exchange.as_str()
+        );
         ActivityLog::new(database)
             .append("exchanges", "check", &details)
             .map_err(from_db)?;

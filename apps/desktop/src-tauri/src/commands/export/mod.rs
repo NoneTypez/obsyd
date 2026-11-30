@@ -10,7 +10,8 @@ mod run;
 mod shape;
 mod types;
 
-pub use place::PickedExport;
+pub use place::{PickedExport, pick_with as pick_export_with};
+pub use run::export_with;
 pub use types::{
     ExportError, ExportPlace, ExportReport, ExportRequest, PreviewSet, SetChoice, SetInfo,
 };
