@@ -32,6 +32,7 @@ pub enum LogLevel {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[cfg_attr(test, derive(serde::Deserialize))]
 pub struct LogVar {
     pub name: String,
     pub value: String,

@@ -65,6 +65,8 @@ pub struct EventRow {
     pub level: &'static str,
     pub step: String,
     pub message: String,
+    /// The attempt the target was on when the line was written (L02); `None` for a line about the whole run.
+    pub attempt: Option<u32>,
 }
 
 impl Runs {
@@ -153,7 +155,7 @@ impl Runs {
     pub fn events(&self, id: &str) -> Result<Vec<super::RunEvent>, DbError> {
         self.0.with(|conn| {
             let mut query = conn.prepare(
-                "SELECT ts, level, step, message, item_id FROM run_events WHERE run_id = ?1 ORDER BY ts, rowid",
+                "SELECT ts, level, step, message, item_id, attempt FROM run_events WHERE run_id = ?1 ORDER BY ts, rowid",
             )?;
             let rows = query.query_map([id], |row| {
                 Ok(super::RunEvent {
@@ -162,6 +164,7 @@ impl Runs {
                     step: row.get(2)?,
                     message: row.get(3)?,
                     item: row.get(4)?,
+                    attempt: row.get(5)?,
                 })
             })?;
             Ok(rows.collect::<Result<_, _>>()?)

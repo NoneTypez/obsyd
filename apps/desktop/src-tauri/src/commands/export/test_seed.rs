@@ -41,6 +41,7 @@ pub fn choice(set: ExportSet, columns: Option<&[&str]>) -> SetChoice {
         set,
         rows: None,
         columns: columns.map(|keys| keys.iter().map(|k| (*k).to_owned()).collect()),
+        period: None,
     }
 }
 

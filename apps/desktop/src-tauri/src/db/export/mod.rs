@@ -22,6 +22,8 @@ mod decimal_tests;
 #[cfg(test)]
 pub(crate) mod fixture;
 #[cfg(test)]
+pub(crate) mod journal_fixture;
+#[cfg(test)]
 mod registry_tests;
 #[cfg(test)]
 mod test_render;

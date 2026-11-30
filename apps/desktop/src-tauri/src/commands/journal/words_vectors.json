@@ -1,0 +1,240 @@
+{
+  "lines": [
+    {
+      "event": "start",
+      "vars": [
+        { "name": "limit", "value": "300" },
+        { "name": "actions", "value": "100" },
+        { "name": "hours", "value": "6" }
+      ],
+      "target": null,
+      "en": "Run started: up to $300, 100 actions, 6\u00a0h",
+      "ru": "Запуск начат: до 300\u00a0$, 100 действий, 6\u00a0ч"
+    },
+    {
+      "event": "start",
+      "vars": [
+        { "name": "limit", "value": "1234.5" },
+        { "name": "actions", "value": "1500" },
+        { "name": "hours", "value": "24" }
+      ],
+      "target": null,
+      "en": "Run started: up to $1,234.50, 1500 actions, 24\u00a0h",
+      "ru": "Запуск начат: до 1\u00a0234,50\u00a0$, 1500 действий, 24\u00a0ч"
+    },
+    {
+      "event": "itemStart",
+      "vars": [],
+      "target": "Farm 038",
+      "en": "Farm 038: step started",
+      "ru": "Farm 038: шаг начат"
+    },
+    {
+      "event": "retry",
+      "vars": [{ "name": "n", "value": "2" }, { "name": "err", "value": "gas" }],
+      "target": "Farm 011",
+      "en": "Farm 011: attempt 2 after an error. Gas price rose above the cap",
+      "ru": "Farm 011: попытка 2 после ошибки. Цена газа выше предела"
+    },
+    {
+      "event": "failedItem",
+      "vars": [{ "name": "err", "value": "timeout" }],
+      "target": "Farm 040",
+      "en": "Farm 040: failed. The RPC node did not answer",
+      "ru": "Farm 040: не удалось. RPC-узел не ответил"
+    },
+    {
+      "event": "failedItem",
+      "vars": [{ "name": "err", "value": "other" }],
+      "target": "0xAbCd…1234",
+      "en": "0xAbCd…1234: failed.",
+      "ru": "0xAbCd…1234: не удалось."
+    },
+    {
+      "event": "nearLimit",
+      "vars": [{ "name": "spent", "value": "720" }, { "name": "limit", "value": "800" }],
+      "target": null,
+      "en": "Spend is close to the limit: $720 of $800",
+      "ru": "Траты близки к лимиту: 720\u00a0$ из 800\u00a0$"
+    },
+    {
+      "event": "limitReached",
+      "vars": [
+        { "name": "limit", "value": "spend" },
+        { "name": "spent", "value": "799.5" },
+        { "name": "max", "value": "800" }
+      ],
+      "target": null,
+      "en": "Spend limit reached: $799.50 of $800",
+      "ru": "Лимит трат достигнут: 799,50\u00a0$ из 800\u00a0$"
+    },
+    {
+      "event": "nearLimit",
+      "vars": [{ "name": "spent", "value": "0.375" }, { "name": "limit", "value": "12000" }],
+      "target": null,
+      "en": "Spend is close to the limit: $0.38 of $12,000",
+      "ru": "Траты близки к лимиту: 0,38\u00a0$ из 12\u00a0000\u00a0$"
+    },
+    {
+      "event": "doneErrors",
+      "vars": [{ "name": "n", "value": "3" }],
+      "target": null,
+      "en": "Run finished: 3 targets failed",
+      "ru": "Запуск завершён: не удалось целей — 3"
+    },
+    {
+      "event": "crash",
+      "vars": [{ "name": "plugin", "value": "form" }],
+      "target": null,
+      "en": "Plugin form exited unexpectedly. The run was stopped.",
+      "ru": "Плагин form неожиданно завершился. Запуск остановлен."
+    },
+    {
+      "event": "userStop",
+      "vars": [],
+      "target": null,
+      "en": "Run stopped by you",
+      "ru": "Запуск остановлен вами"
+    }
+  ],
+  "actions": [
+    { "action": "reveal", "en": "Secret reveal", "ru": "Показ секрета" },
+    { "action": "export", "en": "Export", "ru": "Экспорт" },
+    { "action": "permit", "en": "Run permission", "ru": "Разрешение запуска" },
+    { "action": "connect", "en": "Exchange connection", "ru": "Подключение биржи" },
+    { "action": "rekey", "en": "Password change", "ru": "Смена пароля" }
+  ],
+  "objects": [
+    {
+      "object": {
+        "kind": "walletKey",
+        "wallet": {
+          "profile": "Farm 014",
+          "label": "Main",
+          "address": "0xAbCd000000000000000000000000000000001234",
+          "chain": "evm"
+        }
+      },
+      "en": "Wallet key: Farm 014 · EVM",
+      "ru": "Ключ кошелька: Farm 014 · EVM"
+    },
+    {
+      "object": {
+        "kind": "walletKey",
+        "wallet": {
+          "profile": null,
+          "label": "",
+          "address": "0xAbCd000000000000000000000000000000001234",
+          "chain": "solana"
+        }
+      },
+      "en": "Wallet key: 0xAbCd…1234 · SOL",
+      "ru": "Ключ кошелька: 0xAbCd…1234 · SOL"
+    },
+    {
+      "object": {
+        "kind": "walletKey",
+        "wallet": { "profile": null, "label": "Cold", "address": "0xAbCd", "chain": "near" }
+      },
+      "en": "Wallet key: Cold · NEAR",
+      "ru": "Ключ кошелька: Cold · NEAR"
+    },
+    {
+      "object": { "kind": "walletKey", "wallet": null },
+      "en": "Wallet key: —",
+      "ru": "Ключ кошелька: —"
+    },
+    {
+      "object": { "kind": "account", "account": { "profile": "Farm 007", "service": "other" } },
+      "en": "Account secret: Farm 007 · Other",
+      "ru": "Секрет аккаунта: Farm 007 · Другое"
+    },
+    {
+      "object": { "kind": "account", "account": { "profile": "Farm 007", "service": "email" } },
+      "en": "Account secret: Farm 007 · Email",
+      "ru": "Секрет аккаунта: Farm 007 · Почта"
+    },
+    {
+      "object": { "kind": "account", "account": null },
+      "en": "Account secret: —",
+      "ru": "Секрет аккаунта: —"
+    },
+    {
+      "object": { "kind": "export", "set": "run_events" },
+      "en": "Run log, CSV",
+      "ru": "Журнал запусков, CSV"
+    },
+    {
+      "object": { "kind": "export", "set": "wallets" },
+      "en": "Wallets, CSV",
+      "ru": "Кошельки, CSV"
+    },
+    {
+      "object": { "kind": "export", "set": "audit" },
+      "en": "Audit log, CSV",
+      "ru": "Журнал аудита, CSV"
+    },
+    {
+      "object": { "kind": "exchange", "exchange": "Binance", "account": "Main" },
+      "en": "Binance · Main",
+      "ru": "Binance · Main"
+    },
+    {
+      "object": { "kind": "exchange", "exchange": "Bybit", "account": null },
+      "en": "Bybit",
+      "ru": "Bybit"
+    },
+    {
+      "object": { "kind": "backup", "name": "obsyd-2026-11-13" },
+      "en": "Backup obsyd-2026-11-13",
+      "ru": "Бэкап obsyd-2026-11-13"
+    },
+    {
+      "object": {
+        "kind": "permit",
+        "run": { "kind": "project", "project": "Nebula L2", "plugin": "claim" },
+        "limit": { "raw": "300", "decimals": 0 }
+      },
+      "en": "Nebula L2 · claim, up to $300",
+      "ru": "Nebula L2 · claim, до 300\u00a0$"
+    },
+    {
+      "object": {
+        "kind": "permit",
+        "run": { "kind": "project", "project": "Helix Lend", "plugin": null },
+        "limit": { "raw": "125", "decimals": 1 }
+      },
+      "en": "Helix Lend, up to $12.50",
+      "ru": "Helix Lend, до 12,50\u00a0$"
+    },
+    {
+      "object": { "kind": "permit", "run": { "kind": "batch" }, "limit": null },
+      "en": "Batch send, up to —",
+      "ru": "Пачка, до —"
+    },
+    {
+      "object": {
+        "kind": "permit",
+        "run": { "kind": "transfer" },
+        "limit": { "raw": "5", "decimals": 0 }
+      },
+      "en": "Send, up to $5",
+      "ru": "Отправить, до 5\u00a0$"
+    },
+    {
+      "object": {
+        "kind": "permit",
+        "run": { "kind": "order" },
+        "limit": { "raw": "1000000", "decimals": 2 }
+      },
+      "en": "Spot order, up to $10,000",
+      "ru": "Спот-ордер, до 10\u00a0000\u00a0$"
+    },
+    {
+      "object": { "kind": "permit", "run": { "kind": "unknown" }, "limit": null },
+      "en": "—, up to —",
+      "ru": "—, до —"
+    },
+    { "object": { "kind": "vault" }, "en": "Vault", "ru": "Хранилище" }
+  ]
+}

@@ -127,6 +127,7 @@ fn a_refusal_is_an_event_of_the_run() {
         level: "warn",
         step: "sign".to_owned(),
         message: "refused; reason=claim".to_owned(),
+        attempt: None,
     };
     runs.event(&permit.id, &row).expect("writes");
     let events = runs.events(&permit.id).expect("reads");
@@ -202,5 +203,6 @@ pub(super) fn limit_row(message: &str) -> EventRow {
         level: "error",
         step: "limit".to_owned(),
         message: message.to_owned(),
+        attempt: None,
     }
 }

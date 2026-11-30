@@ -22,7 +22,7 @@ pub(super) fn form(lang: Lang, n: u64) -> &'static str {
 }
 
 /// The count with groups of three digits: `1,000` in English, `1 000` (no-break space) in Russian.
-pub(super) fn count_text(lang: Lang, n: u64) -> String {
+pub fn count_text(lang: Lang, n: u64) -> String {
     let digits = n.to_string();
     let mark = match lang {
         Lang::En => ',',

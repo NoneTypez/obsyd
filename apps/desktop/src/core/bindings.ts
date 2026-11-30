@@ -49,7 +49,10 @@ export const commands = {
 	 *  The window learns the file name or the name of the folder the core will make. A closed dialog changes nothing.
 	 */
 	pickExportPlace: (sets: ExportSet[], options?: InvokeOptions) => __TAURI_INVOKE<ExportPlace | null>("pick_export_place", { sets }, options),
-	/**  A few rows of each chosen set for the dialog; a gated cell is `null`. */
+	/**
+	 *  A few rows of each chosen set for the dialog; a gated cell is `null`. The journal's sets are in the words of the
+	 *  window's language (`set_notice_language`).
+	 */
 	exportPreview: (request: ExportRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<PreviewSet[]>("export_preview", { request }, options),
 	/**
 	 *  Writes the chosen sets to the chosen place. The fifth command that takes the master password (ADR 0033); it
@@ -1278,6 +1281,9 @@ export type ExportError =
 /**  Reading the data or writing the file failed. */
 "Storage";
 
+/**  The period of a set with a time (the journal's, L02: `lg.exp.p24|p7|p30`); none is all time. */
+export type ExportPeriod = "day" | "week" | "month";
+
 /**  Where the export will go, as the window may know it: the file name, or the folder the core will create. */
 export type ExportPlace = {
 	name: string,
@@ -1495,6 +1501,8 @@ export type LogLine_Deserialize = {
 	event: string,
 	vars: LogVar[],
 	target?: string | null,
+	/**  The attempt its target was on when it was written; none for a line about the whole run (L02). */
+	attempt?: number | null,
 	unread: boolean,
 };
 
@@ -1509,6 +1517,8 @@ export type LogLine_Serialize = {
 	event: string,
 	vars: LogVar[],
 	target: string | null,
+	/**  The attempt its target was on when it was written; none for a line about the whole run (L02). */
+	attempt: number | null,
 	unread: boolean,
 };
 
@@ -2933,27 +2943,40 @@ export type SetAddressRequest_Serialize = {
 	memo: string | null,
 };
 
-/**  One data set to export: which rows (`None` = all) and which columns (`None` = all, gated ones included). */
+/**
+ *  One data set to export: which rows (`None` = all), which columns (`None` = all, gated ones included) and, for a
+ *  set with a time, which period (`None` = all time; another set ignores it).
+ */
 export type SetChoice = SetChoice_Serialize | SetChoice_Deserialize;
 
-/**  One data set to export: which rows (`None` = all) and which columns (`None` = all, gated ones included). */
+/**
+ *  One data set to export: which rows (`None` = all), which columns (`None` = all, gated ones included) and, for a
+ *  set with a time, which period (`None` = all time; another set ignores it).
+ */
 export type SetChoice_Deserialize = {
 	set: ExportSet,
 	rows?: string[] | null,
 	columns?: string[] | null,
+	period?: ExportPeriod | null,
 };
 
-/**  One data set to export: which rows (`None` = all) and which columns (`None` = all, gated ones included). */
+/**
+ *  One data set to export: which rows (`None` = all), which columns (`None` = all, gated ones included) and, for a
+ *  set with a time, which period (`None` = all time; another set ignores it).
+ */
 export type SetChoice_Serialize = {
 	set: ExportSet,
 	rows: string[] | null,
 	columns: string[] | null,
+	period: ExportPeriod | null,
 };
 
 export type SetInfo = {
 	set: ExportSet,
 	rows: number,
 	columns: ColumnInfo[],
+	/**  The rows have a time: the dialog offers a period. */
+	period: boolean,
 };
 
 export type SkipReason = 

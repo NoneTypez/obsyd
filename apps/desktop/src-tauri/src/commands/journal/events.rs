@@ -50,6 +50,8 @@ pub struct LogLine {
     pub event: String,
     pub vars: Vec<LogVar>,
     pub target: Option<String>,
+    /// The attempt its target was on when it was written; none for a line about the whole run (L02).
+    pub attempt: Option<u32>,
     pub unread: bool,
 }
 
@@ -85,6 +87,7 @@ fn line_of(row: JournalRow, seen: i64) -> Option<LogLine> {
         event,
         vars,
         target: row.target,
+        attempt: row.attempt,
         unread: level == LogLevel::Error && row.seq > seen,
     })
 }

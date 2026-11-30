@@ -175,6 +175,8 @@ pub(crate) mod testing;
 #[cfg(test)]
 mod tests_actions;
 #[cfg(test)]
+mod tests_attempts;
+#[cfg(test)]
 mod tests_calls;
 #[cfg(test)]
 mod tests_control;

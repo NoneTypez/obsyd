@@ -60,6 +60,7 @@ fn line(database: &Database, run: &str, (level, step, message): (&'static str, &
         level,
         step: step.to_owned(),
         message: message.to_owned(),
+        attempt: None,
     };
     Runs::new(database.clone())
         .event(run, &row)

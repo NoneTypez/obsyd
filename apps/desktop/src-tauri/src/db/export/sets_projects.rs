@@ -6,6 +6,7 @@ use super::registry::{SetDef, number, text};
 
 pub(super) const PROJECTS: SetDef = SetDef {
     id: "projects",
+    period: false,
     columns: &[
         text("name", &["projects.name"]),
         text(
@@ -47,6 +48,7 @@ pub(super) const PROJECTS: SetDef = SetDef {
 
 pub(super) const PROJECT_TASKS: SetDef = SetDef {
     id: "project_tasks",
+    period: false,
     columns: &[
         text("project", &["project_tasks.project_id"]),
         text("task", &["project_tasks.label"]),
@@ -73,6 +75,7 @@ pub(super) const PROJECT_TASKS: SetDef = SetDef {
 /// without a counted transaction is no row. `?1` names projects.
 pub(super) const PROJECT_VOLUME: SetDef = SetDef {
     id: "project_volume",
+    period: false,
     columns: &[
         text("project", &["projects.name"]),
         text("profile", &["profiles.label"]),
@@ -104,6 +107,7 @@ pub(super) const PROJECT_VOLUME: SetDef = SetDef {
 
 pub(super) const RUNS: SetDef = SetDef {
     id: "runs",
+    period: false,
     columns: &[
         text("run", &["runs.id"]),
         text("project", &["runs.project_id"]),
@@ -135,6 +139,7 @@ pub(super) const RUNS: SetDef = SetDef {
 
 pub(super) const RUN_EVENTS: SetDef = SetDef {
     id: "run_events",
+    period: true,
     columns: &[
         text("time", &["run_events.ts"]),
         text("run", &["run_events.run_id"]),
@@ -149,12 +154,26 @@ pub(super) const RUN_EVENTS: SetDef = SetDef {
                 "run_items.wallet_id",
             ],
         ),
-        number("attempt", &["run_items.attempts"]),
+        number("attempt", &["run_events.attempt"]),
     ],
-    // The item is its profile, or its wallet's address when it has no profile.
-    query: "SELECT e.id, e.ts, e.run_id, e.level, e.step, e.message, COALESCE(pf.label, w.address), i.attempts \
-        FROM run_events e LEFT JOIN run_items i ON i.id = e.item_id \
-        LEFT JOIN profiles pf ON pf.id = i.profile_id LEFT JOIN wallets w ON w.id = i.wallet_id \
-        WHERE (?1 IS NULL OR e.id IN (SELECT value FROM json_each(?1))) \
-        ORDER BY e.ts, e.id LIMIT ?2",
+    // The lines the journal shows (L01, `db::Journal`), newest first: runs of projects, the keys of
+    // `runs::CATALOG_KEYS` (a spend limit only), the run by its project and plugin, the target named as
+    // `run_detail::TARGET_NAME` does, the attempt written with the line. `shape_log` writes the message in words.
+    query: "SELECT e.id, e.ts, p.name || coalesce(' · ' || g.name, ''), e.level, e.step, e.message, \
+        (SELECT coalesce(\
+            (SELECT p.label FROM wallets w JOIN profiles p ON p.id = w.profile_id WHERE w.id = i.wallet_id), \
+            (SELECT p.label FROM profiles p WHERE p.id = i.profile_id), \
+            (SELECT nullif(w.label, '') FROM wallets w WHERE w.id = i.wallet_id), \
+            (SELECT w.address FROM wallets w WHERE w.id = i.wallet_id), '') \
+            FROM run_items i WHERE i.id = e.item_id), \
+        e.attempt \
+        FROM run_events e JOIN runs r ON r.id = e.run_id JOIN projects p ON p.id = r.project_id \
+        LEFT JOIN plugins g ON g.id = r.plugin_id \
+        WHERE substr(e.message, 1, instr(e.message || ';', ';') - 1) IN ('start', 'itemStart', 'itemDone', \
+            'retry', 'failedItem', 'pause', 'resume', 'userStop', 'nearLimit', 'limitReached', 'limitStop', \
+            'done', 'doneErrors', 'crash') \
+        AND NOT (e.message LIKE 'limitReached%' AND ('; ' || e.message || ';') NOT LIKE '%; limit=spend;%') \
+        AND (?1 IS NULL OR e.id IN (SELECT value FROM json_each(?1))) \
+        AND (?3 IS NULL OR julianday(e.ts) >= julianday(?3)) \
+        ORDER BY e.rowid DESC LIMIT ?2",
 };

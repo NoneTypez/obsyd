@@ -7,15 +7,61 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 
 use crate::db::{DbError, ExportSet};
+use crate::notify::Lang;
 use crate::vault::VaultError;
 
-/// One data set to export: which rows (`None` = all) and which columns (`None` = all, gated ones included).
+/// The period of a set with a time (the journal's, L02: `lg.exp.p24|p7|p30`); none is all time.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum ExportPeriod {
+    Day,
+    Week,
+    Month,
+}
+
+impl ExportPeriod {
+    const DAY_MS: u64 = 86_400_000;
+
+    pub fn millis(self) -> u64 {
+        Self::DAY_MS
+            * match self {
+                Self::Day => 1,
+                Self::Week => 7,
+                Self::Month => 30,
+            }
+    }
+}
+
+/// One data set to export: which rows (`None` = all), which columns (`None` = all, gated ones included) and, for a
+/// set with a time, which period (`None` = all time; another set ignores it).
 #[derive(Debug, Clone, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct SetChoice {
     pub set: ExportSet,
     pub rows: Option<Vec<String>>,
     pub columns: Option<Vec<String>>,
+    #[serde(default)]
+    pub period: Option<ExportPeriod>,
+}
+
+/// How the journal's sets are written (L02): the window's language for their words and the core's time for the
+/// start of a period.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FileContext {
+    pub lang: Lang,
+    pub now_ms: u64,
+}
+
+impl FileContext {
+    /// The language given and the time of the system clock.
+    pub fn now(lang: Lang) -> Self {
+        let now_ms = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |since| {
+                u64::try_from(since.as_millis()).unwrap_or(u64::MAX)
+            });
+        Self { lang, now_ms }
+    }
 }
 
 /// Input only: specta names its type `ExportRequest_Deserialize` (missing `rows` and `columns` mean all).
@@ -39,6 +85,8 @@ pub struct SetInfo {
     pub set: ExportSet,
     pub rows: u32,
     pub columns: Vec<ColumnInfo>,
+    /// The rows have a time: the dialog offers a period.
+    pub period: bool,
 }
 
 /// Where the export will go, as the window may know it: the file name, or the folder the core will create.

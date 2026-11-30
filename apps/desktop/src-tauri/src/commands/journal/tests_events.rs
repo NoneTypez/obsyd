@@ -62,6 +62,8 @@ fn the_journal_reads_the_lines_of_runs_of_projects_with_their_names() {
     );
     assert_eq!(named.plugin, None);
     assert_eq!(failed.vars[0].name, "err");
+    assert_eq!(failed.attempt, Some(1));
+    assert_eq!(page.lines[0].attempt, None);
     assert!(!page.lines[0].unread);
 }
 

@@ -2,22 +2,30 @@
 
 use super::registry::{Reading, SetDef, number, secret, text};
 
-/// The audit log (ADR 0033 item 9): `category` is the act, `action` its result, `details` the object.
+/// The audit log (ADR 0033 item 9) as the «Audit» tab shows it (L02): only the records of
+/// `commands::journal::AUDIT_KINDS`, newest first; `action` is `category/action`, `object` the details and `result`
+/// the action word; `shape_log` writes the three in words.
 pub(super) const AUDIT: SetDef = SetDef {
     id: "audit",
+    period: true,
     columns: &[
         text("time", &["activity_log.ts"]),
         text("action", &["activity_log.category"]),
         text("object", &["activity_log.details"]),
         text("result", &["activity_log.action"]),
     ],
-    query: "SELECT l.id, l.ts, l.category, l.details, l.action FROM activity_log l \
-        WHERE (?1 IS NULL OR l.id IN (SELECT value FROM json_each(?1))) \
-        ORDER BY l.ts, l.rowid LIMIT ?2",
+    query: "SELECT l.id, l.ts, l.category || '/' || l.action, l.details, l.action FROM activity_log l \
+        WHERE (l.category || '/' || l.action) IN ('wallets/reveal_key', 'wallets/reveal_denied', \
+            'profiles/reveal_secret', 'profiles/reveal_denied', 'export/ok', 'export/denied', 'exchanges/check', \
+            'runs/permit', 'exchanges/order_permit', 'exchanges/withdraw_permit', 'vault/password') \
+        AND (?1 IS NULL OR l.id IN (SELECT value FROM json_each(?1))) \
+        AND (?3 IS NULL OR julianday(l.ts) >= julianday(?3)) \
+        ORDER BY l.rowid DESC LIMIT ?2",
 };
 
 pub(super) const PLUGINS: SetDef = SetDef {
     id: "plugins",
+    period: false,
     columns: &[
         text("name", &["plugins.name"]),
         text("version", &["plugins.version"]),
@@ -43,6 +51,7 @@ pub(super) const PLUGINS: SetDef = SetDef {
 /// address, login and password go out with the profiles that use it).
 pub(super) const SETTINGS: SetDef = SetDef {
     id: "settings",
+    period: false,
     columns: &[
         text("area", &[]),
         text(
@@ -92,6 +101,7 @@ pub(super) const SETTINGS: SetDef = SetDef {
 
 pub(super) const PRICES: SetDef = SetDef {
     id: "prices",
+    period: false,
     columns: &[
         text("token", &["prices.asset"]),
         number("price_usd", &["prices.usd_raw", "prices.usd_decimals"]),
@@ -107,6 +117,7 @@ pub(super) const PRICES: SetDef = SetDef {
 /// A snapshot of all networks together has no network: the cell says `all`.
 pub(super) const SNAPSHOTS: SetDef = SetDef {
     id: "snapshots",
+    period: false,
     columns: &[
         text("time", &["portfolio_snapshots.ts"]),
         text("network", &["portfolio_snapshots.chain_key"]),

@@ -69,6 +69,7 @@ fn chosen(rows: &str, columns: &[&str]) -> ExportRequest {
             set,
             rows: Some(vec![rows.to_owned()]),
             columns,
+            period: None,
         }],
     }
 }

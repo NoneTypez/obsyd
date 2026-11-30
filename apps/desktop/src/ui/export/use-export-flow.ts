@@ -57,14 +57,16 @@ export function useExportFlow(
   word: string,
   open: boolean,
 ): ExportFlow {
-  const data = useExportData(service, options.scope);
-  const infos = typeof data === "object" ? data.infos : undefined;
   const [edited, setEdited] = useState<ExportForm>();
+  const [periods, setPeriods] = useState<ExportForm["periods"]>({});
+  const data = useExportData(service, options.scope, periods);
+  const infos = typeof data === "object" ? data.infos : undefined;
   const [outcome, setOutcome] = useState<ExportOutcome>();
   const [problem, setProblem] = useState<ExportProblem>();
   const [busy, setBusy] = useState(false);
   const place = useRef<{ key: string; place: ExportPlace }>(undefined);
   const form = edited ?? (infos ? initialForm(infos, options.start) : undefined);
+  useFollowPeriods(form, setPeriods);
   const summary = form && infos ? summarize(form, infos, options.scope, word) : undefined;
 
   const update = useCallback(
@@ -111,6 +113,15 @@ export function useExportFlow(
   const pending = useAutoSubmit(options.submitOnOpen === true && open, summary, outcome, submit);
   useReadyHold(open && (data === "loading" || busy || pending));
   return { data, form, summary, update, outcome, problem, busy, submit, reset };
+}
+
+/** The preview follows the periods of the form (the first ones too, once the sets are known; L02). */
+function useFollowPeriods(
+  form: ExportForm | undefined,
+  follow: (periods: ExportForm["periods"]) => void,
+) {
+  const key = JSON.stringify(form?.periods ?? {});
+  useEffect(() => follow(JSON.parse(key)), [key, follow]);
 }
 
 /** The place the core holds for these sets, or a new one from the system dialog (`null` if it was closed). */

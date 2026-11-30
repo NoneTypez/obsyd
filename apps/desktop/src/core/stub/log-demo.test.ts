@@ -15,6 +15,8 @@ interface ProtoEvent {
   key: string;
   vars: Record<string, string | number>;
   tile?: boolean;
+  item: string;
+  attempt: number;
   unread: boolean;
 }
 interface ProtoAudit {
@@ -52,6 +54,7 @@ function ours(line: LogLine) {
     step: line.step,
     key: line.event,
     target: line.target,
+    attempt: line.attempt,
     unread: line.unread,
   };
 }
@@ -66,6 +69,8 @@ function theirs(e: ProtoEvent) {
     step: e.step,
     key: e.key,
     target: e.tile ? null : typeof e.vars.profile === "string" ? e.vars.profile : null,
+    // The attempt its target was on (L02); a line about no target has none.
+    attempt: e.attempt || null,
     unread: e.unread,
   };
 }

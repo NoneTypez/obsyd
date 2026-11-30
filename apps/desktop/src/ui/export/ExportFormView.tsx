@@ -79,6 +79,8 @@ export function ExportFormView(props: {
             preview={data.previews[focused.set]}
             onColumn={(key, on) => update((f) => op.toggleColumn(f, focused, key, on))}
             onAllColumns={(on) => update((f) => op.setAllColumns(f, focused, on))}
+            period={form.periods[focused.set] ?? null}
+            onPeriod={(period) => update((f) => op.setPeriod(f, focused.set, period))}
           />
         ) : null}
       </div>

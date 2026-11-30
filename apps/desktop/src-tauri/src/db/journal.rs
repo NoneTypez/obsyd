@@ -39,6 +39,8 @@ pub struct JournalRow {
     pub project: String,
     pub plugin: Option<String>,
     pub target: Option<String>,
+    /// The attempt the target was on when the line was written (L02).
+    pub attempt: Option<u32>,
 }
 
 /// A run the journal has lines of, by its names.
@@ -75,6 +77,7 @@ fn journal_row(row: &Row<'_>) -> rusqlite::Result<JournalRow> {
         project: row.get(6)?,
         plugin: row.get(7)?,
         target: row.get(8)?,
+        attempt: row.get(9)?,
     })
 }
 
@@ -106,7 +109,7 @@ impl Journal {
         let (order, above, below, limit) = bounds(page);
         let sql = format!(
             "SELECT e.rowid, e.ts, e.level, e.step, e.message, e.run_id, p.name, g.name, \
-             (SELECT {TARGET_NAME} FROM run_items i WHERE i.id = e.item_id) {LINES} \
+             (SELECT {TARGET_NAME} FROM run_items i WHERE i.id = e.item_id), e.attempt {LINES} \
              AND e.rowid > :above AND e.rowid < :below ORDER BY e.rowid {order} LIMIT :limit"
         );
         let keys = keys_json(filter.keys);

@@ -108,16 +108,27 @@ INSERT INTO run_items (id, run_id, profile_id, wallet_id, status, attempts, erro
      '00000000-0000-0000-0000-000000000003', NULL, 'done', 1, NULL),
     ('00000000-0000-0000-0000-000000000082', '00000000-0000-0000-0000-000000000080', NULL,
      '00000000-0000-0000-0000-000000000012', 'failed', 3, 'timeout');
-INSERT INTO run_events (id, run_id, item_id, ts, level, step, message) VALUES
+INSERT INTO runs (id, project_id, plugin_id, status, max_usd_raw, max_usd_decimals, max_actions, spent_usd_raw,
+    spent_usd_decimals, started_at, finished_at) VALUES
+    ('00000000-0000-0000-0000-000000000086', NULL, NULL, 'done', '100', 0, 1, '0', 0, '2026-11-13T19:00:00Z',
+     '2026-11-13T19:01:00Z');
+INSERT INTO run_events (id, run_id, item_id, ts, level, step, message, attempt) VALUES
     ('00000000-0000-0000-0000-000000000083', '00000000-0000-0000-0000-000000000080',
-     '00000000-0000-0000-0000-000000000081', '2026-11-13T19:51:00Z', 'info', 'swap', 'done, 1 tx'),
+     '00000000-0000-0000-0000-000000000081', '2026-11-13T19:51:00Z', 'info', 'swap', 'itemDone', 1),
     ('00000000-0000-0000-0000-000000000084', '00000000-0000-0000-0000-000000000080',
-     '00000000-0000-0000-0000-000000000082', '2026-11-13T19:52:00Z', 'error', 'bridge', 'timeout');
+     '00000000-0000-0000-0000-000000000082', '2026-11-13T19:52:00Z', 'error', 'bridge', 'failedItem; err=timeout', 3),
+    ('00000000-0000-0000-0000-000000000085', '00000000-0000-0000-0000-000000000080',
+     '00000000-0000-0000-0000-000000000082', '2026-11-13T19:52:30Z', 'info', 'bridge', 'signed; kind=message', 3),
+    ('00000000-0000-0000-0000-000000000087', '00000000-0000-0000-0000-000000000086',
+     NULL, '2026-11-13T19:00:00Z', 'info', 'run', 'start; limit=100; actions=1; hours=1', NULL);
 ";
 
 const OTHER: &str = "
 INSERT INTO activity_log (id, ts, category, action, details) VALUES
-    ('00000000-0000-0000-0000-000000000090', '2026-11-13T10:00:00.000Z', 'reveal', 'ok', 'wallet Main');
+    ('00000000-0000-0000-0000-000000000090', '2026-11-13T10:00:00.000Z', 'wallets', 'reveal_key',
+     'wallet=00000000-0000-0000-0000-000000000010'),
+    ('00000000-0000-0000-0000-000000000095', '2026-11-13T10:05:00.000Z', 'profiles', 'create', 'count=1'),
+    ('00000000-0000-0000-0000-000000000096', '2026-11-13T10:10:00.000Z', 'export', 'ok', 'set=run_events; rows=2');
 INSERT INTO app_settings (key, value) VALUES ('language', 'en'), ('autolock_minutes', '15');
 INSERT INTO custom_evm_chains (id, label, chain_id, rpc_url, symbol) VALUES
     ('00000000-0000-0000-0000-000000000091', 'Nova', 9999, 'https://rpc.nova.example', 'NOVA');

@@ -16,6 +16,7 @@ fn request(set: ExportSet, rows: Option<Vec<String>>, columns: Option<&[&str]>) 
             set,
             rows,
             columns: columns.map(|keys| keys.iter().map(|k| (*k).to_owned()).collect()),
+            period: None,
         }],
     }
 }

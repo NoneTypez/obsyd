@@ -52,7 +52,7 @@ export function createStubCore(search: string): CoreServices {
     dev,
     evm: createStubEvm(),
     exchanges: createStubExchanges(selection),
-    export: createStubExport(selection.state),
+    export: createStubExport(selection.state, selection.lang),
     log: createStubLog(selection),
     net: createStubNet(dev),
     plugins: createStubPlugins(selection),

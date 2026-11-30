@@ -4,7 +4,7 @@ use std::collections::BTreeSet;
 
 use crate::db::{ExportSet, Gate, set_def};
 
-use super::types::{ExportError, ExportRequest, SetChoice};
+use super::types::{ExportError, ExportPeriod, ExportRequest, SetChoice};
 
 #[derive(Debug, Clone)]
 pub struct Plan {
@@ -13,6 +13,8 @@ pub struct Plan {
     pub ids: Option<Vec<String>>,
     /// Positions in the columns of the set, ascending.
     pub columns: Vec<usize>,
+    /// `None` is all time (or a set without a time).
+    pub period: Option<ExportPeriod>,
 }
 
 impl Plan {
@@ -55,6 +57,7 @@ fn plan_of(choice: &SetChoice) -> Result<Plan, ExportError> {
         set: choice.set,
         ids: choice.rows.clone(),
         columns,
+        period: choice.period,
     })
 }
 

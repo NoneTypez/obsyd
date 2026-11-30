@@ -1,21 +1,20 @@
 import { useState } from "react";
-import { useT } from "../../core/i18n/I18nProvider";
-import { Button } from "../../ui/Button";
 import { cls } from "../../ui/cls";
 import { PageActions } from "../../ui/PageHead";
 import { AuditTab } from "./audit/AuditTab";
+import { EventDrawer } from "./event/EventDrawer";
 import styles from "./Log.module.css";
+import { LogExport } from "./LogExport";
 import type { TabState } from "./LogStates";
 import { LogTabs } from "./LogTabs";
 import { RunsTab } from "./runs/RunsTab";
 import { useLogScreen } from "./use-log-screen";
 
 /**
- * The journal (LG-01, LG-02, L01): the lines of every run of a project and the audit of sensitive actions. «Export
- * CSV» and the details of an event come with L02 (Q55).
+ * The journal (LG-01–LG-04, L01, L02): the lines of every run of a project and the audit of sensitive actions, the
+ * details of a line in a right panel and «Export CSV» of the open tab.
  */
 export function LogPage() {
-  const { t } = useT();
   const screen = useLogScreen();
   const [state, setState] = useState<TabState>("loading");
   const { filter } = screen;
@@ -32,6 +31,8 @@ export function LogPage() {
         onToggle={screen.toggleOrder}
         onRead={screen.onRead}
         onState={setState}
+        onOpen={screen.openEvent}
+        openSeq={screen.presetEvent}
       />
     ) : (
       <AuditTab
@@ -46,7 +47,10 @@ export function LogPage() {
       {/* The reference has nothing to export from a journal that is empty or could not be read. */}
       <PageActions>
         {state === "empty" || state === "error" ? null : (
-          <Button icon="download">{t("lg.export")}</Button>
+          <LogExport
+            set={screen.tab === "audit" ? "audit" : "run_events"}
+            preset={screen.exporting}
+          />
         )}
       </PageActions>
       <section className={cls(styles.card)}>
@@ -60,6 +64,13 @@ export function LogPage() {
           {body}
         </LogTabs>
       </section>
+      {screen.event ? (
+        <EventDrawer
+          line={screen.event}
+          onClose={screen.closeEvent}
+          still={screen.presetEvent === screen.event.seq}
+        />
+      ) : null}
     </>
   );
 }

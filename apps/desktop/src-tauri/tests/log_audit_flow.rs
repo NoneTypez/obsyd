@@ -71,6 +71,7 @@ fn wallets(columns: Option<Vec<String>>) -> ExportRequest {
             set: ExportSet::Wallets,
             rows: None,
             columns,
+            period: None,
         }],
     }
 }
