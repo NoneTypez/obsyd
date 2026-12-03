@@ -1,0 +1,138 @@
+/* The tables of the settings (prototype dashboard.css/profiles.css `.tbl`, `.tbl--rows`, `.tbl--fixed`, `.status`;
+   settings.css `.st__tbl`, `.stc-*`, `.st__grouprow`, `.st__limit`, `.st__skel`): plain tables of a few rows. */
+.table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.name {
+  width: 30%;
+}
+
+.what {
+  width: 45%;
+}
+
+.license {
+  width: 25%;
+}
+
+.table th {
+  padding: var(--space-3) var(--space-3) var(--space-2) 0;
+  background: var(--surface-card);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  text-align: left;
+}
+
+.table td {
+  height: var(--row-height);
+  padding: var(--space-1) var(--space-3) var(--space-1) 0;
+  overflow: hidden;
+  vertical-align: middle;
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+
+.table th:last-child,
+.table td:last-child {
+  padding-right: 0;
+}
+
+.table tbody tr:first-child td {
+  border-top: 0;
+}
+
+.table tbody tr:hover td {
+  background: var(--overlay-hover);
+}
+
+.ellipsis {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.right {
+  text-align: right;
+}
+
+.cell {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-width: 0;
+}
+
+.cell > * {
+  flex: none;
+}
+
+.cell > .ellipsis,
+.cell > .stack {
+  flex: 1 1 auto;
+}
+
+.stack {
+  display: grid;
+  min-width: 0;
+}
+
+.small {
+  font-size: var(--text-sm);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}
+
+.status {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.dot {
+  width: var(--dot-size);
+  height: var(--dot-size);
+  border-radius: 50%;
+  background: var(--text-secondary);
+}
+
+.status[data-state="ok"] .dot {
+  background: var(--positive);
+}
+
+.status[data-state="fail"] .dot {
+  background: var(--negative);
+}
+
+.skeletons {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.skelrow {
+  display: grid;
+  grid-template-columns: 22% 34% 18% 14%;
+  gap: var(--space-5);
+  align-items: center;
+  height: calc(var(--control-height) + var(--space-3));
+}

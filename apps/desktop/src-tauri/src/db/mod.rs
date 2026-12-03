@@ -53,7 +53,7 @@ mod wallets;
 
 pub use balances::{Balance, BalanceUpdate, Balances};
 pub use browser_profiles::{BROWSER_FOLDER, remove_browser_profile, remove_browser_profiles};
-pub use chain_sources::ChainSources;
+pub use chain_sources::{ChainSources, OwnSource};
 pub use deposit_addresses::{
     AddressSource, Binding, DepositAddresses, DepositRow, NewAddress, Waiting,
 };

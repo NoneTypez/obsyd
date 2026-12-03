@@ -25,6 +25,15 @@ describe("StaleBanner (SH-05)", () => {
     expect(net.checks()).toBe(1);
   });
 
+  it("stays off on the settings, which tell the state of every source themselves (S02)", async () => {
+    renderInShell(<StaleBanner />, {
+      services: { net: fakeNet(offline) },
+      path: "/settings/sources",
+    });
+    await Promise.resolve();
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
   it("speaks Russian in Russian", async () => {
     renderInShell(<StaleBanner />, { services: { net: fakeNet(offline) }, lang: "ru" });
     expect(await screen.findByText(/20:58/)).toBeInTheDocument();

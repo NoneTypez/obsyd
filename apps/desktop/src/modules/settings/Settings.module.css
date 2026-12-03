@@ -84,6 +84,13 @@
   border-bottom: var(--border-width) solid var(--border-subtle);
 }
 
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}
+
 .title {
   margin: 0;
   color: var(--text-primary);
@@ -174,4 +181,28 @@
   margin: 0;
   font-size: var(--text-base);
   font-weight: var(--weight-bold);
+}
+
+.lead {
+  max-width: calc(var(--field-width) * 2);
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.bare {
+  padding: var(--space-12) 0;
+}
+
+/* While there is more below, the last rows fade (prototype `.card__scroll.is-more`). */
+.body[data-more] {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    var(--mask-solid) calc(100% - var(--fade-size)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    var(--mask-solid) calc(100% - var(--fade-size)),
+    transparent
+  );
 }

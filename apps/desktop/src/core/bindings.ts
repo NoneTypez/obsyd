@@ -329,6 +329,20 @@ export const commands = {
 	getLanguage: (options?: InvokeOptions) => __TAURI_INVOKE<InterfaceLanguage>("get_language", undefined, options),
 	/**  Keeps the language chosen on the settings screen. */
 	setLanguage: (language: InterfaceLanguage, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_language", { language }, options),
+	/**  Every network the core reads, in the order of the indicator, with its source. */
+	listNetworkSources: (options?: InvokeOptions) => __TAURI_INVOKE<NetworkSourceRow_Serialize[]>("list_network_sources", undefined, options),
+	/**  «Check and save»: asks the source as the monitor would; one that answers is kept for «Save». */
+	checkNetworkSource: (draft: SourceDraft_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<SourceCheck>("check_network_source", { draft }, options),
+	/**  «Save»: stores the checked source and its key; the monitor asks it at once. */
+	saveCheckedSource: (options?: InvokeOptions) => __TAURI_INVOKE<null>("save_checked_source", undefined, options),
+	/**  «Cancel» or a changed field: the checked source and its key are dropped. */
+	forgetCheckedSource: (options?: InvokeOptions) => __TAURI_INVOKE<null>("forget_checked_source", undefined, options),
+	/**  The API key of a network's source, after the password; it hides again after 20 s. */
+	revealSourceKey: (network: string, password: string, options?: InvokeOptions) => __TAURI_INVOKE<RevealedKey>("reveal_source_key", { network, password }, options),
+	/**  «Check» of a network's row: asks its source as it is now; the monitor asks every source again afterwards. */
+	checkSource: (network: string, options?: InvokeOptions) => __TAURI_INVOKE<SourceCheck>("check_source", { network }, options),
+	/**  The data sources tab: the indicator's sources with replies, last answers and the gate's counts of the minute. */
+	sourceDetails: (options?: InvokeOptions) => __TAURI_INVOKE<SourceDetails_Serialize>("source_details", undefined, options),
 	/**  A page of the lines of every run of a project. */
 	logEvents: (query: LogQuery_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<LogEventsPage_Serialize>("log_events", { query }, options),
 	/**  The counts of the tabs and the unread errors of one run, or of all. */
@@ -1674,6 +1688,39 @@ export type NetworkChoice = {
 	family: string,
 };
 
+/**  One network on the settings screen: never the key, only whether one is kept. */
+export type NetworkSourceRow = NetworkSourceRow_Serialize | NetworkSourceRow_Deserialize;
+
+/**  One network on the settings screen: never the key, only whether one is kept. */
+export type NetworkSourceRow_Deserialize = {
+	/**  `evm:<chain id>`, `bitcoin`, `solana`, `cosmos`, `ton` or `sui`. */
+	network: string,
+	name: string,
+	/**  The chain id of an own EVM network (W06); `null` for a network the core knows. */
+	ownChainId?: number | null,
+	mode: SourceMode,
+	/**  The address as stored, without its key; `null` on the public source. */
+	rpcUrl?: string | null,
+	/**  The RPC service of the address (Alchemy, Helius…), when the core knows it. */
+	service?: string | null,
+	keySet: boolean,
+};
+
+/**  One network on the settings screen: never the key, only whether one is kept. */
+export type NetworkSourceRow_Serialize = {
+	/**  `evm:<chain id>`, `bitcoin`, `solana`, `cosmos`, `ton` or `sui`. */
+	network: string,
+	name: string,
+	/**  The chain id of an own EVM network (W06); `null` for a network the core knows. */
+	ownChainId: number | null,
+	mode: SourceMode,
+	/**  The address as stored, without its key; `null` on the public source. */
+	rpcUrl: string | null,
+	/**  The RPC service of the address (Alchemy, Helius…), when the core knows it. */
+	service: string | null,
+	keySet: boolean,
+};
+
 /**  «Add account»: the secret is optional; an empty one stores nothing. */
 export type NewAccountRequest = NewAccountRequest_Serialize | NewAccountRequest_Deserialize;
 
@@ -2998,6 +3045,100 @@ export type SkippedTarget = {
 	name: string,
 	reason: TargetSkip,
 };
+
+export type SourceCheck = {
+	replyMs: number,
+};
+
+export type SourceDetail = SourceDetail_Serialize | SourceDetail_Deserialize;
+
+export type SourceDetail_Deserialize = {
+	name: string,
+	/**  The network key of a network's source; `null` for an exchange or the rates. */
+	network?: string | null,
+	up: boolean,
+	replyMs?: number | null,
+	lastOk?: string | null,
+	reason?: SourceReason | null,
+	/**  Requests of the last minute; `null` before any. */
+	used?: number | null,
+	/**  The host's budget a minute; `null` for a host without one. */
+	limit?: number | null,
+};
+
+export type SourceDetail_Serialize = {
+	name: string,
+	/**  The network key of a network's source; `null` for an exchange or the rates. */
+	network: string | null,
+	up: boolean,
+	replyMs: number | null,
+	lastOk: string | null,
+	reason: SourceReason | null,
+	/**  Requests of the last minute; `null` before any. */
+	used: number | null,
+	/**  The host's budget a minute; `null` for a host without one. */
+	limit: number | null,
+};
+
+export type SourceDetails = SourceDetails_Serialize | SourceDetails_Deserialize;
+
+export type SourceDetails_Deserialize = {
+	connection: Connection,
+	networks: SourceDetail_Deserialize[],
+	exchanges: SourceDetail_Deserialize[],
+	rates: SourceDetail_Deserialize[],
+	lastOk?: string | null,
+};
+
+export type SourceDetails_Serialize = {
+	connection: Connection,
+	networks: SourceDetail_Serialize[],
+	exchanges: SourceDetail_Serialize[],
+	rates: SourceDetail_Serialize[],
+	lastOk: string | null,
+};
+
+/**  A source to check. `apiKey`: `null` keeps the stored key, `""` drops it, any other text is the new key. */
+export type SourceDraft = SourceDraft_Serialize | SourceDraft_Deserialize;
+
+/**  A source to check. `apiKey`: `null` keeps the stored key, `""` drops it, any other text is the new key. */
+export type SourceDraft_Deserialize = {
+	network: string,
+	mode: SourceMode,
+	rpcUrl?: string | null,
+	apiKey?: string | null,
+};
+
+/**  A source to check. `apiKey`: `null` keeps the stored key, `""` drops it, any other text is the new key. */
+export type SourceDraft_Serialize = {
+	network: string,
+	mode: SourceMode,
+	rpcUrl: string | null,
+	apiKey: string | null,
+};
+
+export type SourceError = { kind: "Locked" } | { kind: "UnknownNetwork" } | 
+/**  Not an `http(s)://` address with a host, or a space in it. */
+{ kind: "BadUrl" } | 
+/**  A key for an address of an unknown service without `{key}` in it. */
+{ kind: "KeyNoPlace" } | 
+/**  A key with a character that would change the address, or longer than 256. */
+{ kind: "KeyInvalid" } | 
+/**  `{key}` in the address and no key; or «Show key» of a network without one. */
+{ kind: "NoKey" } | 
+/**  «Save» without a source that passed its check. */
+{ kind: "NothingChecked" } | 
+/**  The source did not answer as its network must within 10 s. */
+{ kind: "NoAnswer" } | { kind: "WrongPassword" } | { kind: "Storage" };
+
+/**  The public source of the network (or the address an own network was added with), or an own RPC. */
+export type SourceMode = "default" | "custom";
+
+/**
+ *  Why a source does not answer, when the core knows: its host is waited out after a 429 (`rate`), or an exchange
+ *  refused the signature of its key (`sign`, not told by the core yet: Q109).
+ */
+export type SourceReason = "rate" | "sign";
 
 /**  One source as the popover lists it: no address, no secret. */
 export type SourceStatus = SourceStatus_Serialize | SourceStatus_Deserialize;

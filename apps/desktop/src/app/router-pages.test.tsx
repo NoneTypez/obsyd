@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "../core/i18n/I18nProvider";
 import { ServicesProvider } from "../core/services";
 import { DEMO_GROUPS, demoProfiles } from "../core/stub/profiles-demo";
+import { createStubSettings } from "../core/stub/stub-settings";
 import { demoWallets } from "../core/stub/wallets-demo";
 import { createAppRouter } from "./router";
 
@@ -78,11 +79,7 @@ describe("the Profiles section (P01)", () => {
 
 describe("the Settings section (S01)", () => {
   it("opens the settings under the shell's title on the general tab and on «About»", async () => {
-    const settings = {
-      language: vi.fn(async () => "en" as const),
-      setLanguage: vi.fn(async () => null),
-      about: vi.fn(async () => ({ version: "0.1.0" })),
-    };
+    const settings = createStubSettings("en");
     render(
       <ServicesProvider services={{ settings }}>
         <I18nProvider initial="en">

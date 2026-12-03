@@ -1,7 +1,7 @@
 import { useT } from "../../core/i18n/I18nProvider";
 import { cls } from "../../ui/cls";
-import styles from "./LicensesTable.module.css";
 import { LICENSES, MONOGRAMS } from "./licenses";
+import styles from "./SettingsTable.module.css";
 
 /** The fonts and marks the window ships with their licenses; the monograms have none (prototype `about`). */
 export function LicensesTable(props: { labelledBy: string }) {

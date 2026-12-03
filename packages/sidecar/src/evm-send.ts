@@ -11,6 +11,7 @@ import {
   keccak256,
 } from "viem";
 import { type CoreRequest, SIGN_TIMEOUT_MS } from "./core.ts";
+import { gatedFetch } from "./net/gate.ts";
 import { ErrorCode, type Handler, RpcFailure } from "./rpc.ts";
 
 const RPC_URL = /^https?:\/\//;
@@ -77,7 +78,7 @@ export function callOf(transfer: Transfer): { to: Hex; value: bigint; data: Hex 
 
 export function client(rpcUrl: string) {
   return createPublicClient({
-    transport: http(rpcUrl, { timeout: NODE_TIMEOUT_MS, retryCount: 0 }),
+    transport: http(rpcUrl, { timeout: NODE_TIMEOUT_MS, retryCount: 0, fetchFn: gatedFetch }),
   });
 }
 export type Node = ReturnType<typeof client>;

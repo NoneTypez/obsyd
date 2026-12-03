@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { createStubSettings } from "../core/stub/stub-settings";
 import { startLanguage } from "./start-language";
 
 const settings = (language: () => Promise<"en" | "ru">) => ({
+  ...createStubSettings("en"),
   language,
-  setLanguage: async () => null,
-  about: async () => ({ version: "0.1.0" }),
 });
 
 describe("the language the window starts in (S01)", () => {

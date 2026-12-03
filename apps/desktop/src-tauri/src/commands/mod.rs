@@ -111,8 +111,8 @@ pub use journal::{
 };
 pub use net::{
     Connection, DEFAULT_SOURCES, DefaultSource, NetMonitor, NetStatus, NetStatusChanged,
-    ROUND_PERIOD, Source, SourceKind, SourceStatus, check_sources, iso_utc, net_status,
-    resolve_sources, spawn_net_monitor,
+    ROUND_PERIOD, SOURCE_KEYS, Source, SourceKeys, SourceKind, SourceStatus, check_sources,
+    iso_utc, net_status, resolve_sources, resolve_sources_with, source_answers, spawn_net_monitor,
 };
 pub use notices::{NoticeLang, NoticeLanguage, listen_notices, set_notice_language};
 pub use plugins::ctx::{
@@ -202,7 +202,11 @@ pub use runs::{
     RunLogged, follow_up_run, going_runs, retry_failed_items, run_detail, run_log, stop_run,
 };
 pub use settings::{
-    InterfaceLanguage, PrefsPath, SettingsError, get_language, set_language, starting_notices,
+    CheckedSource, InterfaceLanguage, NetworkSourceRow, PrefsPath, SettingsError, SourceCheck,
+    SourceDraft, SourceError, SourceMode, check_network_source, check_source, check_source_with,
+    forget_checked_source, get_language, list_network_sources, load_source_keys, reveal_source_key,
+    save_checked_source, save_source_with, set_language, source_details, source_usage_of,
+    starting_notices,
 };
 pub use sidecar::{SidecarSlot, installed_sidecar, spawn_sidecar};
 pub use spot::{

@@ -13,6 +13,7 @@ import type { ProjectsPreset } from "./stub-projects";
 import type { RunCardPreset } from "./stub-run-card";
 import type { RunNewPreset } from "./stub-run-new";
 import type { RunsPreset } from "./stub-runs";
+import type { SettingsPreset } from "./stub-settings";
 import type { WalletsPreset } from "./stub-wallets";
 
 /** What the stub core is told through the URL: which reference screen and state to show. */
@@ -47,6 +48,8 @@ export interface ScreenSelection {
   runs?: RunsPreset | undefined;
   /** Which dialog the run card opens with in the reference state (RN04); set by the stub core. */
   runCard?: RunCardPreset | undefined;
+  /** Which dialog or toast the settings screen opens with in the reference state (S02); set by the stub core. */
+  settings?: SettingsPreset | undefined;
   /** How the new-run wizard opens in the reference state (RN03); set by the stub core. */
   runNew?: RunNewPreset | undefined;
   /** How the wallets screen opens in the reference state (W01); set by the stub core. */

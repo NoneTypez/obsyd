@@ -1,0 +1,47 @@
+/* The data sources tab (prototype settings.css `.stc-src…stc-lim`, `.st__stat`, `.st__limit`, `.st__grouprow`).
+   Tokens only. */
+.src {
+  width: 24%;
+}
+
+.sst {
+  width: 26%;
+}
+
+.rep {
+  width: 12%;
+}
+
+.lst {
+  width: 14%;
+}
+
+.lim {
+  width: 24%;
+}
+
+.stat {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.limit {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.limit > :last-child {
+  width: var(--meter-width-sm);
+}
+
+.grouprow td {
+  height: auto;
+  padding: var(--space-4) 0 var(--space-2);
+}
+
+.groupTitle {
+  margin-right: var(--space-2);
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+}

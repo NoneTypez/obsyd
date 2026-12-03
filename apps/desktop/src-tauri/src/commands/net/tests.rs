@@ -26,10 +26,10 @@ const T2: &str = "2026-11-19T10:06:00Z";
 
 /// A node that answers each RPC address with what the test set.
 #[derive(Default)]
-struct FakeNode(Mutex<HashMap<String, Result<u64, NodeError>>>);
+pub(super) struct FakeNode(Mutex<HashMap<String, Result<u64, NodeError>>>);
 
 impl FakeNode {
-    fn set(&self, url: &str, answer: Result<u64, NodeError>) {
+    pub(super) fn set(&self, url: &str, answer: Result<u64, NodeError>) {
         self.0.lock().expect("lock").insert(url.to_owned(), answer);
     }
 }

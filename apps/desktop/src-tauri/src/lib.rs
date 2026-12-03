@@ -46,12 +46,14 @@ use crate::commands::{
     save_checked_proxy, set_profile_proxy,
 };
 use crate::commands::{
-    DryRunProgress, RunsChanged, cancel_dry_run, dry_run, dry_run_report, list_runs,
-    new_run_options, pause_run, plan_run, resume_run, run_like, start_run,
+    CheckedSource, PrefsPath, RunLogged, check_network_source, check_source, follow_up_run,
+    forget_checked_source, get_language, going_runs, list_network_sources, retry_failed_items,
+    reveal_source_key, run_detail, run_log, save_checked_source, set_language, set_notice_language,
+    source_details, starting_notices, stop_run,
 };
 use crate::commands::{
-    PrefsPath, RunLogged, follow_up_run, get_language, going_runs, retry_failed_items, run_detail,
-    run_log, set_language, set_notice_language, starting_notices, stop_run,
+    DryRunProgress, RunsChanged, cancel_dry_run, dry_run, dry_run_report, list_runs,
+    new_run_options, pause_run, plan_run, resume_run, run_like, start_run,
 };
 use crate::commands::{
     SaleGate, SaleProgress, place_order, preview_sale, quote_order, retry_sale, run_sale,
@@ -120,6 +122,8 @@ fn builder() -> Builder<tauri::Wry> {
         dry_run, dry_run_report, cancel_dry_run,
         run_detail, run_log, stop_run, retry_failed_items, follow_up_run, going_runs,
         set_notice_language, get_language, set_language,
+        list_network_sources, check_network_source, save_checked_source, forget_checked_source,
+        reveal_source_key, check_source, source_details,
         log_events, log_counts, log_filters, mark_log_seen, audit_log,
     ]);
     with_events(builder)
@@ -201,6 +205,7 @@ fn manage_states(app: &tauri::App, data_dir: &std::path::Path) {
     let prefs = PrefsPath::in_dir(data_dir);
     app.manage(starting_notices(&prefs));
     app.manage(prefs);
+    app.manage(CheckedSource::default());
     app.manage(crate::commands::AdapterCalls::default());
     app.manage(crate::commands::PluginPins::default());
     app.manage(crate::commands::PickedPlugin::default());

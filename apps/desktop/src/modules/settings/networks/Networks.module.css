@@ -1,0 +1,26 @@
+/* The networks tab (prototype settings.css `.st__tbl`, `.stc-net…stc-act`, `.st__name`; components `.form`).
+   Tokens only. */
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.net {
+  width: 22%;
+}
+
+.rpc {
+  width: 25%;
+}
+
+.key {
+  width: 22%;
+}
+
+.stat {
+  width: 18%;
+}
+
+.act {
+  width: calc(var(--control-height) * 2 + var(--space-4));
+}

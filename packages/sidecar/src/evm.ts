@@ -2,6 +2,7 @@
 // address, a wallet address. The core computes the stored address itself; `evm.address` is its cross-check.
 import { createPublicClient, http, isAddress } from "viem";
 import { publicKeyToAddress } from "viem/accounts";
+import { gatedFetch } from "./net/gate.ts";
 import { ErrorCode, type Handler, RpcFailure } from "./rpc.ts";
 
 const PUBLIC_KEY = /^0x04[0-9a-fA-F]{128}$/;
@@ -20,7 +21,7 @@ function client(params: unknown) {
   const rpcUrl = field(params, "rpcUrl");
   if (!RPC_URL.test(rpcUrl)) throw new RpcFailure(ErrorCode.InvalidParams);
   return createPublicClient({
-    transport: http(rpcUrl, { timeout: NODE_TIMEOUT_MS, retryCount: 0 }),
+    transport: http(rpcUrl, { timeout: NODE_TIMEOUT_MS, retryCount: 0, fetchFn: gatedFetch }),
   });
 }
 
