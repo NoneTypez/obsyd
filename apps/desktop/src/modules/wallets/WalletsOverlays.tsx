@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from "react";
+import type { TokensPreset } from "../../core/stub/stub-wallet-tokens";
 import type { WalletsPreset } from "../../core/stub/stub-wallets";
 import type { WalletRow, WalletsService } from "../../core/wallets-service";
 import { AddEvmDialog } from "../../ui/evm/AddEvmDialog";
@@ -13,7 +14,7 @@ import type { SendStart } from "./send/send-state";
 import type { WalletsLoad } from "./use-wallets";
 import { WalletsExport, type WalletsExporting } from "./WalletsExport";
 
-type Panel = { walletId: string; tab: PanelTab; still?: boolean };
+type Panel = { walletId: string; tab: PanelTab; still?: boolean; tokens?: TokensPreset };
 type Generating = { start?: GenerateStart | undefined };
 type Importing = { start?: ImportStart | undefined };
 type AddingEvm = { start?: EvmStart | undefined };
@@ -77,10 +78,7 @@ export function WalletsOverlays(props: {
   const { addingEvm, setAddingEvm, exporting, setExporting, sending, setSending } = props.overlays;
   const rows = props.load.kind === "ready" ? props.load.rows : [];
   const from = sending ? rows.find((wallet) => wallet.id === sending.walletId) : undefined;
-  const row =
-    panel && props.load.kind === "ready"
-      ? props.load.rows.find((wallet) => wallet.id === panel.walletId)
-      : undefined;
+  const row = panel ? rows.find((wallet) => wallet.id === panel.walletId) : undefined;
   return (
     <>
       {panel && row ? (
@@ -89,6 +87,7 @@ export function WalletsOverlays(props: {
           service={props.service}
           tab={panel.tab}
           still={panel.still === true}
+          tokens={panel.tokens}
           onClose={() => setPanel(null)}
           onRefreshed={props.reload}
           returnFocus={() => opener.current}

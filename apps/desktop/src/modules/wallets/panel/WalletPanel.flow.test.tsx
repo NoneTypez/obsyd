@@ -63,7 +63,7 @@ describe("the wallet panel (W02)", () => {
 
   it("says so when the wallet has no history yet", async () => {
     const wallets = fakeWallets(DEMO);
-    wallets.panel.mockResolvedValue({ tokens: [], history: [] });
+    wallets.panel.mockResolvedValue({ tokens: [], history: [], hidden: [] });
     await open(wallets);
     fireEvent.mouseDown(within(panel()).getByRole("tab", { name: "History" }));
     expect(await within(panel()).findByText("No transactions yet.")).toBeInTheDocument();
@@ -91,6 +91,7 @@ describe("the wallet panel (W02)", () => {
     wallets.panel.mockResolvedValue({
       tokens: [token("evm:1", "Ethereum"), token("evm:42161", "Arbitrum")],
       history: [],
+      hidden: [],
     });
     await open(wallets);
     expect(await within(panel()).findByText("ETH · Arbitrum")).toBeInTheDocument();

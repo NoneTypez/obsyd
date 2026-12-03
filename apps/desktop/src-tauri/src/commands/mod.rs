@@ -37,6 +37,7 @@ mod tests_recovery;
 #[cfg(test)]
 mod tests_restore;
 pub(crate) mod tokens;
+pub use tokens::FoundNode;
 mod ton_data;
 mod transfer;
 mod vault;
@@ -232,9 +233,9 @@ pub use transfer::{
 };
 pub use transfer::{Looked, Receipt, Watch, send_watched, watch_with};
 pub use wallets::{
-    AssignWallets, RevealedKey, TokenVisibility, assign_wallets, delete_wallets,
-    reveal_key_with as reveal_wallet_key_with, reveal_wallet_key, set_token_hidden,
-    set_token_hidden_with,
+    AddedToken, AssignWallets, RevealedKey, TokenByContract, TokenVisibility, add_token_with,
+    add_wallet_token, assign_wallets, delete_wallets, reveal_key_with as reveal_wallet_key_with,
+    reveal_wallet_key, set_token_hidden, set_token_hidden_with,
 };
 pub use wallets::{
     ChainKey, CreatedWallet, GenerateBatch, GenerateWallets, GenerationCancel, GenerationProgress,

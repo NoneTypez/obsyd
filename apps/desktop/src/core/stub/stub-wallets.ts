@@ -6,6 +6,7 @@ import { createStubGeneration } from "./stub-generate";
 import { createStubImport } from "./stub-import";
 import { createStubManage, type ManagePreset, managePreset } from "./stub-manage";
 import { type SendPreset, sendPreset } from "./stub-transfer";
+import { createStubTokens, type TokensPreset, tokensPreset } from "./stub-wallet-tokens";
 import {
   selectedOf,
   type WalletMenuPreset,
@@ -13,7 +14,6 @@ import {
   walletMenuPreset,
   walletTransferPreset,
 } from "./wallet-menu-presets";
-import { demoWalletPanel } from "./wallet-panel-demo";
 import { demoWallets } from "./wallets-demo";
 
 export type PanelTab = "tokens" | "history";
@@ -27,7 +27,7 @@ export interface WalletsPreset extends ManagePreset {
   /** A column the reference sorts by, instead of the default (value, descending). */
   sort?: { id: string; desc: boolean };
   /** The wallet panel the reference opens (W02): on the first wallet, at its tab. */
-  panel?: { walletId: string; tab: PanelTab };
+  panel?: { walletId: string; tab: PanelTab; tokens?: TokensPreset };
   /** The step the generation dialog opens at (W03); the done state runs the batch from its progress. */
   generate?: GenerateStep;
   /** The step the import dialog opens at (W04); later steps run the stub import up to it. */
@@ -56,14 +56,15 @@ const GENERATE: Record<string, GenerateStep> = {
   "gen-done": "progress",
 };
 
-const PANEL = /^wallet-panel(-loading|-error|-empty)?$/;
+const PANEL = /^wallet-panel(-loading|-error|-empty|-hidden|-token-menu|-add|-add-error|-add-ok)?$/;
 
 /** The reference panel shows the first wallet of the list; its empty state is the empty history. */
 function panelOf(dev: ScreenSelection): WalletsPreset["panel"] {
   const first = listOf(dev.state)[0];
   if (!first || !PANEL.test(dev.overlay ?? "")) return undefined;
   const history = dev.overlay === "wallet-panel-empty" || dev.extra.tab === "history";
-  return { walletId: first.id, tab: history ? "history" : "tokens" };
+  const tokens = tokensPreset(dev.overlay);
+  return { walletId: first.id, tab: history ? "history" : "tokens", ...(tokens ? { tokens } : {}) };
 }
 
 // The reference names its sort columns `label`, `usd` and `upd`; the table calls them so.
@@ -119,16 +120,16 @@ function listOf(state: string | undefined): WalletRow[] {
 }
 
 /** The demo panel of the reference: loading never answers, error refuses, empty has no history. */
-function panelFor(overlay: string | undefined): Promise<WalletPanel> {
+function panelFor(overlay: string | undefined, panel: WalletPanel): Promise<WalletPanel> {
   if (overlay === "wallet-panel-loading") return new Promise<WalletPanel>(() => undefined);
   if (overlay === "wallet-panel-error") return Promise.reject("Storage");
-  const panel = demoWalletPanel();
   return Promise.resolve(overlay === "wallet-panel-empty" ? { ...panel, history: [] } : panel);
 }
 
 /** The stand-in wallets: the demo list of the state; loading never answers, error refuses. */
 export function createStubWallets(dev: ScreenSelection): WalletsService {
   const rows = listOf(dev.state);
+  const tokens = createStubTokens(tokensPreset(dev.overlay) !== undefined);
   return {
     list: () => {
       if (dev.state === "loading") return new Promise<WalletRow[]>(() => undefined);
@@ -136,8 +137,11 @@ export function createStubWallets(dev: ScreenSelection): WalletsService {
       return Promise.resolve(rows);
     },
     refresh: () => Promise.resolve({ written: rows.length, failed: [] }),
-    panel: () => panelFor(dev.overlay),
+    panel: () => panelFor(dev.overlay, tokens.panel()),
     refreshWallet: () => Promise.resolve(),
+    setTokenHidden: tokens.setTokenHidden,
+    addToken: tokens.addToken,
+    tokenNetworks: tokens.tokenNetworks,
     ...createStubGeneration(dev.overlay),
     ...createStubImport(dev.overlay),
     ...createStubManage(),

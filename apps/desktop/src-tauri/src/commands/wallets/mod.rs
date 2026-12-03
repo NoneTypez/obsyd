@@ -7,7 +7,9 @@ mod import;
 mod list;
 mod manage;
 mod panel;
+mod panel_found;
 mod reveal;
+mod token_add;
 mod token_hide;
 
 pub use flow::{MAX_COUNT as MAX_GENERATE, generate_with, import_evm_lines_with};
@@ -23,6 +25,7 @@ pub use list::{UsdAmount, WalletRow, list_wallets, list_with};
 pub use manage::{AssignWallets, assign_wallets, delete_wallets};
 pub use panel::{TokenAmount, wallet_panel};
 pub use reveal::{reveal_key_with, reveal_wallet_key};
+pub use token_add::{AddedToken, TokenByContract, add_token_with, add_wallet_token};
 pub use token_hide::{TokenVisibility, set_token_hidden, set_token_hidden_with};
 
 use serde::{Deserialize, Serialize};
@@ -138,6 +141,18 @@ pub enum WalletError {
     InActiveRun,
     /// No found token of this network has this name (N09).
     UnknownToken,
+    /// «Add token by contract» (W11): no EVM network the core reads has this key.
+    UnknownNetwork,
+    /// The text is not a contract address (`0x` and 40 hexadecimal digits).
+    NotAContract,
+    /// The contract did not tell its decimals: it is not a token.
+    NotAToken,
+    /// The token is in the network's own list: every wallet reads it already.
+    TokenListed,
+    /// The wallet keeps `MAX_FOUND_PER_WALLET` found tokens in the network already.
+    TokenLimit,
+    /// The node of the network did not answer.
+    NetworkUnavailable,
     Storage,
 }
 
@@ -177,10 +192,14 @@ mod list_tests;
 #[cfg(test)]
 mod manage_tests;
 #[cfg(test)]
+mod panel_found_tests;
+#[cfg(test)]
 mod panel_tests;
 #[cfg(test)]
 mod reveal_tests;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod token_add_tests;
 #[cfg(test)]
 mod token_hide_tests;

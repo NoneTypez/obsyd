@@ -87,6 +87,8 @@ export const commands = {
 	revealWalletKey: (walletId: string, password: string, options?: InvokeOptions) => __TAURI_INVOKE<RevealedKey>("reveal_wallet_key", { walletId, password }, options),
 	/**  Shows or hides a found token in the wallet panel and the sums. */
 	setTokenHidden: (request: TokenVisibility_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_token_hidden", { request }, options),
+	/**  Keeps a token on a wallet by its contract (W11): the window refreshes the wallet afterwards. */
+	addWalletToken: (request: TokenByContract, options?: InvokeOptions) => __TAURI_INVOKE<AddedToken>("add_wallet_token", { request }, options),
 	/**  The fee and the total of a transfer before it is signed. */
 	quoteTransfer: (request: TransferRequest, options?: InvokeOptions) => __TAURI_INVOKE<TransferQuote_Serialize>("quote_transfer", { request }, options),
 	/**
@@ -493,6 +495,11 @@ export type AddSubaccountRequest_Serialize = {
 	apiKey: string,
 	apiSecret: string,
 	passphrase: string | null,
+};
+
+/**  The token as the panel will name it. */
+export type AddedToken = {
+	name: string,
 };
 
 export type AddressError = "Locked" | 
@@ -1419,6 +1426,12 @@ export type FollowUpWhich =
 /**  The targets that did not start. */
 "rest";
 
+/**  A shown found token: its name for `set_token_hidden` and whether the person chose to show it. */
+export type FoundMark = {
+	token: string,
+	shownByYou: boolean,
+};
+
 export type GenerateBatch = {
 	chains: ChainKey[],
 	/**  Wallets per network, 1 to 1000. */
@@ -1474,6 +1487,17 @@ export type GroupRow = {
 	id: string,
 	name: string,
 	count: number,
+};
+
+/**  A hidden found token of the wallet: by the spam rule, or by the person (`byYou`). */
+export type HiddenToken = {
+	network: string,
+	networkName: string,
+	token: string,
+	/**  The name on screen. */
+	asset: string,
+	amount: TokenAmount,
+	byYou: boolean,
 };
 
 /**  How far the import has got, in non-blank lines. The only thing the event carries. */
@@ -1944,6 +1968,8 @@ export type PanelToken_Deserialize = {
 	amount: TokenAmount,
 	price?: UsdAmount | null,
 	usd?: UsdAmount | null,
+	/**  A found token (N09) the person can hide; `null` for the native coin and the listed tokens. */
+	found?: FoundMark | null,
 };
 
 export type PanelToken_Serialize = {
@@ -1953,6 +1979,8 @@ export type PanelToken_Serialize = {
 	amount: TokenAmount,
 	price: UsdAmount | null,
 	usd: UsdAmount | null,
+	/**  A found token (N09) the person can hide; `null` for the native coin and the listed tokens. */
+	found: FoundMark | null,
 };
 
 export type PanelTx = PanelTx_Serialize | PanelTx_Deserialize;
@@ -3440,6 +3468,13 @@ export type TokenAmount = {
 	decimals: number,
 };
 
+export type TokenByContract = {
+	walletId: string,
+	/**  The network key, `evm:<chain id>`. */
+	network: string,
+	contract: string,
+};
+
 export type TokenVisibility = TokenVisibility_Serialize | TokenVisibility_Deserialize;
 
 export type TokenVisibility_Deserialize = {
@@ -3822,18 +3857,34 @@ export type WalletError = "Locked" |
 /**  A running run uses the wallet; it can go once the run has ended (Q59, RN01a). */
 "InActiveRun" | 
 /**  No found token of this network has this name (N09). */
-"UnknownToken" | "Storage";
+"UnknownToken" | 
+/**  «Add token by contract» (W11): no EVM network the core reads has this key. */
+"UnknownNetwork" | 
+/**  The text is not a contract address (`0x` and 40 hexadecimal digits). */
+"NotAContract" | 
+/**  The contract did not tell its decimals: it is not a token. */
+"NotAToken" | 
+/**  The token is in the network's own list: every wallet reads it already. */
+"TokenListed" | 
+/**  The wallet keeps `MAX_FOUND_PER_WALLET` found tokens in the network already. */
+"TokenLimit" | 
+/**  The node of the network did not answer. */
+"NetworkUnavailable" | "Storage";
 
 export type WalletPanel = WalletPanel_Serialize | WalletPanel_Deserialize;
 
 export type WalletPanel_Deserialize = {
 	tokens: PanelToken_Deserialize[],
 	history: PanelTx_Deserialize[],
+	/**  The found tokens the wallet holds that are hidden (W11). */
+	hidden: HiddenToken[],
 };
 
 export type WalletPanel_Serialize = {
 	tokens: PanelToken_Serialize[],
 	history: PanelTx_Serialize[],
+	/**  The found tokens the wallet holds that are hidden (W11). */
+	hidden: HiddenToken[],
 };
 
 /**  One wallet of the list. */

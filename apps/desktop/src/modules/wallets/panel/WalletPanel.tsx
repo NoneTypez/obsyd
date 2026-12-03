@@ -1,4 +1,5 @@
 import { useT } from "../../../core/i18n/I18nProvider";
+import type { TokensPreset } from "../../../core/stub/stub-wallet-tokens";
 import type { WalletRow, WalletsService } from "../../../core/wallets-service";
 import { chainOf } from "../../../ui/brand/chains";
 import { Logo } from "../../../ui/brand/Logo";
@@ -12,7 +13,7 @@ import { shortAddress } from "../wallets-view";
 import { HistoryTable } from "./HistoryTable";
 import styles from "./Panel.module.css";
 import { PanelAddress, PanelSummary } from "./PanelHead";
-import { TokensTable } from "./TokensTable";
+import { TokensTab } from "./tokens/TokensTab";
 import { type PanelLoad, useWalletPanel } from "./use-wallet-panel";
 
 export type PanelTab = "tokens" | "history";
@@ -36,7 +37,7 @@ function Loading() {
   );
 }
 
-function TabBody(props: { tab: PanelTab; load: PanelLoad; onRetry: () => void }) {
+function TabBody(props: { tab: PanelTab; load: PanelLoad; onRetry: () => void; tokens: Tokens }) {
   const { t } = useT();
   const { load } = props;
   if (load.kind === "loading") return <Loading />;
@@ -44,7 +45,7 @@ function TabBody(props: { tab: PanelTab; load: PanelLoad; onRetry: () => void })
     const text = t("wl.panel.error");
     return <ErrorState center title={t("wl.error.title")} text={text} onRetry={props.onRetry} />;
   }
-  if (props.tab === "tokens") return <TokensTable tokens={load.panel.tokens} />;
+  if (props.tab === "tokens") return <TokensTab panel={load.panel} {...props.tokens} />;
   if (load.panel.history.length > 0) return <HistoryTable history={load.panel.history} />;
   return (
     <div className={cls(styles.empty)}>
@@ -53,6 +54,8 @@ function TabBody(props: { tab: PanelTab; load: PanelLoad; onRetry: () => void })
     </div>
   );
 }
+
+type Tokens = Omit<Parameters<typeof TokensTab>[0], "panel">;
 
 /** The panel of one wallet (WL-02): its value and profile, then its tokens and its history in two tabs. */
 export function WalletPanel(props: {
@@ -65,15 +68,29 @@ export function WalletPanel(props: {
   tab: PanelTab;
   /** Opened by a reference state: the focus stays put for the still shot. */
   still: boolean;
+  /** What a state of the stub core opens over the tokens tab (W11). */
+  tokens?: TokensPreset | undefined;
   onClose: () => void;
   onRefreshed: () => void;
   returnFocus: () => HTMLElement | null;
 }) {
   const { t } = useT();
   const { row } = props;
-  const { load, busy, retry, refresh } = useWalletPanel(props.service, row.id, props.onRefreshed);
+  const { load, busy, retry, refresh, choose } = useWalletPanel(
+    props.service,
+    row.id,
+    props.onRefreshed,
+  );
   const chain = chainOf(row.chain);
-  const body = (tab: PanelTab) => <TabBody tab={tab} load={load} onRetry={retry} />;
+  const tokens: Tokens = {
+    walletId: row.id,
+    evm: row.chain === "evm",
+    service: props.service,
+    start: props.tokens,
+    onChoose: (network, token, hidden) => void choose(network, token, hidden),
+    onAdded: () => void refresh(),
+  };
+  const body = (tab: PanelTab) => <TabBody tab={tab} load={load} onRetry={retry} tokens={tokens} />;
   return (
     <Drawer
       open

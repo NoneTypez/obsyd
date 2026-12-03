@@ -14,6 +14,7 @@ function token(asset: string, amount: string, price: string, usd: string): Panel
     amount: hundredths(amount),
     price: hundredths(price),
     usd: hundredths(usd),
+    found: null,
   };
 }
 
@@ -54,5 +55,6 @@ export function demoWalletPanel(): WalletPanel {
       entry(5, "2026-11-11T17:18:00", "in", "ETH", "120", null),
       entry(6, "2026-11-10T08:02:00", "out", "OP", "4000", "3"),
     ],
+    hidden: [],
   };
 }

@@ -19,13 +19,14 @@ pub struct HeldAsset {
 }
 
 // The price stands beside a valued row only: an unpriced network may name its coin like a priced one.
-// A hidden found token (spam or the person's choice, N09) is left out.
-fn read_sql() -> String {
+// A hidden found token (spam or the person's choice, N09) is left out, or read alone (`hidden`, W11).
+fn read_sql(hidden: bool) -> String {
+    let not = if hidden { "" } else { "NOT " };
     format!(
         "SELECT b.chain_key, b.asset, b.amount_raw, b.amount_decimals, b.usd_raw, b.usd_decimals, \
          p.usd_raw, p.usd_decimals FROM balances b \
          LEFT JOIN prices p ON p.asset = b.asset AND b.usd_raw IS NOT NULL \
-         WHERE b.wallet_id = ?1 AND NOT {HIDDEN_ROW} ORDER BY b.chain_key, b.asset"
+         WHERE b.wallet_id = ?1 AND {not}{HIDDEN_ROW} ORDER BY b.chain_key, b.asset"
     )
 }
 
@@ -56,10 +57,19 @@ impl WalletDetail {
         Self(database)
     }
 
-    /// Every balance of the wallet, by network and asset.
+    /// Every shown balance of the wallet, by network and asset.
     pub fn assets(&self, wallet_id: &str) -> Result<Vec<HeldAsset>, DbError> {
+        self.read(wallet_id, false)
+    }
+
+    /// The balances of the wallet's hidden found tokens (W11), by network and asset.
+    pub fn hidden_assets(&self, wallet_id: &str) -> Result<Vec<HeldAsset>, DbError> {
+        self.read(wallet_id, true)
+    }
+
+    fn read(&self, wallet_id: &str, hidden: bool) -> Result<Vec<HeldAsset>, DbError> {
         self.0.with(|conn| {
-            let mut query = conn.prepare(&read_sql())?;
+            let mut query = conn.prepare(&read_sql(hidden))?;
             let rows = query.query_map([wallet_id], read)?;
             Ok(rows.collect::<Result<Vec<_>, _>>()?)
         })

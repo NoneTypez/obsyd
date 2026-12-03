@@ -1,0 +1,44 @@
+/* The found tokens of the wallet panel (W11, ADR 0103): no reference, drawn in the panel's own style (W02).
+   Sizes and colours from tokens only. */
+.foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: var(--space-2);
+}
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+.list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  gap: var(--space-4);
+  align-items: center;
+  min-height: var(--row-height);
+  border-bottom: var(--border-width) solid var(--border-subtle);
+  font-size: var(--text-sm);
+}
+.item:last-child {
+  border-bottom: none;
+}
+.name {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-width: 0;
+}
+.why {
+  color: var(--text-secondary);
+}
+/* The «⋯» of a found row stays inside the row's height: the small button is taller than a line of text. */
+.more {
+  display: inline-flex;
+  margin-block: calc(var(--space-1) * -1);
+}

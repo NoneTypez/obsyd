@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import {
   formatPriceRaw,
   formatTokenAmount,
@@ -32,8 +33,11 @@ export function Amount(props: { raw: string; decimals: number }) {
   );
 }
 
-/** The tokens tab (WL-02): asset, amount, price and value, the most valuable first. */
-export function TokensTable(props: { tokens: PanelToken[] }) {
+/** The tokens tab (WL-02): asset, amount, price and value, the most valuable first; `menu` ends the asset cell. */
+export function TokensTable(props: {
+  tokens: PanelToken[];
+  menu?: (row: PanelToken) => ReactNode;
+}) {
   const { t, lang } = useT();
   const none = t("lg.none");
   const withNetwork = spansNetworks(props.tokens);
@@ -54,6 +58,7 @@ export function TokensTable(props: { tokens: PanelToken[] }) {
               <span className={cls(styles.cell)}>
                 <TokenMark asset={row.asset} />
                 <span>{assetLabel(row, withNetwork)}</span>
+                {props.menu?.(row)}
               </span>
             </td>
             <td className={cls(styles.right)}>
