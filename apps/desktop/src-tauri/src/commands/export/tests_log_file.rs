@@ -16,7 +16,8 @@ const ACCOUNT_PASSWORD: &str = "fictional-account-pass-4242";
 const NOW_MS: u64 = 1_795_132_800_000;
 
 /// The seeded vault plus a run of a project with three lines of the journal (and a signature line), an account
-/// with a stored password, and the audit records of showing the wallet key and the account's password.
+/// with a stored password, and the audit records of showing the wallet key, the account's password and the API key of
+/// a network's source.
 fn journal() -> Fixture {
     let fixture = seeded();
     fixture
@@ -100,6 +101,7 @@ fn the_audit_file_names_the_records_in_the_window_s_language_and_holds_no_secret
         text.split("\r\n").collect::<Vec<_>>(),
         [
             "time,action,object,result",
+            "2026-11-19T20:07:00.000Z,Показ секрета,API-ключ: Ethereum,ok",
             "2026-11-19T20:05:00.000Z,Показ секрета,Секрет аккаунта: Farm 007 · Почта,ok",
             "2026-11-19T20:00:00.000Z,Показ секрета,Ключ кошелька: Main · ETHEREUM,ok",
             "",

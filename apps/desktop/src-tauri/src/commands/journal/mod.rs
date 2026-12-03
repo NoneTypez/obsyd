@@ -6,6 +6,7 @@ mod commands;
 mod counts;
 mod error;
 mod events;
+mod sources;
 mod words;
 
 #[cfg(test)]

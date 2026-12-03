@@ -2,10 +2,11 @@
 //! their ids stand for today; other records are not shown.
 
 use super::audit::{
-    AuditAction, AuditObject, AuditRequest, AuditResult, AuditWhy, PermitRun, audit_page,
+    AuditAction, AuditObject, AuditRequest, AuditResult, AuditSource, AuditWhy, PermitRun,
+    audit_page,
 };
 use crate::db::test_support::{add_project, memory_database};
-use crate::db::{ActivityLog, Database, NewRun, Runs};
+use crate::db::{ActivityLog, ChainSources, Database, NewRun, Runs};
 
 fn write(database: &Database, records: &[(&str, &str, &str)]) {
     let log = ActivityLog::new(database.clone());
@@ -220,4 +221,54 @@ fn a_backup_export_is_read_as_an_export_of_the_named_file_and_a_restore_stays_un
             name: "obsyd-backup-2026-11-13".to_owned()
         }
     );
+}
+
+#[test]
+fn a_shown_source_key_is_read_with_its_network_and_service_of_today() {
+    let database = memory_database();
+    ChainSources::new(database.clone())
+        .insert("evm:1", "https://eth-mainnet.g.alchemy.com/v2")
+        .expect("stores");
+    write(
+        &database,
+        &[
+            ("settings", "reveal_denied", "network=evm:1; key=yes"),
+            ("settings", "reveal_key", "network=evm:1; key=yes"),
+            ("settings", "reveal_key", "network=solana; key=yes"),
+            ("settings", "reveal_key", "network=evm:424242; key=yes"),
+            ("settings", "source_save", "network=evm:1; key=yes"),
+        ],
+    );
+
+    let page = audit_page(&database, &AuditRequest::default(), 50).expect("reads");
+
+    let shown = |source: Option<(&str, Option<&str>)>| {
+        let source = source.map(|(network, service)| AuditSource {
+            network: network.to_owned(),
+            service: service.map(str::to_owned),
+        });
+        (AuditResult::Ok, None, AuditObject::SourceKey { source })
+    };
+    let seen: Vec<_> = page
+        .rows
+        .iter()
+        .map(|r| (r.result, r.why, r.object.clone()))
+        .collect();
+    let alchemy = Some(("Ethereum", Some("Alchemy")));
+    let refused = (
+        AuditResult::Denied,
+        Some(AuditWhy::Unconfirmed),
+        shown(alchemy).2,
+    );
+    assert_eq!(
+        seen,
+        [
+            shown(None),
+            shown(Some(("Solana", None))),
+            shown(alchemy),
+            refused
+        ]
+    );
+    assert!(page.rows.iter().all(|r| r.action == AuditAction::Reveal));
+    assert_eq!(page.total, 4);
 }

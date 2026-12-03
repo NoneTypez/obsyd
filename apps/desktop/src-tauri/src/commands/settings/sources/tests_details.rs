@@ -34,6 +34,7 @@ fn each_source_takes_the_count_and_the_budget_of_its_host() {
         &net,
         &resolve_sources(None),
         &|name| (name != "Sui").then_some(96),
+        &|_| false,
         &usage,
     );
     let eth = &details.networks[0];
@@ -57,6 +58,29 @@ fn each_source_takes_the_count_and_the_budget_of_its_host() {
         (Some(380), Some(600))
     );
     assert_eq!(details.rates[0].used, Some(6));
+}
+
+#[test]
+fn an_exchange_that_refused_the_key_reads_the_signature_reason() {
+    let net = NetStatus {
+        connection: Connection::Partial,
+        networks: Vec::new(),
+        exchanges: vec![
+            status("Binance", false),
+            status("OKX", false),
+            status("Bybit", true),
+        ],
+        rates: Vec::new(),
+        last_ok: None,
+    };
+    // OKX refused the key and its host is also backed off: the refusal says more.
+    let usage = usage_of(&json!({ "hosts": [
+        { "host": "www.okx.com", "used": 3, "limit": 600, "limitedUntil": 1.7e12 }
+    ]}));
+    let refused = |name: &str| matches!(name, "OKX" | "Bybit");
+    let details = details_of(&net, &[], &|_| None, &refused, &usage);
+    let reasons: Vec<_> = details.exchanges.iter().map(|d| d.reason).collect();
+    assert_eq!(reasons, [None, Some(SourceReason::Sign), None]);
 }
 
 #[test]

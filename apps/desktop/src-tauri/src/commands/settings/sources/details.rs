@@ -1,6 +1,7 @@
 //! The data sources tab (S02, ST-03): the indicator's sources with how long a network took to answer, when each last
 //! answered, and how many requests its host used of its budget in the last minute — the gate of the sidecar counts
-//! them by host (ADR 0097). A host backed off after a refusal reads «rate limit reached».
+//! them by host (ADR 0097). A host backed off after a refusal reads «rate limit reached»; an exchange whose last read
+//! was refused for its key reads «signature rejected» (S06).
 
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -22,7 +23,7 @@ pub struct HostUse {
 }
 
 /// Why a source does not answer, when the core knows: its host is waited out after a 429 (`rate`), or an exchange
-/// refused the signature of its key (`sign`, not told by the core yet: Q109).
+/// refused the signature of its key in its last balance read (`sign`, S06; built-in exchanges only).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub enum SourceReason {
@@ -87,11 +88,12 @@ fn detail(
     }
 }
 
-/// The sources of the indicator with their replies and the gate's counts.
+/// The sources of the indicator with their replies, the gate's counts and the exchanges that refused a key.
 pub fn details_of(
     status: &NetStatus,
     sources: &[Source],
     reply_ms: &dyn Fn(&str) -> Option<u32>,
+    key_refused: &dyn Fn(&str) -> bool,
     usage: &[HostUse],
 ) -> SourceDetails {
     let networks = status
@@ -112,7 +114,13 @@ pub fn details_of(
     let exchanges = status
         .exchanges
         .iter()
-        .map(|s| detail(s, None, exchange_host(&s.name), None, usage))
+        .map(|s| {
+            let mut detail = detail(s, None, exchange_host(&s.name), None, usage);
+            if !s.up && key_refused(&s.name) {
+                detail.reason = Some(SourceReason::Sign);
+            }
+            detail
+        })
         .collect();
     let rates = status
         .rates

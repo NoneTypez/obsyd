@@ -592,6 +592,8 @@ export type AuditObject = AuditObject_Serialize | AuditObject_Deserialize;
 export type AuditObject_Deserialize = { kind: "walletKey"; wallet?: AuditWallet_Deserialize | null } | 
 /**  The account of a profile whose stored value was shown. */
 { kind: "account"; account?: AuditAccount | null } | 
+/**  The API key of a network's data source (S02 «Show API key», S06). */
+{ kind: "sourceKey"; source?: AuditSource_Deserialize | null } | 
 /**  An export of one data set (`ex2.ds.<set>`). */
 { kind: "export"; set: string } | 
 /**
@@ -605,6 +607,8 @@ export type AuditObject_Deserialize = { kind: "walletKey"; wallet?: AuditWallet_
 export type AuditObject_Serialize = { kind: "walletKey"; wallet: AuditWallet_Serialize | null } | 
 /**  The account of a profile whose stored value was shown. */
 { kind: "account"; account: AuditAccount | null } | 
+/**  The API key of a network's data source (S02 «Show API key», S06). */
+{ kind: "sourceKey"; source: AuditSource_Serialize | null } | 
 /**  An export of one data set (`ex2.ds.<set>`). */
 { kind: "export"; set: string } | 
 /**
@@ -666,6 +670,30 @@ export type AuditRow_Serialize = {
 	object: AuditObject_Serialize,
 	result: AuditResult,
 	why: AuditWhy | null,
+};
+
+/**
+ *  The data source of a network by the network's name and the service of its own address (none: the public node
+ *  or an address of no known service).
+ */
+export type AuditSource = AuditSource_Serialize | AuditSource_Deserialize;
+
+/**
+ *  The data source of a network by the network's name and the service of its own address (none: the public node
+ *  or an address of no known service).
+ */
+export type AuditSource_Deserialize = {
+	network: string,
+	service?: string | null,
+};
+
+/**
+ *  The data source of a network by the network's name and the service of its own address (none: the public node
+ *  or an address of no known service).
+ */
+export type AuditSource_Serialize = {
+	network: string,
+	service: string | null,
 };
 
 /**  A wallet by its profile, label, public address and network key. */
@@ -3242,7 +3270,7 @@ export type SourceMode = "default" | "custom";
 
 /**
  *  Why a source does not answer, when the core knows: its host is waited out after a 429 (`rate`), or an exchange
- *  refused the signature of its key (`sign`, not told by the core yet: Q109).
+ *  refused the signature of its key in its last balance read (`sign`, S06; built-in exchanges only).
  */
 export type SourceReason = "rate" | "sign";
 

@@ -190,6 +190,21 @@
       "ru": "Бэкап obsyd-2026-11-13"
     },
     {
+      "object": { "kind": "sourceKey", "source": { "network": "Ethereum", "service": "Alchemy" } },
+      "en": "API key: Alchemy · Ethereum",
+      "ru": "API-ключ: Alchemy · Ethereum"
+    },
+    {
+      "object": { "kind": "sourceKey", "source": { "network": "Solana", "service": null } },
+      "en": "API key: Solana",
+      "ru": "API-ключ: Solana"
+    },
+    {
+      "object": { "kind": "sourceKey", "source": null },
+      "en": "API key: —",
+      "ru": "API-ключ: —"
+    },
+    {
       "object": {
         "kind": "permit",
         "run": { "kind": "project", "project": "Nebula L2", "plugin": "claim" },

@@ -65,6 +65,11 @@ export function objectText(object: AuditObject, t: Translate, lang: Lang): strin
         name: account ? `${account.profile} · ${service}` : none,
       });
     }
+    case "sourceKey": {
+      const { source } = object;
+      const name = source?.service ? `${source.service} · ${source.network}` : source?.network;
+      return t("lg.aud.obj.sourceKey", { name: name ?? none });
+    }
     case "export": {
       const own = SETS[object.set];
       return own ? t(own) : t("lg.aud.obj.set", { name: t(`ex2.ds.${object.set}`) });

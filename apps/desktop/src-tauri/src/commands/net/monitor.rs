@@ -69,6 +69,8 @@ struct Inner {
     exchanges: Vec<SourceStatus>,
     /// How long each network took to answer in the last round (S02), by its name.
     replies: HashMap<String, u32>,
+    /// The exchanges whose last read was refused for its key (S06), by name.
+    refused: HashSet<String>,
     woken: bool,
     stopped: bool,
 }
@@ -162,6 +164,11 @@ impl NetMonitor {
         self.lock().replies.get(name).copied()
     }
 
+    /// Whether the last read of an exchange was refused for an account's key (S06).
+    pub fn key_refused(&self, name: &str) -> bool {
+        self.lock().refused.contains(name)
+    }
+
     /// Asks the sources; returns the new state when it changed.
     pub fn run_round(
         &self,
@@ -242,6 +249,11 @@ impl NetMonitor {
             let name = exchange_name(exchange);
             if report.read.contains(&exchange) {
                 let up = !report.failed.contains(&exchange);
+                if report.refused.contains(&exchange) {
+                    inner.refused.insert(name.to_owned());
+                } else {
+                    inner.refused.remove(name);
+                }
                 exchanges.push(SourceStatus {
                     name: name.to_owned(),
                     up,
@@ -252,6 +264,9 @@ impl NetMonitor {
             }
         }
         exchanges.extend(own_statuses(&before, report, whole, now));
+        inner
+            .refused
+            .retain(|name| exchanges.iter().any(|s| &s.name == name));
         inner.exchanges = exchanges;
         let networks = inner.status.networks.clone();
         inner.publish(networks)

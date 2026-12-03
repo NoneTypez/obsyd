@@ -6,6 +6,9 @@ name: CI
 # Where it runs: macOS on the owner's Mac, a self-hosted runner with the label `obsyd-mac` (no GitHub
 # minutes; the repository is private and has no outside contributors). Windows on a GitHub-hosted runner
 # costs minutes, so it runs only by hand (`workflow_dispatch`) or on pull requests labelled `windows`.
+# When it runs (owner, 2026-12-03): the macOS check runs on pushes to `main` and by hand, not on every
+# pull request — `pnpm check` runs locally before a merge and nobody waits for CI. A pull request runs
+# only the jobs its labels ask for: `windows` (the Windows check) and `installer`.
 # The self-hosted runner is the owner's machine: no job may change its global state (no `rustup default`,
 # no `git config --global`, no pnpm cache in the owner's store).
 on:
@@ -35,12 +38,14 @@ defaults:
 jobs:
   check:
     name: check (${{ matrix.target }})
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'windows')
     runs-on: ${{ matrix.target == 'windows' && 'windows-latest' || 'obsyd-mac' }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        target: ${{ fromJSON((github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'windows')) && '["macos","windows"]' || '["macos"]') }}
+        # By hand: both; a pull request labelled `windows`: Windows only; a push to main: macOS.
+        target: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["macos","windows"]' || github.event_name == 'pull_request' && '["windows"]' || '["macos"]') }}
     steps:
       # Long paths in node_modules and target on Windows.
       - name: Allow long paths (Windows)
