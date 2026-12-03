@@ -21,6 +21,7 @@ export const LIVE_SECTIONS: readonly SectionId[] = [
   "sources",
   "exchanges",
   "proxies",
+  "security",
   "about",
 ];
 

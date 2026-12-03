@@ -23,6 +23,8 @@ interface SelectMenuProps {
   disabled?: boolean | undefined;
   /** A quiet line under the field. */
   hint?: string | undefined;
+  /** The row names the choice: no drawn label (S04). */
+  labelHidden?: boolean;
 }
 
 /** A choice field: the Select button and a menu as wide as it, the chosen option checked. */
@@ -39,6 +41,7 @@ export function SelectMenu(props: SelectMenuProps) {
           value={chosen?.label ?? ""}
           disabled={props.disabled}
           hint={props.hint}
+          labelHidden={props.labelHidden}
         />
       </Dropdown.Trigger>
       <Dropdown.Portal>

@@ -196,6 +196,22 @@ function sessionCalls(
       vault.autoLockMinutes = minutes;
       return null;
     },
+    changePassword: async (current, next) => {
+      const blocked = needUnlocked();
+      if (blocked) return blocked;
+      if (current !== vault.password) return refuse("WrongPassword");
+      const problem = passwordProblem(next);
+      if (problem) return refuse(problem);
+      vault.password = next;
+      return null;
+    },
+    issueRecoveryKey: async (typed) => {
+      const blocked = needUnlocked();
+      if (blocked) return blocked;
+      if (typed !== vault.password) return refuse("WrongPassword");
+      vault.recoveryKey = STUB_NEW_RECOVERY_KEY;
+      return { value: STUB_NEW_RECOVERY_KEY };
+    },
     revealSecret: async (id, typed): Promise<RevealedSecret> => {
       const blocked = needUnlocked();
       if (blocked) return blocked;

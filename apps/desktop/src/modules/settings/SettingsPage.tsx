@@ -10,6 +10,7 @@ import styles from "./Settings.module.css";
 import { SettingsCard } from "./SettingsCard";
 import { SettingsNav } from "./SettingsNav";
 import { type SectionId, sectionOf, sectionPath } from "./sections";
+import { SecurityTab } from "./security/SecurityTab";
 import { SourcesTab } from "./sources/SourcesTab";
 
 /** The card of the open section; a section of a later task is never open (`sectionOf`). */
@@ -18,6 +19,7 @@ function Section(props: { id: SectionId; title: string }) {
   if (props.id === "sources") return <SourcesTab title={props.title} />;
   if (props.id === "exchanges") return <ExchangesTab title={props.title} />;
   if (props.id === "proxies") return <ProxiesTab title={props.title} />;
+  if (props.id === "security") return <SecurityTab title={props.title} />;
   return (
     <SettingsCard title={props.title}>
       {props.id === "about" ? <AboutTab /> : <GeneralTab />}

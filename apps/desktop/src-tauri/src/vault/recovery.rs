@@ -106,6 +106,31 @@ impl<S: SecretStore, C: Clock> Vault<S, C> {
         Ok(key)
     }
 
+    /// Changes the master password of the open vault (S04, ADR 0100): the password envelope is wrapped again over
+    /// the same data key and written with the recovery envelope unchanged, in one step. The database key comes from
+    /// the data key, so the records stay as they are; only the way in changes. Needs the current password.
+    pub fn change_password(
+        &mut self,
+        current: &PasswordInput,
+        new: &PasswordInput,
+    ) -> Result<(), VaultError> {
+        self.require_unlocked()?;
+        let keys = self.confirm_password(current)?;
+        check_password_policy(new)?;
+        let password = KeyEnvelope::wrap(
+            Slot::Password,
+            new.expose().as_bytes(),
+            self.data_key()?,
+            &self.policy.create,
+        )?;
+        self.store.save_keys(KeySet {
+            password,
+            recovery: keys.recovery,
+        })?;
+        self.mark_active();
+        Ok(())
+    }
+
     /// Opens the locked vault with the recovery key, sets a new master password and issues a new recovery key.
     /// Both new envelopes are written in one step; the old password and the used key stop working together.
     /// A typo, a foreign key and a damaged envelope are all `WrongRecoveryKey`.
@@ -155,3 +180,7 @@ impl<S: SecretStore, C: Clock> Vault<S, C> {
         Ok(next)
     }
 }
+
+#[cfg(test)]
+#[path = "tests_password.rs"]
+mod tests_password;

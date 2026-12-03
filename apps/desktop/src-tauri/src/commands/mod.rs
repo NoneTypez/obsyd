@@ -212,6 +212,10 @@ pub use settings::{
     save_checked_source, save_source_with, set_language, source_details, source_usage_of,
     starting_notices,
 };
+pub use settings::{
+    change_password, change_password_with, issue_recovery_key, issue_recovery_key_with,
+    set_auto_lock_minutes,
+};
 pub use sidecar::{SidecarSlot, installed_sidecar, spawn_sidecar};
 pub use spot::{
     MarketRules, OrderQuote, OrderRequest, OrderSide, OrderType, PlacedOrder, SaleGate, SaleItem,
@@ -245,8 +249,7 @@ use specta::Type;
 
 pub use vault::{
     AppVault, RevealExpired, RevealedSecret, VaultHandle, VaultStateChanged, VaultStatus, lock,
-    reveal_secret, set_auto_lock_minutes, spawn_ticker, touch_activity, unlock, vault_status,
-    wipe_vault,
+    reveal_secret, spawn_ticker, touch_activity, unlock, vault_status, wipe_vault,
 };
 
 /// What the interface may know about the core: public data only.

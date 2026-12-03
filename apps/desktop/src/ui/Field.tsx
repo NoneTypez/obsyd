@@ -21,14 +21,24 @@ interface FieldProps {
   error?: string | undefined;
   /** "text" for a control that a <label> cannot name (a select button names itself with aria-labelledby). */
   labelAs?: "label" | "text";
+  /** The row around names the control (a settings row): the control is named by `aria-label`, no label is drawn. */
+  labelHidden?: boolean | undefined;
   children: ReactNode;
 }
 
 /** A label, a control, and under it the hint and the error row (an icon and words, never colour alone). */
-export function Field({ id, label, hint, error, labelAs = "label", children }: FieldProps) {
+export function Field({
+  id,
+  label,
+  hint,
+  error,
+  labelAs = "label",
+  labelHidden,
+  children,
+}: FieldProps) {
   return (
     <div className={cls(styles.field)}>
-      {labelAs === "label" ? (
+      {labelHidden ? null : labelAs === "label" ? (
         <label htmlFor={id} className={cls(styles.label)}>
           {label}
         </label>

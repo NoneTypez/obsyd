@@ -24,14 +24,15 @@ export function DeleteProxyDialog(props: {
   const alive = useAlive();
   const { row } = props;
   const [typed, setTyped] = useState("");
-  const [phase, setPhase] = useState<"form" | "busy" | "refused">("form");
+  const [phase, setPhase] = useState<"form" | "busy" | "refused" | "running">("form");
   const used = row.profiles > 0;
   const remove = () => {
     if (!proxies) return;
     setPhase("busy");
     proxies.remove(row.id).then(
       () => alive.current && props.onDone(),
-      () => alive.current && setPhase("refused"),
+      (error: unknown) =>
+        alive.current && setPhase(error === "InActiveRun" ? "running" : "refused"),
     );
   };
   return (
@@ -72,6 +73,7 @@ export function DeleteProxyDialog(props: {
         />
       ) : null}
       {phase === "refused" ? <Banner tone="bad">{t("st.error.text")}</Banner> : null}
+      {phase === "running" ? <Banner tone="bad">{t("st.pxdel.busy")}</Banner> : null}
     </Dialog>
   );
 }

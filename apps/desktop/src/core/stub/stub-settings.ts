@@ -11,7 +11,7 @@ import {
 } from "./settings-sources-demo";
 import { type EvmPreset, evmPreset } from "./stub-evm";
 import { type ProxyNewStart, proxyNewStart } from "./stub-proxies";
-import { STUB_PASSWORD } from "./stub-vault";
+import { STUB_NEW_RECOVERY_KEY, STUB_PASSWORD } from "./stub-vault";
 
 /** The reference's version of the application (`D.settings.version`). */
 const DEMO_VERSION = "0.1.0";
@@ -28,7 +28,38 @@ export type SettingsDialog =
   | { kind: "key"; network: string; shown?: { password: string; shownFor: number } }
   | { kind: "evm"; start?: EvmPreset | undefined }
   | { kind: "check"; network: string }
-  | { kind: "proxy"; step: ProxyStep; target: string; start?: ProxyNewStart | undefined };
+  | { kind: "proxy"; step: ProxyStep; target: string; start?: ProxyNewStart | undefined }
+  | { kind: "security"; step: SecurityStep; typed: SecurityTyped; key?: string };
+
+/** What the reference's dialog shows typed (prototype `passwordDialog`, `keyDialog`): fictional values only. */
+export interface SecurityTyped {
+  current: string;
+  next: string;
+}
+
+/** The security tab's reference states (S04): the two dialogs, each with its wrong password, and the new key. */
+export type SecurityStep = "password" | "password-error" | "key" | "key-error" | "key-shown";
+
+const SECURITY_STEPS: readonly SecurityStep[] = [
+  "password",
+  "password-error",
+  "key",
+  "key-error",
+  "key-shown",
+];
+
+// check:secrets-allow: the fictional passwords of the prototype's dialogs, they open nothing
+const REFERENCE_WRONG = "harbor-lamp-4820";
+const REFERENCE_NEXT = "harbor-lamp-4821";
+
+function securityDialog(overlay: string | undefined): SettingsDialog | undefined {
+  const step = SECURITY_STEPS.find((s) => overlay === `st-${s}`);
+  if (!step) return undefined;
+  const wrong = step.endsWith("-error") ? REFERENCE_WRONG : "";
+  const next = step.startsWith("password") ? REFERENCE_NEXT : "";
+  const key = step === "key-shown" ? { key: STUB_NEW_RECOVERY_KEY } : {};
+  return { kind: "security", step, typed: { current: wrong, next }, ...key };
+}
 
 /** The proxies tab's reference states (S03): «New proxy», a row's menu, «Edit», a check's toast, «Delete». */
 export type ProxyStep = "new" | "menu" | "edit" | "check" | "delete";
@@ -72,6 +103,7 @@ function dialogOf(overlay: string | undefined, network: string): SettingsDialog 
 
 export function settingsPreset(dev: ScreenSelection): SettingsPreset | undefined {
   if (dev.screen !== "settings") return undefined;
+  if (dev.extra.tab === "security") return { dialog: securityDialog(dev.overlay) };
   if (dev.extra.tab === "proxies")
     return { dialog: proxyDialog(dev.overlay, dev.extra.target ?? "px1") };
   const network = TARGETS[dev.extra.target ?? "ethereum"] ?? "evm:1";

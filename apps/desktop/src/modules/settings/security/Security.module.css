@@ -1,0 +1,27 @@
+/* The security tab (prototype settings.css `.st__select`, profiles.css `.form`). Tokens only. */
+.select {
+  width: calc(var(--field-width) * 0.75);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.saved {
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* The select of the reference is native: the chevron sits over the border in the secondary colour (as P05). */
+.select button[aria-haspopup] svg {
+  margin-right: calc(var(--border-width) * -1);
+  color: var(--text-secondary);
+}
+
+/* Two buttons of one row (prototype `.row-actions`). */
+.actions {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
