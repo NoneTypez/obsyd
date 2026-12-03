@@ -22,6 +22,7 @@ fn report(read: &[ExchangeId], failed: &[ExchangeId]) -> ExchangeReport {
         written: 1,
         read: read.to_vec(),
         failed: failed.to_vec(),
+        refused: Vec::new(),
         adapters: Vec::new(),
     }
 }
@@ -113,4 +114,25 @@ fn an_own_exchange_joins_the_popover_after_the_built_in_ones_as_they_do() {
         .record_exchanges(&report(&[ExchangeId::Binance], &[]), true, T2)
         .expect("tells");
     assert_eq!(full.exchanges, [status("Binance", true, Some(T2))]);
+}
+
+#[test]
+fn an_exchange_that_refused_the_key_stays_refused_until_it_answers() {
+    let monitor = NetMonitor::default();
+    let both = [ExchangeId::Binance, ExchangeId::Okx];
+    let refused = ExchangeReport {
+        refused: vec![ExchangeId::Okx],
+        ..report(&both, &[ExchangeId::Binance, ExchangeId::Okx])
+    };
+    monitor.record_exchanges(&refused, true, T1);
+    assert!(monitor.key_refused("OKX"));
+    assert!(!monitor.key_refused("Binance"));
+    // A read of Binance alone keeps what OKX said last.
+    monitor.record_exchanges(&report(&[ExchangeId::Binance], &[]), false, T2);
+    assert!(monitor.key_refused("OKX"));
+    monitor.record_exchanges(&report(&[ExchangeId::Okx], &[]), false, T2);
+    assert!(!monitor.key_refused("OKX"));
+    // A silent exchange is not one that refused the key.
+    monitor.record_exchanges(&report(&both, &[ExchangeId::Okx]), true, T2);
+    assert!(!monitor.key_refused("OKX"));
 }

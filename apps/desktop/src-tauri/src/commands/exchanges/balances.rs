@@ -18,13 +18,15 @@ use crate::db::{Database, ExchangeAsset, ExchangeBalances, ExchangeWallet, Excha
 use crate::signer::exchange::{ExchangeId, has_transfers};
 use crate::vault::{VaultError, VaultEvent, VaultState};
 
-/// What one refresh of exchange balances did: assets stored, the exchanges asked (in the order of `ExchangeId::ALL`)
-/// and those of them where some account did not answer, then the own exchanges asked (E09b).
+/// What one refresh of exchange balances did: assets stored, the exchanges asked (in the order of `ExchangeId::ALL`),
+/// those of them where some account did not answer and, among those, the ones where an account's key was refused
+/// (`ExchangeAuth`, S06: the data sources tab reads «Signature rejected»), then the own exchanges asked (E09b).
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct ExchangeReport {
     pub written: u32,
     pub read: Vec<ExchangeId>,
     pub failed: Vec<ExchangeId>,
+    pub refused: Vec<ExchangeId>,
     pub adapters: Vec<AdapterReport>,
 }
 
@@ -70,40 +72,65 @@ pub(super) fn assets_of(balances: &[SpotBalance]) -> Option<Vec<ExchangeAsset>> 
 
 type Read = (Vec<ExchangeAsset>, Option<Vec<ExchangeAsset>>);
 
+/// Why an account was not read: the exchange refused its key, or anything else.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Unread {
+    KeyRefused,
+    Other,
+}
+
+fn wallet_of(
+    answer: Result<Vec<SpotBalance>, ExchangeError>,
+) -> Result<Vec<ExchangeAsset>, Unread> {
+    match answer {
+        Ok(balances) => assets_of(&balances).ok_or(Unread::Other),
+        Err(ExchangeError::InvalidKey) => Err(Unread::KeyRefused),
+        Err(_) => Err(Unread::Other),
+    }
+}
+
 /// The trading account and, on OKX and KuCoin, the funding account (E10, ADR 0068), one after the other; none when
 /// either does not answer whole.
 fn read_account(
     node: &(dyn ExchangeNode + Sync),
     exchange: ExchangeId,
     account: &str,
-) -> Option<Read> {
-    let trading = node
-        .balances(exchange, account)
-        .ok()
-        .and_then(|b| assets_of(&b))?;
+) -> Result<Read, Unread> {
+    let trading = wallet_of(node.balances(exchange, account))?;
     if !has_transfers(exchange) {
-        return Some((trading, None));
+        return Ok((trading, None));
     }
-    let funding = node
-        .funding(exchange, account)
-        .ok()
-        .and_then(|b| assets_of(&b))?;
-    Some((trading, Some(funding)))
+    let funding = wallet_of(node.funding(exchange, account))?;
+    Ok((trading, Some(funding)))
 }
 
-/// Reads the accounts of one exchange in turn; `(written, every account answered)`.
+/// What the accounts of one exchange answered.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct ExchangeRead {
+    written: u32,
+    /// Every account answered.
+    whole: bool,
+    /// Some account's key was refused.
+    refused: bool,
+}
+
+/// Reads the accounts of one exchange in turn.
 fn read_exchange(
     database: &Database,
     node: &(dyn ExchangeNode + Sync),
     exchange: ExchangeId,
     accounts: &[String],
     now: &str,
-) -> Result<(u32, bool), ExchangeError> {
+) -> Result<ExchangeRead, ExchangeError> {
     let store = ExchangeBalances::new(database.clone());
-    let (mut written, mut whole) = (0_u32, true);
+    let mut read = ExchangeRead {
+        written: 0,
+        whole: true,
+        refused: false,
+    };
     for account in accounts {
         match read_account(node, exchange, account) {
-            Some((trading, funding)) => {
+            Ok((trading, funding)) => {
                 let mut reads = vec![(ExchangeWallet::Trading, &trading[..])];
                 if let Some(funding) = &funding {
                     reads.push((ExchangeWallet::Funding, &funding[..]));
@@ -111,15 +138,16 @@ fn read_exchange(
                 let stored = store
                     .replace_wallets(account, &reads, now)
                     .map_err(from_db)?;
-                written += u32::try_from(stored).unwrap_or(u32::MAX);
+                read.written += u32::try_from(stored).unwrap_or(u32::MAX);
             }
-            None => {
+            Err(unread) => {
                 store.mark_failed(account, now).map_err(from_db)?;
-                whole = false;
+                read.whole = false;
+                read.refused |= unread == Unread::KeyRefused;
             }
         }
     }
-    Ok((written, whole))
+    Ok(read)
 }
 
 type Asked<T> = Vec<(T, Vec<String>)>;
@@ -208,23 +236,29 @@ pub fn refresh_exchanges_with(
                 })
                 .collect();
             let failed = || Err(ExchangeError::Refused);
-            let results: Vec<Outcome> = reads
+            let results: Vec<Result<ExchangeRead, ExchangeError>> = reads
                 .into_iter()
                 .map(|read| read.join().unwrap_or_else(|_| failed()))
                 .collect();
             let own_results: Vec<(Outcome, Vec<VaultEvent>)> = own_reads
                 .into_iter()
-                .map(|read| read.join().unwrap_or_else(|_| (failed(), Vec::new())))
+                .map(|read| {
+                    read.join()
+                        .unwrap_or_else(|_| (Err(ExchangeError::Refused), Vec::new()))
+                })
                 .collect();
             (results, own_results)
         });
         let mut report = ExchangeReport::default();
         for ((exchange, _), result) in builtin.iter().zip(results) {
-            let (written, whole) = result?;
-            report.written += written;
+            let read = result?;
+            report.written += read.written;
             report.read.push(*exchange);
-            if !whole {
+            if !read.whole {
                 report.failed.push(*exchange);
+            }
+            if read.refused {
+                report.refused.push(*exchange);
             }
         }
         add_own(&database, &mut report, &own, own_results, &mut events)?;

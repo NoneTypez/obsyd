@@ -205,6 +205,7 @@ pub async fn source_details(app: AppHandle) -> Result<SourceDetails, SourceError
             &monitor.status(),
             &sources,
             &|name| monitor.reply_ms(name),
+            &|name| monitor.key_refused(name),
             &usage,
         )
     });

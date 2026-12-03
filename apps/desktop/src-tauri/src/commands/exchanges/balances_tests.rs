@@ -168,6 +168,23 @@ fn a_failed_account_keeps_its_last_data_and_names_its_exchange() {
 }
 
 #[test]
+fn an_exchange_that_refused_the_key_is_named_apart_from_a_silent_one() {
+    let fixture = opened();
+    let binance = connect(&fixture, "binance", "key-1");
+    let gate = connect(&fixture, "gate", "key-2");
+    let mexc = connect(&fixture, "mexc", "key-3");
+    let node = Node::default();
+    node.answer(&binance, Err(ExchangeError::Unreachable));
+    node.answer(&gate, Err(ExchangeError::InvalidKey));
+    node.answer(&mexc, Ok(vec![spot("BTC", "1", "0")]));
+    let report = refresh_exchanges_with(&fixture, &node, None, NOW)
+        .0
+        .expect("refreshes");
+    assert_eq!(report.failed, [ExchangeId::Binance, ExchangeId::Gate]);
+    assert_eq!(report.refused, [ExchangeId::Gate]);
+}
+
+#[test]
 fn one_exchange_is_read_alone_when_named() {
     let fixture = opened();
     let binance = connect(&fixture, "binance", "key-1");
