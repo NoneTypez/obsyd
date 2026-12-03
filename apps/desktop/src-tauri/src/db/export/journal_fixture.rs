@@ -32,7 +32,9 @@ INSERT INTO activity_log (id, ts, category, action, details) VALUES
      'account=00000000-0000-4000-8000-0000000000a6; kind=email'),
     ('00000000-0000-4000-8000-0000000000c3', '2026-11-01T20:05:00.000Z', 'profiles', 'reveal_denied',
      'account=00000000-0000-4000-8000-0000000000a6; kind=email'),
-    ('00000000-0000-4000-8000-0000000000c4', '2026-11-19T20:06:00.000Z', 'profiles', 'create', 'count=1');
+    ('00000000-0000-4000-8000-0000000000c4', '2026-11-19T20:06:00.000Z', 'profiles', 'create', 'count=1'),
+    ('00000000-0000-4000-8000-0000000000c5', '2026-11-19T20:07:00.000Z', 'settings', 'reveal_key',
+     'network=evm:1; key=yes');
 ";
 
 const ACCOUNT: &str = "INSERT INTO profile_accounts (id, profile_id, kind, login, secret_id) VALUES \

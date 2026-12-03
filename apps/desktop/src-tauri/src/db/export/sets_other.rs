@@ -16,7 +16,8 @@ pub(super) const AUDIT: SetDef = SetDef {
     ],
     query: "SELECT l.id, l.ts, l.category || '/' || l.action, l.details, l.action FROM activity_log l \
         WHERE (l.category || '/' || l.action) IN ('wallets/reveal_key', 'wallets/reveal_denied', \
-            'profiles/reveal_secret', 'profiles/reveal_denied', 'export/ok', 'export/denied', 'exchanges/check', \
+            'profiles/reveal_secret', 'profiles/reveal_denied', 'settings/reveal_key', 'settings/reveal_denied', \
+            'export/ok', 'export/denied', 'exchanges/check', \
             'runs/permit', 'exchanges/order_permit', 'exchanges/withdraw_permit', 'vault/password', \
             'vault/backup_export') \
         AND (?1 IS NULL OR l.id IN (SELECT value FROM json_each(?1))) \

@@ -52,7 +52,7 @@ fn result_word(result: AuditResult) -> &'static str {
 
 fn shape_record(
     row: &mut ExportRow,
-    names: (&Journal, &Runs),
+    names: (&Journal, &Runs, &Database),
     lang: Lang,
 ) -> Result<(), ExportError> {
     let set = ExportSet::Audit;
@@ -91,6 +91,7 @@ pub fn shape_log_rows(
             let names = (
                 &Journal::new(database.clone()),
                 &Runs::new(database.clone()),
+                database,
             );
             for row in rows {
                 shape_record(row, names, lang)?;

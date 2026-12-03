@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 
 use super::LogError;
+use super::sources::source_of;
 use crate::commands::{UsdAmount, exchange_name};
 use crate::db::decimal::parse_decimal_text;
 use crate::db::{AuditEntry, Database, Journal, Runs};
@@ -16,11 +17,13 @@ use crate::signer::exchange::ExchangeId;
 const PAGE: u32 = 400;
 
 /// The records shown, as `category/action`.
-pub const AUDIT_KINDS: [&str; 12] = [
+pub const AUDIT_KINDS: [&str; 14] = [
     "wallets/reveal_key",
     "wallets/reveal_denied",
     "profiles/reveal_secret",
     "profiles/reveal_denied",
+    "settings/reveal_key",
+    "settings/reveal_denied",
     "export/ok",
     "export/denied",
     "exchanges/check",
@@ -87,6 +90,16 @@ pub struct AuditAccount {
     pub service: String,
 }
 
+/// The data source of a network by the network's name and the service of its own address (none: the public node
+/// or an address of no known service).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(serde::Deserialize))]
+pub struct AuditSource {
+    pub network: String,
+    pub service: Option<String>,
+}
+
 /// The run a permit allowed: a run of a project by its names, another by its kind; `unknown` for an old record.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(tag = "kind", rename_all = "camelCase")]
@@ -113,6 +126,10 @@ pub enum AuditObject {
     /// The account of a profile whose stored value was shown.
     Account {
         account: Option<AuditAccount>,
+    },
+    /// The API key of a network's data source (S02 «Show API key», S06).
+    SourceKey {
+        source: Option<AuditSource>,
     },
     /// An export of one data set (`ex2.ds.<set>`).
     Export {
@@ -241,9 +258,36 @@ fn check_result(details: &str) -> (AuditResult, Option<AuditWhy>) {
 const DENIED: (AuditResult, Option<AuditWhy>) = (AuditResult::Denied, Some(AuditWhy::Unconfirmed));
 const DONE: (AuditResult, Option<AuditWhy>) = (AuditResult::Ok, None);
 
+type Read = (AuditAction, AuditObject, (AuditResult, Option<AuditWhy>));
+
+/// The API key of a network's source shown, or refused for the password (S06).
+fn source_reveal(database: &Database, entry: &AuditEntry) -> Result<Read, LogError> {
+    let object = source_of(
+        database,
+        field(&entry.details, "network").unwrap_or_default(),
+    )?;
+    let outcome = if entry.action == "reveal_key" {
+        DONE
+    } else {
+        DENIED
+    };
+    Ok((AuditAction::Reveal, object, outcome))
+}
+
+/// An export of a data set: refused for the password, or for another reason the record does not tell.
+fn export_of(entry: &AuditEntry) -> Read {
+    let set = field(&entry.details, "set").unwrap_or_default().to_owned();
+    let outcome = match (entry.action.as_str(), field(&entry.details, "reason")) {
+        ("ok", _) => DONE,
+        (_, Some("password")) => DENIED,
+        _ => (AuditResult::Denied, None),
+    };
+    (AuditAction::Export, AuditObject::Export { set }, outcome)
+}
+
 /// A record of the audit log as the tab shows it; `None` for a record of another kind.
 pub(crate) fn row_of(
-    (journal, runs): (&Journal, &Runs),
+    (journal, runs, database): (&Journal, &Runs, &Database),
     entry: AuditEntry,
 ) -> Result<Option<AuditRow>, LogError> {
     let details = entry.details.as_str();
@@ -253,15 +297,8 @@ pub(crate) fn row_of(
         "wallets/reveal_denied" => (AuditAction::Reveal, wallet_of(journal, details)?, DENIED),
         "profiles/reveal_secret" => (AuditAction::Reveal, account_of(journal, details)?, DONE),
         "profiles/reveal_denied" => (AuditAction::Reveal, account_of(journal, details)?, DENIED),
-        "export/ok" | "export/denied" => {
-            let set = field(details, "set").unwrap_or_default().to_owned();
-            let outcome = match (entry.action.as_str(), field(details, "reason")) {
-                ("ok", _) => DONE,
-                (_, Some("password")) => DENIED,
-                _ => (AuditResult::Denied, None),
-            };
-            (AuditAction::Export, AuditObject::Export { set }, outcome)
-        }
+        "settings/reveal_key" | "settings/reveal_denied" => source_reveal(database, &entry)?,
+        "export/ok" | "export/denied" => export_of(&entry),
         "exchanges/check" => (
             AuditAction::Connect,
             exchange_of(journal, details)?,
@@ -315,7 +352,7 @@ pub(super) fn audit_page(
     let oldest = entries.last().map(|entry| place(entry.seq));
     let mut rows = Vec::with_capacity(entries.len());
     for entry in entries {
-        rows.extend(row_of((&journal, &runs), entry)?);
+        rows.extend(row_of((&journal, &runs, database), entry)?);
     }
     Ok(AuditPage {
         rows,

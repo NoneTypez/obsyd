@@ -2,6 +2,7 @@
 //! `modules/log/audit/audit-view.ts`), for the CSV files of the journal (L02, ADR 0095): the catalog's words in the
 //! window's language, money in the reference's dollars. `words_vectors.json` keeps the two writers in step.
 
+use super::audit::AuditSource;
 use super::{AuditAction, AuditObject, AuditWallet, PermitRun};
 use crate::commands::runs::LogVar;
 use crate::notify::{Lang, count_text, text};
@@ -168,6 +169,14 @@ fn export_text(lang: Lang, set: &str) -> String {
     }
 }
 
+/// A network's source by its service and network («Alchemy · Ethereum»), or the network alone.
+fn source_name(source: &AuditSource) -> String {
+    match &source.service {
+        Some(service) => format!("{service} · {}", source.network),
+        None => source.network.clone(),
+    }
+}
+
 /// What a record is about, named by what its ids stand for today; what is gone reads «—».
 pub fn object_text(lang: Lang, object: &AuditObject) -> String {
     let none = text(lang, "lg.none", &[]);
@@ -190,6 +199,10 @@ pub fn object_text(lang: Lang, object: &AuditObject) -> String {
                 },
             );
             text(lang, "lg.aud.obj.accountSecret", &[("name", &name)])
+        }
+        AuditObject::SourceKey { source } => {
+            let name = source.as_ref().map_or_else(|| none.clone(), source_name);
+            text(lang, "lg.aud.obj.sourceKey", &[("name", &name)])
         }
         AuditObject::Export { set } => export_text(lang, set),
         AuditObject::Backup { name } => text(lang, "lg.aud.obj.backup", &[("name", name)]),
