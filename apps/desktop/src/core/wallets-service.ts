@@ -48,7 +48,7 @@ export interface WalletsService {
   refresh: () => Promise<RefreshReport>;
   /** The panel of one wallet: its tokens over every network and its newest history. */
   panel: (walletId: string) => Promise<WalletPanel>;
-  /** The refresh button of the panel: the balances of this wallet, then its history. */
+  /** The refresh button of the panel: the history of this wallet, then its balances with a token search (N09). */
   refreshWallet: (walletId: string) => Promise<void>;
   /** The networks the core can make keys for, as stored network keys. */
   networks: () => Promise<string[]>;

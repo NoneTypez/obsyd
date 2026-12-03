@@ -42,4 +42,6 @@ pub fn display_name(token: &str, symbol: Option<&str>) -> String {
 }
 
 #[cfg(test)]
+mod round_tests;
+#[cfg(test)]
 mod settle_tests;

@@ -221,7 +221,7 @@ describe("the profiles of the real core (P01)", () => {
 });
 
 describe("the wallet panel of the real core (W02)", () => {
-  it("reads one wallet's panel and refreshes its balances, then its history (W02)", async () => {
+  it("reads one wallet's panel and refreshes its history, then its balances (W02, N09)", async () => {
     const panel = { tokens: [], history: [] };
     const calls = recordCalls((command) =>
       command === "wallet_panel" ? panel : { written: 1, failed: [] },
@@ -231,8 +231,8 @@ describe("the wallet panel of the real core (W02)", () => {
     await wallets.refreshWallet("w1");
     expect(calls).toEqual([
       { command: "wallet_panel", args: { walletId: "w1" } },
-      { command: "refresh_balances", args: { walletIds: ["w1"] } },
       { command: "refresh_history", args: { walletIds: ["w1"] } },
+      { command: "refresh_balances", args: { walletIds: ["w1"] } },
     ]);
   });
 });

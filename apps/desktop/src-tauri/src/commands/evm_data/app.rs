@@ -19,6 +19,7 @@ use super::{
 use crate::commands::net::{
     NetMonitor, NetStatusChanged, Source, iso_utc, resolve_sources, wake_net_monitor,
 };
+use crate::commands::tokens;
 use crate::commands::vault::emit_events;
 use crate::commands::{
     EXCHANGE_CALL_TIMEOUT, ExchangeReport, NODE_CALL_TIMEOUT, SidecarExchanges, SidecarNode,
@@ -32,8 +33,10 @@ const HISTORY_CALL_TIMEOUT: Duration = Duration::from_secs(80);
 /// The questions that go to an explorer paced at one request per 350 ms: a history page, ten Bitcoin addresses of
 /// a balance question (N03), every Solana question (N04: several paced batches each), every TON question (N05:
 /// paced at 1.1 s a request) and the Cosmos balances and history (N06: one paced request a wallet; a busy account's
-/// page takes the public node seconds) and the Sui balances and history (N07: paced GraphQL requests).
-const SLOW_METHODS: [&str; 12] = [
+/// page takes the public node seconds) and the Sui balances and history (N07: paced GraphQL requests). The token
+/// questions of N09 wait their turn at the request gate like the rest: a discovery round of 25 Solana wallets is 51
+/// requests, about a minute at the gate's budget.
+const SLOW_METHODS: [&str; 17] = [
     "evm.history",
     "btc.history",
     "btc.balances",
@@ -46,6 +49,11 @@ const SLOW_METHODS: [&str; 12] = [
     "cosmos.history",
     "sui.balances",
     "sui.history",
+    "evm.tokenBalances",
+    "evm.tokenMeta",
+    "sol.mintMeta",
+    "ton.jettonMeta",
+    "sui.coinMeta",
 ];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -145,6 +153,11 @@ fn read(
         emit_events(app, events);
         return history;
     }
+    // The daily token search (N09) reads every wallet's history first: EVM finds its tokens there.
+    if kind == Kind::Balances && wallet_ids.is_none() && discovery_due(app, &vault, &now) {
+        let (_, events) = refresh_history_with(&vault, &node, sources, None, &now);
+        emit_events(app, events);
+    }
     // Own exchanges are read through their adapters (E09b).
     let (report, events) = with_adapter_side(app, supervisor.as_ref(), |side| {
         let exchanges = WithAdapters {
@@ -176,6 +189,13 @@ fn read(
     let exchanges = exchanges.as_ref().map(|(read, whole)| (read, *whole));
     record(app, sources, &report, exchanges, &now);
     Ok(report)
+}
+
+/// Whether the daily token search is due (a locked vault: not now).
+fn discovery_due(app: &AppHandle, vault: &VaultHandle, now: &str) -> bool {
+    let (database, events) = open_database(vault);
+    emit_events(app, events);
+    database.is_ok_and(|db| tokens::discovery_due(&db, now).unwrap_or(false))
 }
 
 /// The automatic refresh (`auto.rs`): every wallet, through the same gate as the button.
