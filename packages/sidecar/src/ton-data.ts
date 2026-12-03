@@ -104,7 +104,11 @@ async function jettonWallets(ask: Ask, apiUrl: string, wallets: string[]) {
   for (let page = 0; page < MAX_JETTON_PAGES; page += 1) {
     const offset = String(page * JETTON_PAGE);
     const held = await ask(
-      query(apiUrl, "jetton/wallets", [...owners, ["limit", String(JETTON_PAGE)], ["offset", offset]]),
+      query(apiUrl, "jetton/wallets", [
+        ...owners,
+        ["limit", String(JETTON_PAGE)],
+        ["offset", offset],
+      ]),
     );
     const entries = held.jetton_wallets;
     if (!Array.isArray(entries)) throw new Error("malformed");

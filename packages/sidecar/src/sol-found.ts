@@ -24,7 +24,10 @@ const MAX_MINT_META = 100;
 type Program = "token" | "token2022";
 type Other = { mint: string; amount: string; decimals: number; program: Program };
 
-const PROGRAMS: Record<string, Program> = { [TOKEN_PROGRAM]: "token", [TOKEN_2022_PROGRAM]: "token2022" };
+const PROGRAMS: Record<string, Program> = {
+  [TOKEN_PROGRAM]: "token",
+  [TOKEN_2022_PROGRAM]: "token2022",
+};
 
 function decimalsOf(value: unknown): number {
   if (typeof value !== "bigint" || value < 0n || value > 255n) throw new Error("malformed");
@@ -32,7 +35,13 @@ function decimalsOf(value: unknown): number {
 }
 
 /** Adds one `getTokenAccountsByOwner` answer to the listed sums and to the other mints. */
-function addHeld(answer: unknown, mints: string[], program: Program, sums: bigint[], others: Map<string, Other>) {
+function addHeld(
+  answer: unknown,
+  mints: string[],
+  program: Program,
+  sums: bigint[],
+  others: Map<string, Other>,
+) {
   for (const item of params(params(answer).value) as unknown as unknown[]) {
     const info = params(params(params(params(params(item).account).data).parsed).info);
     const mint = base58(info.mint, ADDRESS);
@@ -51,18 +60,32 @@ function addHeld(answer: unknown, mints: string[], program: Program, sums: bigin
   }
 }
 
-async function balances(ask: Ask, rpcUrl: string, wallets: string[], mints: string[], wide: string[]) {
+async function balances(
+  ask: Ask,
+  rpcUrl: string,
+  wallets: string[],
+  mints: string[],
+  wide: string[],
+) {
   const options = { encoding: "base64", dataSlice: { offset: 0, length: 0 } };
   const [accounts] = await ask(rpcUrl, [["getMultipleAccounts", [wallets, options]]]);
   const value = params(accounts).value;
   if (!Array.isArray(value) || value.length !== wallets.length) throw new Error("malformed");
-  const native = value.map((account) => (account === null ? "0" : String(units(params(account).lamports))));
+  const native = value.map((account) =>
+    account === null ? "0" : String(units(params(account).lamports)),
+  );
   const owned = (wallet: string, programId: string): Call => [
     "getTokenAccountsByOwner",
     [wallet, { programId }, { encoding: "jsonParsed" }],
   ];
-  const classic = await ask(rpcUrl, wallets.map((wallet) => owned(wallet, TOKEN_PROGRAM)));
-  const newer = await ask(rpcUrl, wide.map((wallet) => owned(wallet, TOKEN_2022_PROGRAM)));
+  const classic = await ask(
+    rpcUrl,
+    wallets.map((wallet) => owned(wallet, TOKEN_PROGRAM)),
+  );
+  const newer = await ask(
+    rpcUrl,
+    wide.map((wallet) => owned(wallet, TOKEN_2022_PROGRAM)),
+  );
   const tokens: string[][] = [];
   const others: Other[][] = [];
   wallets.forEach((wallet, i) => {
@@ -90,7 +113,9 @@ function extensionSymbol(info: Record<string, unknown>): string | null {
 }
 
 async function mintMeta(ask: Ask, rpcUrl: string, mints: string[]) {
-  const [answer] = await ask(rpcUrl, [["getMultipleAccounts", [mints, { encoding: "jsonParsed" }]]]);
+  const [answer] = await ask(rpcUrl, [
+    ["getMultipleAccounts", [mints, { encoding: "jsonParsed" }]],
+  ]);
   const value = params(answer).value;
   if (!Array.isArray(value) || value.length !== mints.length) throw new Error("malformed");
   return {

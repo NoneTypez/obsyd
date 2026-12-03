@@ -20,7 +20,13 @@ export const ANSWERS = JSON.parse(ANSWERS_TEXT) as Record<string, unknown> & {
   found: string;
   found2022: string;
 };
-export const { wallet: WALLET, other: OTHER, walletUsdc: WALLET_USDC, usdc: USDC, usdt: USDT } = ANSWERS;
+export const {
+  wallet: WALLET,
+  other: OTHER,
+  walletUsdc: WALLET_USDC,
+  usdc: USDC,
+  usdt: USDT,
+} = ANSWERS;
 type Pages = Record<string, Record<string, unknown>>;
 
 /** The recorded `result` of one question, cut from the file's text so big numbers stay exact. */
@@ -30,7 +36,8 @@ function result(method: string, args: unknown[]): unknown {
   if (method === "getMultipleAccounts") return { multiple: args[0] as string[] };
   if (method === "getTokenAccountsByOwner") {
     const program = (args[1] as { programId: string }).programId;
-    const feed = program === TOKEN_2022_PROGRAM ? "getTokenAccountsByOwner2022" : "getTokenAccountsByOwner";
+    const feed =
+      program === TOKEN_2022_PROGRAM ? "getTokenAccountsByOwner2022" : "getTokenAccountsByOwner";
     return `@${feed}.${first}`;
   }
   if (method === "getSignaturesForAddress") {
@@ -88,4 +95,3 @@ export const call = (method: string, params: unknown) => {
   if (!handler) throw new Error(`no handler ${method}`);
   return handler(params);
 };
-

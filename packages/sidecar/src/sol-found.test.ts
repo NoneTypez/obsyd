@@ -10,7 +10,11 @@ const { found: FOUND, found2022: FOUND_2022 } = ANSWERS;
 describe("sol.balances: tokens outside the list", () => {
   it("gives every other mint a wallet holds, with its decimals and program", async () => {
     const rpcUrl = await node([]);
-    const answer = await call("sol.balances", { rpcUrl, addresses: [WALLET, OTHER], mints: [USDC] });
+    const answer = await call("sol.balances", {
+      rpcUrl,
+      addresses: [WALLET, OTHER],
+      mints: [USDC],
+    });
     expect(answer).toMatchObject({
       tokens: [["65000000"], ["0"]],
       others: [[{ mint: FOUND, amount: "1000", decimals: 0, program: "token" }], []],
@@ -63,7 +67,9 @@ describe("sol.mintMeta", () => {
   it("takes 1 to 100 base58 mints", async () => {
     const rpcUrl = await node([]);
     for (const mints of [[], Array(101).fill(FOUND), ["0xnope"]]) {
-      expect(await failureCode(() => call("sol.mintMeta", { rpcUrl, mints }))).toBe(ErrorCode.InvalidParams);
+      expect(await failureCode(() => call("sol.mintMeta", { rpcUrl, mints }))).toBe(
+        ErrorCode.InvalidParams,
+      );
     }
   });
 });

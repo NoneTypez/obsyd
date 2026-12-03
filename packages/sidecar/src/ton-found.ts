@@ -12,7 +12,9 @@ type Meta = { symbol: string | null; decimals: number | null };
 function metaOf(metadata: Record<string, unknown>, master: string): Meta {
   const entry = Object.entries(metadata).find(([address]) => address.toLowerCase() === master);
   const infos = entry ? params(entry[1]).token_info : undefined;
-  const info = Array.isArray(infos) ? infos.map(params).find((item) => item.type === "jetton_masters") : undefined;
+  const info = Array.isArray(infos)
+    ? infos.map(params).find((item) => item.type === "jetton_masters")
+    : undefined;
   if (!info) return { symbol: null, decimals: null };
   const text = params(info.extra ?? {}).decimals;
   const decimals = typeof text === "string" && /^\d{1,2}$/.test(text) ? Number(text) : null;
@@ -22,7 +24,9 @@ function metaOf(metadata: Record<string, unknown>, master: string): Meta {
 
 async function jettonMeta(ask: Ask, apiUrl: string, masters: string[]) {
   const asked = masters.map((m): [string, string] => ["address", m]);
-  const answer = await ask(query(apiUrl, "jetton/masters", [...asked, ["limit", String(masters.length)]]));
+  const answer = await ask(
+    query(apiUrl, "jetton/masters", [...asked, ["limit", String(masters.length)]]),
+  );
   const metadata = params(answer.metadata ?? {});
   return { masters: masters.map((master) => metaOf(metadata, master)) };
 }

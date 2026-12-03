@@ -16,7 +16,12 @@ import { ErrorCode } from "./rpc.ts";
 const BYTES32_SYMBOL = parseAbi(["function symbol() view returns (bytes32)"]);
 const MKR = "0x9f8F72aA9304c8B593d555F12eF6589cC3A579A2";
 
-type Token = { balances?: Record<string, bigint>; symbol?: string; bytes32?: string; decimals?: number };
+type Token = {
+  balances?: Record<string, bigint>;
+  symbol?: string;
+  bytes32?: string;
+  decimals?: number;
+};
 
 function answer(token: Token | undefined, callData: Hex) {
   const fail = { success: false, returnData: "0x" as Hex };
@@ -25,15 +30,27 @@ function answer(token: Token | undefined, callData: Hex) {
   if (functionName === "balanceOf") {
     const amount = token.balances?.[args[0] as string];
     if (amount === undefined) return fail;
-    return { success: true, returnData: encodeFunctionResult({ abi: erc20Abi, functionName, result: amount }) };
+    return {
+      success: true,
+      returnData: encodeFunctionResult({ abi: erc20Abi, functionName, result: amount }),
+    };
   }
   if (functionName === "decimals" && token.decimals !== undefined)
-    return { success: true, returnData: encodeFunctionResult({ abi: erc20Abi, functionName, result: token.decimals }) };
+    return {
+      success: true,
+      returnData: encodeFunctionResult({ abi: erc20Abi, functionName, result: token.decimals }),
+    };
   if (functionName === "symbol" && token.symbol !== undefined)
-    return { success: true, returnData: encodeFunctionResult({ abi: erc20Abi, functionName, result: token.symbol }) };
+    return {
+      success: true,
+      returnData: encodeFunctionResult({ abi: erc20Abi, functionName, result: token.symbol }),
+    };
   if (functionName === "symbol" && token.bytes32 !== undefined) {
     const result = stringToHex(token.bytes32, { size: 32 });
-    return { success: true, returnData: encodeFunctionResult({ abi: BYTES32_SYMBOL, functionName, result }) };
+    return {
+      success: true,
+      returnData: encodeFunctionResult({ abi: BYTES32_SYMBOL, functionName, result }),
+    };
   }
   return fail;
 }
@@ -45,7 +62,11 @@ function tokenNode(tokens: Record<string, Token>, seen: string[] = []) {
     const { args } = decodeFunctionData({ abi: multicall3Abi, data: message.params[0].data });
     const calls = args[0] as ReadonlyArray<{ target: string; callData: Hex }>;
     const results = calls.map(({ target, callData }) => answer(tokens[target], callData));
-    const result = encodeFunctionResult({ abi: multicall3Abi, functionName: "aggregate3", result: results });
+    const result = encodeFunctionResult({
+      abi: multicall3Abi,
+      functionName: "aggregate3",
+      result: results,
+    });
     return [200, JSON.stringify({ jsonrpc: "2.0", id: message.id, result })];
   });
 }
@@ -62,7 +83,9 @@ describe("evm.tokenBalances", () => {
       { owner: OTHER, token: DAI },
       { owner: WALLET, token: MKR },
     ];
-    expect(await call("evm.tokenBalances", { rpcUrl, pairs })).toEqual({ amounts: ["7", "0", null] });
+    expect(await call("evm.tokenBalances", { rpcUrl, pairs })).toEqual({
+      amounts: ["7", "0", null],
+    });
     expect(seen).toHaveLength(1);
   });
 
@@ -101,7 +124,9 @@ describe("evm.tokenMeta", () => {
   it("takes 1 to 100 valid token addresses", async () => {
     const rpcUrl = "http://127.0.0.1:1";
     for (const tokens of [[], Array.from({ length: 101 }, () => USDC), ["nope"]]) {
-      expect(await failureCode(() => call("evm.tokenMeta", { rpcUrl, tokens }))).toBe(ErrorCode.InvalidParams);
+      expect(await failureCode(() => call("evm.tokenMeta", { rpcUrl, tokens }))).toBe(
+        ErrorCode.InvalidParams,
+      );
     }
   });
 });

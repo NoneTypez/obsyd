@@ -19,6 +19,7 @@ import { LineSplitter, Peer, PROTOCOL_VERSION } from "./rpc.ts";
 import { solDataHandlers } from "./sol-data.ts";
 import { solFoundHandlers } from "./sol-found.ts";
 import { suiDataHandlers } from "./sui-data.ts";
+import { suiFoundHandlers } from "./sui-found.ts";
 import { tonDataHandlers } from "./ton-data.ts";
 import { tonFoundHandlers } from "./ton-found.ts";
 
@@ -49,6 +50,7 @@ const peer: Peer = new Peer((line) => process.stdout.write(line), {
   ...tonFoundHandlers(),
   ...cosmosDataHandlers(),
   ...suiDataHandlers(),
+  ...suiFoundHandlers(),
   ...evmSendHandlers(toCore),
   ...evmCheckHandlers(),
   ...pricesHandlers(),

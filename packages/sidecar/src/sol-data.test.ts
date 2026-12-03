@@ -3,7 +3,6 @@
 import { describe, expect, it } from "vitest";
 import { failureCode, serve } from "./evm-data.testing.ts";
 import { ErrorCode } from "./rpc.ts";
-import { pauseFor, SOLANA_PAUSE_MS, solDataHandlers } from "./sol-data.ts";
 import {
   ANSWERS,
   call,
@@ -15,6 +14,7 @@ import {
   WALLET,
   WALLET_USDC,
 } from "./sol-data.testing.ts";
+import { pauseFor, SOLANA_PAUSE_MS, solDataHandlers } from "./sol-data.ts";
 
 describe("sol.genesis", () => {
   it("gives the genesis hash of the node's network", async () => {

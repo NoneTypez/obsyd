@@ -24,13 +24,16 @@ function pairs(value: unknown): Array<{ owner: Address; token: Address }> {
     Array.isArray(value) &&
     value.length > 0 &&
     value.length <= MAX_PAIRS &&
-    value.every((pair) => typeof pair === "object" && pair && valid(pair.owner) && valid(pair.token));
+    value.every(
+      (pair) => typeof pair === "object" && pair && valid(pair.owner) && valid(pair.token),
+    );
   if (!ok) throw new RpcFailure(ErrorCode.InvalidParams);
   return value as Array<{ owner: Address; token: Address }>;
 }
 
 function tokens(value: unknown): Address[] {
-  const ok = Array.isArray(value) && value.length > 0 && value.length <= MAX_TOKENS && value.every(valid);
+  const ok =
+    Array.isArray(value) && value.length > 0 && value.length <= MAX_TOKENS && value.every(valid);
   if (!ok) throw new RpcFailure(ErrorCode.InvalidParams);
   return value as Address[];
 }
@@ -60,7 +63,8 @@ const tokenBalances: Handler = async (raw) => {
   const rpcUrl = url(p.rpcUrl);
   const asked = pairs(p.pairs);
   const contracts = asked.map(
-    ({ owner, token }) => ({ address: token, abi: erc20Abi, functionName: "balanceOf", args: [owner] }) as const,
+    ({ owner, token }) =>
+      ({ address: token, abi: erc20Abi, functionName: "balanceOf", args: [owner] }) as const,
   );
   const results = await fromNetwork(() => multicall(rpcUrl, contracts));
   return { amounts: results.map((r) => (r.status === "success" ? String(r.result) : null)) };
@@ -84,7 +88,9 @@ const tokenMeta: Handler = async (raw) => {
   const symbols = asked.map((_, i) => value(results[i * 2]) as string | null);
   const missing = asked.filter((_, i) => symbols[i] === null);
   if (missing.length > 0) {
-    const old = missing.map((address) => ({ address, abi: BYTES32_SYMBOL, functionName: "symbol" }) as const);
+    const old = missing.map(
+      (address) => ({ address, abi: BYTES32_SYMBOL, functionName: "symbol" }) as const,
+    );
     const again = await fromNetwork(() => multicall(rpcUrl, old));
     missing.forEach((address, j) => {
       symbols[asked.indexOf(address)] = bytes32Text(value(again[j]));
@@ -93,7 +99,10 @@ const tokenMeta: Handler = async (raw) => {
   return {
     tokens: asked.map((_, i) => {
       const decimals = value(results[i * 2 + 1]);
-      return { symbol: symbols[i] ?? null, decimals: typeof decimals === "number" ? decimals : null };
+      return {
+        symbol: symbols[i] ?? null,
+        decimals: typeof decimals === "number" ? decimals : null,
+      };
     }),
   };
 };
