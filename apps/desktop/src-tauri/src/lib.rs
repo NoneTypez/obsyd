@@ -63,7 +63,7 @@ use crate::commands::{
     add_exchange_subaccount, assign_wallets, connect_exchange, delete_wallets, disconnect_exchange,
     exchange_balances, forget_exchange_account, list_exchange_accounts, list_exchanges,
     portfolio_chart, portfolio_quotes, quote_transfer, refresh_exchange_balances,
-    replace_exchange_keys, reveal_wallet_key, send_transfer,
+    replace_exchange_keys, reveal_wallet_key, send_transfer, set_token_hidden,
 };
 use crate::commands::{
     add_project_task, create_project, delete_project, delete_project_task, list_projects,
@@ -94,7 +94,7 @@ fn builder() -> Builder<tauri::Wry> {
         export_sets, pick_export_place, export_preview, export_data,
         generate_wallets, list_generation_networks, cancel_generation,
         pick_key_file, import_key_file, cancel_import, delete_key_file, forget_key_file,
-        list_wallets, wallet_panel, assign_wallets, delete_wallets, reveal_wallet_key,
+        list_wallets, wallet_panel, assign_wallets, delete_wallets, reveal_wallet_key, set_token_hidden,
         quote_transfer, send_transfer,
         list_profiles, list_profile_groups, create_profile_group, rename_profile_group, delete_profile_group,
         create_profile, move_profiles, profile_deletion, delete_profiles,
