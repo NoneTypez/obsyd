@@ -1,5 +1,6 @@
-//! The password of a proxy in the bindings (P05, ADR 0072): it goes into the core once, as `password` of the draft of
-//! `checkNewProxy`; no output type carries it (the list, the page and the results say only whether one is stored).
+//! The password of a proxy in the bindings (P05, ADR 0072; S03, ADR 0099): it goes into the core only as `password` of
+//! the draft of `checkNewProxy` or of the edit of `checkEditedProxy`; no output type carries it (`ProxyForm` says
+//! only whether one is kept) (the list, the page and the results say only whether one is stored).
 //! `tests/bindings.rs` keeps the rest.
 
 use std::fs;
@@ -48,17 +49,24 @@ fn the_proxy_password_goes_in_only_with_the_draft_of_a_check() {
     // specta writes the draft twice: the form the window sends (`_Deserialize`) and its `_Serialize` twin.
     assert_eq!(
         code.matches("password?: string | null").count(),
-        1,
-        "the draft only"
+        2,
+        "the draft and the edit only"
     );
     // As a field (not the `password` parameter of `exportData`, which is the master password).
     assert_eq!(
         code.matches("\tpassword: string | null,").count(),
-        1,
-        "its twin only"
+        2,
+        "their twins only"
     );
     assert!(type_block(&code, "ProxyDraft_Deserialize").contains("password?: string | null"));
     assert!(type_block(&code, "ProxyDraft_Serialize").contains("password: string | null"));
+    assert!(type_block(&code, "ProxyEdit_Deserialize").contains("password?: string | null"));
+    assert!(type_block(&code, "ProxyEdit_Serialize").contains("password: string | null"));
+    let edit = code
+        .lines()
+        .find(|l| l.contains("checkEditedProxy:"))
+        .expect("checkEditedProxy");
+    assert!(edit.contains("ProxyEdit_Deserialize"), "{edit}");
     let line = code
         .lines()
         .find(|l| l.contains("checkNewProxy:"))
@@ -81,6 +89,7 @@ fn no_proxy_output_names_a_password_or_its_record() {
         "ProxyRow_Serialize",
         "ProxyCheckResult_Serialize",
         "ProfileProxyInfo_Serialize",
+        "ProxyForm_Serialize",
     ] {
         let block = type_block(&code, name).to_lowercase();
         assert!(

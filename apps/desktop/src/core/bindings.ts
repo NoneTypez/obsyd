@@ -166,6 +166,14 @@ export const commands = {
 	checkProxy: (proxyId: string, options?: InvokeOptions) => __TAURI_INVOKE<ProxyCheckResult_Serialize>("check_proxy", { proxyId }, options),
 	/**  «Use proxy»: the profile points at the proxy, or at none for `null`. */
 	setProfileProxy: (profileId: string, proxyId: string | null, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_profile_proxy", { profileId, proxyId }, options),
+	/**  «Edit proxy» opens with the stored fields, the login and whether a password is kept (never the password). */
+	proxyForm: (proxyId: string, options?: InvokeOptions) => __TAURI_INVOKE<ProxyForm_Serialize>("proxy_form", { proxyId }, options),
+	/**  «Check and save» of «Edit proxy»: checks the edited proxy; a working one is kept in the core for the save. */
+	checkEditedProxy: (edit: ProxyEdit_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<ProxyCheckResult_Serialize>("check_edited_proxy", { edit }, options),
+	/**  «Save proxy» of «Edit proxy»: stores the edit that passed the check. */
+	updateCheckedProxy: (options?: InvokeOptions) => __TAURI_INVOKE<null>("update_checked_proxy", undefined, options),
+	/**  «Delete proxy»: the row and its password record; its profiles go without a proxy. */
+	deleteProxy: (proxyId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_proxy", { proxyId }, options),
 	/**
 	 *  Adds an own EVM network once its RPC reports the same chain id, then asks the connection indicator for a round
 	 *  so the network shows there at once (W06, ADR 0047).
@@ -2460,6 +2468,40 @@ export type ProxyDraft_Serialize = {
 	password: string | null,
 };
 
+/**
+ *  «Edit proxy»: the new fields of a stored proxy. `password`: `null` keeps the stored one, `""` drops it, text
+ *  replaces it.
+ */
+export type ProxyEdit = ProxyEdit_Serialize | ProxyEdit_Deserialize;
+
+/**
+ *  «Edit proxy»: the new fields of a stored proxy. `password`: `null` keeps the stored one, `""` drops it, text
+ *  replaces it.
+ */
+export type ProxyEdit_Deserialize = {
+	proxyId: string,
+	/**  `socks5`, `http` or `https`. */
+	scheme: string,
+	host: string,
+	port: number,
+	login?: string | null,
+	password?: string | null,
+};
+
+/**
+ *  «Edit proxy»: the new fields of a stored proxy. `password`: `null` keeps the stored one, `""` drops it, text
+ *  replaces it.
+ */
+export type ProxyEdit_Serialize = {
+	proxyId: string,
+	/**  `socks5`, `http` or `https`. */
+	scheme: string,
+	host: string,
+	port: number,
+	login: string | null,
+	password: string | null,
+};
+
 export type ProxyError = "Locked" | "InvalidScheme" | 
 /**  Empty, too long, or with a space, `/` or `@`. */
 "InvalidHost" | 
@@ -2471,8 +2513,35 @@ export type ProxyError = "Locked" | "InvalidScheme" |
 "InvalidPassword" | 
 /**  «Save proxy» without a working check of the same proxy before it. */
 "NothingChecked" | "UnknownProxy" | "UnknownProfile" | 
+/**  A profile of the proxy is in a run that goes on (S03): deleting the proxy would send it out without one. */
+"InActiveRun" | 
 /**  The sidecar is not running (starting, restarting or given up). */
 "SidecarUnavailable" | "Storage";
+
+/**  What «Edit proxy» opens with: the stored fields and the login, and only whether a password is kept. */
+export type ProxyForm = ProxyForm_Serialize | ProxyForm_Deserialize;
+
+/**  What «Edit proxy» opens with: the stored fields and the login, and only whether a password is kept. */
+export type ProxyForm_Deserialize = {
+	id: string,
+	scheme: string,
+	host: string,
+	port: number,
+	login?: string | null,
+	/**  A password record is stored with the proxy. */
+	kept: boolean,
+};
+
+/**  What «Edit proxy» opens with: the stored fields and the login, and only whether a password is kept. */
+export type ProxyForm_Serialize = {
+	id: string,
+	scheme: string,
+	host: string,
+	port: number,
+	login: string | null,
+	/**  A password record is stored with the proxy. */
+	kept: boolean,
+};
 
 /**  A proxy of the list: no login, no password; the last check and how many profiles use it. */
 export type ProxyRow = ProxyRow_Serialize | ProxyRow_Deserialize;

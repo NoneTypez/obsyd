@@ -140,3 +140,75 @@ fn an_unknown_profile_or_proxy_is_refused() {
         Err(DbError::NotFound)
     );
 }
+
+#[test]
+fn an_update_replaces_the_fields_and_keeps_the_profiles_and_the_check() {
+    let database = memory_database();
+    let owner = profile(&database);
+    let first = add_secret_of(&database, 5);
+    let second = add_secret_of(&database, 5);
+    let proxies = Proxies::new(database);
+    let id = proxies
+        .add(NewProxy {
+            secret_id: Some(first),
+            ..proxy(1080)
+        })
+        .expect("adds");
+    proxies.assign(&owner, Some(&id)).expect("assigns");
+    proxies
+        .record_check(&id, Some(182), "2026-11-26T09:00:00.000Z")
+        .expect("records");
+    proxies
+        .update(
+            &id,
+            NewProxy {
+                scheme: "http".to_owned(),
+                host: "203.0.113.8".to_owned(),
+                port: 8080,
+                login: None,
+                secret_id: Some(second),
+            },
+        )
+        .expect("updates");
+    let stored = proxies.get(&id).expect("reads");
+    assert_eq!(
+        (stored.scheme.as_str(), stored.host.as_str(), stored.port),
+        ("http", "203.0.113.8", 8080)
+    );
+    assert_eq!((stored.login, stored.secret_id), (None, Some(second)));
+    let listed = proxies.list().expect("lists");
+    assert_eq!(listed[0].profiles, 1);
+    assert_eq!(listed[0].check.map(|c| c.reply_ms), Some(Some(182)));
+    assert_eq!(
+        proxies.update("missing-id", proxy(1)),
+        Err(DbError::NotFound)
+    );
+}
+
+#[test]
+fn a_deleted_proxy_leaves_its_profiles_without_one_and_names_its_record() {
+    let database = memory_database();
+    let owner = profile(&database);
+    let other = profile(&database);
+    let secret = add_secret_of(&database, 5);
+    let proxies = Proxies::new(database.clone());
+    let id = proxies
+        .add(NewProxy {
+            secret_id: Some(secret),
+            ..proxy(1080)
+        })
+        .expect("adds");
+    proxies.assign(&owner, Some(&id)).expect("assigns");
+    proxies.assign(&other, Some(&id)).expect("assigns");
+    let mut users = proxies.users(&id).expect("reads");
+    users.sort();
+    let mut expected = vec![owner.clone(), other.clone()];
+    expected.sort();
+    assert_eq!(users, expected);
+    let deleted = proxies.delete(&id).expect("deletes");
+    assert_eq!((deleted.secret_id, deleted.profiles), (Some(secret), 2));
+    assert!(proxies.list().expect("lists").is_empty());
+    let detail = ProfileDetail::new(database).read(&owner).expect("reads");
+    assert!(detail.proxy.is_none());
+    assert_eq!(proxies.delete(&id).map(|_| ()), Err(DbError::NotFound));
+}

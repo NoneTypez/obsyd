@@ -15,11 +15,11 @@ use crate::commands::test_fixture::{Fixture, handle, opened};
 use crate::db::{ActivityLog, Proxies};
 
 // check:secrets-allow: fictional values of the tests, never a real password
-const PROXY_PASSWORD: &str = "fictional-proxy-pass-14";
-const HOST: &str = "198.51.100.24";
+pub(super) const PROXY_PASSWORD: &str = "fictional-proxy-pass-14";
+pub(super) const HOST: &str = "198.51.100.24";
 
 /// Answers every check with `outcome` and remembers what it was asked (the password as given).
-struct FakeChecker {
+pub(super) struct FakeChecker {
     outcome: Result<CheckOutcome, CheckerError>,
     asked: Mutex<Vec<(ProxySpec, Option<String>)>>,
 }
@@ -32,17 +32,17 @@ impl FakeChecker {
         }
     }
 
-    fn works(ms: u32) -> Self {
+    pub(super) fn works(ms: u32) -> Self {
         Self::new(Ok(CheckOutcome::Ok { reply_ms: ms }))
     }
 
-    fn fails(reason: &str) -> Self {
+    pub(super) fn fails(reason: &str) -> Self {
         Self::new(Ok(CheckOutcome::Fail {
             reason: reason.to_owned(),
         }))
     }
 
-    fn asked(&self) -> Vec<(ProxySpec, Option<String>)> {
+    pub(super) fn asked(&self) -> Vec<(ProxySpec, Option<String>)> {
         self.asked.lock().expect("not poisoned").clone()
     }
 }
@@ -62,14 +62,14 @@ impl ProxyChecker for FakeChecker {
     }
 }
 
-fn target() -> CheckTarget {
+pub(super) fn target() -> CheckTarget {
     CheckTarget {
         url: "http://127.0.0.1:9/".to_owned(),
         timeout_ms: 1000,
     }
 }
 
-fn draft() -> ProxyDraft {
+pub(super) fn draft() -> ProxyDraft {
     ProxyDraft {
         scheme: "socks5".to_owned(),
         host: HOST.to_owned(),
@@ -79,7 +79,7 @@ fn draft() -> ProxyDraft {
     }
 }
 
-fn profile(fixture: &Fixture) -> String {
+pub(super) fn profile(fixture: &Fixture) -> String {
     let request = NewProfileRequest {
         name: "Farm 014".to_owned(),
         group_id: None,
@@ -90,7 +90,7 @@ fn profile(fixture: &Fixture) -> String {
     made.expect("runs").expect("creates")
 }
 
-fn check_new(
+pub(super) fn check_new(
     fixture: &Fixture,
     checker: &FakeChecker,
     slot: &CheckedProxy,
@@ -99,7 +99,7 @@ fn check_new(
     check_new_with(fixture, checker, slot, &target(), draft).0
 }
 
-fn save(
+pub(super) fn save(
     fixture: &Fixture,
     slot: &CheckedProxy,
     profile: Option<&str>,
@@ -110,7 +110,7 @@ fn save(
         .expect("runs")
 }
 
-fn audit(fixture: &Fixture) -> Vec<(String, String)> {
+pub(super) fn audit(fixture: &Fixture) -> Vec<(String, String)> {
     let (entries, _) = fixture.call(|v| Ok(ActivityLog::new(v.store_mut().database()).recent(30)));
     let mut entries: Vec<_> = entries
         .expect("runs")
@@ -123,7 +123,7 @@ fn audit(fixture: &Fixture) -> Vec<(String, String)> {
     entries
 }
 
-fn assert_no_secret_in_log(fixture: &Fixture) {
+pub(super) fn assert_no_secret_in_log(fixture: &Fixture) {
     for (_, details) in audit(fixture) {
         assert!(!details.contains(PROXY_PASSWORD), "{details}");
         assert!(!details.contains(HOST), "{details}");

@@ -1,7 +1,8 @@
 //! P05 criterion 1 (ADR 0072) with the real sidecar from source and a local SOCKS5 proxy: a new proxy is checked
 //! through the sidecar before it is saved, its password goes into the vault and reaches the proxy, a stored proxy is
 //! checked again with the password from the vault, and the profile shows the result. The password is never in a
-//! result, the profile page, the log, the sidecar's own output or the database file. No public network.
+//! result, the profile page, the log, the sidecar's own output or the database file. No public network. S03 (ADR 0099):
+//! an edit that keeps the password is checked with the one from the vault; a wrong new one changes nothing.
 
 mod common;
 
@@ -11,9 +12,9 @@ use common::evm::{opened_vault, tapped_sidecar};
 use common::proxy::{closed_port, socks5, target};
 use common::{Scratch, contains};
 use obsyd_core::commands::{
-    CheckedProxy, NewProfileRequest, ProxyCheckTarget, ProxyDraft, ProxyState, SidecarChecker,
-    check_new_proxy_with, check_proxy_with, create_profile_with, profile_page_with,
-    save_checked_proxy_with,
+    CheckedProxy, NewProfileRequest, ProxyCheckTarget, ProxyDraft, ProxyEdit, ProxyState,
+    SidecarChecker, check_edited_proxy_with, check_new_proxy_with, check_proxy_with,
+    create_profile_with, profile_page_with, save_checked_proxy_with, update_checked_proxy_with,
 };
 use obsyd_core::db::ActivityLog;
 use obsyd_core::sidecar::Sidecar;
@@ -166,4 +167,69 @@ fn a_wrong_password_or_a_closed_proxy_is_a_failed_check_and_nothing_is_kept() {
             "proxy=new; result=fail; reason=auth"
         ]
     );
+}
+
+fn edit(id: &str, port: u16, password: Option<&str>) -> ProxyEdit {
+    ProxyEdit {
+        proxy_id: id.to_owned(),
+        scheme: "socks5".to_owned(),
+        host: "localhost".to_owned(),
+        port: u32::from(port),
+        login: Some(LOGIN.to_owned()),
+        password: password.map(str::to_owned),
+    }
+}
+
+#[test]
+fn an_edit_keeping_the_password_is_checked_with_the_stored_one_and_a_wrong_new_one_changes_nothing()
+{
+    let scratch = Scratch::new();
+    let vault = opened_vault(&scratch);
+    let (sidecar, _) = tapped_sidecar();
+    let (port, seen) = socks5(LOGIN, PROXY_PASSWORD);
+    let goal = local_target();
+    let slot = CheckedProxy::default();
+    let checked = check_new_proxy_with(
+        &vault,
+        &checker(&sidecar),
+        &slot,
+        &goal,
+        draft(port, PROXY_PASSWORD),
+    );
+    assert!(checked.0.expect("checks").ok);
+    let id = vault
+        .call(|v| Ok(save_checked_proxy_with(v, &slot, None)))
+        .0
+        .expect("runs")
+        .expect("saves");
+
+    let kept = check_edited_proxy_with(
+        &vault,
+        &checker(&sidecar),
+        &slot,
+        &goal,
+        edit(&id, port, None),
+    );
+    assert!(kept.0.expect("checks").ok);
+    vault
+        .call(|v| Ok(update_checked_proxy_with(v, &slot)))
+        .0
+        .expect("runs")
+        .expect("saves");
+    let told = seen.lock().expect("not poisoned").clone();
+    assert_eq!(told.last().map(|p| p.1.as_str()), Some(PROXY_PASSWORD));
+
+    let wrong = check_edited_proxy_with(
+        &vault,
+        &checker(&sidecar),
+        &slot,
+        &goal,
+        edit(&id, port, Some("fictional-wrong-pass")),
+    );
+    assert!(!wrong.0.expect("answers").ok);
+    assert!(!slot.holds(), "nothing waits for a save");
+    let again = check_proxy_with(&vault, &checker(&sidecar), &goal, &id)
+        .0
+        .expect("checks");
+    assert!(again.ok, "the stored password still works");
 }

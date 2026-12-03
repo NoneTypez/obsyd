@@ -1,6 +1,7 @@
 //! The proxies of the vault (P05, ADR 0072): one shared list. A row holds the scheme, host, port, login, the id of
 //! the vault record with the password (never the password) and the result of its last check, which only the core
-//! writes. A profile points at one proxy or none; deleting a proxy is S03.
+//! writes. A profile points at one proxy or none; S03 edits and deletes a proxy
+//! (ADR 0099): deleting it leaves its profiles without one (`ON DELETE SET NULL`).
 
 use rusqlite::{Connection, OptionalExtension, Row};
 
@@ -97,6 +98,13 @@ fn summaries(conn: &Connection) -> Result<Vec<ProxySummary>, DbError> {
         .collect::<Result<_, _>>()?)
 }
 
+/// What a deletion took: the password record to drop next (`secret_id` is `RESTRICT`) and how many profiles lost it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct DeletedProxy {
+    pub secret_id: Option<SecretId>,
+    pub profiles: u32,
+}
+
 #[derive(Debug, Clone)]
 pub struct Proxies(Database);
 
@@ -160,6 +168,50 @@ impl Proxies {
                 "UPDATE profiles SET proxy_id = ?2 WHERE id = ?1",
                 (profile_id, proxy_id),
             )?)
+        })
+    }
+
+    /// New fields of a stored proxy; its profiles and its last check stay (the caller writes the new check).
+    pub fn update(&self, id: &str, proxy: NewProxy) -> Result<(), DbError> {
+        self.0.with(|conn| {
+            changed(conn.execute(
+                "UPDATE proxies SET scheme = ?2, host = ?3, port = ?4, login = ?5, secret_id = ?6 WHERE id = ?1",
+                (
+                    id,
+                    &proxy.scheme,
+                    &proxy.host,
+                    proxy.port,
+                    &proxy.login,
+                    proxy.secret_id.map(|s| s.0),
+                ),
+            )?)
+        })
+    }
+
+    /// The ids of the profiles that use the proxy.
+    pub fn users(&self, id: &str) -> Result<Vec<String>, DbError> {
+        self.0.with(|conn| {
+            let mut query = conn.prepare("SELECT id FROM profiles WHERE proxy_id = ?1")?;
+            Ok(query
+                .query_map([id], |row| row.get(0))?
+                .collect::<Result<_, _>>()?)
+        })
+    }
+
+    /// Deletes the proxy; its profiles go without one. The caller drops the password record afterwards.
+    pub fn delete(&self, id: &str) -> Result<DeletedProxy, DbError> {
+        let proxy = self.get(id)?;
+        self.0.with(|conn| {
+            let profiles: u32 = conn.query_row(
+                "SELECT COUNT(*) FROM profiles WHERE proxy_id = ?1",
+                [id],
+                |row| row.get(0),
+            )?;
+            changed(conn.execute("DELETE FROM proxies WHERE id = ?1", [id])?)?;
+            Ok(DeletedProxy {
+                secret_id: proxy.secret_id,
+                profiles,
+            })
         })
     }
 }

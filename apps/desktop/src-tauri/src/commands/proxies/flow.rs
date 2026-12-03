@@ -26,14 +26,22 @@ const MAX_CREDENTIAL: usize = 255;
 #[derive(Default)]
 pub struct CheckedProxy(Mutex<Option<Checked>>);
 
-struct Checked {
-    spec: ProxySpec,
-    password: Option<Zeroizing<String>>,
-    reply_ms: u32,
+pub(super) struct Checked {
+    pub(super) spec: ProxySpec,
+    pub(super) password: Option<Zeroizing<String>>,
+    pub(super) reply_ms: u32,
+    /// An edit of a stored proxy (S03), saved only by `update_checked_proxy`; `None` for a new proxy.
+    pub(super) edit: Option<EditOf>,
+}
+
+/// The stored proxy an edit is for, and whether its password record stays as it is.
+pub(super) struct EditOf {
+    pub(super) id: String,
+    pub(super) keep: bool,
 }
 
 impl CheckedProxy {
-    fn slot(&self) -> MutexGuard<'_, Option<Checked>> {
+    pub(super) fn slot(&self) -> MutexGuard<'_, Option<Checked>> {
         self.0.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
@@ -46,28 +54,28 @@ impl CheckedProxy {
     }
 }
 
-fn from_db(error: DbError) -> ProxyError {
+pub(super) fn from_db(error: DbError) -> ProxyError {
     match error {
         DbError::Closed => ProxyError::Locked,
         _ => ProxyError::Storage,
     }
 }
 
-fn now() -> String {
+pub(super) fn now() -> String {
     let ms = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |d| u64::try_from(d.as_millis()).unwrap_or(u64::MAX));
     iso_utc(ms)
 }
 
-fn open_database(vault: &mut AppVault) -> Result<Database, ProxyError> {
+pub(super) fn open_database(vault: &mut AppVault) -> Result<Database, ProxyError> {
     match vault.status()? {
         VaultState::Unlocked => Ok(vault.store_mut().database()),
         _ => Err(ProxyError::Locked),
     }
 }
 
-fn audit(database: &Database, action: &str, details: &str) -> Result<(), ProxyError> {
+pub(super) fn audit(database: &Database, action: &str, details: &str) -> Result<(), ProxyError> {
     ActivityLog::new(database.clone())
         .append("proxies", action, details)
         .map(|_| ())
@@ -88,7 +96,9 @@ fn host_of(host: &str) -> Result<String, ProxyError> {
 }
 
 /// Trims and checks a draft; nothing is asked or stored before this passes.
-fn checked(draft: ProxyDraft) -> Result<(ProxySpec, Option<Zeroizing<String>>), ProxyError> {
+pub(super) fn checked(
+    draft: ProxyDraft,
+) -> Result<(ProxySpec, Option<Zeroizing<String>>), ProxyError> {
     let password = Zeroizing::new(draft.password.unwrap_or_default());
     let scheme = SCHEMES
         .into_iter()
@@ -121,7 +131,7 @@ fn checked(draft: ProxyDraft) -> Result<(ProxySpec, Option<Zeroizing<String>>), 
     Ok((spec, (!password.is_empty()).then_some(password)))
 }
 
-fn from_checker(error: CheckerError) -> ProxyError {
+pub(super) fn from_checker(error: CheckerError) -> ProxyError {
     match error {
         CheckerError::NoSidecar => ProxyError::SidecarUnavailable,
         CheckerError::Malformed => ProxyError::Storage,
@@ -129,14 +139,14 @@ fn from_checker(error: CheckerError) -> ProxyError {
 }
 
 /// The log line of a check: `ok` with its time, or `fail` with its reason.
-fn check_details(proxy: &str, outcome: &CheckOutcome) -> String {
+pub(super) fn check_details(proxy: &str, outcome: &CheckOutcome) -> String {
     match outcome {
         CheckOutcome::Ok { reply_ms } => format!("proxy={proxy}; result=ok; ms={reply_ms}"),
         CheckOutcome::Fail { reason } => format!("proxy={proxy}; result=fail; reason={reason}"),
     }
 }
 
-fn result_of(outcome: &CheckOutcome) -> ProxyCheckResult {
+pub(super) fn result_of(outcome: &CheckOutcome) -> ProxyCheckResult {
     match outcome {
         CheckOutcome::Ok { reply_ms } => ProxyCheckResult {
             ok: true,
@@ -193,6 +203,7 @@ pub fn check_new_with(
                 spec,
                 password,
                 reply_ms,
+                edit: None,
             });
         }
         Ok(result_of(&outcome))
@@ -208,7 +219,10 @@ pub fn save_checked_with(
 ) -> Result<String, ProxyError> {
     let database = open_database(vault)?;
     let mut held = slot.slot();
-    let checked = held.as_ref().ok_or(ProxyError::NothingChecked)?;
+    let checked = held
+        .as_ref()
+        .filter(|c| c.edit.is_none())
+        .ok_or(ProxyError::NothingChecked)?;
     if let Some(profile) = profile_id {
         match Profiles::new(database.clone()).get(profile) {
             Err(DbError::NotFound) => return Err(ProxyError::UnknownProfile),
@@ -252,7 +266,7 @@ pub fn save_checked_with(
 }
 
 /// The proxy and its password read under the lock, for one check.
-fn stored(
+pub(super) fn stored(
     vault: &mut AppVault,
     id: &str,
 ) -> Result<(Database, ProxySpec, Option<Zeroizing<String>>), ProxyError> {

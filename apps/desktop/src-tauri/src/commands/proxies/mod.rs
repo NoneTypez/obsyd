@@ -5,11 +5,15 @@
 //! or forgotten.
 
 mod checker;
+mod edit;
 mod flow;
 
 pub use checker::{
     CHECK_TIMEOUT_MS, CheckOutcome, CheckTarget, CheckerError, PROXY_CHECK_URL, ProxyChecker,
     ProxySpec, SidecarChecker,
+};
+pub use edit::{
+    ProxyEdit, ProxyForm, check_edited_with, delete_with, proxy_form_with, update_checked_with,
 };
 pub use flow::{
     CheckedProxy, assign_with, check_new_with, check_stored_with, list_with, save_checked_with,
@@ -84,6 +88,8 @@ pub enum ProxyError {
     NothingChecked,
     UnknownProxy,
     UnknownProfile,
+    /// A profile of the proxy is in a run that goes on (S03): deleting the proxy would send it out without one.
+    InActiveRun,
     /// The sidecar is not running (starting, restarting or given up).
     SidecarUnavailable,
     Storage,
@@ -211,7 +217,55 @@ pub async fn set_profile_proxy(
     })
 }
 
+/// «Edit proxy» opens with the stored fields, the login and whether a password is kept (never the password).
+#[tauri::command]
+#[specta::specta]
+pub async fn proxy_form(
+    app: AppHandle,
+    vault: State<'_, VaultHandle>,
+    proxy_id: String,
+) -> Result<ProxyForm, ProxyError> {
+    run(&app, &vault, |v| proxy_form_with(v, &proxy_id))
+}
+
+/// «Check and save» of «Edit proxy»: checks the edited proxy; a working one is kept in the core for the save.
+#[tauri::command]
+#[specta::specta]
+pub async fn check_edited_proxy(
+    app: AppHandle,
+    edit: ProxyEdit,
+) -> Result<ProxyCheckResult, ProxyError> {
+    with_checker(app, move |vault, checker, slot| {
+        check_edited_with(vault, checker, slot, &production(), edit)
+    })
+    .await
+}
+
+/// «Save proxy» of «Edit proxy»: stores the edit that passed the check.
+#[tauri::command]
+#[specta::specta]
+pub async fn update_checked_proxy(
+    app: AppHandle,
+    vault: State<'_, VaultHandle>,
+    slot: State<'_, CheckedProxy>,
+) -> Result<(), ProxyError> {
+    run(&app, &vault, |v| update_checked_with(v, &slot))
+}
+
+/// «Delete proxy»: the row and its password record; its profiles go without a proxy.
+#[tauri::command]
+#[specta::specta]
+pub async fn delete_proxy(
+    app: AppHandle,
+    vault: State<'_, VaultHandle>,
+    proxy_id: String,
+) -> Result<(), ProxyError> {
+    run(&app, &vault, |v| delete_with(v, &proxy_id))
+}
+
 #[cfg(test)]
 mod checker_tests;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_edit;

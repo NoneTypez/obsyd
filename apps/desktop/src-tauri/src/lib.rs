@@ -42,8 +42,9 @@ use crate::commands::{
     preview_batch, resume_batch, start_batch, transfer_options, transfer_targets,
 };
 use crate::commands::{
-    CheckedProxy, check_new_proxy, check_proxy, forget_checked_proxy, list_proxies,
-    save_checked_proxy, set_profile_proxy,
+    CheckedProxy, check_edited_proxy, check_new_proxy, check_proxy, delete_proxy,
+    forget_checked_proxy, list_proxies, proxy_form, save_checked_proxy, set_profile_proxy,
+    update_checked_proxy,
 };
 use crate::commands::{
     CheckedSource, PrefsPath, RunLogged, check_network_source, check_source, follow_up_run,
@@ -105,6 +106,7 @@ fn builder() -> Builder<tauri::Wry> {
         project_page, add_project_task, update_project_task, delete_project_task, move_project_task,
         project_progress, mark_task_done, project_volume, save_project_notes,
         list_proxies, check_new_proxy, save_checked_proxy, forget_checked_proxy, check_proxy, set_profile_proxy,
+        proxy_form, check_edited_proxy, update_checked_proxy, delete_proxy,
         add_evm_chain, list_evm_chains, evm_native_balance,
         net_status, portfolio_chart, portfolio_quotes, check_sources, refresh_balances, refresh_history,
         list_exchanges, connect_exchange, forget_exchange_account, disconnect_exchange,

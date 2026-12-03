@@ -97,7 +97,7 @@ pub use project_marks::{MatrixRow, MatrixTask, MatrixWallet, ProjectMarks, Proje
 pub use project_tasks::{ProjectTask, ProjectTasks, TaskMove, TaskPlugin};
 pub use project_volume::{ProfileVolume, ProjectVolume, ProjectVolumes};
 pub use projects::{NewProject, ProjectSummary, Projects};
-pub use proxies::{NewProxy, Proxies, Proxy, ProxyCheck, ProxySummary};
+pub use proxies::{DeletedProxy, NewProxy, Proxies, Proxy, ProxyCheck, ProxySummary};
 pub use run_candidates::{Candidate, RunCandidates};
 pub use run_detail::{LogPage, LogRow, RunLabel, RunTarget};
 pub use run_items::{EventRow, ItemStatus, RunItem};
