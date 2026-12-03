@@ -97,7 +97,6 @@ fn a_backup_is_unreadable_without_the_backup_password_also_for_the_stock_sqlite(
         API_SECRET,
         LABEL.as_bytes(),
         ADDRESS.as_bytes(),
-        PASSWORD.as_bytes(),
         BACKUP_PASSWORD.as_bytes(),
         b"profiles",
         b"CREATE TABLE",
@@ -125,8 +124,9 @@ fn a_backup_is_unreadable_without_the_backup_password_also_for_the_stock_sqlite(
         printed.trim()
     );
 
-    // the restore refuses every password but the backup password, the master password included
-    for wrong in [PASSWORD, NEW_PASSWORD, "fictional-wrong-0000"] {
+    // the restore refuses every password but the one the backup was sealed with (the master password of the
+    // export, ADR 0101)
+    for wrong in [NEW_PASSWORD, "fictional-wrong-0000"] {
         let mut fresh = machine("new", &scratch);
         let result = fresh.vault.restore_backup(
             &file,

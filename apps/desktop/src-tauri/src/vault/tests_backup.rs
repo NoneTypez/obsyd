@@ -8,7 +8,8 @@ use std::sync::{Arc, Mutex};
 use super::*;
 
 const PASSWORD: &str = "fictional-pass-1234";
-pub(super) const BACKUP_PASSWORD: &str = "fictional-backup-5678";
+/// A backup is sealed with the master password of its export (ADR 0101).
+pub(super) const BACKUP_PASSWORD: &str = PASSWORD;
 pub(super) const NEW_PASSWORD: &str = "fictional-fresh-9012";
 const DATABASE: &[u8] = b"fictional snapshot of an encrypted database";
 
@@ -131,11 +132,7 @@ pub(super) fn exported() -> (Shared, TestVault) {
     let mut vault = vault_on(&shared);
     vault.create(&password(PASSWORD)).expect("creates");
     vault
-        .export_backup(
-            &password(PASSWORD),
-            &password(BACKUP_PASSWORD),
-            &file_path(),
-        )
+        .export_backup(&password(PASSWORD), &file_path())
         .expect("exports");
     (shared, vault)
 }
@@ -154,38 +151,39 @@ fn restore(
 }
 
 #[test]
-fn an_export_needs_an_open_vault_the_master_password_and_a_good_separate_backup_password() {
+fn an_export_needs_an_open_vault_and_the_master_password() {
     let shared = Shared::default();
     let mut vault = vault_on(&shared);
     vault.create(&password(PASSWORD)).expect("creates");
-    let attempts = [
-        (PASSWORD, "short1", VaultError::PasswordTooShort),
-        (
-            PASSWORD,
-            "fictional-letters-only",
-            VaultError::PasswordNeedsLettersAndDigits,
-        ),
-        (
-            "fictional-pass-9999",
-            BACKUP_PASSWORD,
-            VaultError::WrongPassword,
-        ),
-        (PASSWORD, PASSWORD, VaultError::BackupPasswordSameAsMaster),
-    ];
-    for (master, backup, expected) in attempts {
-        let result = vault.export_backup(&password(master), &password(backup), &file_path());
-        assert_eq!(result, Err(expected), "{backup}");
-    }
+    assert_eq!(
+        vault.export_backup(&password("fictional-pass-9999"), &file_path()),
+        Err(VaultError::WrongPassword)
+    );
     vault.lock();
     assert_eq!(
-        vault.export_backup(
-            &password(PASSWORD),
-            &password(BACKUP_PASSWORD),
-            &file_path()
-        ),
+        vault.export_backup(&password(PASSWORD), &file_path()),
         Err(VaultError::Locked)
     );
     assert!(shared.files.lock().expect("files").is_empty());
+}
+
+#[test]
+fn a_backup_is_sealed_with_the_master_password_of_its_export() {
+    let (shared, _) = exported();
+    let target = Shared {
+        files: shared.files.clone(),
+        ..Shared::default()
+    };
+    let mut fresh = vault_on(&target);
+    assert_eq!(
+        restore(
+            &mut fresh,
+            "fictional-other-0000",
+            RestoreMode::CleanInstall
+        ),
+        Err(VaultError::WrongBackupPassword)
+    );
+    restore(&mut fresh, PASSWORD, RestoreMode::CleanInstall).expect("the master password opens it");
 }
 
 #[test]

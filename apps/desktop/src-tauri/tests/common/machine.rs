@@ -16,7 +16,8 @@ use obsyd_core::vault::{
 use super::Scratch;
 
 pub const PASSWORD: &str = "fictional-pass-1234";
-pub const BACKUP_PASSWORD: &str = "fictional-backup-5678";
+/// A backup is sealed with the master password of its export (ADR 0101).
+pub const BACKUP_PASSWORD: &str = PASSWORD;
 pub const NEW_PASSWORD: &str = "fictional-fresh-9012";
 pub const KEY_SECRET: &[u8] = b"fictional-private-key-0001";
 pub const API_SECRET: &[u8] = b"fictional-exchange-secret-0001";
@@ -134,7 +135,7 @@ pub fn filled_with(scratch: &Scratch, policy: KdfPolicy) -> (Machine, SecretId, 
 pub fn export(m: &mut Machine, scratch: &Scratch) -> PathBuf {
     let file = scratch.file("vault.obsyd");
     m.vault
-        .export_backup(&password(PASSWORD), &password(BACKUP_PASSWORD), &file)
+        .export_backup(&password(PASSWORD), &file)
         .expect("exports");
     file
 }

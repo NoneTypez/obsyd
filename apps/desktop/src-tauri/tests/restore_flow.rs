@@ -14,8 +14,8 @@ use obsyd_core::vault::{
 mod common;
 use common::Scratch;
 use common::machine::{
-    API_SECRET, BACKUP_PASSWORD, KEY_SECRET, PASSWORD, export, filled_with, folder_names,
-    machine_with, password,
+    API_SECRET, BACKUP_PASSWORD, KEY_SECRET, export, filled_with, folder_names, machine_with,
+    password,
 };
 
 /// 10 bytes of header and one envelope of 1 + 89 bytes (`db/keyfile.rs`): a restored vault has no recovery key.
@@ -82,10 +82,11 @@ fn restore_onto_a_clean_install_brings_the_data_back_and_nothing_else() {
     assert_eq!(shown(&mut fresh, key_id), KEY_SECRET);
     assert_eq!(shown(&mut fresh, api_id), API_SECRET);
 
-    // Step 3: the backup password is the master password now; the old master password is not; no recovery key.
+    // Step 3: the backup password (the master password of the export, ADR 0101) is the master password now; a
+    // password the backup was not sealed with is not; no recovery key.
     fresh.vault.lock();
     assert_eq!(
-        fresh.vault.unlock(&password(PASSWORD)),
+        fresh.vault.unlock(&password("fictional-other-0000")),
         Err(VaultError::WrongPassword)
     );
     fresh
@@ -148,7 +149,7 @@ fn files_that_are_not_backups_leave_the_folder_empty() {
 }
 
 /// Writes the backup that the manual run restores: `OBSYD_SAMPLE_BACKUP=/path/sample.obsyd cargo test -p obsyd-core
-/// --test restore_flow -- --ignored`. Its password is `fictional-backup-5678`; everything inside is fictional.
+/// --test restore_flow -- --ignored`. Its password is `fictional-pass-1234` (the master password of its export, ADR 0101); everything inside is fictional.
 #[test]
 #[ignore = "writes a sample backup for the manual run"]
 fn write_the_sample_backup_for_the_manual_run() {

@@ -343,6 +343,13 @@ export const commands = {
 	changePassword: (currentPassword: string, newPassword: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("change_password", { currentPassword, newPassword }, options),
 	/**  Issues a new recovery key after the password and returns it once. */
 	issueRecoveryKey: (password: string, options?: InvokeOptions) => __TAURI_INVOKE<IssuedRecoveryKey>("issue_recovery_key", { password }, options),
+	/**
+	 *  Exports a backup: the password first, then the system "Save as" (outside the vault lock, so the idle timer and
+	 *  other commands go on), then the file. `None` is a closed dialog: nothing was written.
+	 */
+	exportBackupFile: (password: string, options?: InvokeOptions) => __TAURI_INVOKE<BackupSaved | null>("export_backup_file", { password }, options),
+	/**  Replaces the open vault with the backup `pick_backup_file` chose, after the typed word and the backup's password. */
+	replaceFromBackup: (password: string, word: string, options?: InvokeOptions) => __TAURI_INVOKE<RestoreReport>("replace_from_backup", { password, word }, options),
 	/**  Every network the core reads, in the order of the indicator, with its source. */
 	listNetworkSources: (options?: InvokeOptions) => __TAURI_INVOKE<NetworkSourceRow_Serialize[]>("list_network_sources", undefined, options),
 	/**  «Check and save»: asks the source as the monitor would; one that answers is kept for «Save». */
@@ -592,7 +599,7 @@ export type AuditObject_Deserialize = { kind: "walletKey"; wallet?: AuditWallet_
  *  for, while it exists.
  */
 { kind: "exchange"; exchange: string; account?: string | null } | 
-/**  A backup file by its name without the extension (S05 writes its record). */
+/**  A backup file by its name without the extension (`vault/backup_export`, S05). */
 { kind: "backup"; name: string } | { kind: "permit"; run: PermitRun_Deserialize; limit?: UsdAmount | null } | { kind: "vault" };
 
 export type AuditObject_Serialize = { kind: "walletKey"; wallet: AuditWallet_Serialize | null } | 
@@ -605,7 +612,7 @@ export type AuditObject_Serialize = { kind: "walletKey"; wallet: AuditWallet_Ser
  *  for, while it exists.
  */
 { kind: "exchange"; exchange: string; account: string | null } | 
-/**  A backup file by its name without the extension (S05 writes its record). */
+/**  A backup file by its name without the extension (`vault/backup_export`, S05). */
 { kind: "backup"; name: string } | { kind: "permit"; run: PermitRun_Serialize; limit: UsdAmount | null } | { kind: "vault" };
 
 /**  A page, newest first; `total` counts every shown record. */
@@ -686,10 +693,34 @@ export type AuditWhy =
 /**  The exchange refused the API key. */
 "keyRefused";
 
+/**
+ *  Why the settings' backup was refused. Every refusal about the chosen file or its password is `WrongBackup`, the
+ *  one sentence of the restore (Q39).
+ */
+export type BackupError = "Locked" | 
+/**  The master password of an export is wrong. */
+"WrongPassword" | 
+/**  The backup's password is wrong, or the file is not a backup, is damaged or newer. */
+"WrongBackup" | 
+/**  The typed word is not the word of the catalog. */
+"WrongWord" | 
+/**  A run goes on (or is paused) and holds keys of the vault that would be replaced. */
+"InActiveRun" | 
+/**  A refresh of balances is under way: its answers belong to the vault that would be replaced. */
+"Busy" | 
+/**  The file could not be written where the person chose. */
+"NotWritten" | "Storage";
+
 /**  What the restore screen shows about the chosen file: its name without the extension and its size. */
 export type BackupFileInfo = {
 	name: string,
 	/**  Kilobytes, rounded up. */
+	sizeKb: number,
+};
+
+/**  A saved backup as the toast names it: the file name without the extension and its size. */
+export type BackupSaved = {
+	name: string,
 	sizeKb: number,
 };
 
@@ -3693,8 +3724,6 @@ export type VaultError =
 "NoRecoveryKey" | 
 /**  The backup password does not open the backup (a damaged envelope looks the same). */
 "WrongBackupPassword" | 
-/**  The backup password must differ from the master password. */
-"BackupPasswordSameAsMaster" | 
 /**  The file is not an OBSYD backup. */
 "NotABackup" | 
 /**  The backup is cut short, changed or its database does not open. */

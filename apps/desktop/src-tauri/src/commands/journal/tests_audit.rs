@@ -188,3 +188,36 @@ fn a_permit_of_the_book_names_its_run_and_its_limit() {
             if project == "Fictional project" && l.raw == "800"
     ));
 }
+
+#[test]
+fn a_backup_export_is_read_as_an_export_of_the_named_file_and_a_restore_stays_unshown() {
+    let database = memory_database();
+    write(
+        &database,
+        &[
+            (
+                "vault",
+                "backup_export",
+                "name=obsyd-backup-2026-11-13; kb=842",
+            ),
+            (
+                "vault",
+                "backup_restore",
+                "profiles=1; wallets=0; exchanges=0",
+            ),
+        ],
+    );
+    let page = audit_page(&database, &AuditRequest::default(), 50).expect("reads");
+    assert_eq!(page.total, 1);
+    let row = &page.rows[0];
+    assert_eq!(
+        (row.action, row.result, row.why),
+        (AuditAction::Export, AuditResult::Ok, None)
+    );
+    assert_eq!(
+        row.object,
+        AuditObject::Backup {
+            name: "obsyd-backup-2026-11-13".to_owned()
+        }
+    );
+}

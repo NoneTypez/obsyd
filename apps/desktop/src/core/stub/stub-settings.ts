@@ -11,7 +11,7 @@ import {
 } from "./settings-sources-demo";
 import { type EvmPreset, evmPreset } from "./stub-evm";
 import { type ProxyNewStart, proxyNewStart } from "./stub-proxies";
-import { STUB_NEW_RECOVERY_KEY, STUB_PASSWORD } from "./stub-vault";
+import { STUB_BACKUP_PASSWORD, STUB_NEW_RECOVERY_KEY, STUB_PASSWORD } from "./stub-vault";
 
 /** The reference's version of the application (`D.settings.version`). */
 const DEMO_VERSION = "0.1.0";
@@ -37,8 +37,25 @@ export interface SecurityTyped {
   next: string;
 }
 
-/** The security tab's reference states (S04): the two dialogs, each with its wrong password, and the new key. */
-export type SecurityStep = "password" | "password-error" | "key" | "key-error" | "key-shown";
+/**
+ * The security tab's reference states: the two dialogs of S04, each with its wrong password, and the new key; the
+ * backup's export and restore of S05, each with its refusal and the toast of its success.
+ */
+export type SecurityStep =
+  | "password"
+  | "password-error"
+  | "key"
+  | "key-error"
+  | "key-shown"
+  | BackupStep;
+
+export type BackupStep =
+  | "export"
+  | "export-error"
+  | "export-done"
+  | "restore"
+  | "restore-error"
+  | "restore-done";
 
 const SECURITY_STEPS: readonly SecurityStep[] = [
   "password",
@@ -46,15 +63,35 @@ const SECURITY_STEPS: readonly SecurityStep[] = [
   "key",
   "key-error",
   "key-shown",
+  "export",
+  "export-error",
+  "export-done",
+  "restore",
+  "restore-error",
+  "restore-done",
 ];
 
 // check:secrets-allow: the fictional passwords of the prototype's dialogs, they open nothing
 const REFERENCE_WRONG = "harbor-lamp-4820";
 const REFERENCE_NEXT = "harbor-lamp-4821";
 
+/**
+ * What the backup's states show typed: the reference's password in the dialogs; a success is reached by the stub's
+ * own calls, with its master password for the export and the demo backup's password and the word for the restore.
+ */
+function backupTyped(step: BackupStep): SecurityTyped {
+  if (step === "export-done") return { current: STUB_PASSWORD, next: "" };
+  if (step === "restore-done") return { current: STUB_BACKUP_PASSWORD, next: "REPLACE" };
+  return { current: REFERENCE_NEXT, next: "" };
+}
+
+const isBackup = (step: SecurityStep): step is BackupStep =>
+  step.startsWith("export") || step.startsWith("restore");
+
 function securityDialog(overlay: string | undefined): SettingsDialog | undefined {
   const step = SECURITY_STEPS.find((s) => overlay === `st-${s}`);
   if (!step) return undefined;
+  if (isBackup(step)) return { kind: "security", step, typed: backupTyped(step) };
   const wrong = step.endsWith("-error") ? REFERENCE_WRONG : "";
   const next = step.startsWith("password") ? REFERENCE_NEXT : "";
   const key = step === "key-shown" ? { key: STUB_NEW_RECOVERY_KEY } : {};

@@ -206,15 +206,16 @@ pub use runs::{
     RunLogged, follow_up_run, going_runs, retry_failed_items, run_detail, run_log, stop_run,
 };
 pub use settings::{
+    BackupError, BackupSaved, change_password, change_password_with, check_export_password,
+    export_backup_file, issue_recovery_key, issue_recovery_key_with, kept_events,
+    replace_from_backup, replace_with, set_auto_lock_minutes, write_backup_with,
+};
+pub use settings::{
     CheckedSource, InterfaceLanguage, NetworkSourceRow, PrefsPath, SettingsError, SourceCheck,
     SourceDraft, SourceError, SourceMode, check_network_source, check_source, check_source_with,
     forget_checked_source, get_language, list_network_sources, load_source_keys, reveal_source_key,
     save_checked_source, save_source_with, set_language, source_details, source_usage_of,
     starting_notices,
-};
-pub use settings::{
-    change_password, change_password_with, issue_recovery_key, issue_recovery_key_with,
-    set_auto_lock_minutes,
 };
 pub use sidecar::{SidecarSlot, installed_sidecar, spawn_sidecar};
 pub use spot::{

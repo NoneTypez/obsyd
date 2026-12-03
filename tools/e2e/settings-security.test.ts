@@ -9,7 +9,7 @@ import { loadStates } from "../screenshot/select.ts";
 import { type StaticServer, serveDirectory } from "../screenshot/serve.ts";
 
 // The security tab of the settings (S04) in a real browser, on the stub build: no scroll bar of the page in any of
-// its six reference states at the smallest window (the backup ones belong to S05); the password changed and a new
+// its six reference states at the smallest window (the backup ones: `settings-backup.test.ts`); the password changed and a new
 // recovery key issued with the keyboard.
 let server: StaticServer;
 let browser: Browser;

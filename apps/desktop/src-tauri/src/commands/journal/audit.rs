@@ -16,7 +16,7 @@ use crate::signer::exchange::ExchangeId;
 const PAGE: u32 = 400;
 
 /// The records shown, as `category/action`.
-pub const AUDIT_KINDS: [&str; 11] = [
+pub const AUDIT_KINDS: [&str; 12] = [
     "wallets/reveal_key",
     "wallets/reveal_denied",
     "profiles/reveal_secret",
@@ -28,6 +28,7 @@ pub const AUDIT_KINDS: [&str; 11] = [
     "exchanges/order_permit",
     "exchanges/withdraw_permit",
     "vault/password",
+    "vault/backup_export",
 ];
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Type)]
@@ -123,7 +124,7 @@ pub enum AuditObject {
         exchange: String,
         account: Option<String>,
     },
-    /// A backup file by its name without the extension (S05 writes its record).
+    /// A backup file by its name without the extension (`vault/backup_export`, S05).
     Backup {
         name: String,
     },
@@ -278,6 +279,13 @@ pub(crate) fn row_of(
             )
         }
         "vault/password" => (AuditAction::Rekey, AuditObject::Vault, DONE),
+        "vault/backup_export" => (
+            AuditAction::Export,
+            AuditObject::Backup {
+                name: field(details, "name").unwrap_or_default().to_owned(),
+            },
+            DONE,
+        ),
         _ => return Ok(None),
     };
     Ok(Some(AuditRow {

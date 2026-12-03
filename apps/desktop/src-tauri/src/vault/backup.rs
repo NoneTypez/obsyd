@@ -94,27 +94,59 @@ pub(super) fn mac(
 }
 
 impl<S: SecretStore, C: Clock> Vault<S, C> {
-    /// Writes the vault to a backup file. Needs the master password again and a separate backup password:
-    /// the backup holds every secret, and a backup password equal to the master password would let a leaked
-    /// file be attacked through the password that also guards the way in.
+    /// Checks the master password of the open vault, as the settings' export asks before it shows "Save as" (S05).
+    pub fn check_password(&mut self, password: &PasswordInput) -> Result<(), VaultError> {
+        self.require_unlocked()?;
+        self.confirm_password(password)?;
+        self.mark_active();
+        Ok(())
+    }
+
+    /// Opens a backup's envelope and checks its MAC, installing nothing: the settings judge the file and its
+    /// password while the vault is still open, so a refusal leaves it as it was (S05).
+    pub fn check_backup(
+        &mut self,
+        path: &Path,
+        password: &PasswordInput,
+    ) -> Result<(), VaultError> {
+        self.require_unlocked()?;
+        let file = self.store.read_backup(path)?;
+        self.unseal(&file, password).map(drop)
+    }
+
+    /// The data key of a backup: its password opens the envelope (a damaged envelope reads as a wrong password) and
+    /// the MAC must match.
+    fn unseal(&self, file: &BackupFile, password: &PasswordInput) -> Result<Key, VaultError> {
+        let data_key = file
+            .envelope
+            .unwrap(
+                Slot::Backup,
+                password.expose().as_bytes(),
+                &self.policy.floor,
+            )
+            .map_err(|error| match error {
+                VaultError::WrongPassword => VaultError::WrongBackupPassword,
+                other => other,
+            })?;
+        if !verify(&data_key, file)? {
+            return Err(VaultError::BackupDamaged);
+        }
+        Ok(data_key)
+    }
+
+    /// Writes the vault to a backup file sealed with the master password, which the person types again (ADR 0101:
+    /// the same password and the same key derivation guard `vault.keys` on this disk; a restore takes it as the
+    /// master password, Q32).
     pub fn export_backup(
         &mut self,
-        master_password: &PasswordInput,
-        backup_password: &PasswordInput,
+        password: &PasswordInput,
         path: &Path,
     ) -> Result<(), VaultError> {
         self.require_unlocked()?;
-        check_password_policy(backup_password)?;
-        self.confirm_password(master_password)?;
-        if ct_eq(
-            master_password.expose().as_bytes(),
-            backup_password.expose().as_bytes(),
-        ) {
-            return Err(VaultError::BackupPasswordSameAsMaster);
-        }
+        self.confirm_password(password)?;
         let envelope = KeyEnvelope::wrap(
             Slot::Backup,
-            backup_password.expose().as_bytes(),
+            password.expose().as_bytes(),
             self.data_key()?,
             &self.policy.create,
         )?;
@@ -164,20 +196,7 @@ impl<S: SecretStore, C: Clock> Vault<S, C> {
         check_password_policy(new_password)?;
         let file = self.store.read_backup(path)?;
         progress(RestoreStep::FileRead);
-        let data_key = file
-            .envelope
-            .unwrap(
-                Slot::Backup,
-                backup_password.expose().as_bytes(),
-                &self.policy.floor,
-            )
-            .map_err(|error| match error {
-                VaultError::WrongPassword => VaultError::WrongBackupPassword,
-                other => other,
-            })?;
-        if !verify(&data_key, &file)? {
-            return Err(VaultError::BackupDamaged);
-        }
+        let data_key = self.unseal(&file, backup_password)?;
         progress(RestoreStep::KeyOpened);
         let database_key = dbkey::derive(&data_key)?;
         // Everything that can fail on the cryptographic side is done before the first file is touched.

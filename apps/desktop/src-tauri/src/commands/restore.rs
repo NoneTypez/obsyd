@@ -31,11 +31,12 @@ impl PickedBackup {
             .clone()
     }
 
-    fn set(&self, path: PathBuf) {
+    /// Holds a chosen file (also for the settings' restore, S05).
+    pub fn hold(&self, path: PathBuf) {
         *self.0.lock().unwrap_or_else(PoisonError::into_inner) = Some(path);
     }
 
-    fn clear(&self) {
+    pub(crate) fn clear(&self) {
         *self.0.lock().unwrap_or_else(PoisonError::into_inner) = None;
     }
 }
@@ -65,7 +66,7 @@ fn percent_of(step: RestoreStep) -> u8 {
     }
 }
 
-fn describe(path: &Path) -> Result<BackupFileInfo, VaultError> {
+pub(crate) fn describe(path: &Path) -> Result<BackupFileInfo, VaultError> {
     let bytes = std::fs::metadata(path)
         .map_err(|_| VaultError::Storage)?
         .len();
@@ -88,7 +89,7 @@ pub(super) fn pick_with(
         return Ok(None);
     };
     let info = describe(&path)?;
-    picked.set(path);
+    picked.hold(path);
     Ok(Some(info))
 }
 

@@ -282,10 +282,10 @@ fn no_secret_derives(text: &str, names: &[&str]) {
 fn the_secret_comparison_goes_through_the_constant_time_helper() {
     let facade = fs::read_to_string(src().join("vault/mod.rs")).expect("mod.rs is readable");
     assert!(facade.contains("ct_eq(&candidate.0, &self.data_key()?.0)"));
-    // K03: the authentication of a backup and the "backup password differs from the master password" test too.
+    // K03: the authentication of a backup too (a backup is sealed with the master password since S05, ADR 0101, so
+    // there is no second password to compare).
     let backup = fs::read_to_string(src().join("vault/backup.rs")).expect("backup.rs is readable");
     assert!(backup.contains("ct_eq(&expected, &file.mac)"));
-    assert!(backup.contains("master_password.expose().as_bytes(),"));
     let secret = fs::read_to_string(src().join("vault/secret.rs")).expect("secret.rs is readable");
     assert!(secret.contains("ConstantTimeEq"));
 }

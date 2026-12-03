@@ -1,5 +1,7 @@
 import type {
+  BackupError,
   BackupFileInfo,
+  BackupSaved,
   RestoreReport,
   RevealedSecret,
   VaultError,
@@ -132,6 +134,33 @@ function entryCalls(vault: StubState): Entry {
 }
 
 type Restore = Pick<VaultService, "pickBackupFile" | "restoreBackup" | "onRestoreProgress">;
+type Backup = Pick<VaultService, "exportBackup" | "replaceFromBackup">;
+
+/** The backup of the reference's settings (prototype `D.settings.backupExport`, `D.backup`): fictional names. */
+export const STUB_EXPORTED: BackupSaved = { name: "obsyd-backup-2026-11-13", sizeKb: 842 };
+const RESTORE_WORDS = ["REPLACE", "ЗАМЕНИТЬ"];
+
+/** The settings' backup (S05): an export after the master password, a restore over the open vault. */
+function backupCalls(vault: StubState): Backup {
+  return {
+    exportBackup: async (typed) => {
+      if (vault.state !== "Unlocked") return refuseBackup("Locked");
+      if (typed !== vault.password) return refuseBackup("WrongPassword");
+      return STUB_EXPORTED;
+    },
+    replaceFromBackup: async (typed, word) => {
+      if (vault.state !== "Unlocked") return refuseBackup("Locked");
+      if (!RESTORE_WORDS.includes(word.trim())) return refuseBackup("WrongWord");
+      if (!vault.pickedBackup || typed !== STUB_BACKUP_PASSWORD) return refuseBackup("WrongBackup");
+      Object.assign(vault, { password: typed, recoveryKey: "", pickedBackup: false });
+      return STUB_BACKUP_REPORT;
+    },
+  };
+}
+
+function refuseBackup(error: BackupError): Promise<never> {
+  return Promise.reject(error);
+}
 
 /** Restoring from a backup (A03): the demo file, its own password, the steps of the real core. */
 function restoreCalls(vault: StubState): Restore {
@@ -171,7 +200,7 @@ function tellProgress(vault: StubState, percent: number): void {
 /** The calls that need an open vault: the held key, activity, auto-lock time and revealing a secret. */
 function sessionCalls(
   vault: StubState,
-): Omit<VaultService, keyof Entry | keyof Restore | "createVault"> {
+): Omit<VaultService, keyof Entry | keyof Restore | keyof Backup | "createVault"> {
   const needUnlocked = () => (vault.state === "Unlocked" ? undefined : refuse("Locked"));
   return {
     status: async (): Promise<VaultStatus> => ({
@@ -237,5 +266,10 @@ export function createStubVault(
     listeners: new Set(),
     progressListeners: new Set(),
   };
-  return { ...entryCalls(vault), ...restoreCalls(vault), ...sessionCalls(vault) };
+  return {
+    ...entryCalls(vault),
+    ...restoreCalls(vault),
+    ...backupCalls(vault),
+    ...sessionCalls(vault),
+  };
 }

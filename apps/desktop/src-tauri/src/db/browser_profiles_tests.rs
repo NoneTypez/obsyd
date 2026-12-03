@@ -78,3 +78,23 @@ fn the_store_s_wipe_takes_the_browser_folders_with_the_vault_files() {
     assert!(!paths.database.exists());
     assert!(!paths.browsers.exists());
 }
+
+#[test]
+fn a_database_installed_from_a_backup_takes_the_browser_folders_of_the_old_profiles_away() {
+    use crate::db::{Paths, SqliteStore};
+    use crate::vault::{DbKey, OpenMode, RestoreMode, SecretStore};
+
+    let scratch = TempDir::new();
+    let paths = Paths::in_dir(scratch.path());
+    let mut store = SqliteStore::new(paths.clone());
+    let key = DbKey::for_tests(7);
+    store.open(&key, OpenMode::Create).expect("creates");
+    let snapshot = store.snapshot().expect("snapshots");
+    // A profile id of the old database may name another profile in the backup: its cookies must not follow.
+    with_profiles(&paths.browsers);
+    store
+        .install_database(&snapshot, &key, RestoreMode::ReplaceExisting)
+        .expect("installs");
+    assert!(!paths.browsers.exists());
+    assert!(paths.database.exists());
+}
