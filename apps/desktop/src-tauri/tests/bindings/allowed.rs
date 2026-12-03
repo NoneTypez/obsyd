@@ -8,9 +8,10 @@ pub const BANNED: [&str; 5] = ["private", "seed", "mnemonic", "secret", "passwor
 /// `tests/bindings_exchanges.rs` keeps it there). `ProfileDeletion` counts the passwords a profile deletion takes
 /// (`passwords: number`, P02, ADR 0069): a number, never a value. A profile account's `secret` is input only (P04,
 /// ADR 0071; `tests/bindings_accounts.rs`). The password of a proxy is input only, as `password` of the draft of
-/// `checkNewProxy` (P05, ADR 0072; `tests/bindings_proxies.rs`).
+/// `checkNewProxy` (P05, ADR 0072; `tests/bindings_proxies.rs`). The API key of a source's service is shown by
+/// `revealSourceKey(network, password)` (S02, ADR 0097).
 /// Everything else that carries a banned word is a failure.
-pub const ALLOWED: [&str; 26] = [
+pub const ALLOWED: [&str; 27] = [
     "password?: string | null",
     "password: string | null",
     "InvalidPassword",
@@ -29,6 +30,7 @@ pub const ALLOWED: [&str; 26] = [
     "{ password }",
     "{ id, password }",
     "{ walletId, password }",
+    "{ network, password }",
     "{ request, password, word }",
     "WrongPassword",
     "UnknownSecret",

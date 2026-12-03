@@ -10,6 +10,7 @@ import { evmSendHandlers } from "./evm-send.ts";
 import { batchHandlers } from "./exchange/batch-handlers.ts";
 import { fundingHandlers } from "./exchange/funding-handlers.ts";
 import { exchangeHandlers } from "./exchange/handlers.ts";
+import { gateHandlers } from "./net/gate.ts";
 import { pluginHandlers } from "./plugins/host/handlers.ts";
 import { pricesHandlers } from "./prices.ts";
 import { proxyHandlers } from "./proxy/check.ts";
@@ -45,6 +46,7 @@ const peer: Peer = new Peer((line) => process.stdout.write(line), {
   ...evmSendHandlers(toCore),
   ...evmCheckHandlers(),
   ...pricesHandlers(),
+  ...gateHandlers(),
   ...proxyHandlers(),
   ...pluginHandlers(toCore),
 });

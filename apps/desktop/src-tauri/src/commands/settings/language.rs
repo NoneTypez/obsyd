@@ -104,5 +104,5 @@ pub fn set_language(
 }
 
 #[cfg(test)]
-#[path = "settings_tests.rs"]
+#[path = "language_tests.rs"]
 mod tests;

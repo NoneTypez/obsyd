@@ -4,6 +4,7 @@
 //! ADR 0056) a fourth: toncenter API v3; the Cosmos Hub (N06, ADR 0057) a fifth: a Cosmos SDK REST node; Sui (N07,
 //! ADR 0058) a sixth: the Sui GraphQL service.
 
+use super::keys::{SOURCE_KEYS, SourceKeys};
 use crate::db::{Balances, ChainSources, Database, EvmChains};
 use crate::signer::{bitcoin, cosmos, solana, sui, ton};
 
@@ -136,6 +137,7 @@ impl Source {
 /// balances and its history come from the same place.
 fn keyed_source(
     database: Option<&Database>,
+    keys: &SourceKeys,
     kind: SourceKind,
     (name, public, symbol): (&str, &str, &str),
 ) -> Source {
@@ -146,7 +148,7 @@ fn keyed_source(
         SourceKind::Sui => sui::CHAIN_KEY,
         _ => bitcoin::CHAIN_KEY,
     };
-    let own = database.and_then(|db| ChainSources::new(db.clone()).for_chain(key).ok().flatten());
+    let own = own_address(database, keys, key);
     let url = own.unwrap_or_else(|| public.to_owned());
     Source {
         name: name.to_owned(),
@@ -161,18 +163,18 @@ fn keyed_source(
 
 /// Bitcoin, Solana, the Cosmos Hub, TON, then Sui (the order of the reference): the networks without chain ids, after
 /// the EVM defaults.
-fn keyed_sources(database: Option<&Database>) -> [Source; 5] {
+fn keyed_sources(database: Option<&Database>, keys: &SourceKeys) -> [Source; 5] {
     let bitcoin = (BITCOIN_NAME, BITCOIN_API, BITCOIN_SYMBOL);
     let solana = (SOLANA_NAME, SOLANA_RPC, SOLANA_SYMBOL);
     let cosmos = (COSMOS_NAME, COSMOS_REST, COSMOS_SYMBOL);
     let ton = (TON_NAME, TON_API, TON_SYMBOL);
     let sui = (SUI_NAME, SUI_GRAPHQL, SUI_SYMBOL);
     [
-        keyed_source(database, SourceKind::Bitcoin, bitcoin),
-        keyed_source(database, SourceKind::Solana, solana),
-        keyed_source(database, SourceKind::Cosmos, cosmos),
-        keyed_source(database, SourceKind::Ton, ton),
-        keyed_source(database, SourceKind::Sui, sui),
+        keyed_source(database, keys, SourceKind::Bitcoin, bitcoin),
+        keyed_source(database, keys, SourceKind::Solana, solana),
+        keyed_source(database, keys, SourceKind::Cosmos, cosmos),
+        keyed_source(database, keys, SourceKind::Ton, ton),
+        keyed_source(database, keys, SourceKind::Sui, sui),
     ]
 }
 
@@ -186,14 +188,21 @@ pub fn network_key(chain_id: u64) -> String {
 /// own RPC stored under its network key, else the RPC of an own network with its chain id, else its public node;
 /// such an own network is not a second source (two sources would write one network key).
 pub fn resolve_sources(database: Option<&Database>) -> Vec<Source> {
-    let own_rpc = |chain_id: u64| {
-        database.and_then(|db| {
-            ChainSources::new(db.clone())
-                .for_chain(&network_key(chain_id))
-                .ok()
-                .flatten()
-        })
-    };
+    resolve_sources_with(database, &SOURCE_KEYS)
+}
+
+/// The own address of a network with its kept key in it (S02), or `None` for its public source.
+fn own_address(database: Option<&Database>, keys: &SourceKeys, network: &str) -> Option<String> {
+    let url = ChainSources::new(database?.clone())
+        .for_chain(network)
+        .ok()
+        .flatten()?;
+    Some(keys.address(network, url))
+}
+
+/// `resolve_sources` with the keys given (tests).
+pub fn resolve_sources_with(database: Option<&Database>, keys: &SourceKeys) -> Vec<Source> {
+    let own_rpc = |chain_id: u64| own_address(database, keys, &network_key(chain_id));
     let own_networks = database
         .and_then(|db| EvmChains::new(db.clone()).list().ok())
         .unwrap_or_default();
@@ -222,11 +231,12 @@ pub fn resolve_sources(database: Option<&Database>) -> Vec<Source> {
             kind: SourceKind::Evm,
         })
         .collect();
-    sources.extend(keyed_sources(database));
+    sources.extend(keyed_sources(database, keys));
     sources.extend(others.into_iter().map(|chain| Source {
         name: chain.label,
         chain_id: chain.chain_id,
-        rpc_url: chain.rpc_url,
+        // An own network takes an own RPC set for it on the settings screen (S02) over the one it was added with.
+        rpc_url: own_rpc(chain.chain_id).unwrap_or(chain.rpc_url),
         symbol: chain.symbol,
         history_url: None,
         last_data: None,

@@ -111,6 +111,15 @@ pub(crate) fn emit_events(app: &AppHandle, events: Vec<VaultEvent>) {
             super::net::wake_net_monitor(app);
             // What runs could not write while locked, and runs of an earlier process (RN01a).
             super::runs::recover_runs(app);
+            // The API keys of the own sources go into memory (S02).
+            super::settings::load_source_keys(app);
+        }
+        if matches!(
+            event,
+            VaultEvent::StateChanged(VaultState::Locked | VaultState::Uninitialized)
+        ) {
+            // A locked vault leaves no source key in memory (S02, class 3).
+            super::net::SOURCE_KEYS.clear();
         }
         let _ = match event {
             VaultEvent::StateChanged(state) => VaultStateChanged { state }.emit(app),

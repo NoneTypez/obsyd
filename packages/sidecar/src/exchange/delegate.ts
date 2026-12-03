@@ -1,3 +1,5 @@
+import ccxt from "ccxt";
+import { GATE } from "../net/gate.ts";
 import type { ExchangeId } from "./create.ts";
 
 // Signing of exchange requests is delegated to the core (ADR 0028, Q02 option A). ccxt gets placeholders
@@ -92,6 +94,14 @@ export function delegateSigning(target: object, delegation: Delegation): void {
       ...(delegation.run === undefined ? {} : { run: delegation.run }),
     });
     if (hasPlaceholder(signed)) throw new PlaceholderLeftError();
-    return send(signed.url, method, signed.headers, signed.body ?? undefined);
+    // The exchange's budget is counted by the gate of the process (S02); ccxt throws a refusal, not an answer.
+    const host = new URL(signed.url).host;
+    await GATE.acquire(host);
+    try {
+      return await send(signed.url, method, signed.headers, signed.body ?? undefined);
+    } catch (error) {
+      if (error instanceof ccxt.DDoSProtection) GATE.refused(host);
+      throw error;
+    }
   };
 }

@@ -6,7 +6,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::{Condvar, Mutex, MutexGuard, PoisonError};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use super::{Connection, NetStatus, Source, SourceKind, SourceStatus};
 use crate::commands::btc_data::BitcoinNode;
@@ -32,7 +32,7 @@ impl<T: EvmNode + BitcoinNode + SolanaNode + TonNode + CosmosNode + SuiNode + Sy
 /// Solana node when it reports the genesis of mainnet (N04); a toncenter API when it reports the global id of
 /// mainnet (N05); a Cosmos SDK REST node when it reports the chain id of the Hub (N06); a Sui GraphQL service when it
 /// reports the chain identifier of mainnet (N07).
-fn answers(node: &dyn SourceNode, source: &Source) -> bool {
+pub fn source_answers(node: &dyn SourceNode, source: &Source) -> bool {
     match source.kind {
         SourceKind::Evm => node.chain_id(&source.rpc_url) == Ok(source.chain_id),
         SourceKind::Bitcoin => node.tip(&source.rpc_url).is_ok(),
@@ -67,6 +67,8 @@ struct Inner {
     rates: Option<SourceStatus>,
     /// The exchanges after their last balance read, in the order of `ExchangeId::ALL`.
     exchanges: Vec<SourceStatus>,
+    /// How long each network took to answer in the last round (S02), by its name.
+    replies: HashMap<String, u32>,
     woken: bool,
     stopped: bool,
 }
@@ -116,15 +118,21 @@ pub struct NetMonitor {
     wake: Condvar,
 }
 
-/// Asks every source at once.
-fn ask_all(sources: &[Source], node: &dyn SourceNode) -> Vec<bool> {
+/// Asks every source at once; the time of each answer, `None` for a source that did not answer.
+fn ask_all(sources: &[Source], node: &dyn SourceNode) -> Vec<Option<u32>> {
     thread::scope(|scope| {
         let asks: Vec<_> = sources
             .iter()
-            .map(|source| scope.spawn(move || answers(node, source)))
+            .map(|source| {
+                scope.spawn(move || {
+                    let started = Instant::now();
+                    source_answers(node, source)
+                        .then(|| u32::try_from(started.elapsed().as_millis()).unwrap_or(u32::MAX))
+                })
+            })
             .collect();
         asks.into_iter()
-            .map(|ask| ask.join().unwrap_or(false))
+            .map(|ask| ask.join().unwrap_or(None))
             .collect()
     })
 }
@@ -149,6 +157,11 @@ impl NetMonitor {
         self.lock().status.clone()
     }
 
+    /// How long a network took to answer in the last round that reached it (S02).
+    pub fn reply_ms(&self, name: &str) -> Option<u32> {
+        self.lock().replies.get(name).copied()
+    }
+
     /// Asks the sources; returns the new state when it changed.
     pub fn run_round(
         &self,
@@ -158,10 +171,16 @@ impl NetMonitor {
     ) -> Option<NetStatus> {
         let answers = ask_all(sources, node);
         let mut inner = self.lock();
+        for (source, reply) in sources.iter().zip(&answers) {
+            match reply {
+                Some(ms) => inner.replies.insert(source.name.clone(), *ms),
+                None => inner.replies.remove(&source.name),
+            };
+        }
         let networks = sources
             .iter()
             .zip(answers)
-            .map(|(source, up)| inner.source_status(source, up, now))
+            .map(|(source, reply)| inner.source_status(source, reply.is_some(), now))
             .collect();
         inner.publish(networks)
     }

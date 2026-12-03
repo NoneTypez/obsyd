@@ -2,6 +2,7 @@
 // handed back as the exact text of its JSON number (the source text, never a float); the core reads and stores it.
 // The confidence (text too) and the time of the price (whole seconds) go along: the core judges them (Q52, ADR 0040).
 import { fromNetwork, params, url } from "./evm-data.ts";
+import { gatedFetch } from "./net/gate.ts";
 import { ErrorCode, type Handler, RpcFailure } from "./rpc.ts";
 
 const TIMEOUT_MS = 10_000;
@@ -41,7 +42,7 @@ function numbersAsText(body: string): unknown {
 }
 
 async function coinsOf(target: string): Promise<Record<string, unknown>> {
-  const response = await fetch(target, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+  const response = await gatedFetch(target, { signal: AbortSignal.timeout(TIMEOUT_MS) });
   if (!response.ok) throw new Error("status");
   const listed = params(numbersAsText(await response.text())).coins;
   if (typeof listed !== "object" || listed === null || Array.isArray(listed))

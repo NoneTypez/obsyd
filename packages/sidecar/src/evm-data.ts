@@ -1,6 +1,7 @@
 // Balances and history of EVM wallets (N02, ADR 0038). The core says where to ask (an RPC, an explorer) and about
 // which public addresses; the sidecar asks and hands back plain fields. The core checks and stores every value.
 import { createPublicClient, erc20Abi, http, isAddress, parseAbi } from "viem";
+import { GATE, gatedFetch } from "./net/gate.ts";
 import { ErrorCode, type Handler, RpcFailure } from "./rpc.ts";
 
 /** The same address on every network that has it (viem lists it per chain). */
@@ -16,7 +17,6 @@ const MAX_TOKENS = 50;
 const MULTICALL_BYTES = 16_384;
 /** The least time between two requests to one explorer (Blockscout gives 180 a minute without a key). */
 export const EXPLORER_PAUSE_MS = 350;
-const MAX_LIMIT_WAIT_MS = 10_000;
 const MAX_CURSOR_KEYS = 16;
 
 type Address = `0x${string}`;
@@ -54,7 +54,7 @@ const digits = (amount: bigint) => amount.toString();
 
 async function viaMulticall(rpcUrl: string, owners: Address[], tokens: Address[]) {
   const node = createPublicClient({
-    transport: http(rpcUrl, { timeout: TIMEOUT_MS, retryCount: 0 }),
+    transport: http(rpcUrl, { timeout: TIMEOUT_MS, retryCount: 0, fetchFn: gatedFetch }),
   });
   const contracts = owners.flatMap((owner) => [
     {
@@ -91,7 +91,12 @@ async function viaMulticall(rpcUrl: string, owners: Address[], tokens: Address[]
 /** A network without Multicall3: the native coin of each wallet in one JSON-RPC batch, no tokens. */
 async function nativeOnly(rpcUrl: string, owners: Address[], tokens: Address[]) {
   const node = createPublicClient({
-    transport: http(rpcUrl, { timeout: TIMEOUT_MS, retryCount: 0, batch: true }),
+    transport: http(rpcUrl, {
+      timeout: TIMEOUT_MS,
+      retryCount: 0,
+      fetchFn: gatedFetch,
+      batch: true,
+    }),
   });
   const native = await Promise.all(owners.map((address) => node.getBalance({ address })));
   return { native: native.map(digits), tokens: owners.map(() => tokens.map(() => null)) };
@@ -157,15 +162,12 @@ export function pacedFetch(pauseMs = EXPLORER_PAUSE_MS) {
     // No timer when no pause is due: a zero timer sends late on a loaded machine while the next slot stays put.
     const wait = at - Date.now();
     if (wait > 0) await sleep(wait);
-    return fetch(target, { ...init, signal: AbortSignal.timeout(EXPLORER_TIMEOUT_MS) });
+    // The gate counts the request against the host's minute and waits out a refusal once (S02).
+    return GATE.send(target, () =>
+      fetch(target, { ...init, signal: AbortSignal.timeout(EXPLORER_TIMEOUT_MS) }),
+    );
   };
-  return async (target: string, init?: RequestInit) => {
-    const first = await paced(target, init);
-    if (first.status !== 429) return first;
-    const reset = Number(first.headers.get("x-ratelimit-reset"));
-    await sleep(Number.isFinite(reset) && reset > 0 ? Math.min(reset, MAX_LIMIT_WAIT_MS) : 1000);
-    return paced(target, init);
-  };
+  return paced;
 }
 
 function text(value: unknown): string {

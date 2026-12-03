@@ -96,10 +96,11 @@ fn command_lines<'a>(code: &'a str, name: &str) -> Vec<&'a str> {
         .collect()
 }
 
-/// Exactly five commands return a secret (ADR 0024 item 9, 0030, 0031, 0046, 0071): `revealSecret`, `revealWalletKey`
-/// and `revealAccountSecret` after the password again, `createVault` and `recoverVault` (the recovery key, once).
+/// Exactly six commands return a secret (ADR 0024 item 9, 0030, 0031, 0046, 0071, 0097): `revealSecret`,
+/// `revealWalletKey`, `revealAccountSecret` and `revealSourceKey` after the password again, `createVault` and
+/// `recoverVault` (the recovery key, once).
 #[test]
-fn exactly_five_commands_return_a_secret() {
+fn exactly_six_commands_return_a_secret() {
     let code = generated_code("bindings-reveal.ts");
     assert_eq!(
         code.matches("RevealedSecret").count(),
@@ -125,18 +126,23 @@ fn exactly_five_commands_return_a_secret() {
     }
     assert_eq!(
         code.matches("RevealedKey").count(),
-        3,
-        "type and two results"
+        4,
+        "type and three results"
     );
     let shown = command_lines(&code, "RevealedKey");
-    assert_eq!(shown.len(), 2, "{shown:?}");
-    for command in ["revealWalletKey:", "revealAccountSecret:"] {
+    assert_eq!(shown.len(), 3, "{shown:?}");
+    for command in [
+        "revealWalletKey:",
+        "revealAccountSecret:",
+        "revealSourceKey:",
+    ] {
         assert!(shown.iter().any(|l| l.contains(command)), "{shown:?}");
     }
     for name in [
         "revealSecret",
         "revealWalletKey",
         "revealAccountSecret",
+        "revealSourceKey",
         "createVault",
         "recoverVault",
     ] {
@@ -172,19 +178,20 @@ fn the_first_run_commands_take_no_path_and_no_key_from_the_interface() {
 }
 
 #[test]
-fn the_password_is_a_parameter_of_exactly_seven_commands() {
+fn the_password_is_a_parameter_of_exactly_eight_commands() {
     let code = generated_code("bindings-password.ts");
     let with_password: Vec<&str> = code
         .lines()
         .filter(|l| l.contains("__TAURI_INVOKE") && l.contains("password: string"))
         .collect();
-    assert_eq!(with_password.len(), 7, "{with_password:?}");
+    assert_eq!(with_password.len(), 8, "{with_password:?}");
     for command in [
         "createVault",
         "unlock",
         "revealSecret",
         "revealWalletKey",
         "revealAccountSecret",
+        "revealSourceKey",
         "restoreBackup",
         "exportData",
     ] {

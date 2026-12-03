@@ -2,7 +2,12 @@
 //! under the network key, and an own network with a default chain id that lends its RPC instead of doubling it.
 
 use super::sources::BITCOIN_API;
-use super::{DEFAULT_SOURCES, Source, SourceKind, resolve_sources};
+use zeroize::Zeroizing;
+
+use super::sources::TON_API;
+use super::{
+    DEFAULT_SOURCES, Source, SourceKeys, SourceKind, resolve_sources, resolve_sources_with,
+};
 use crate::db::test_support::memory_database;
 use crate::db::{ChainSources, Database, EvmChains, NewEvmChain};
 
@@ -176,5 +181,40 @@ fn an_own_esplora_under_the_bitcoin_key_replaces_the_public_one() {
     assert_eq!(
         bitcoin.history_url.as_deref(),
         Some("http://127.0.0.1:3002/api")
+    );
+}
+
+#[test]
+fn a_kept_key_goes_into_the_address_of_the_own_source_only() {
+    let database = memory_database();
+    let own = ChainSources::new(database.clone());
+    own.set("evm:1", "https://eth-mainnet.g.alchemy.com/v2", None)
+        .expect("sets");
+    own.set("solana", "https://mainnet.helius-rpc.com/", None)
+        .expect("sets");
+    let keys = SourceKeys::default();
+    keys.set("evm:1", Zeroizing::new("fictional-key-1".to_owned()));
+    keys.set("solana", Zeroizing::new("fictional-key-2".to_owned()));
+    keys.set("ton", Zeroizing::new("fictional-key-3".to_owned()));
+    let sources = resolve_sources_with(Some(&database), &keys);
+    assert_eq!(
+        rpc_of(&sources, "Ethereum"),
+        "https://eth-mainnet.g.alchemy.com/v2/fictional-key-1"
+    );
+    let solana = sources
+        .iter()
+        .find(|s| s.name == "Solana")
+        .expect("a source");
+    assert_eq!(
+        solana.rpc_url,
+        "https://mainnet.helius-rpc.com/?api-key=fictional-key-2"
+    );
+    assert_eq!(solana.history_url.as_deref(), Some(solana.rpc_url.as_str()));
+    // A key of a network on its public source is not used: the public source takes none.
+    assert_eq!(rpc_of(&sources, "TON"), TON_API);
+    keys.clear();
+    assert_eq!(
+        rpc_of(&resolve_sources_with(Some(&database), &keys), "Ethereum"),
+        "https://eth-mainnet.g.alchemy.com/v2"
     );
 }
