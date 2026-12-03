@@ -4,35 +4,18 @@ import type { ChartPeriod, PortfolioChart } from "../../core/portfolio-service";
 import { useService } from "../../core/services";
 import { useReadyHold } from "../../ui/ReadySignal";
 import { useAlive } from "../../ui/useAlive";
+import { type Read, useLatestRead } from "./latest-read";
+import { type TileData, useTileData } from "./use-tile-data";
 
 // The data of the dashboard's own tiles (B03): the portfolio series of the chosen network and period, and the
-// overview of the core (wallet count, unpriced wallets, top wallets, steps of «Get started»). A later answer of an
-// earlier question is dropped; «Refresh balances» refreshes through the wallets service and reads both again.
-
-export type Read<T> = { kind: "loading" } | { kind: "error" } | { kind: "ready"; value: T };
+// overview of the core (wallet count, unpriced wallets, top wallets, steps of «Get started», statistics, To Do), and
+// the reads of the other tiles (B04). A later answer of an earlier question is dropped; «Refresh balances» refreshes
+// through the wallets service and reads them again.
 
 /** The menu's «All networks»: the core's series of every network (`null`). */
 export const ALL_NETWORKS = "all";
 
-/** Reads `ask` again whenever `key` changes; only the answer to the latest question is kept. */
-function useLatestRead<T>(ask: (() => Promise<T>) | undefined, key: string): Read<T> {
-  const alive = useAlive();
-  const asked = useRef(0);
-  const [state, setState] = useState<Read<T>>({ kind: "loading" });
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `key` names the question; `ask` is new each render.
-  useEffect(() => {
-    if (!ask) return;
-    const mine = ++asked.current;
-    // The last answer stays on the screen while the next one comes (no flash between periods).
-    setState((last) => (last.kind === "ready" ? last : { kind: "loading" }));
-    const keep = (next: Read<T>) => alive.current && mine === asked.current && setState(next);
-    ask().then(
-      (value) => keep({ kind: "ready", value }),
-      () => keep({ kind: "error" }),
-    );
-  }, [key]);
-  return state;
-}
+export type { Read };
 
 /** «Refresh balances»: busy while the core refreshes (also on its own timer); `done` reads the dashboard again. */
 function useRefresh(done: () => void) {
@@ -73,6 +56,7 @@ export interface DashboardData {
   retryOverview: () => void;
   busy: boolean;
   refresh: () => Promise<void>;
+  tiles: TileData;
 }
 
 export function useDashboardData(): DashboardData {
@@ -90,14 +74,17 @@ export function useDashboardData(): DashboardData {
   const overview = useLatestRead(dashboard && (() => dashboard.overview()), `${overviewRound}`);
   const retryChart = useCallback(() => setChartRound((n) => n + 1), []);
   const retryOverview = useCallback(() => setOverviewRound((n) => n + 1), []);
+  const [refreshed, setRefreshed] = useState(0);
   const reload = useCallback(() => {
     retryChart();
     retryOverview();
+    setRefreshed((n) => n + 1);
   }, [retryChart, retryOverview]);
+  const tiles = useTileData(refreshed);
   const { busy, refresh } = useRefresh(reload);
   // The reference's loading state never answers: it is shot as it stands.
   const still = useService("dev")?.state === "loading";
-  const loading = chart.kind === "loading" || overview.kind === "loading";
+  const loading = chart.kind === "loading" || overview.kind === "loading" || tiles.loading;
   useReadyHold(loading && !still && portfolio !== undefined && dashboard !== undefined);
   return {
     network,
@@ -110,5 +97,6 @@ export function useDashboardData(): DashboardData {
     retryOverview,
     busy,
     refresh,
+    tiles,
   };
 }

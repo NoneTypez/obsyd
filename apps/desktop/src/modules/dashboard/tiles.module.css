@@ -1,0 +1,167 @@
+/* The lists inside the tiles of B04 (prototype dashboard.css «lists in widgets», components.css `.run`). */
+
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.secondary {
+  color: var(--text-secondary);
+}
+
+/* ---------- a run that goes on (prototype `u.run`) ---------- */
+.run {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  border-bottom: var(--border-width) solid var(--border-subtle);
+}
+
+.run:last-child {
+  border-bottom: 0;
+}
+
+.runRow {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.runRow > span {
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.runRow > span:first-child {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.runRow > span:last-child {
+  flex: none;
+}
+
+.runMeta {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+/* ---------- To Do ---------- */
+.todo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+
+.todo:first-child,
+.proj:first-child,
+.evt:first-child {
+  border-top: 0;
+}
+
+.todoMain {
+  flex: 1;
+  min-width: 0;
+}
+
+.todoMeta {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+/* ---------- project progress ---------- */
+.proj {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+  padding: var(--space-2) 0;
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+
+.projRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.projName {
+  flex: 1;
+}
+
+.projMeta {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+/* ---------- recent log ---------- */
+.evt {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+
+.evtIcon {
+  flex: none;
+  margin-top: var(--space-1);
+  color: var(--text-secondary);
+}
+
+.evt[data-level="error"] .evtIcon {
+  color: var(--negative);
+}
+
+.evt[data-level="warn"] .evtIcon {
+  color: var(--caution);
+}
+
+.evtMain {
+  min-width: 0;
+}
+
+.evtMsg {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.evtMeta {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+/* ---------- statistics ---------- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--stat-min), 1fr));
+  gap: var(--space-4) var(--space-3);
+  margin: 0;
+}
+
+.stats dt {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.stats dd {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-tight);
+}
+
+.stats dd.negative {
+  color: var(--negative);
+}

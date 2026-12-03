@@ -1,0 +1,85 @@
+/* Futures positions (prototype dashboard.css `.pos`). */
+
+.pos {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+
+.pos:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.pair {
+  font-weight: var(--weight-bold);
+}
+
+.exchange {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-secondary);
+}
+
+.pnl {
+  margin-left: auto;
+  font-weight: var(--weight-bold);
+  color: var(--positive);
+}
+
+.pnl[data-negative] {
+  color: var(--negative);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+}
+
+:global([data-size="s"]) .grid,
+:global([data-size="m"]) .grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.grid dt {
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+
+.grid dd {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.dist {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.dist > span:first-child {
+  color: var(--text-secondary);
+}
+
+.risk {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--negative);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}

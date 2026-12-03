@@ -1,6 +1,13 @@
 import type { DashboardOverview_Serialize, LayoutItem } from "./bindings";
 
-export type { DashboardError, LayoutItem, LayoutRefusal, SetupProgress } from "./bindings";
+export type {
+  DashboardError,
+  DashboardStats,
+  LayoutItem,
+  LayoutRefusal,
+  SetupProgress,
+  TodoRow,
+} from "./bindings";
 
 /**
  * What the dashboard reads besides the portfolio series (B03, ADR 0105): the number of wallets, how many hold a

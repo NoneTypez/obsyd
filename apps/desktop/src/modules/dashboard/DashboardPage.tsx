@@ -21,13 +21,16 @@ function useOverlay(): BalanceOverlay {
 }
 
 /**
- * The dashboard (B03, DB-01–DB-04): the tiles on the person's layout, or «Get started» while the vault has no
+ * The dashboard (B03–B04, DB-01–DB-04, DB-06): the tiles on the person's layout, or «Get started» while the vault has no
  * wallet. «Customize» is the edit mode of B05 (no action yet, Q55); «Refresh balances» refreshes and reads again.
  */
 export function DashboardPage() {
   const { t } = useT();
   const data = useDashboardData();
-  const layout = useDashboardLayout(useService("dashboard"), false);
+  const positions = data.tiles.positions;
+  // With futures positions the default layout makes room for their tile (prototype `DEFAULT_FUTURES`).
+  const futures = positions.kind === "ready" && positions.value.length > 0;
+  const layout = useDashboardLayout(useService("dashboard"), futures);
   const offline = useNetStatus()?.connection === "off";
   const overlay = useOverlay();
   const overview = data.overview.kind === "ready" ? data.overview.value : undefined;

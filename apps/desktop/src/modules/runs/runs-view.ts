@@ -1,10 +1,9 @@
-import { usdSortKey } from "../../core/money";
-import { usdShort } from "../../core/run-words";
+import { minutesLeft, runName, spentPercent, usdShort } from "../../core/run-words";
 import { GOING, type RunRow, type RunState } from "../../core/runs-service";
 import type { IconName } from "../../ui/Icon";
 import type { PillKind } from "../../ui/Pill";
 
-export { usdShort };
+export { minutesLeft, runName, spentPercent, usdShort };
 
 export type RunFilter = "all" | "done" | "stopped" | "failed";
 export const RUN_FILTERS: readonly RunFilter[] = ["all", "done", "stopped", "failed"];
@@ -24,11 +23,6 @@ export function splitRuns(rows: RunRow[]): { active: RunRow[]; history: RunRow[]
   };
 }
 
-/** «Project · plugin»; a deleted plugin reads `none`. */
-export function runName(row: RunRow, none: string): string {
-  return `${row.project} · ${row.plugin ?? none}`;
-}
-
 /** The history of a status group whose name holds the query (any case, spaces around ignored). */
 export function filterHistory(rows: RunRow[], filter: RunFilter, query: string): RunRow[] {
   const wanted = query.trim().toLowerCase();
@@ -45,21 +39,6 @@ const MINUTE = 60_000;
 export function durationMinutes(row: RunRow): number | null {
   if (!row.finishedAt) return null;
   return Math.round((Date.parse(row.finishedAt) - Date.parse(row.startedAt)) / MINUTE);
-}
-
-/** The whole minutes left to the deadline (none past it); none without a deadline. */
-export function minutesLeft(row: RunRow, now: number): number | null {
-  if (!row.deadline) return null;
-  return Math.max(0, Math.floor((Date.parse(row.deadline) - now) / MINUTE));
-}
-
-/** The spend against the limit in whole percent, half up, at most 100 (none without a limit). */
-export function spentPercent(row: RunRow): number {
-  const spent = usdSortKey(row.spent);
-  const limit = usdSortKey(row.limit);
-  if (spent === null || limit === null || limit <= 0n) return 0;
-  const percent = Number((spent * 200n + limit) / (limit * 2n));
-  return Math.min(percent, 100);
 }
 
 // prototype runs.js `RUN`: the word and the icon always come with the colour.

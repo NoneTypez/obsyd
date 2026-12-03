@@ -2,6 +2,7 @@ import type { RunRow, RunState, RunsService } from "../runs-service";
 import { GOING } from "../runs-service";
 import type { ScreenSelection } from "./dev-params";
 import { type DemoRunList, demoActive, demoHistory } from "./runs-demo";
+import { dashboardState, runsGoOn, tileRead } from "./stub-dashboard-tiles";
 import { createStubRunCard } from "./stub-run-card";
 import { stubNewRun } from "./stub-run-new";
 
@@ -32,6 +33,9 @@ export function runsPreset(dev: ScreenSelection): RunsPreset | undefined {
 }
 
 function listOf(dev: ScreenSelection): RunRow[] {
+  const dash = dashboardState(dev);
+  if (dash !== undefined)
+    return [...(runsGoOn(dash) ? demoActive(Date.now()) : []), ...demoHistory("normal")];
   const state = dev.screen === "run" ? "normal" : dev.state;
   if (state === "empty") return [];
   const list: DemoRunList = state === "many" || state === "long" ? state : "normal";
@@ -77,6 +81,8 @@ export function createStubRuns(dev: ScreenSelection): RunsService {
     ...fresh,
     ...card.service,
     list: () => {
+      const dash = dashboardState(dev);
+      if (dash !== undefined) return tileRead(dash, () => rows);
       // On the run card the list answers in every state: only the card's own read loads or fails.
       if (dev.screen !== "run" && dev.state === "loading")
         return new Promise<RunRow[]>(() => undefined);

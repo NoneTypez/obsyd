@@ -18,7 +18,8 @@ describe("the dashboard reads of the stub core (D03)", () => {
     const empty = createStubCore("?screen=dashboard&state=nohistory").portfolio;
     expect((await empty.chart(null, "7d")).points).toEqual([]);
     expect((await empty.chart(null, "7d")).latest?.usd.raw).toBe("18432640");
-    expect(await empty.quotes()).toEqual([]);
+    // The reference has no series without history, yet it has the quotes (prototype: only `D.series` is null).
+    expect(await empty.quotes()).toHaveLength(7);
     const offline = createStubCore("?screen=dashboard&state=offline").portfolio;
     expect((await offline.chart(null, "7d")).latest?.ts).toBe("2026-11-13T20:58:00");
     const many = createStubCore("?screen=dashboard&state=many").portfolio;

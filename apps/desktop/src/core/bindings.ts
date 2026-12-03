@@ -1130,6 +1130,9 @@ export type DashboardOverview_Deserialize = {
 	/**  Up to 50 valued wallets by their exact value, largest first. */
 	top: WalletRow_Deserialize[],
 	setup: SetupProgress,
+	stats: DashboardStats,
+	/**  Up to 50 unfinished tasks, newest touched project first. */
+	todo: TodoRow[],
 };
 
 export type DashboardOverview_Serialize = {
@@ -1139,6 +1142,21 @@ export type DashboardOverview_Serialize = {
 	/**  Up to 50 valued wallets by their exact value, largest first. */
 	top: WalletRow_Serialize[],
 	setup: SetupProgress,
+	stats: DashboardStats,
+	/**  Up to 50 unfinished tasks, newest touched project first. */
+	todo: TodoRow[],
+};
+
+/**  The statistics tile: what the vault holds and the runs of projects that ended in the last seven days. */
+export type DashboardStats = {
+	profiles: number,
+	/**  Network families with a wallet. */
+	networks: number,
+	/**  Main and sub-accounts of every exchange. */
+	exchangeAccounts: number,
+	runsDone: number,
+	/**  Ended with errors, failed or interrupted. */
+	runsWithErrors: number,
 };
 
 export type DataError = "Locked" | 
@@ -3524,6 +3542,16 @@ export type TaskRow_Serialize = {
 	plugin: PluginChoice | null,
 	/**  Profiles that marked the task, each once. */
 	done: number,
+};
+
+/**  A task of a project that goes on and how many profiles have not marked it (of every profile, Q91). */
+export type TodoRow = {
+	taskId: string,
+	task: string,
+	projectId: string,
+	project: string,
+	left: number,
+	total: number,
 };
 
 /**  An exact token amount: `raw` smallest units with `decimals` of them after the point. Only the screen rounds. */

@@ -68,7 +68,7 @@ describe("the dashboard demo of the reference (D03)", () => {
     const now = { ts: "2026-11-13T21:42:00", usd: { raw: "18432640", decimals: 2 } };
     expect(demoChart(null, "24h", "nohistory")).toEqual({ points: [], latest: now });
     expect(demoChart("bitcoin", "7d", "nohistory").latest?.usd.raw).toBe("4210000");
-    expect(demoQuotes("nohistory")).toEqual([]);
+    expect(demoQuotes("nohistory")).toEqual(demoQuotes("normal"));
     const offline = demoChart(null, "7d", "offline");
     const stale = local(Date.parse(data.portfolio.staleIso));
     expect(offline.latest?.ts).toBe(stale);

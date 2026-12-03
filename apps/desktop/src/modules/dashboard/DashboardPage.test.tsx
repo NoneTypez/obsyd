@@ -89,14 +89,6 @@ describe("the dashboard (B03): balance, chart and top wallets", () => {
     expect(screen.queryByRole("region", { name: "Total balance" })).toBeNull();
   });
 
-  it("keeps the places of the later tiles without their data (B04)", async () => {
-    openDashboard(dashboardServices());
-    await screen.findByText("Farm 014");
-    for (const name of ["Quotes", "Statistics", "Current work", "Project progress", "Recent log"]) {
-      expect(within(tile(name)).queryByRole("table")).toBeNull();
-    }
-  });
-
   it("refreshes the balances from the head and reads the dashboard again", async () => {
     const services = dashboardServices();
     const wallets = services.wallets;

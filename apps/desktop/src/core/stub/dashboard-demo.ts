@@ -1,5 +1,6 @@
 import type { DashboardOverview } from "../dashboard-service";
 import type { WalletRow } from "../wallets-service";
+import { demoStats, demoTodo } from "./dashboard-tiles-demo";
 import { seededRandom as rng } from "./fixtures";
 
 // The dashboard's wallets of the reference, built the way prototype/data.js builds them (`topWallets`, `portfolio`;
@@ -99,5 +100,9 @@ export function demoOverview(state: OverviewState): DashboardOverview {
     unpriced: empty ? 0 : 3,
     top: list(state).map(row),
     setup: { profile: false, keys: !empty, sources: false, backup: false },
+    stats: empty
+      ? { profiles: 0, networks: 0, exchangeAccounts: 0, runsDone: 0, runsWithErrors: 0 }
+      : demoStats(),
+    todo: empty ? [] : demoTodo(state === "long" ? "long" : "normal"),
   };
 }

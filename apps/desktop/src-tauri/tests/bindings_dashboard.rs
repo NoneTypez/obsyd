@@ -42,6 +42,8 @@ fn the_overview_answers_counts_public_rows_and_steps() {
         "unpriced: number",
         "top: WalletRow_Serialize[]",
         "setup: SetupProgress",
+        "stats: DashboardStats",
+        "todo: TodoRow[]",
     ] {
         assert!(shape.contains(field), "no {field} in {shape}");
     }
@@ -56,9 +58,41 @@ fn the_overview_answers_counts_public_rows_and_steps() {
     }
 }
 
+/// B04 (ADR 0106): the statistics are counts; a To Do row names a task, its project and how many profiles are left.
+#[test]
+fn the_overview_answers_statistics_and_the_todo_list() {
+    let stats = type_block("DashboardStats");
+    for field in [
+        "profiles: number",
+        "networks: number",
+        "exchangeAccounts: number",
+        "runsDone: number",
+        "runsWithErrors: number",
+    ] {
+        assert!(stats.contains(field), "no {field} in {stats}");
+    }
+    let todo = type_block("TodoRow");
+    for field in [
+        "taskId: string",
+        "task: string",
+        "projectId: string",
+        "project: string",
+        "left: number",
+        "total: number",
+    ] {
+        assert!(todo.contains(field), "no {field} in {todo}");
+    }
+    assert!(!todo.contains("address"), "a To Do row names no address");
+}
+
 #[test]
 fn no_type_of_the_overview_names_a_secret() {
-    for name in ["DashboardOverview_Serialize", "SetupProgress"] {
+    for name in [
+        "DashboardOverview_Serialize",
+        "SetupProgress",
+        "DashboardStats",
+        "TodoRow",
+    ] {
         let block = type_block(name).to_lowercase();
         for word in ["secret", "password", "seed", "private"] {
             assert!(!block.contains(word), "{name} names {word}");

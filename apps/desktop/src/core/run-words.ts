@@ -1,7 +1,8 @@
 import type { UsdAmount } from "./bindings";
 import { formatUsdRaw } from "./format";
 import type { Lang } from "./i18n/lang";
-import type { LogVar } from "./runs-service";
+import { usdSortKey } from "./money";
+import type { LogVar, RunRow } from "./runs-service";
 
 // The words of a line of a run's log, shared by the run card (RN04) and the journal (L01): money in the
 // reference's dollars, an error word in the catalog's words.
@@ -71,4 +72,28 @@ export function logText(line: EventWords, t: Translate, lang: Lang): string {
   }
   if (line.target !== null) vars.profile = line.target;
   return t(`rn.ev.${line.event}`, vars).trim();
+}
+
+// The words of a run that goes on, shared by the runs list (RN02) and the dashboard's current work (B04).
+
+const MINUTE = 60_000;
+
+/** «Project · plugin»; a deleted plugin reads `none`. */
+export function runName(row: RunRow, none: string): string {
+  return `${row.project} · ${row.plugin ?? none}`;
+}
+
+/** The whole minutes left to the deadline (none past it); none without a deadline. */
+export function minutesLeft(row: RunRow, now: number): number | null {
+  if (!row.deadline) return null;
+  return Math.max(0, Math.floor((Date.parse(row.deadline) - now) / MINUTE));
+}
+
+/** The spend against the limit in whole percent, half up, at most 100 (none without a limit). */
+export function spentPercent(row: RunRow): number {
+  const spent = usdSortKey(row.spent);
+  const limit = usdSortKey(row.limit);
+  if (spent === null || limit === null || limit <= 0n) return 0;
+  const percent = Number((spent * 200n + limit) / (limit * 2n));
+  return Math.min(percent, 100);
 }

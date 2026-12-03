@@ -6,11 +6,11 @@ import { Button } from "../../ui/Button";
 import { cls } from "../../ui/cls";
 import { EmptyState } from "../../ui/EmptyState";
 import { Meter } from "../../ui/Meter";
+import { useNow } from "../../ui/useNow";
 import { RunPill } from "./RunPill";
 import styles from "./Runs.module.css";
 import { minutesLeft, runName, spentPercent, usdShort } from "./runs-view";
 import { SkeletonRows } from "./SkeletonRows";
-import { useNow } from "./useNow";
 
 /** One run that goes on: actions, time left, the spend against its limit, «Open» and «Pause» or «Resume». */
 function RunCard(props: { row: RunRow; now: number; onControl: (row: RunRow) => void }) {

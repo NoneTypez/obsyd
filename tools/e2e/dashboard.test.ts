@@ -3,9 +3,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { STUB_BUILD } from "../screenshot/run.ts";
 import { type StaticServer, serveDirectory } from "../screenshot/serve.ts";
 
-// The dashboard (B03) in a real browser, on the stub build: no page scroll and no sideways scroll of the grid or a
-// tile in any reference state at the smallest window; the network menu by keyboard; the chart's tip under the
-// pointer.
+// The dashboard (B03, B04) in a real browser, on the stub build: no page scroll and no sideways scroll of the grid
+// or a tile in any reference state at the smallest window; the network menu by keyboard; the chart's tip under the
+// pointer; «Open» of a To Do task leads to the project's progress.
 let server: StaticServer;
 let browser: Browser;
 
@@ -40,7 +40,7 @@ const overflows = (page: Page) =>
     return pageScrolls || sideways;
   });
 
-describe("the dashboard in Chrome (B03)", () => {
+describe("the dashboard in Chrome (B03, B04)", () => {
   it.each([
     "state=normal",
     "state=loading",
@@ -50,6 +50,8 @@ describe("the dashboard in Chrome (B03)", () => {
     "state=many",
     "state=long",
     "state=nohistory",
+    "state=todo",
+    "state=futures",
     "state=normal&overlay=network-menu",
     "state=normal&overlay=balance-info",
     "state=normal&overlay=chart-tip",
@@ -86,4 +88,11 @@ describe("the dashboard in Chrome (B03)", () => {
     expect(await chart.locator("b").textContent()).toMatch(/^\$\d{3},\d{3}(\.\d{2})?$/);
     await page.close();
   }, 60_000);
+
+  it("opens the project's progress from a To Do task", async () => {
+    const page = await dashboard("state=todo");
+    await page.getByRole("button", { name: "Open: Daily check-in" }).click();
+    await page.waitForURL(/#\/projects\/helix-lend\/progress$/);
+    await page.close();
+  });
 });
