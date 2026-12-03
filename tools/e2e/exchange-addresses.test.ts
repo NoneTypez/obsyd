@@ -89,6 +89,12 @@ describe("the deposit addresses tab in Chrome (E05)", () => {
         width: 1200,
         height: 800,
       });
+      // A drawer slides in from the right: measured mid-slide its edge is still outside the window.
+      await page.waitForFunction(() =>
+        [...document.querySelectorAll('[role="dialog"], [role="menu"]')].every((node) =>
+          node.getAnimations().every((animation) => animation.playState === "finished"),
+        ),
+      );
       const found = await page.evaluate(() => {
         const root = document.documentElement;
         const table = document.querySelector("table")?.parentElement;
