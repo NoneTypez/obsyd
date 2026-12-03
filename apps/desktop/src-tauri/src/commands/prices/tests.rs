@@ -20,6 +20,8 @@ pub struct FakePrices {
     /// The confidence and the time of the ETH price.
     pub eth_quality: RefCell<(Option<String>, Option<u64>)>,
     pub asked: RefCell<Vec<(String, Vec<String>)>>,
+    /// More coins it knows: (coin, price, symbol) (N09).
+    pub extra: RefCell<Vec<(String, String, Option<String>)>>,
 }
 
 impl FakePrices {
@@ -32,7 +34,31 @@ impl FakePrices {
             )),
             eth_quality: RefCell::new((None, None)),
             asked: RefCell::new(Vec::new()),
+            extra: RefCell::new(Vec::new()),
         }
+    }
+
+    /// The quotes of the more coins it knows, of those asked.
+    fn extra_quotes(&self, coins: &[String]) -> Vec<(String, Quote)> {
+        let extra = self.extra.borrow().clone().into_iter();
+        extra
+            .filter(|(coin, ..)| coins.contains(coin))
+            .map(|(coin, price, symbol)| {
+                let quote = Quote {
+                    price,
+                    symbol,
+                    ..Quote::default()
+                };
+                (coin, quote)
+            })
+            .collect()
+    }
+
+    /// Also answers `coin` at `price`, naming it `symbol`.
+    pub fn with(self, coin: &str, price: &str, symbol: Option<&str>) -> Self {
+        let entry = (coin.to_owned(), price.to_owned(), symbol.map(str::to_owned));
+        self.extra.borrow_mut().push(entry);
+        self
     }
 }
 
@@ -54,6 +80,7 @@ impl PriceNode for FakePrices {
             ),
         ];
         let (confidence, timestamp) = self.eth_quality.borrow().clone();
+        let extra = self.extra_quotes(coins);
         Ok(quotes
             .into_iter()
             .filter(|(coin, ..)| coins.iter().any(|c| c == coin))
@@ -74,6 +101,7 @@ impl PriceNode for FakePrices {
                 };
                 (coin.to_owned(), quote)
             })
+            .chain(extra)
             .collect())
     }
 }

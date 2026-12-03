@@ -39,17 +39,25 @@ describe("prices.current", () => {
       prices: {
         [ETH]: {
           price: "1806.21098",
+          symbol: "ETH",
           change24h: "0.6566448210687557",
           confidence: "0.99",
           timestamp: 1795093657,
         },
         [USDC]: {
           price: "0.9998889110000001",
+          symbol: "USDC",
           change24h: "-0.005",
           confidence: "0.99",
           timestamp: 1795093657,
         },
-        [LINK]: { price: "1.25e-7", change24h: null, confidence: "0.99", timestamp: 1795093656 },
+        [LINK]: {
+          price: "1.25e-7",
+          symbol: "LINK",
+          change24h: null,
+          confidence: "0.99",
+          timestamp: 1795093656,
+        },
       },
     });
     const coins = [ETH, USDC, LINK, AAVE].join(",");
@@ -67,6 +75,7 @@ describe("prices.current", () => {
     const reply = (await ask({ apiUrl, coins: [ETH] })) as { prices: Record<string, unknown> };
     expect(reply.prices[ETH]).toEqual({
       price: "2000",
+      symbol: null,
       change24h: null,
       confidence: null,
       timestamp: null,
@@ -95,6 +104,16 @@ describe("prices.current", () => {
     );
   });
 
+  it("asks for TON and Sui coins by their own names (N09)", async () => {
+    const ton = "ton:EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs";
+    const sui = `sui:0x${"ab".repeat(32)}::fict::FICT`;
+    const apiUrl = await serve(() => [200, `{"coins":{"${sui}":{"price":2,"symbol":"FICT"}}}`]);
+    const reply = (await ask({ apiUrl, coins: [ton, sui] })) as { prices: Record<string, unknown> };
+    expect(reply.prices).toEqual({
+      [sui]: { price: "2", symbol: "FICT", change24h: null, confidence: null, timestamp: null },
+    });
+  });
+
   it("refuses an address that is not http, a malformed coin and too many coins", async () => {
     const many = Array.from({ length: 101 }, (_, i) => `coingecko:coin-${i}`);
     for (const params of [
@@ -103,6 +122,11 @@ describe("prices.current", () => {
       { apiUrl: "http://x", coins: ["ethereum:0x12/../../x"] },
       { apiUrl: "http://x", coins: ["coingecko:ethereum,bitcoin"] },
       { apiUrl: "http://x", coins: many },
+      { apiUrl: "http://x", coins: ["sui:0x2::sui::SUI::X"] },
+      {
+        apiUrl: "http://x",
+        coins: Array.from({ length: 60 }, () => `sui:0x${"ab".repeat(32)}::a::B`),
+      },
       { apiUrl: "http://x", coins: "coingecko:ethereum" },
     ]) {
       expect(await failureCode(() => ask(params))).toBe(ErrorCode.InvalidParams);

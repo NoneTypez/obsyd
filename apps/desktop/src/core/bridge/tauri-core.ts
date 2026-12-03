@@ -233,9 +233,10 @@ function walletsCore(): WalletsService {
     list: () => commands.listWallets(),
     refresh: () => commands.refreshBalances(null),
     panel: (walletId) => commands.walletPanel(walletId),
+    // History first: a token that came in shows up in the balances read right after (N09).
     refreshWallet: async (walletId) => {
-      await commands.refreshBalances([walletId]);
       await commands.refreshHistory([walletId]);
+      await commands.refreshBalances([walletId]);
     },
     networks: () => commands.listGenerationNetworks(),
     generate: (request) =>

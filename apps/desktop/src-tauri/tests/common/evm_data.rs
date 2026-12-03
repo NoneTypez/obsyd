@@ -40,7 +40,17 @@ pub struct RecordedServer {
 struct Recorded {
     chain_id: u64,
     multicall: Value,
+    /// Ethereum's recorded calls about the token outside the list (N09, `found.json`).
+    found: Vec<Value>,
     prices: &'static str,
+}
+
+fn found_calls(chain_id: u64) -> Vec<Value> {
+    if chain_id != 1 {
+        return Vec::new();
+    }
+    let found: Value = serde_json::from_str(&fixture("found.json")).expect("json");
+    found["calls"].as_array().cloned().unwrap_or_default()
 }
 
 /// The first two public key vectors of ethereum/tests imported as wallets (the wallets of the recorded answers).
@@ -109,6 +119,13 @@ fn rpc(body: &str, recorded: &Recorded) -> String {
         Some("eth_call") if request["params"][0]["data"] == multicall["request"]["data"] => {
             multicall["result"].clone()
         }
+        Some("eth_call") => {
+            let data = &request["params"][0]["data"];
+            match recorded.found.iter().find(|c| &c["request"]["data"] == data) {
+                Some(call) => call["result"].clone(),
+                None => return json!({ "jsonrpc": "2.0", "id": request["id"], "error": { "code": -32000, "message": "not recorded" } }).to_string(),
+            }
+        }
         _ => return json!({ "jsonrpc": "2.0", "id": request["id"], "error": { "code": -32000, "message": "not recorded" } }).to_string(),
     };
     json!({ "jsonrpc": "2.0", "id": request["id"], "result": result }).to_string()
@@ -167,6 +184,7 @@ impl RecordedServer {
         Self::serving(Recorded {
             chain_id: 1,
             multicall,
+            found: found_calls(1),
             prices: "current.json",
         })
     }
@@ -185,6 +203,7 @@ impl RecordedServer {
         Self::serving(Recorded {
             chain_id: reported,
             multicall,
+            found: found_calls(chain_id),
             prices: "current-networks.json",
         })
     }

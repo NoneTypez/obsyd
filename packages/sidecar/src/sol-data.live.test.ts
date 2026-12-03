@@ -5,6 +5,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { solDataHandlers } from "./sol-data.ts";
+import { solFoundHandlers } from "./sol-found.ts";
 
 const RPC = "https://api.mainnet-beta.solana.com";
 const MAINNET = "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d";
@@ -16,7 +17,7 @@ const LISTS = JSON.parse(
   ),
 ) as Record<string, Array<{ symbol: string; address: string; decimals: number }>>;
 const TOKENS = LISTS.solana ?? [];
-const handlers = solDataHandlers();
+const handlers = { ...solDataHandlers(), ...solFoundHandlers() };
 const call = (method: string, params: unknown) => {
   const handler = handlers[method];
   if (!handler) throw new Error(`no handler ${method}`);

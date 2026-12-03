@@ -3,9 +3,10 @@
 //! source answers whole or not at all. TON is always written (every wallet gets a time, an undeployed wallet too), a
 //! jetton only when held or held before, as on EVM.
 
-use super::{DECIMALS, MAINNET_GLOBAL_ID, TonBalances, TonNode};
+use super::{DECIMALS, MAINNET_GLOBAL_ID, TonBalances};
 use crate::commands::evm_data::{Token, tokens_of};
 use crate::commands::net::Source;
+use crate::commands::tokens::{FoundNode, Others};
 use crate::db::{BalanceUpdate, Wallet};
 use crate::signer::ton::TonAddress;
 
@@ -22,20 +23,28 @@ pub fn masters(tokens: &[Token]) -> Option<Vec<String>> {
     tokens.iter().map(|t| raw(&t.address)).collect()
 }
 
-/// Every chunk's answer, in order; `None` when the API is not mainnet or did not answer whole.
-pub fn ask(node: &dyn TonNode, source: &Source, wallets: &[Wallet]) -> Option<Vec<TonBalances>> {
+/// Every chunk's answer, in order, and every wallet's jettons outside the list (N09); `None` when the API is not
+/// mainnet or did not answer whole.
+pub fn ask(
+    node: &dyn FoundNode,
+    source: &Source,
+    wallets: &[Wallet],
+) -> Option<(Vec<TonBalances>, Others)> {
     if node.network(&source.rpc_url).ok()? != MAINNET_GLOBAL_ID {
         return None;
     }
     let masters = masters(tokens_of(&source.network_key()))?;
-    wallets
-        .chunks(CHUNK)
-        .map(|chunk| {
-            let addresses: Option<Vec<String>> = chunk.iter().map(|w| raw(&w.address)).collect();
-            node.ton_balances(&source.rpc_url, &addresses?, &masters)
-                .ok()
-        })
-        .collect()
+    let mut listed = Vec::new();
+    let mut others = Vec::new();
+    for chunk in wallets.chunks(CHUNK) {
+        let addresses: Option<Vec<String>> = chunk.iter().map(|w| raw(&w.address)).collect();
+        let (answer, found) = node
+            .ton_found(&source.rpc_url, &addresses?, &masters)
+            .ok()?;
+        listed.push(answer);
+        others.extend(found);
+    }
+    Some((listed, others))
 }
 
 /// The rows of the answers: TON of every wallet kept at zero, each listed jetton written when held or held before.

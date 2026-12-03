@@ -85,6 +85,8 @@ export const commands = {
 	deleteWallets: (walletIds: string[], options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_wallets", { walletIds }, options),
 	/**  Shows the key of a wallet after the password is entered again; `RevealExpired` with the same `id` hides it. */
 	revealWalletKey: (walletId: string, password: string, options?: InvokeOptions) => __TAURI_INVOKE<RevealedKey>("reveal_wallet_key", { walletId, password }, options),
+	/**  Shows or hides a found token in the wallet panel and the sums. */
+	setTokenHidden: (request: TokenVisibility_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_token_hidden", { request }, options),
 	/**  The fee and the total of a transfer before it is signed. */
 	quoteTransfer: (request: TransferRequest, options?: InvokeOptions) => __TAURI_INVOKE<TransferQuote_Serialize>("quote_transfer", { request }, options),
 	/**
@@ -3306,6 +3308,26 @@ export type TokenAmount = {
 	decimals: number,
 };
 
+export type TokenVisibility = TokenVisibility_Serialize | TokenVisibility_Deserialize;
+
+export type TokenVisibility_Deserialize = {
+	/**  The network key: `evm:<chain id>`, `solana`, `ton` or `sui`. */
+	network: string,
+	/**  The token as the core names it: contract, mint, master or coin type. */
+	token: string,
+	/**  `true` hides, `false` shows, `null` leaves it to the spam rule. */
+	hidden?: boolean | null,
+};
+
+export type TokenVisibility_Serialize = {
+	/**  The network key: `evm:<chain id>`, `solana`, `ton` or `sui`. */
+	network: string,
+	/**  The token as the core names it: contract, mint, master or coin type. */
+	token: string,
+	/**  `true` hides, `false` shows, `null` leaves it to the spam rule. */
+	hidden: boolean | null,
+};
+
 export type TransferAccount = {
 	id: string,
 	label: string,
@@ -3668,7 +3690,9 @@ export type WalletError = "Locked" |
 /**  No key file is chosen (or no import ran before a delete), or it cannot be read or is over 1 MiB. */
 "FileUnreadable" | 
 /**  A running run uses the wallet; it can go once the run has ended (Q59, RN01a). */
-"InActiveRun" | "Storage";
+"InActiveRun" | 
+/**  No found token of this network has this name (N09). */
+"UnknownToken" | "Storage";
 
 export type WalletPanel = WalletPanel_Serialize | WalletPanel_Deserialize;
 

@@ -113,6 +113,12 @@ pub const MIGRATIONS: &[Migration] = &[
         sql: include_str!("migrations/0016_run_event_attempt.sql"),
         foreign_keys_off: false,
     },
+    Migration {
+        version: 17,
+        name: "found_tokens",
+        sql: include_str!("migrations/0017_found_tokens.sql"),
+        foreign_keys_off: false,
+    },
 ];
 
 pub fn latest_version(migrations: &[Migration]) -> u32 {

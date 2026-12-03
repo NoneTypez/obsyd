@@ -180,3 +180,5 @@ pub fn own_network(rpc_url: &str) -> Source {
         kind: SourceKind::Evm,
     }
 }
+
+impl crate::commands::tokens::FoundNode for FakeNode {}

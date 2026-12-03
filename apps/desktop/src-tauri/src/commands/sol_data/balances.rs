@@ -2,16 +2,23 @@
 //! the units of each listed mint, 25 wallets a question; a source answers whole or not at all. SOL is always written
 //! (every wallet gets a time), a token only when held or held before, as on EVM.
 
-use super::{DECIMALS, MAINNET_GENESIS, SolBalances, SolanaNode};
+use super::{DECIMALS, MAINNET_GENESIS, SolBalances};
 use crate::commands::evm_data::tokens_of;
 use crate::commands::net::Source;
+use crate::commands::tokens::{FoundNode, Others};
 use crate::db::{BalanceUpdate, Wallet};
 
 /// Wallets per `sol.balances` question: one `getMultipleAccounts` and three batches of token questions.
 pub const CHUNK: usize = 25;
 
-/// Every chunk's answer, in order; `None` when the node is not mainnet or did not answer whole.
-pub fn ask(node: &dyn SolanaNode, source: &Source, wallets: &[Wallet]) -> Option<Vec<SolBalances>> {
+/// Every chunk's answer, in order, and every wallet's mints outside the list (N09: Token-2022 accounts of the `wide`
+/// wallets only); `None` when the node is not mainnet or did not answer whole.
+pub fn ask(
+    node: &dyn FoundNode,
+    source: &Source,
+    wallets: &[Wallet],
+    wide: &[String],
+) -> Option<(Vec<SolBalances>, Others)> {
     if node.genesis(&source.rpc_url).ok()? != MAINNET_GENESIS {
         return None;
     }
@@ -19,13 +26,22 @@ pub fn ask(node: &dyn SolanaNode, source: &Source, wallets: &[Wallet]) -> Option
         .iter()
         .map(|t| t.address.clone())
         .collect();
-    wallets
-        .chunks(CHUNK)
-        .map(|chunk| {
-            let addresses: Vec<String> = chunk.iter().map(|w| w.address.clone()).collect();
-            node.sol_balances(&source.rpc_url, &addresses, &mints).ok()
-        })
-        .collect()
+    let mut listed = Vec::new();
+    let mut others = Vec::new();
+    for chunk in wallets.chunks(CHUNK) {
+        let addresses: Vec<String> = chunk.iter().map(|w| w.address.clone()).collect();
+        let wide: Vec<String> = addresses
+            .iter()
+            .filter(|a| wide.contains(a))
+            .cloned()
+            .collect();
+        let (answer, found) = node
+            .sol_found(&source.rpc_url, &addresses, &mints, &wide)
+            .ok()?;
+        listed.push(answer);
+        others.extend(found);
+    }
+    Some((listed, others))
 }
 
 /// The rows of the answers: SOL of every wallet kept at zero, each listed token written when held or held before.

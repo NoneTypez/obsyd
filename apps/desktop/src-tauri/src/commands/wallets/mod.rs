@@ -8,6 +8,7 @@ mod list;
 mod manage;
 mod panel;
 mod reveal;
+mod token_hide;
 
 pub use flow::{MAX_COUNT as MAX_GENERATE, generate_with, import_evm_lines_with};
 pub use generate::{
@@ -22,6 +23,7 @@ pub use list::{UsdAmount, WalletRow, list_wallets, list_with};
 pub use manage::{AssignWallets, assign_wallets, delete_wallets};
 pub use panel::{TokenAmount, wallet_panel};
 pub use reveal::{reveal_key_with, reveal_wallet_key};
+pub use token_hide::{TokenVisibility, set_token_hidden, set_token_hidden_with};
 
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -134,6 +136,8 @@ pub enum WalletError {
     FileUnreadable,
     /// A running run uses the wallet; it can go once the run has ended (Q59, RN01a).
     InActiveRun,
+    /// No found token of this network has this name (N09).
+    UnknownToken,
     Storage,
 }
 
@@ -178,3 +182,5 @@ mod panel_tests;
 mod reveal_tests;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod token_hide_tests;

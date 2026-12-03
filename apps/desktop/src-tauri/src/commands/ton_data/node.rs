@@ -174,7 +174,11 @@ fn array(value: Option<&Value>, length: usize) -> Result<&Vec<Value>, NodeError>
         .ok_or(NodeError::Network)
 }
 
-fn balances(reply: &Value, wallets: usize, masters: usize) -> Result<TonBalances, NodeError> {
+pub(crate) fn balances(
+    reply: &Value,
+    wallets: usize,
+    masters: usize,
+) -> Result<TonBalances, NodeError> {
     let native = array(reply.get("native"), wallets)?;
     let tokens = array(reply.get("tokens"), wallets)?;
     Ok(TonBalances {

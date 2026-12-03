@@ -169,7 +169,11 @@ fn page(reply: &Value) -> Result<SolPage, NodeError> {
     })
 }
 
-fn balances(reply: &Value, wallets: usize, mints: usize) -> Result<SolBalances, NodeError> {
+pub(crate) fn balances(
+    reply: &Value,
+    wallets: usize,
+    mints: usize,
+) -> Result<SolBalances, NodeError> {
     let native = array(reply.get("native"), wallets)?;
     let tokens = array(reply.get("tokens"), wallets)?;
     Ok(SolBalances {

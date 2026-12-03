@@ -3,16 +3,22 @@
 //! source answers whole or not at all. SUI is always written (every wallet gets a time), a coin only when held or held
 //! before, as on EVM.
 
-use super::{DECIMALS, MAINNET_CHAIN, SuiBalances, SuiNode};
+use super::{DECIMALS, MAINNET_CHAIN, SuiBalances};
 use crate::commands::evm_data::tokens_of;
 use crate::commands::net::Source;
+use crate::commands::tokens::{FoundNode, Others};
 use crate::db::{BalanceUpdate, Wallet};
 
 /// Wallets per `sui.balances` question.
 pub const CHUNK: usize = 50;
 
-/// Every chunk's answer, in order; `None` when the service is not mainnet or did not answer whole.
-pub fn ask(node: &dyn SuiNode, source: &Source, wallets: &[Wallet]) -> Option<Vec<SuiBalances>> {
+/// Every chunk's answer, in order, and every wallet's coins outside the list (N09); `None` when the service is not
+/// mainnet or did not answer whole.
+pub fn ask(
+    node: &dyn FoundNode,
+    source: &Source,
+    wallets: &[Wallet],
+) -> Option<(Vec<SuiBalances>, Others)> {
     if node.sui_network(&source.rpc_url).ok()? != MAINNET_CHAIN {
         return None;
     }
@@ -20,13 +26,15 @@ pub fn ask(node: &dyn SuiNode, source: &Source, wallets: &[Wallet]) -> Option<Ve
         .iter()
         .map(|t| t.address.clone())
         .collect();
-    wallets
-        .chunks(CHUNK)
-        .map(|chunk| {
-            let addresses: Vec<String> = chunk.iter().map(|w| w.address.clone()).collect();
-            node.sui_balances(&source.rpc_url, &addresses, &coins).ok()
-        })
-        .collect()
+    let mut listed = Vec::new();
+    let mut others = Vec::new();
+    for chunk in wallets.chunks(CHUNK) {
+        let addresses: Vec<String> = chunk.iter().map(|w| w.address.clone()).collect();
+        let (answer, found) = node.sui_found(&source.rpc_url, &addresses, &coins).ok()?;
+        listed.push(answer);
+        others.extend(found);
+    }
+    Some((listed, others))
 }
 
 /// The rows of the answers: SUI of every wallet kept at zero, each listed coin written when held or held before.

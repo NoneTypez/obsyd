@@ -20,6 +20,9 @@ use serde_json::Value;
 const T1: &str = "2026-11-22T12:00:00Z";
 const T2: &str = "2026-11-22T13:00:00Z";
 
+/// The recorded jetton outside the list, by its bounceable master (N09).
+const FOUND_JETTON: &str = "EQBeXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXlEW";
+
 fn vector(name: &str) -> String {
     let vectors: Value =
         serde_json::from_str(include_str!("../src/signer/ton/vectors.json")).expect("json");
@@ -106,13 +109,27 @@ fn reads_the_balances(vault: &VaultHandle, node: &dyn PortfolioNode, source: &So
     };
     assert_eq!(
         balances(&db, &wallet),
-        [row("TON", "3500000000", 9), row("USDT", "25000000", 6)]
+        [
+            row(FOUND_JETTON, "7000000000", 9),
+            row("TON", "3500000000", 9),
+            row("USDT", "25000000", 6)
+        ],
+        "a jetton outside the list is found (N09)"
     );
-    // 3.5 TON × 2.5 $ + 25 USDT × 1.0001 $.
+    // The found jetton is shown under the symbol of its metadata (N09).
+    assert_eq!(
+        common::tokens::shown(&db, &wallet),
+        [
+            (FOUND_JETTON.to_owned(), Some("TJET".to_owned()), true),
+            ("TON".to_owned(), None, true),
+            ("USDT".to_owned(), None, true)
+        ]
+    );
+    // 3.5 TON × 2.5 $ + 25 USDT × 1.0001 $ + 7 TJET × 0.1 $.
     let totals = Portfolio::new(db).totals().expect("reads");
     let (network, value) = &totals.by_network[0];
     assert_eq!(network, "ton");
-    assert_eq!(decimal(&value.raw, value.decimals), "33.7525");
+    assert_eq!(decimal(&value.raw, value.decimals), "34.4525");
 }
 
 /// The stored history of the recorded wallet: two pages of the actions feed, one row per asset of a trace.

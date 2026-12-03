@@ -67,6 +67,24 @@
         "last_transaction_lt": "9003",
         "code_hash": "Xl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl4=",
         "data_hash": "X19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX18="
+      },
+      {
+        "address": "0:3333333333333333333333333333333333333333333333333333333333333333",
+        "balance": "7000000000",
+        "owner": "0:94A7AE12249E74E5D21D7201C31B5A03F0928C2D7A50CEEE56EA52C57501AD03",
+        "jetton": "0:5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E",
+        "last_transaction_lt": "9004",
+        "code_hash": "Xl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl4=",
+        "data_hash": "X19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX18="
+      },
+      {
+        "address": "0:4444444444444444444444444444444444444444444444444444444444444444",
+        "balance": "0",
+        "owner": "0:71D98CFA2BA8EDE7E2C797C9CF5878C08651CDB1DE357813CB9AB49209ABAB15",
+        "jetton": "0:7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A",
+        "last_transaction_lt": "9005",
+        "code_hash": "Xl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl4=",
+        "data_hash": "X19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX18="
       }
     ],
     "address_book": {},
@@ -428,6 +446,39 @@
         }
       },
       "metadata": {}
+    }
+  },
+  "jettonMasters": {
+    "jetton_masters": [
+      {
+        "address": "0:5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E",
+        "total_supply": "1000000000000000",
+        "mintable": false,
+        "admin_address": null,
+        "jetton_content": {},
+        "jetton_wallet_code_hash": "Xl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl4=",
+        "code_hash": "Xl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl4=",
+        "data_hash": "X19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX18=",
+        "last_transaction_lt": "9000"
+      }
+    ],
+    "address_book": {},
+    "metadata": {
+      "0:5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E": {
+        "is_indexed": true,
+        "token_info": [
+          {
+            "valid": true,
+            "type": "jetton_masters",
+            "name": "Fictional Jetton",
+            "symbol": "TJET",
+            "description": "",
+            "extra": {
+              "decimals": "9"
+            }
+          }
+        ]
+      }
     }
   }
 }

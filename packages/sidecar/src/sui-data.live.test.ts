@@ -7,6 +7,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { suiDataHandlers } from "./sui-data.ts";
+import { suiFoundHandlers } from "./sui-found.ts";
 
 const API = "https://graphql.mainnet.sui.io/graphql";
 const MAINNET = "4btiuiMPvEENsttpZC7CZ53DruC3MAgfznDbASZ7DR6S";
@@ -19,7 +20,7 @@ const VECTORS = JSON.parse(
   ),
 ) as { rfc8032: Array<{ address: string }> };
 const WALLET = VECTORS.rfc8032[0]?.address ?? "";
-const handlers = suiDataHandlers();
+const handlers = { ...suiDataHandlers(), ...suiFoundHandlers() };
 
 const call = (method: string, params: unknown) => {
   const handler = handlers[method];

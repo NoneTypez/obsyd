@@ -14,6 +14,7 @@ mod exchange_balances;
 mod exchange_overview;
 mod exchanges;
 mod export;
+mod found_tokens;
 mod handle;
 mod ids;
 mod journal;
@@ -70,6 +71,9 @@ pub use exchanges::{
 pub use export::{
     ALL_SETS, ColumnDef, ExportRow, ExportSet, Exports, Format, Gate, RawCell, Reading, SetDef,
     set_def,
+};
+pub use found_tokens::{
+    FoundToken, FoundTokens, MAX_FOUND_PER_WALLET, TokenCandidate, TokenMeta, TrackReport,
 };
 pub use handle::{Batch, Database};
 pub use ids::new_id;
@@ -129,6 +133,8 @@ mod exchange_balances_tests;
 mod exchange_funding_tests;
 #[cfg(test)]
 mod exchanges_tests;
+#[cfg(test)]
+mod found_tokens_tests;
 #[cfg(test)]
 mod journal_audit_tests;
 #[cfg(test)]
@@ -191,6 +197,8 @@ mod schema_tests;
 mod snapshot_compaction_tests;
 #[cfg(test)]
 mod spot_tests;
+#[cfg(test)]
+mod token_spam_tests;
 #[cfg(test)]
 mod transaction_values_tests;
 #[cfg(test)]

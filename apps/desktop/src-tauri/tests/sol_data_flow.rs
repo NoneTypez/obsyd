@@ -91,13 +91,33 @@ fn reads_the_balances(vault: &VaultHandle, node: &dyn PortfolioNode, source: &So
     };
     assert_eq!(
         balances(&db, &wallet),
-        [row("SOL", "1234567890", 9), row("USDC", "65000000", 6)],
-        "USDT never held is not written"
+        [
+            row(answers()["found"].as_str().expect("found"), "1000", 0),
+            row(
+                answers()["found2022"].as_str().expect("found2022"),
+                "4200000000",
+                9
+            ),
+            row("SOL", "1234567890", 9),
+            row("USDC", "65000000", 6)
+        ],
+        "USDT never held is not written; every other mint is found (N09), Token-2022 too"
     );
-    // 1.23456789 SOL × 180.5 $ + 65 USDC × 0.9998 $.
+    // The priced found mint is shown under the symbol DefiLlama gives it; the Token-2022 mint nobody prices and the
+    // wallet never bought is spam, hidden (N09).
+    let found = answers()["found"].as_str().expect("found").to_owned();
+    assert_eq!(
+        common::tokens::shown(&db, &wallet),
+        [
+            (found, Some("FICTC".to_owned()), true),
+            ("SOL".to_owned(), None, true),
+            ("USDC".to_owned(), None, true)
+        ]
+    );
+    // 1.23456789 SOL × 180.5 $ + 65 USDC × 0.9998 $ + 1000 FICTC × 0.25 $.
     let totals = Portfolio::new(db).totals().expect("reads");
     let value = Usd {
-        raw: "287826504145".to_owned(),
+        raw: "537826504145".to_owned(),
         decimals: 9,
     };
     assert_eq!(totals.by_network, [("solana".to_owned(), value)]);

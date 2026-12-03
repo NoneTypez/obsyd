@@ -6,6 +6,7 @@ import { cosmosDataHandlers } from "./cosmos-data.ts";
 import { evmHandlers } from "./evm.ts";
 import { evmCheckHandlers } from "./evm-check.ts";
 import { evmDataHandlers } from "./evm-data.ts";
+import { evmFoundHandlers } from "./evm-found.ts";
 import { evmSendHandlers } from "./evm-send.ts";
 import { batchHandlers } from "./exchange/batch-handlers.ts";
 import { fundingHandlers } from "./exchange/funding-handlers.ts";
@@ -16,8 +17,11 @@ import { pricesHandlers } from "./prices.ts";
 import { proxyHandlers } from "./proxy/check.ts";
 import { LineSplitter, Peer, PROTOCOL_VERSION } from "./rpc.ts";
 import { solDataHandlers } from "./sol-data.ts";
+import { solFoundHandlers } from "./sol-found.ts";
 import { suiDataHandlers } from "./sui-data.ts";
+import { suiFoundHandlers } from "./sui-found.ts";
 import { tonDataHandlers } from "./ton-data.ts";
+import { tonFoundHandlers } from "./ton-found.ts";
 
 const toStderr = (...parts: unknown[]) => {
   process.stderr.write(`${parts.map(String).join(" ")}\n`);
@@ -38,11 +42,15 @@ const peer: Peer = new Peer((line) => process.stdout.write(line), {
   ...fundingHandlers(sign),
   ...evmHandlers(),
   ...evmDataHandlers(),
+  ...evmFoundHandlers(),
   ...btcDataHandlers(),
   ...solDataHandlers(),
+  ...solFoundHandlers(),
   ...tonDataHandlers(),
+  ...tonFoundHandlers(),
   ...cosmosDataHandlers(),
   ...suiDataHandlers(),
+  ...suiFoundHandlers(),
   ...evmSendHandlers(toCore),
   ...evmCheckHandlers(),
   ...pricesHandlers(),

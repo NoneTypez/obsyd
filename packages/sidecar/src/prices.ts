@@ -7,11 +7,16 @@ import { ErrorCode, type Handler, RpcFailure } from "./rpc.ts";
 
 const TIMEOUT_MS = 10_000;
 const MAX_COINS = 100;
-/** `coingecko:ethereum`, `ethereum:0x…`: a DefiLlama coin id, nothing that could change the path or the list. */
-const COIN = /^[a-z0-9-]+:[A-Za-z0-9-]+$/;
+/** `coingecko:ethereum`, `ethereum:0x…`, `ton:EQ…_…`, `sui:0x…::module::NAME`: a DefiLlama coin id, nothing that
+ * could change the path or the list. */
+const COIN = /^[a-z0-9-]+:[A-Za-z0-9_-]+(::[A-Za-z_][A-Za-z0-9_]*::[A-Za-z_][A-Za-z0-9_]*)?$/;
+/** The joined list stays well inside the length a server takes in a path; the core cuts longer ones (N09). */
+const MAX_LIST_CHARS = 3500;
 
 type Quote = {
   price: string;
+  /** The symbol the source gives the coin, for a found token whose chain did not say (N09). */
+  symbol: string | null;
   change24h: string | null;
   confidence: string | null;
   timestamp: number | null;
@@ -22,7 +27,8 @@ function coins(value: unknown): string[] {
     Array.isArray(value) &&
     value.length > 0 &&
     value.length <= MAX_COINS &&
-    value.every((coin) => typeof coin === "string" && COIN.test(coin));
+    value.every((coin) => typeof coin === "string" && COIN.test(coin)) &&
+    value.join(",").length <= MAX_LIST_CHARS;
   if (!valid) throw new RpcFailure(ErrorCode.InvalidParams);
   return value as string[];
 }
@@ -85,6 +91,7 @@ function quotes(asked: string[], prices: Record<string, unknown>, moves: Record<
     if (price === null) throw new Error("malformed");
     out[coin] = {
       price,
+      symbol: typeof quote.symbol === "string" && quote.symbol !== "" ? quote.symbol : null,
       change24h: numberText(moves[coin]),
       confidence: optionalNumber(quote.confidence),
       timestamp: seconds(quote.timestamp),

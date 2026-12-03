@@ -10,8 +10,30 @@ const PROXY_CHECK: &str = "the last check of a proxy: the core's own reading, sh
 const ADDED_UP: &str =
     "the trading and the funding account of one asset are added up into one row (E10, Q83)";
 
+const TOKEN_CACHE: &str = "what a found token is and where it was found (N09): a cache of the chain's own answers; \
+    the balances set holds the amounts";
+
 /// `(table, fields, reason)`.
 pub const EXCLUDED: &[(&str, &[&str], &str)] = &[
+    (
+        "token_meta",
+        &[
+            "id",
+            "chain_key",
+            "token",
+            "symbol",
+            "decimals",
+            "program",
+            "hidden",
+            "found_at",
+        ],
+        TOKEN_CACHE,
+    ),
+    (
+        "wallet_tokens",
+        &["id", "wallet_id", "chain_key", "token", "found_at"],
+        TOKEN_CACHE,
+    ),
     (
         "secrets",
         &["id", "kind", "nonce", "ciphertext", "created_at"],

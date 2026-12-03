@@ -3,13 +3,15 @@
 //! prices keep valuing them.
 
 mod exchange;
+mod found;
 mod networks;
 mod node;
 mod refresh;
 
 pub use exchange::{exchange_priced, exchange_symbols};
+pub use found::found_priced;
 pub use networks::{PricedAsset, priced_assets};
-pub use refresh::{refresh_prices, value_portfolio, value_transactions};
+pub use refresh::{refresh_prices, refresh_prices_with, value_portfolio, value_transactions};
 
 use crate::commands::NodeError;
 
@@ -27,6 +29,8 @@ pub struct Quote {
     pub change_24h: Option<String>,
     pub confidence: Option<String>,
     pub timestamp: Option<u64>,
+    /// The symbol the source gives the coin (N09: fills a found token's missing symbol).
+    pub symbol: Option<String>,
 }
 
 pub trait PriceNode {
@@ -36,6 +40,8 @@ pub trait PriceNode {
 
 #[cfg(test)]
 mod exchange_tests;
+#[cfg(test)]
+mod found_tests;
 #[cfg(test)]
 mod networks_tests;
 #[cfg(test)]

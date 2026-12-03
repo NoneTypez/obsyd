@@ -167,6 +167,26 @@ fn amounts(value: Option<&Value>, length: usize) -> Result<Vec<u128>, NodeError>
         .collect()
 }
 
+/// The SUI and listed coins of each wallet, in the order asked.
+pub(crate) fn balances(
+    reply: &Value,
+    wallets: usize,
+    coins: usize,
+) -> Result<SuiBalances, NodeError> {
+    let held = reply
+        .get("coins")
+        .and_then(Value::as_array)
+        .filter(|list| list.len() == wallets)
+        .ok_or(NodeError::Network)?;
+    Ok(SuiBalances {
+        sui: amounts(reply.get("sui"), wallets)?,
+        coins: held
+            .iter()
+            .map(|wallet| amounts(Some(wallet), coins))
+            .collect::<Result<_, _>>()?,
+    })
+}
+
 impl<F: Fn(&str, Value) -> Result<Value, SidecarError>> SuiNode for SidecarNode<F> {
     fn sui_network(&self, api_url: &str) -> Result<String, NodeError> {
         let reply = (self.0)("sui.network", json!({ "apiUrl": api_url })).map_err(from_sidecar)?;
@@ -185,18 +205,7 @@ impl<F: Fn(&str, Value) -> Result<Value, SidecarError>> SuiNode for SidecarNode<
     ) -> Result<SuiBalances, NodeError> {
         let params = json!({ "apiUrl": api_url, "addresses": addresses, "coins": coins });
         let reply = (self.0)("sui.balances", params).map_err(from_sidecar)?;
-        let held = reply
-            .get("coins")
-            .and_then(Value::as_array)
-            .filter(|list| list.len() == addresses.len())
-            .ok_or(NodeError::Network)?;
-        Ok(SuiBalances {
-            sui: amounts(reply.get("sui"), addresses.len())?,
-            coins: held
-                .iter()
-                .map(|wallet| amounts(Some(wallet), coins.len()))
-                .collect::<Result<_, _>>()?,
-        })
+        balances(&reply, addresses.len(), coins.len())
     }
 
     fn sui_history(

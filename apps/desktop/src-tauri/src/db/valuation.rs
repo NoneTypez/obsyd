@@ -61,7 +61,7 @@ impl Portfolio {
     }
 
     /// Values every balance in one transaction: a priced (network, asset) pair with a stored price gets
-    /// amount × price, any other row loses its value. Returns how many rows have a value.
+    /// amount × price, any other row (and a found token the person hid, N09) loses its value. Returns how many rows have a value.
     pub fn revalue(&self, priced: &[(String, String)]) -> Result<usize, DbError> {
         let priced: HashSet<(&str, &str)> = priced
             .iter()
@@ -72,7 +72,9 @@ impl Portfolio {
             let rows = {
                 let mut query = batch.prepare(
                     "SELECT b.id, b.chain_key, b.asset, b.amount_raw, b.amount_decimals, p.usd_raw, \
-                     p.usd_decimals FROM balances b LEFT JOIN prices p ON p.asset = b.asset",
+                     p.usd_decimals FROM balances b LEFT JOIN prices p ON p.asset = b.asset \
+                     AND NOT EXISTS (SELECT 1 FROM token_meta m WHERE m.chain_key = b.chain_key \
+                     AND m.token = b.asset AND m.hidden = 1)",
                 )?;
                 let rows = query.query_map([], |row| {
                     Ok((

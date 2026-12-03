@@ -20,7 +20,61 @@
         "rentEpoch": 18446744073709551615,
         "space": 0
       },
-      "586Z7H2vpX9qNhN2T4e9Utugie3ogjbxzGaMtM3E6HR5": null
+      "586Z7H2vpX9qNhN2T4e9Utugie3ogjbxzGaMtM3E6HR5": null,
+      "Fict22MintZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ": {
+        "data": {
+          "parsed": {
+            "info": {
+              "decimals": 9,
+              "extensions": [
+                {
+                  "extension": "tokenMetadata",
+                  "state": {
+                    "mint": "Fict22MintZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ",
+                    "name": "Fiction",
+                    "symbol": "FICT",
+                    "uri": "",
+                    "additionalMetadata": []
+                  }
+                }
+              ],
+              "freezeAuthority": null,
+              "isInitialized": true,
+              "mintAuthority": null,
+              "supply": "1000000000000"
+            },
+            "type": "mint"
+          },
+          "program": "spl-token-2022",
+          "space": 400
+        },
+        "executable": false,
+        "lamports": 3814080,
+        "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+        "rentEpoch": 18446744073709551615,
+        "space": 400
+      },
+      "2RK6hqsYyvWyVTa92Qsxkykapsqqfy3zjEz2FMs3SP95": {
+        "data": {
+          "parsed": {
+            "info": {
+              "decimals": 0,
+              "freezeAuthority": null,
+              "isInitialized": true,
+              "mintAuthority": null,
+              "supply": "1000000"
+            },
+            "type": "mint"
+          },
+          "program": "spl-token",
+          "space": 82
+        },
+        "executable": false,
+        "lamports": 1461600,
+        "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "rentEpoch": 18446744073709551615,
+        "space": 82
+      }
     }
   },
   "getTokenAccountsByOwner": {
@@ -1830,5 +1884,53 @@
       "version": 1
     },
     "99uqd56BHxksGD8TMFFMLMQdt2aHjfQS8wDVYbbNT3kyFrMmSLrerhqhPwqCXwDWuGgKc5jGvRgQ9kASAn8t5LZ": null
+  },
+  "found": "2RK6hqsYyvWyVTa92Qsxkykapsqqfy3zjEz2FMs3SP95",
+  "found2022": "Fict22MintZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ",
+  "getTokenAccountsByOwner2022": {
+    "FVen3X669xLzsi6N2V91DoiyzHzg1uAgqiT8jZ9nS96Z": {
+      "context": {
+        "apiVersion": "3.1.4",
+        "slot": 472000000
+      },
+      "value": [
+        {
+          "account": {
+            "data": {
+              "parsed": {
+                "info": {
+                  "isNative": false,
+                  "mint": "Fict22MintZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ",
+                  "owner": "FVen3X669xLzsi6N2V91DoiyzHzg1uAgqiT8jZ9nS96Z",
+                  "state": "initialized",
+                  "tokenAmount": {
+                    "amount": "4200000000",
+                    "decimals": 9,
+                    "uiAmount": 4.2,
+                    "uiAmountString": "4.2"
+                  }
+                },
+                "type": "account"
+              },
+              "program": "spl-token-2022",
+              "space": 170
+            },
+            "executable": false,
+            "lamports": 2074080,
+            "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+            "rentEpoch": 18446744073709551615,
+            "space": 170
+          },
+          "pubkey": "Fict22AccountZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ"
+        }
+      ]
+    },
+    "586Z7H2vpX9qNhN2T4e9Utugie3ogjbxzGaMtM3E6HR5": {
+      "context": {
+        "apiVersion": "3.1.4",
+        "slot": 472000000
+      },
+      "value": []
+    }
   }
 }

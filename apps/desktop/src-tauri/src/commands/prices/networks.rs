@@ -31,9 +31,20 @@ struct File {
     networks: Vec<Network>,
 }
 
-static PRICED: LazyLock<Vec<PricedAsset>> = LazyLock::new(|| {
+static NETWORKS: LazyLock<Vec<Network>> = LazyLock::new(|| {
     let file: Option<File> = serde_json::from_str(include_str!("networks.json")).ok();
-    let networks = file.map(|f| f.networks).unwrap_or_default();
+    file.map(|f| f.networks).unwrap_or_default()
+});
+
+/// Each priced network and its DefiLlama chain, in the order of the file (N09: found tokens are priced on them).
+pub fn defillama_chains() -> impl Iterator<Item = (&'static str, &'static str)> {
+    NETWORKS
+        .iter()
+        .map(|n| (n.network.as_str(), n.chain.as_str()))
+}
+
+static PRICED: LazyLock<Vec<PricedAsset>> = LazyLock::new(|| {
+    let networks = &*NETWORKS;
     let listed: Vec<PricedAsset> = networks.iter().flat_map(assets_of).collect();
     listed
         .iter()

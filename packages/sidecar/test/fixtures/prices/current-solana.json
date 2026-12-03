@@ -19,6 +19,13 @@
       "symbol": "USDT",
       "timestamp": 1795262000,
       "confidence": 0.99
+    },
+    "solana:2RK6hqsYyvWyVTa92Qsxkykapsqqfy3zjEz2FMs3SP95": {
+      "decimals": 0,
+      "price": 0.25,
+      "symbol": "FICTC",
+      "timestamp": 1795262000,
+      "confidence": 0.99
     }
   }
 }
