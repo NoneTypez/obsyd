@@ -25,6 +25,10 @@ export function createStubPortfolio(selection: ScreenSelection): PortfolioServic
       if (on === "error") return Promise.reject("Storage");
       return demoChart(network, period, state);
     },
-    quotes: async () => demoQuotes(state),
+    quotes: async () => {
+      if (on === "loading") return new Promise(() => undefined);
+      if (on === "error") return Promise.reject("Storage");
+      return demoQuotes(state);
+    },
   };
 }

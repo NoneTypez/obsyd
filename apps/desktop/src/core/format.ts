@@ -16,6 +16,15 @@ export function formatNumber(
   return new Intl.NumberFormat(localeOf(lang), options).format(value);
 }
 
+/** Exact decimal text (`182.4`) without decimals when whole, else with two (a price of a futures position). */
+export function formatDecimalText(lang: Lang, text: string): string {
+  const whole = !/\.\d*[1-9]/.test(text);
+  return new Intl.NumberFormat(localeOf(lang), {
+    minimumFractionDigits: whole ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(exact(text));
+}
+
 /** A fraction as a rounded percent: 0.125 is 13%. */
 export function formatPercent(lang: Lang, fraction: number): string {
   return new Intl.NumberFormat(localeOf(lang), {

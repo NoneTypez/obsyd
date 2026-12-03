@@ -2,6 +2,7 @@ import type { ProjectInput, ProjectRow, ProjectStatus, ProjectsService } from ".
 import { PROJECT_STATUSES } from "../projects-service";
 import type { ScreenSelection } from "./dev-params";
 import { demoProjects } from "./projects-demo";
+import { dashboardProjects, dashboardState, tileRead } from "./stub-dashboard-tiles";
 import { createStubProjectPage, StubChecklists } from "./stub-project-page";
 
 /** The dialogs and the menu of J01 the reference opens over the projects screen from `overlay=`. */
@@ -92,8 +93,10 @@ export function createStubProjects(dev: ScreenSelection): ProjectsService {
   };
   const counted = (row: ProjectRow) => ({ ...row, ...checklists.counts(row.id) });
   const listed = dev.screen === "project" ? undefined : dev.state;
+  const dash = dashboardState(dev);
   return {
     list: () => {
+      if (dash !== undefined) return tileRead(dash, () => dashboardProjects(dash));
       if (listed === "loading") return new Promise<ProjectRow[]>(() => undefined);
       if (listed === "error") return Promise.reject("Storage");
       return Promise.resolve(rows.map(counted));

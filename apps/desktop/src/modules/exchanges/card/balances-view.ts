@@ -1,6 +1,8 @@
 import type { TokenAmount } from "../../../core/bindings";
 import type { BalanceRow } from "../../../core/exchanges-service";
-import type { LogoName } from "../../../ui/brand/Logo";
+import { assetLogo } from "../../../ui/brand/assets";
+
+export { assetLogo };
 
 /** A row of the balances table: its id is its place, so a symbol listed twice (the reference `many`) stays apart. */
 export interface BalanceItem {
@@ -27,21 +29,6 @@ export function amountSortKey(amount: TokenAmount): bigint {
   return amount.decimals <= SCALE
     ? value * 10n ** BigInt(SCALE - amount.decimals)
     : value / 10n ** BigInt(amount.decimals - SCALE);
-}
-
-// The coins of the networks and USDC have a logo (prototype `tokLogo`); any other asset is two letters.
-const LOGOS: Record<string, LogoName> = {
-  ETH: "ethereum",
-  BTC: "bitcoin",
-  SOL: "solana",
-  TON: "ton",
-  SUI: "sui",
-  ATOM: "cosmos",
-  USDC: "usdc",
-};
-
-export function assetLogo(asset: string): LogoName | null {
-  return LOGOS[asset] ?? null;
 }
 
 let canvas: CanvasRenderingContext2D | null | undefined;

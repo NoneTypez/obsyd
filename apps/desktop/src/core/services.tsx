@@ -19,6 +19,7 @@ import type { LogService } from "./log-service";
 import type { NetService } from "./net-service";
 import type { PluginsService } from "./plugins-service";
 import type { PortfolioService } from "./portfolio-service";
+import type { PositionsService } from "./positions-service";
 import type { ProfilesService } from "./profiles-service";
 import type { ProjectsService } from "./projects-service";
 import type { ProxiesService } from "./proxies-service";
@@ -46,6 +47,7 @@ export interface CoreServices {
   net: NetService;
   plugins: PluginsService;
   portfolio: PortfolioService;
+  positions: PositionsService;
   profiles: ProfilesService;
   projects: ProjectsService;
   proxies: ProxiesService;

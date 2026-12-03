@@ -3,6 +3,7 @@ import { accessPreset, stubVaultStart } from "./access-presets";
 import { parseDevParams } from "./dev-params";
 import { batchPreset, createStubBatch } from "./stub-batch";
 import { createStubDashboard } from "./stub-dashboard";
+import { createStubPositions } from "./stub-dashboard-tiles";
 import { createStubDeposits } from "./stub-deposits";
 import { createStubEvm } from "./stub-evm";
 import { cardPreset } from "./stub-exchange-card";
@@ -61,6 +62,7 @@ export function createStubCore(search: string): CoreServices {
     net: createStubNet(dev),
     plugins: createStubPlugins(selection),
     portfolio: createStubPortfolio(selection),
+    positions: createStubPositions(selection),
     profiles: createStubProfiles(selection, proxyBook),
     projects: createStubProjects(selection),
     proxies: createStubProxies(proxyBook, onSettings(selection) ? selection.state : undefined),

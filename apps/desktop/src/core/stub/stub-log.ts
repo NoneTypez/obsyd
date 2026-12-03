@@ -10,6 +10,7 @@ import { AUDIT_MANY_TOTAL, demoAudit } from "./audit-demo";
 import type { ScreenSelection } from "./dev-params";
 import { type ExportPreset, exportPreset } from "./export-presets";
 import { DEMO_LOG_RUNS, demoLog, demoLogSeq, LOG_MANY_TOTAL, type LogSize } from "./log-demo";
+import { dashboardLog, dashboardState, tileRead } from "./stub-dashboard-tiles";
 
 const LEVELS: readonly LogLevel[] = ["info", "warn", "error"];
 /** The steps the reference's filter offers. */
@@ -95,8 +96,14 @@ export function createStubLog(dev: ScreenSelection): LogService {
     if (dev.state === "error") return Promise.reject({ kind: "Storage" });
     return Promise.resolve(answer());
   };
+  const dash = dashboardState(dev);
+  const tile = dash === undefined ? [] : dashboardLog(dash);
   return {
-    events: (query) => read(() => pageOf(lines, query, totals.events)),
+    // The dashboard's recent events (B04) are the reference tile's; the counts stay the journal's (the rail).
+    events: (query) =>
+      dash === undefined
+        ? read(() => pageOf(lines, query, totals.events))
+        : tileRead(dash, () => pageOf(tile, query, tile.length)),
     // The counts of the tabs answer in every state: the reference shows them while the lines load or fail.
     counts: (run) =>
       Promise.resolve().then(() => {

@@ -112,7 +112,6 @@ function more(): [string, number, number][] {
 
 /** The quotes tile of the reference: seven assets, twenty in `many` (the core lists at most eight, Q63). */
 export function demoQuotes(state: PortfolioState): AssetQuote[] {
-  if (state === "nohistory") return [];
   const list = state === "many" ? [...FIXED, ...more()] : FIXED;
   const fetchedAt = local(state === "offline" ? STALE : NOW);
   return list.map(([asset, price, change]) => ({

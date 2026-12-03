@@ -4,24 +4,15 @@ import { formatTime } from "../../core/format";
 import { useT } from "../../core/i18n/I18nProvider";
 import { cls } from "../../ui/cls";
 import { Pill } from "../../ui/Pill";
-import { Skeletons } from "../../ui/Skeleton";
 import { type BalanceOverlay, BalanceTile } from "./balance/BalanceTile";
 import styles from "./Dashboard.module.css";
 import { rows } from "./layout/layout-engine";
 import { MIN_ROWS, specOf } from "./layout/widget-specs";
+import { Tile } from "./tiles";
 import { TopWallets } from "./top/TopWallets";
 import type { DashboardData } from "./use-dashboard-data";
 import { Widget } from "./Widget";
 import { WidgetLink } from "./WidgetLink";
-
-/** The lines a later tile (B04) shows while the dashboard loads, as the reference draws them (`skel(...)`). */
-const LOADING: Record<string, string[]> = {
-  quotes: ["100%", "100%", "100%", "100%", "100%", "100%"],
-  work: ["60%", "100%", "60%", "100%"],
-  projects: ["100%", "100%", "100%", "100%"],
-  log: ["100%", "100%", "100%", "100%"],
-  stats: ["50%", "50%", "50%", "50%"],
-};
 
 interface GridProps {
   items: readonly LayoutItem[];
@@ -39,15 +30,15 @@ function useStaleMark(props: GridProps) {
 }
 
 /**
- * The tiles on the 12-column grid of B02 (DB-01). B03 fills the balance and the top wallets; the other tiles of
- * the reference stand in their places with their titles (skeleton lines while the dashboard loads, then no data
- * until B04), and the futures tile, shown only with positions, is left out.
+ * The tiles on the 12-column grid of B02 (DB-01): the balance and the top wallets (B03), the quotes, the current
+ * work, the project progress, the recent log and the statistics (B04); the futures tile only with positions.
  */
 export function DashGrid(props: GridProps) {
   const { t } = useT();
   const stale = useStaleMark(props);
-  const loading = props.data.chart.kind === "loading" || props.data.overview.kind === "loading";
-  const shown = props.items.filter((item) => !specOf(item.id).onlyWithData);
+  const tiles = props.data.tiles;
+  const positions = tiles.positions.kind === "ready" && tiles.positions.value.length > 0;
+  const shown = props.items.filter((item) => positions || !specOf(item.id).onlyWithData);
   const grid = { "--rows": Math.max(MIN_ROWS, rows(shown)) } as CSSProperties;
   return (
     <div className={cls(styles.grid)} style={grid}>
@@ -78,12 +69,7 @@ export function DashGrid(props: GridProps) {
             </Widget>
           );
         }
-        const lines = LOADING[item.id];
-        return (
-          <Widget key={item.id} item={item} title={title}>
-            {loading && lines ? <Skeletons widths={lines} /> : null}
-          </Widget>
-        );
+        return <Tile key={item.id} item={item} data={props.data} stale={stale} />;
       })}
     </div>
   );

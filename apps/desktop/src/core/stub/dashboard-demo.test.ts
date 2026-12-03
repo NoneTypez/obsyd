@@ -58,6 +58,8 @@ describe("the dashboard overview of the reference (B03)", () => {
       unpriced: 0,
       top: [],
       setup: { profile: false, keys: false, sources: false, backup: false },
+      stats: { profiles: 0, networks: 0, exchangeAccounts: 0, runsDone: 0, runsWithErrors: 0 },
+      todo: [],
     });
   });
 });
