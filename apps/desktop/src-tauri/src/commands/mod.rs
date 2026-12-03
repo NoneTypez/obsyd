@@ -4,6 +4,7 @@
 
 mod btc_data;
 mod cosmos_data;
+mod dashboard;
 mod evm_chains;
 mod evm_data;
 mod exchange_transfer;
@@ -43,6 +44,10 @@ mod transfer;
 mod vault;
 mod wallets;
 
+pub use dashboard::{
+    DashboardError, LayoutItem, dashboard_layout, layout::LayoutRefusal, reset_dashboard_layout,
+    save_dashboard_layout,
+};
 pub use evm_chains::{
     BalanceRequest, ChainError, EvmNetwork, EvmNode, NODE_CALL_TIMEOUT, NativeBalance,
     NewEvmNetwork, NodeError, SidecarNode, add_chain_with, add_evm_chain, evm_native_balance,

@@ -77,6 +77,7 @@ use crate::commands::{
     check_plugin_folder, delete_plugin, forget_plugin_folder, install_plugin, list_plugins,
     pick_plugin_folder, plugin_page, set_plugin_enabled,
 };
+use crate::commands::{dashboard_layout, reset_dashboard_layout, save_dashboard_layout};
 use crate::db::{Paths, SqliteStore};
 use crate::vault::{KdfPolicy, SystemClock, Vault};
 
@@ -128,6 +129,7 @@ fn builder() -> Builder<tauri::Wry> {
         export_backup_file, replace_from_backup,
         list_network_sources, check_network_source, save_checked_source, forget_checked_source,
         reveal_source_key, check_source, source_details,
+        dashboard_layout, save_dashboard_layout, reset_dashboard_layout,
         log_events, log_counts, log_filters, mark_log_seen, audit_log,
     ]);
     with_events(builder)

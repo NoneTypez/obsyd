@@ -38,6 +38,14 @@ impl Settings {
             Ok(())
         })
     }
+
+    /// Forgets a setting: a later `get` reads `None` (a reset to the default). Nothing stored is not an error.
+    pub fn remove(&self, key: &str) -> Result<(), DbError> {
+        self.0.with(|conn| {
+            conn.execute("DELETE FROM app_settings WHERE key = ?1", [key])?;
+            Ok(())
+        })
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
