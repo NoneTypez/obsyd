@@ -14,8 +14,15 @@ export const SECTIONS = [
 
 export type SectionId = (typeof SECTIONS)[number]["id"];
 
-/** The sections that open; the others are drawn without an action until their task (S03–S06, O02; Q55). */
-export const LIVE_SECTIONS: readonly SectionId[] = ["general", "networks", "sources", "about"];
+/** The sections that open; the others are drawn without an action until their task (S04–S06, O02; Q55). */
+export const LIVE_SECTIONS: readonly SectionId[] = [
+  "general",
+  "networks",
+  "sources",
+  "exchanges",
+  "proxies",
+  "about",
+];
 
 /** The section of a path's tab: the general one for none, an unknown tab or one of a later task. */
 export function sectionOf(tab: string | undefined): SectionId {

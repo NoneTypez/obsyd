@@ -1,4 +1,4 @@
-import type { ProxyDraft } from "../../core/proxies-service";
+import type { ProxyDraft, ProxyEdit, ProxyForm } from "../../core/proxies-service";
 
 /** The schemes the core checks (`commands/proxies/flow.rs`), in the order of the reference select. */
 export const PROXY_SCHEMES = ["socks5", "http", "https"] as const;
@@ -10,7 +10,12 @@ export interface ProxyFields {
   port: string;
   login: string;
   password: string;
+  /** «Edit proxy» (S03): the stored password stays; the field shows dots and the core is asked to keep it. */
+  kept?: boolean;
 }
+
+/** Dots in place of a kept password: the window never has it (the reference shows 14). */
+export const KEPT_MASK = "•".repeat(14);
 
 /** A field the core can refuse; its frame turns red. */
 export type ProxyField = "host" | "port" | "login" | "password";
@@ -82,4 +87,28 @@ export function fieldOf(error: unknown): ProxyField | null {
 /** A proxy as the lists and selects name it: `scheme://host:port`. */
 export function proxyLabel(proxy: { scheme: string; host: string; port: number }): string {
   return `${proxy.scheme}://${proxy.host}:${proxy.port}`;
+}
+
+/** «Edit proxy» opens with the stored fields; a kept password is dots, never the password. */
+export function formFields(form: ProxyForm): ProxyFields {
+  const { scheme, host, login, kept } = form;
+  return { scheme, host, port: String(form.port), login: login ?? "", password: "", kept };
+}
+
+/** What the password field shows. */
+export function shownPassword(fields: ProxyFields): string {
+  return fields.kept ? KEPT_MASK : fields.password;
+}
+
+/** Typing into the password field: the dots of a kept one go, what was typed is the new password. */
+export function typedPassword(value: string): Pick<ProxyFields, "password" | "kept"> {
+  return { password: value.replaceAll("•", ""), kept: false };
+}
+
+/** The edit the core checks, or `null` outside its rules: `password` `null` keeps, `""` drops, text replaces. */
+export function editOf(proxyId: string, fields: ProxyFields): ProxyEdit | null {
+  // A kept password counts as one for the rules (it needs a login).
+  const draft = draftOf({ ...fields, password: fields.kept ? KEPT_MASK : fields.password });
+  if (draft === null) return null;
+  return { ...draft, proxyId, password: fields.kept ? null : fields.password };
 }

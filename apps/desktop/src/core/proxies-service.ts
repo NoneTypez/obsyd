@@ -1,7 +1,9 @@
 import type {
   ProxyCheckResult_Serialize,
   ProxyDraft_Deserialize,
+  ProxyEdit_Deserialize,
   ProxyError,
+  ProxyForm_Serialize,
   ProxyRow_Serialize,
 } from "./bindings";
 
@@ -11,6 +13,10 @@ export type ProxyRow = ProxyRow_Serialize;
 export type ProxyDraft = ProxyDraft_Deserialize;
 /** A check: it worked (with the time of the reply) or it did not, whatever the reason. */
 export type ProxyCheckResult = ProxyCheckResult_Serialize;
+/** «Edit proxy» as typed (S03, ADR 0099): `password` `null` keeps the stored one, `""` drops it, text replaces it. */
+export type ProxyEdit = ProxyEdit_Deserialize;
+/** What «Edit proxy» opens with: the stored fields and login, and only whether a password is kept. */
+export type ProxyForm = ProxyForm_Serialize;
 export type { ProxyError };
 
 /**
@@ -32,4 +38,12 @@ export interface ProxiesService {
   check: (proxyId: string) => Promise<ProxyCheckResult>;
   /** Points the profile at a proxy, or at none for `null`. */
   assign: (profileId: string, proxyId: string | null) => Promise<null>;
+  /** The form of a stored proxy for «Edit proxy» (S03). */
+  form: (proxyId: string) => Promise<ProxyForm>;
+  /** Checks an edited proxy; a working edit waits in the core for `saveEdit`. */
+  checkEdit: (edit: ProxyEdit) => Promise<ProxyCheckResult>;
+  /** Stores the edit of the last working check. */
+  saveEdit: () => Promise<null>;
+  /** Deletes a proxy and its password; its profiles go without one. Refused (`InActiveRun`) while one is in a run. */
+  remove: (proxyId: string) => Promise<null>;
 }

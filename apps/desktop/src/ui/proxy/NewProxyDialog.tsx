@@ -9,8 +9,14 @@ import { PasswordField } from "../PasswordField";
 import { SelectMenu } from "../SelectMenu";
 import { TextField } from "../TextField";
 import styles from "./Proxy.module.css";
-import { fieldOf, PROXY_SCHEMES, type ProxyFields, type ProxyStart } from "./proxy-form";
-import { useNewProxy } from "./use-new-proxy";
+import {
+  fieldOf,
+  PROXY_SCHEMES,
+  type ProxyFields,
+  type ProxyStart,
+  shownPassword,
+} from "./proxy-form";
+import { type ProxyEditing, useNewProxy } from "./use-new-proxy";
 
 export interface NewProxyDialogProps {
   /** The profile the saved proxy is for; `null` stores it for no profile (settings, S03). */
@@ -19,12 +25,14 @@ export interface NewProxyDialogProps {
   start?: ProxyStart | undefined;
   onClose: () => void;
   onSaved: (proxyId: string) => void;
+  /** «Edit proxy» of the settings (S03): the stored proxy and its fields; the save keeps its profiles. */
+  edit?: ProxyEditing | undefined;
 }
 
 /**
  * «New proxy» (PR-09, P05, ADR 0072): scheme, host, port, login and password; «Check and save» lets the core check
  * the proxy through the sidecar, «Save proxy» stores the one that worked. The profile page opens it; the settings
- * screen will too (S03). Without the `proxies` service it shows nothing.
+ * screen opens it too, and with `edit` it is «Edit proxy» (S03). Without the `proxies` service it shows nothing.
  */
 export function NewProxyDialog(props: NewProxyDialogProps) {
   const service = useService("proxies");
@@ -50,12 +58,55 @@ function Result(props: { phase: ReturnType<typeof useNewProxy>["phase"] }) {
   return null;
 }
 
+type Flow = ReturnType<typeof useNewProxy>;
+
+/** The five fields; a refused one is marked, every one is off while the core works. */
+function Fields(props: { id: string; flow: Flow }) {
+  const { t } = useT();
+  const { id, flow } = props;
+  const { phase, busy, fields } = flow;
+  const wrong = phase.kind === "refused" ? fieldOf(phase.error) : null;
+  const field = (name: Exclude<keyof ProxyFields, "kept">) => ({
+    id: `${id}-${name}`,
+    value: fields[name],
+    disabled: busy,
+    invalid: wrong === name,
+    onChange: (event: { target: { value: string } }) => flow.edit(name, event.target.value),
+  });
+  return (
+    <form
+      id={id}
+      className={styles.form}
+      onSubmit={(event) => {
+        event.preventDefault();
+        flow.submit();
+      }}
+    >
+      <SelectMenu
+        id={`${id}-scheme`}
+        label={t("pr.px.scheme")}
+        value={fields.scheme}
+        options={PROXY_SCHEMES.map((s) => ({ value: s, label: s }))}
+        onChange={(scheme) => flow.edit("scheme", scheme)}
+        disabled={busy}
+      />
+      {TEXT_FIELDS.map((f) => (
+        <TextField key={f.name} label={t(f.label)} mono {...field(f.name)} />
+      ))}
+      <PasswordField
+        label={t("pr.px.password")}
+        {...field("password")}
+        value={shownPassword(fields)}
+      />
+    </form>
+  );
+}
+
 function Connected(props: NewProxyDialogProps & { service: ProxiesService }) {
   const { t } = useT();
   const id = useId();
-  const flow = useNewProxy(props.service, props.profileId, props.start, props.onSaved);
-  const { phase, busy, fields } = flow;
-  const wrong = phase.kind === "refused" ? fieldOf(phase.error) : null;
+  const flow = useNewProxy(props.service, props.profileId, props.start, props.onSaved, props.edit);
+  const { phase, busy } = flow;
   const cancel = () => {
     flow.forget();
     props.onClose();
@@ -66,13 +117,6 @@ function Connected(props: NewProxyDialogProps & { service: ProxiesService }) {
       : phase.kind === "ok"
         ? "pr.pxdlg.save"
         : "pr.pxdlg.check";
-  const field = (name: keyof ProxyFields) => ({
-    id: `${id}-${name}`,
-    value: fields[name],
-    disabled: busy,
-    invalid: wrong === name,
-    onChange: (event: { target: { value: string } }) => flow.edit(name, event.target.value),
-  });
   return (
     <Dialog
       open
@@ -80,7 +124,7 @@ function Connected(props: NewProxyDialogProps & { service: ProxiesService }) {
       onOpenChange={(open) => !open && phase.kind !== "saving" && cancel()}
       size="md"
       icon="globe"
-      title={t("pr.pxdlg.title")}
+      title={t(props.edit ? "st.pxedit.title" : "pr.pxdlg.title")}
       body=""
       autoFocus={props.start === undefined}
       footer={
@@ -94,27 +138,7 @@ function Connected(props: NewProxyDialogProps & { service: ProxiesService }) {
         </>
       }
     >
-      <form
-        id={id}
-        className={styles.form}
-        onSubmit={(event) => {
-          event.preventDefault();
-          flow.submit();
-        }}
-      >
-        <SelectMenu
-          id={`${id}-scheme`}
-          label={t("pr.px.scheme")}
-          value={fields.scheme}
-          options={PROXY_SCHEMES.map((s) => ({ value: s, label: s }))}
-          onChange={(scheme) => flow.edit("scheme", scheme)}
-          disabled={busy}
-        />
-        {TEXT_FIELDS.map((f) => (
-          <TextField key={f.name} label={t(f.label)} mono {...field(f.name)} />
-        ))}
-        <PasswordField label={t("pr.px.password")} {...field("password")} />
-      </form>
+      <Fields id={id} flow={flow} />
       <Result phase={phase} />
     </Dialog>
   );

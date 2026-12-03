@@ -1,5 +1,12 @@
 import type { ProfilePage, ProxyState } from "../profiles-service";
-import type { ProxiesService, ProxyCheckResult, ProxyDraft, ProxyRow } from "../proxies-service";
+import type {
+  ProxiesService,
+  ProxyCheckResult,
+  ProxyDraft,
+  ProxyEdit,
+  ProxyRow,
+} from "../proxies-service";
+import type { DemoProxy } from "./settings-proxies-demo";
 
 type ProxyInfo = NonNullable<ProfilePage["proxy"]>;
 
@@ -39,10 +46,22 @@ const SILENT_HOST = "203.0.113.8";
 
 /** The proxies of the stand-in and the profiles pointed at them, shared by the `proxies` and `profiles` stubs. */
 export class StubProxyBook {
-  proxies: StubProxy[] = DEMO.map((p) => ({ ...p }));
+  proxies: StubProxy[];
   private assigned = new Map<string, string | null>();
+  /** The profile counts of the settings reference (prototype `proxyList` `used`), apart from the changed ones. */
+  private counted = new Map<string, number>();
   checked: ProxyDraft | null = null;
+  /** A working check of «Edit proxy» (S03), waiting for `saveEdit`. */
+  edited: ProxyEdit | null = null;
   private next = 5;
+
+  /** `demo`: the proxies of the settings reference (S03); none: the profile page's (P05). */
+  constructor(demo?: DemoProxy[]) {
+    this.proxies = demo
+      ? demo.map(({ users, ...p }) => ({ ...p, login: `user${p.id.slice(2)}`, stored: true }))
+      : DEMO.map((p) => ({ ...p }));
+    for (const p of demo ?? []) this.counted.set(p.id, p.users);
+  }
 
   find(id: string): StubProxy | undefined {
     return this.proxies.find((p) => p.id === id);
@@ -60,9 +79,27 @@ export class StubProxyBook {
     this.assigned.set(profileId, proxyId);
   }
 
-  /** How many profiles point at the proxy (only those changed in the stand-in). */
+  /** How many profiles point at the proxy: the reference's count and those changed in the stand-in. */
   users(proxyId: string): number {
-    return [...this.assigned.values()].filter((id) => id === proxyId).length;
+    const changed = [...this.assigned.values()].filter((id) => id === proxyId).length;
+    return (this.counted.get(proxyId) ?? 0) + changed;
+  }
+
+  /** Stores a checked edit: the fields, and the password kept (`null`), dropped (`""`) or replaced. */
+  update(edit: ProxyEdit) {
+    const proxy = this.find(edit.proxyId);
+    if (!proxy) return;
+    const { scheme, host, port } = edit;
+    const stored = edit.password === null ? proxy.stored : Boolean(edit.password);
+    Object.assign(proxy, { scheme, host, port, login: edit.login ?? null, stored });
+    Object.assign(proxy, { state: "ok", replyMs: REPLY_MS });
+  }
+
+  /** Deletes the proxy; its profiles go without one. */
+  remove(proxyId: string) {
+    this.proxies = this.proxies.filter((p) => p.id !== proxyId);
+    this.counted.delete(proxyId);
+    for (const [profile, id] of this.assigned) if (id === proxyId) this.assigned.set(profile, null);
   }
 
   /** The proxy of a profile changed in the stand-in, else `fallback` (the demo page's). */
@@ -85,22 +122,70 @@ function checkOf(host: string): ProxyCheckResult {
   return host === SILENT_HOST ? { ok: false, replyMs: null } : { ok: true, replyMs: REPLY_MS };
 }
 
-/** The stand-in: every proxy works in 182 ms except the «not responding» one of the reference. */
-export function createStubProxies(book: StubProxyBook): ProxiesService {
+/** The core's refusal of a draft before any check, or `undefined`. */
+function refusalOf(draft: Pick<ProxyDraft, "host" | "port" | "login" | "password">) {
+  if (!draft.host.trim()) return "InvalidHost";
+  if (draft.port < 1 || draft.port > 65535) return "InvalidPort";
+  if (draft.password && !draft.login) return "InvalidLogin";
+  return undefined;
+}
+
+/** The list in a reference state of the settings' proxies tab (S03): loading, error, empty or the book. */
+function listOf(book: StubProxyBook, state: string | undefined): Promise<ProxyRow[]> {
+  if (state === "loading") return new Promise(() => undefined);
+  if (state === "error") return Promise.reject("Storage");
+  if (state === "empty") return Promise.resolve([]);
+  const rows = book.proxies.map(({ id, scheme, host, port, state: checked, replyMs }) => ({
+    ...{ id, scheme, host, port, state: checked, replyMs },
+    profiles: book.users(id),
+  }));
+  return Promise.resolve(rows);
+}
+
+/** «Edit proxy» and «Delete» of the settings (S03). */
+function editing(
+  book: StubProxyBook,
+): Pick<ProxiesService, "form" | "checkEdit" | "saveEdit" | "remove"> {
   return {
-    list: () =>
-      Promise.resolve(
-        book.proxies.map(
-          ({ id, scheme, host, port, state, replyMs }): ProxyRow => ({
-            ...{ id, scheme, host, port, state, replyMs },
-            profiles: book.users(id),
-          }),
-        ),
-      ),
+    form: (proxyId) => {
+      const proxy = book.find(proxyId);
+      if (!proxy) return Promise.reject("UnknownProxy");
+      const { id, scheme, host, port, login, stored } = proxy;
+      return Promise.resolve({ id, scheme, host, port, login, kept: stored });
+    },
+    checkEdit: (edit) => {
+      if (!book.find(edit.proxyId)) return Promise.reject("UnknownProxy");
+      const refusal = refusalOf({ ...edit, password: edit.password ?? null });
+      if (refusal) return Promise.reject(refusal);
+      const result = checkOf(edit.host);
+      book.edited = result.ok ? edit : null;
+      return Promise.resolve(result);
+    },
+    saveEdit: () => {
+      const edit = book.edited;
+      if (!edit) return Promise.reject("NothingChecked");
+      book.edited = null;
+      book.update(edit);
+      return Promise.resolve(null);
+    },
+    remove: (proxyId) => {
+      if (!book.find(proxyId)) return Promise.reject("UnknownProxy");
+      book.remove(proxyId);
+      return Promise.resolve(null);
+    },
+  };
+}
+
+/**
+ * The stand-in: every proxy works in 182 ms except the «not responding» one of the reference. `state` is the
+ * reference state of the settings' proxies tab (S03); the list obeys it.
+ */
+export function createStubProxies(book: StubProxyBook, state?: string): ProxiesService {
+  return {
+    list: () => listOf(book, state),
     checkNew: (draft) => {
-      if (!draft.host.trim()) return Promise.reject("InvalidHost");
-      if (draft.port < 1 || draft.port > 65535) return Promise.reject("InvalidPort");
-      if (draft.password && !draft.login) return Promise.reject("InvalidLogin");
+      const refusal = refusalOf(draft);
+      if (refusal) return Promise.reject(refusal);
       const result = checkOf(draft.host);
       book.checked = result.ok ? draft : null;
       return Promise.resolve(result);
@@ -115,6 +200,7 @@ export function createStubProxies(book: StubProxyBook): ProxiesService {
     },
     forgetChecked: () => {
       book.checked = null;
+      book.edited = null;
       return Promise.resolve(null);
     },
     check: (proxyId) => {
@@ -130,6 +216,7 @@ export function createStubProxies(book: StubProxyBook): ProxiesService {
       book.assign(profileId, proxyId);
       return Promise.resolve(null);
     },
+    ...editing(book),
   };
 }
 

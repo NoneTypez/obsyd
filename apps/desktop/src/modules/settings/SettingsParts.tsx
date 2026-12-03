@@ -16,13 +16,12 @@ export function SourceState(props: { state: "ok" | "fail" | "unchecked"; label: 
 }
 
 const WIDTHS = ["60%", "80%", "50%", "40%"];
-const ROWS = ["a", "b", "c", "d", "e", "f", "g", "h"];
-
-/** The rows of a table that is being read (prototype `skel(8)`). */
-export function SettingsSkeleton() {
+/** The rows of a table that is being read (prototype `skel(n)`: 8 by default, 9 for the proxies). */
+export function SettingsSkeleton(props: { rows?: number }) {
+  const rows = Array.from({ length: props.rows ?? 8 }, (_, i) => `row-${i}`);
   return (
     <div aria-busy="true" className={cls(table.skeletons)}>
-      {ROWS.map((row) => (
+      {rows.map((row) => (
         <div key={row} className={cls(table.skelrow)}>
           {WIDTHS.map((width) => (
             <Skeleton key={width} width={width} />

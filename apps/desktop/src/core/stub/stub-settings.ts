@@ -1,6 +1,7 @@
 import type { Lang } from "../i18n/lang";
 import type { NetworkSource, SettingsService, SourceDetails } from "../settings-service";
 import type { ScreenSelection } from "./dev-params";
+import { type DemoProxy, demoSettingsProxies } from "./settings-proxies-demo";
 import {
   DEMO_CHECK_MS,
   DEMO_SOURCE_KEY,
@@ -9,6 +10,7 @@ import {
   demoSourceDetails,
 } from "./settings-sources-demo";
 import { type EvmPreset, evmPreset } from "./stub-evm";
+import { type ProxyNewStart, proxyNewStart } from "./stub-proxies";
 import { STUB_PASSWORD } from "./stub-vault";
 
 /** The reference's version of the application (`D.settings.version`). */
@@ -25,7 +27,19 @@ export type SettingsDialog =
   | { kind: "source"; network: string; step: SourceStep; replyMs: number }
   | { kind: "key"; network: string; shown?: { password: string; shownFor: number } }
   | { kind: "evm"; start?: EvmPreset | undefined }
-  | { kind: "check"; network: string };
+  | { kind: "check"; network: string }
+  | { kind: "proxy"; step: ProxyStep; target: string; start?: ProxyNewStart | undefined };
+
+/** The proxies tab's reference states (S03): «New proxy», a row's menu, «Edit», a check's toast, «Delete». */
+export type ProxyStep = "new" | "menu" | "edit" | "check" | "delete";
+
+const PROXY_STEPS: Record<string, ProxyStep> = {
+  "st-px-menu": "menu",
+  "st-px-edit": "edit",
+  "st-px-check": "check",
+  "st-px-delete": "delete",
+  "st-px-delete-free": "delete",
+};
 
 export interface SettingsPreset {
   dialog: SettingsDialog | undefined;
@@ -37,6 +51,13 @@ const SOURCE_STEPS: Record<string, SourceStep> = {
   "st-net-ok": "ok",
   "st-net-fail": "fail",
 };
+
+function proxyDialog(overlay: string | undefined, target: string): SettingsDialog | undefined {
+  const start = proxyNewStart(overlay);
+  if (start) return { kind: "proxy", step: "new", target, start };
+  const step = overlay === undefined ? undefined : PROXY_STEPS[overlay];
+  return step ? { kind: "proxy", step, target } : undefined;
+}
 
 function dialogOf(overlay: string | undefined, network: string): SettingsDialog | undefined {
   const step = overlay === undefined ? undefined : SOURCE_STEPS[overlay];
@@ -51,8 +72,21 @@ function dialogOf(overlay: string | undefined, network: string): SettingsDialog 
 
 export function settingsPreset(dev: ScreenSelection): SettingsPreset | undefined {
   if (dev.screen !== "settings") return undefined;
+  if (dev.extra.tab === "proxies")
+    return { dialog: proxyDialog(dev.overlay, dev.extra.target ?? "px1") };
   const network = TARGETS[dev.extra.target ?? "ethereum"] ?? "evm:1";
   return { dialog: dialogOf(dev.overlay, network) };
+}
+
+/** The settings screen of the reference (any tab). */
+export function onSettings(dev: Pick<ScreenSelection, "screen">): boolean {
+  return dev.screen === "settings";
+}
+
+/** The proxies of the settings reference (S03) for the stand-in's book; none off the settings screen. */
+export function settingsProxies(dev: ScreenSelection): DemoProxy[] | undefined {
+  if (!onSettings(dev)) return undefined;
+  return demoSettingsProxies(dev.state === "many" || dev.state === "long" ? dev.state : "normal");
 }
 
 /** A promise that never settles: the loading state of the reference. */

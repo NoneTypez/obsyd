@@ -71,8 +71,10 @@ function subRow(id: string, request: SubaccountRequest): AccountRow {
  * The card of an exchange (E03) comes from `stubCard`.
  */
 export function createStubExchanges(dev: ScreenSelection): ExchangesService {
-  // The card states (E03) name the state of its accounts tab; the exchanges stay those of the reference.
-  let rows = dev.screen === "exchange" ? demoExchanges() : listOf(dev.state);
+  // The card states (E03) name the state of its accounts tab, the settings states (S03) that of another tab; the
+  // exchanges stay those of the reference.
+  const fixed = dev.screen === "exchange" || dev.screen === "settings";
+  let rows = fixed ? demoExchanges() : listOf(dev.state);
   const accounts = new Map<string, string>();
   const cards = stubCard(dev, () => rows);
   let next = 1;
@@ -89,7 +91,7 @@ export function createStubExchanges(dev: ScreenSelection): ExchangesService {
   return {
     list: () => {
       // On a card (E03) the state is that of its accounts tab: the summary above it stands.
-      const card = dev.screen === "exchange";
+      const card = fixed;
       if (!card && dev.state === "loading") return new Promise(() => undefined);
       if (!card && dev.state === "error") return Promise.reject("Refused");
       const adapters = dev.extra.adapter === "acme" ? [DEMO_ADAPTER] : [];

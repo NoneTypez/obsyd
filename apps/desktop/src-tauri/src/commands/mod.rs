@@ -172,11 +172,14 @@ pub use projects::{
 pub use proxies::{
     CHECK_TIMEOUT_MS as PROXY_CHECK_TIMEOUT_MS, CheckOutcome as ProxyCheckOutcome,
     CheckTarget as ProxyCheckTarget, CheckedProxy, CheckerError as ProxyCheckerError,
-    PROXY_CHECK_URL, ProxyCheckResult, ProxyChecker, ProxyDraft, ProxyError, ProxyRow, ProxySpec,
-    SidecarChecker, assign_with as assign_proxy_with, check_new_proxy,
+    PROXY_CHECK_URL, ProxyCheckResult, ProxyChecker, ProxyDraft, ProxyEdit, ProxyError, ProxyForm,
+    ProxyRow, ProxySpec, SidecarChecker, assign_with as assign_proxy_with, check_edited_proxy,
+    check_edited_with as check_edited_proxy_with, check_new_proxy,
     check_new_with as check_new_proxy_with, check_proxy, check_stored_with as check_proxy_with,
-    forget_checked_proxy, list_proxies, list_with as list_proxies_with, save_checked_proxy,
-    save_checked_with as save_checked_proxy_with, set_profile_proxy,
+    delete_proxy, delete_with as delete_proxy_with, forget_checked_proxy, list_proxies,
+    list_with as list_proxies_with, proxy_form, proxy_form_with, save_checked_proxy,
+    save_checked_with as save_checked_proxy_with, set_profile_proxy, update_checked_proxy,
+    update_checked_with as update_checked_proxy_with,
 };
 pub use recovery::{
     IssuedRecoveryKey, SaveOutcome, create_vault, forget_recovery_key, recover_vault,
