@@ -53,13 +53,9 @@ describe("a single transfer in Chrome (W07)", () => {
     "has no page scroll and nothing sideways at 1200×800: %s",
     async (overlay) => {
       const page = await wallets(`state=normal&overlay=${overlay}`, { width: 1200, height: 800 });
-      await page.waitForFunction(() =>
-        (document.querySelector('[role="dialog"]')?.getAnimations() ?? []).every(
-          (animation) => animation.playState === "finished" || animation.playState === "running",
-        ),
-      );
-      const box = await page.getByRole("dialog").boundingBox();
-      expect(box?.width).toBe(overlay === "send-done" ? 440 : 560);
+      // The dialog scales in: a width read mid-animation is a fraction short (559.99…), so ask until it settles.
+      const width = async () => (await page.getByRole("dialog").boundingBox())?.width;
+      await expect.poll(width, { timeout: 5_000 }).toBe(overlay === "send-done" ? 440 : 560);
       const scrolls = await page.evaluate(() => {
         const root = document.documentElement;
         const dialog = document.querySelector('[role="dialog"]');
