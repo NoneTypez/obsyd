@@ -3,10 +3,11 @@ import { useService } from "../../core/services";
 import { Button } from "../../ui/Button";
 import { cls } from "../../ui/cls";
 import { Field } from "../../ui/Field";
+import { FileRow } from "../../ui/FileRow";
 import { PasswordField } from "../../ui/PasswordField";
 import styles from "./Access.module.css";
 import { AuthCard, AuthText } from "./AuthCard";
-import { FileRow, RestoreBar, RestoreResult } from "./RestoreParts";
+import { RestoreBar, RestoreResult } from "./RestoreParts";
 import { useRestore } from "./restore-state";
 
 /**

@@ -2,6 +2,7 @@ import { createContext, type ReactNode, useContext } from "react";
 import type { BatchService } from "./batch-service";
 import type {
   BackupFileInfo,
+  BackupSaved,
   IssuedRecoveryKey,
   RestoreReport,
   RevealedSecret,
@@ -97,6 +98,16 @@ export interface VaultService {
   /** A new recovery key after the password, returned once; the old key stops working (S04). */
   issueRecoveryKey: (password: string) => Promise<IssuedRecoveryKey>;
   revealSecret: (id: number, password: string) => Promise<RevealedSecret>;
+  /**
+   * Exports a backup sealed with the master password (S05, ADR 0101): the core checks the password, shows "Save as"
+   * and writes the file; `null` is a closed dialog. Refusals are `BackupError` names.
+   */
+  exportBackup: (password: string) => Promise<BackupSaved | null>;
+  /**
+   * Replaces the open vault with the backup `pickBackupFile` chose, after the typed word; the backup's password
+   * becomes the master password. Refusals are `BackupError` names.
+   */
+  replaceFromBackup: (password: string, word: string) => Promise<RestoreReport>;
 }
 
 export type { Connection } from "./net-service";

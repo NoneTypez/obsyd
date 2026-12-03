@@ -6,9 +6,9 @@ import { SelectMenu } from "../../../ui/SelectMenu";
 import { SettingRow } from "../SettingRow";
 import settings from "../Settings.module.css";
 import { SettingsCard } from "../SettingsCard";
-import { KeyDialog } from "./KeyDialog";
-import { PasswordDialog } from "./PasswordDialog";
 import styles from "./Security.module.css";
+import { SecurityDialogs } from "./SecurityDialogs";
+import { useBackup } from "./use-backup";
 import { AUTO_LOCK_OPTIONS, useSecurityTab } from "./use-security-tab";
 
 type Tab = ReturnType<typeof useSecurityTab>;
@@ -47,40 +47,14 @@ function LockRow(props: { tab: Tab }) {
   );
 }
 
-function Dialogs(props: { tab: Tab }) {
-  const { open, vault, setOpen, fromPreset } = props.tab;
-  if (open === null || vault === undefined) return null;
-  const close = () => setOpen(null);
-  if (open.kind === "password") {
-    return (
-      <PasswordDialog
-        vault={vault}
-        typed={open.typed}
-        wrong={open.wrong}
-        autoFocus={!fromPreset}
-        onClose={close}
-      />
-    );
-  }
-  return (
-    <KeyDialog
-      vault={vault}
-      typed={open.typed.current}
-      wrong={open.wrong}
-      issued={open.key}
-      autoFocus={!fromPreset}
-      onClose={close}
-    />
-  );
-}
-
 /**
  * «Security» (ST-06): the idle time before the vault locks itself, the master password, the recovery key, and the
- * backup row, whose buttons come with S05 (Q55).
+ * backup (ST-08: export and restore, S05).
  */
 export function SecurityTab(props: { title: string }) {
   const { t } = useT();
   const tab = useSecurityTab();
+  const backup = useBackup(tab);
   return (
     <SettingsCard title={props.title}>
       <Group title={t("st.sec.lock.title")}>
@@ -101,12 +75,16 @@ export function SecurityTab(props: { title: string }) {
       <Group title={t("st.sec.bk.title")}>
         <SettingRow label={t("st.sec.bk.label")} hint={t("st.sec.bk.hint")}>
           <span className={cls(styles.actions)}>
-            <Button icon="download">{t("st.sec.bk.export")}</Button>
-            <Button icon="file">{t("st.sec.bk.restore")}</Button>
+            <Button icon="download" onClick={tab.startExport}>
+              {t("st.sec.bk.export")}
+            </Button>
+            <Button icon="file" onClick={backup.startRestore}>
+              {t("st.sec.bk.restore")}
+            </Button>
           </span>
         </SettingRow>
       </Group>
-      <Dialogs tab={tab} />
+      <SecurityDialogs tab={tab} backup={backup} />
     </SettingsCard>
   );
 }

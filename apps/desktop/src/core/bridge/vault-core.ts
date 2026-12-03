@@ -1,7 +1,7 @@
 import { commands, events } from "../bindings";
 import type { VaultService } from "../services";
 
-/** The vault of the Rust core: access (A01–A03), the session, and the master password and recovery key (S04). */
+/** The vault of the Rust core: access (A01–A03), the session, and the master password and recovery key (S04), the backup of the settings (S05). */
 export function vaultCore(): VaultService {
   return {
     status: () => commands.vaultStatus(),
@@ -31,5 +31,7 @@ export function vaultCore(): VaultService {
     changePassword: (current, next) => commands.changePassword(current, next),
     issueRecoveryKey: (password) => commands.issueRecoveryKey(password),
     revealSecret: (id, password) => commands.revealSecret(id, password),
+    exportBackup: (password) => commands.exportBackupFile(password),
+    replaceFromBackup: (password, word) => commands.replaceFromBackup(password, word),
   };
 }
