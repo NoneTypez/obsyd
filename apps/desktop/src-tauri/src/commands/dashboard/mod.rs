@@ -18,7 +18,7 @@ use tauri::{AppHandle, State};
 use crate::commands::vault::emit_events;
 use crate::commands::{AppVault, VaultHandle};
 use crate::db::{Database, DbError, Settings};
-use crate::vault::{VaultError, VaultState};
+use crate::vault::{Clock, SystemClock, VaultError, VaultState};
 
 use layout::{LayoutRefusal, check_layout};
 use overview::{DashboardOverview, overview_with};
@@ -140,5 +140,6 @@ pub async fn dashboard_overview(
     app: AppHandle,
     vault: State<'_, VaultHandle>,
 ) -> Result<DashboardOverview, DashboardError> {
-    run(&app, &vault, overview_with)
+    let now = SystemClock.now_ms();
+    run(&app, &vault, |v| overview_with(v, now))
 }

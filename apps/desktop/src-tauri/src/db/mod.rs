@@ -6,6 +6,7 @@ mod browser_profiles;
 mod chain_sources;
 mod connection;
 mod dashboard_overview;
+mod dashboard_tiles;
 pub mod decimal;
 mod deposit_addresses;
 mod error;
@@ -57,6 +58,9 @@ pub use balances::{Balance, BalanceUpdate, Balances};
 pub use browser_profiles::{BROWSER_FOLDER, remove_browser_profile, remove_browser_profiles};
 pub use chain_sources::{ChainSources, OwnSource};
 pub use dashboard_overview::{DashboardOverview, DashboardSummary, SetupSteps, TOP_WALLETS};
+pub use dashboard_tiles::{
+    DashboardCounts, DashboardTiles, DashboardTilesSummary, TODO_TASKS, TodoTask,
+};
 pub use deposit_addresses::{
     AddressSource, Binding, DepositAddresses, DepositRow, NewAddress, Waiting,
 };
@@ -125,6 +129,8 @@ mod balances_tests;
 mod chain_sources_tests;
 #[cfg(test)]
 mod dashboard_overview_tests;
+#[cfg(test)]
+mod dashboard_tiles_tests;
 #[cfg(test)]
 mod decimal_tests;
 #[cfg(test)]
