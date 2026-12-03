@@ -45,6 +45,8 @@ describe("the demo panel of the reference (W02)", () => {
         amount: hundredths(x.amount),
         price: { raw: String(x.cents), decimals: 2 },
         usd: { raw: String(x.usd), decimals: 2 },
+        // The prototype has no found tokens (W11): every row is the native coin or a listed token.
+        found: null,
       })),
     );
   });

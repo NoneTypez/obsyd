@@ -112,6 +112,7 @@ fn reads_the_tokens_of_every_network_with_names_and_hides_a_token_at_zero() {
             raw: "3000".to_owned(),
             decimals: 0,
         }),
+        found: None,
     };
     let bnb = PanelToken {
         network: "evm:56".to_owned(),
@@ -120,6 +121,7 @@ fn reads_the_tokens_of_every_network_with_names_and_hides_a_token_at_zero() {
         amount: amount("0", 18),
         price: None,
         usd: None,
+        found: None,
     };
     assert_eq!(tokens, vec![eth, bnb]);
 }

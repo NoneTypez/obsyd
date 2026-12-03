@@ -8,7 +8,7 @@ mod settle;
 
 pub use node::{FoundNode, Others};
 pub use round::{Context, context, discovered, discovery_due, found};
-pub use settle::Settled;
+pub use settle::{ChainMeta, Settled};
 
 /// New tokens a network is asked about in one refresh; the rest wait for the next one.
 pub const META_PER_ROUND: usize = 50;

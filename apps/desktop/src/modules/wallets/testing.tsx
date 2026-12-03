@@ -26,6 +26,8 @@ export function fakeWallets(...answers: WalletRow[][]): WalletsService & {
   refresh: ReturnType<typeof vi.fn>;
   panel: ReturnType<typeof vi.fn>;
   refreshWallet: ReturnType<typeof vi.fn>;
+  setTokenHidden: ReturnType<typeof vi.fn>;
+  addToken: ReturnType<typeof vi.fn>;
   generate: ReturnType<typeof vi.fn>;
   cancelGenerate: ReturnType<typeof vi.fn>;
   /** Tells the dialog how far the batch has got, as the core's event would. */
@@ -59,6 +61,9 @@ export function fakeWallets(...answers: WalletRow[][]): WalletsService & {
     refresh: vi.fn(() => Promise.resolve(report)),
     panel: vi.fn(() => Promise.resolve(demoWalletPanel())),
     refreshWallet: vi.fn(() => Promise.resolve()),
+    setTokenHidden: vi.fn(() => Promise.resolve()),
+    addToken: vi.fn(() => Promise.resolve({ name: "FICT" })),
+    tokenNetworks: () => Promise.resolve([{ network: "evm:56", name: "BSC" }]),
     networks: () => Promise.resolve(["evm", "bitcoin", "solana", "cosmos", "ton", "sui"]),
     generate: vi.fn((request: GenerateRequest) =>
       Promise.resolve({

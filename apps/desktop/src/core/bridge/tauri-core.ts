@@ -26,6 +26,7 @@ import { runsCore } from "./runs-core";
 import { settingsCore } from "./settings-core";
 import { spotCore } from "./spot-core";
 import { vaultCore } from "./vault-core";
+import { walletTokensCore } from "./wallet-tokens-core";
 
 /** The transfers with exchanges (E06, W09): three commands that only read. */
 function transfersCore(): TransfersService {
@@ -217,6 +218,7 @@ function walletsCore(): WalletsService {
       await commands.refreshHistory([walletId]);
       await commands.refreshBalances([walletId]);
     },
+    ...walletTokensCore(),
     networks: () => commands.listGenerationNetworks(),
     generate: (request) =>
       commands.generateWallets({ chains: asChainKeys(request.chains), count: request.count }),

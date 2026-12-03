@@ -1,6 +1,9 @@
 import type {
+  AddedToken,
   ChainKey,
+  FoundMark,
   GenerationReport,
+  HiddenToken,
   ImportSummary,
   KeyFileInfo,
   LineRefusal,
@@ -20,7 +23,10 @@ export type WalletPanel = WalletPanel_Serialize;
 export type PanelToken = PanelToken_Serialize;
 export type PanelTx = PanelTx_Serialize;
 export type {
+  AddedToken,
+  FoundMark,
   GenerationReport,
+  HiddenToken,
   ImportSummary,
   KeyFileInfo,
   LineRefusal,
@@ -33,6 +39,11 @@ export type {
  * A batch to generate (W03, ADR 0044): stored network keys (the core takes those it can make keys for, see
  * `networks`) and wallets per network, 1 to 1000.
  */
+/** An EVM network the core reads, for «Add token by contract» (W11): its key `evm:<chain id>` and its name. */
+export interface TokenNetwork {
+  network: string;
+  name: string;
+}
 export interface GenerateRequest {
   chains: string[];
   count: number;
@@ -50,6 +61,15 @@ export interface WalletsService {
   panel: (walletId: string) => Promise<WalletPanel>;
   /** The refresh button of the panel: the history of this wallet, then its balances with a token search (N09). */
   refreshWallet: (walletId: string) => Promise<void>;
+  /**
+   * Hides (`true`) or shows (`false`) a found token in every wallet, or gives it back to the spam rule (`null`)
+   * (N09, W11 ADR 0103). `token` is the core's name of it (`FoundMark.token`, `HiddenToken.token`).
+   */
+  setTokenHidden: (network: string, token: string, hidden: boolean | null) => Promise<void>;
+  /** «Add token by contract» (W11): the core describes the token and keeps it on the wallet, shown. */
+  addToken: (walletId: string, network: string, contract: string) => Promise<AddedToken>;
+  /** The EVM networks the core reads, in its order: where a token can be added by its contract. */
+  tokenNetworks: () => Promise<TokenNetwork[]>;
   /** The networks the core can make keys for, as stored network keys. */
   networks: () => Promise<string[]>;
   /** Makes the batch in the pool; counts per network come back, keys stay in the core. */

@@ -211,6 +211,23 @@ impl FoundTokens {
         })
     }
 
+    /// The person's choices in a network (W11): token → hidden; a token left to the spam rule is not listed.
+    pub fn choices(&self, chain_key: &str) -> Result<HashMap<String, bool>, DbError> {
+        self.0.with(|conn| {
+            let mut query = conn.prepare(
+                "SELECT token, hidden FROM token_meta WHERE chain_key = ?1 AND hidden IS NOT NULL",
+            )?;
+            let rows = query.query_map([chain_key], |row| Ok((row.get(0)?, row.get(1)?)))?;
+            Ok(rows.collect::<Result<HashMap<_, _>, _>>()?)
+        })
+    }
+
+    /// Whether the wallet keeps the token, and how many found tokens it keeps in the token's network (W11).
+    pub fn kept_by(&self, token: &FoundToken) -> Result<(bool, usize), DbError> {
+        self.0
+            .with(|conn| Ok((kept(conn, token)?, held_count(conn, token)?)))
+    }
+
     /// The person's choice for a token, if any.
     pub fn hidden(&self, chain_key: &str, token: &str) -> Result<Option<bool>, DbError> {
         self.0.with(|conn| {

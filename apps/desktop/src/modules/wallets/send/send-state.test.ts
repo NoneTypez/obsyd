@@ -19,6 +19,7 @@ const token = (network: string, networkName: string, asset: string, usd: string 
     amount: { raw: "1", decimals: 0 },
     price: null,
     usd: usd === null ? null : { raw: usd, decimals: 0 },
+    found: null,
   }) satisfies PanelToken;
 
 const ETH: SendAsset = { value: "evm:1|ETH", network: "evm:1", asset: "ETH", label: "ETH" };

@@ -9,6 +9,7 @@ const token = (asset: string, usd: string | null, network = "evm:1"): PanelToken
   amount: { raw: "1", decimals: 0 },
   price: null,
   usd: usd === null ? null : { raw: usd, decimals: 2 },
+  found: null,
 });
 
 describe("the wallet panel view (W02)", () => {

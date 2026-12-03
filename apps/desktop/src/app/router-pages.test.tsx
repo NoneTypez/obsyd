@@ -30,6 +30,9 @@ describe("the Wallets section (W01)", () => {
       revealKey: vi.fn(),
       onRevealExpired: () => () => undefined,
       onRefresh: () => () => undefined,
+      setTokenHidden: vi.fn(),
+      addToken: vi.fn(),
+      tokenNetworks: vi.fn(),
     };
     render(
       <ServicesProvider services={{ wallets }}>

@@ -1,7 +1,5 @@
 //! The panel of one wallet (W02, ADR 0043): its tokens over every network and its history, public data only.
 
-use std::collections::HashMap;
-
 use serde::Serialize;
 use specta::Type;
 use tauri::{AppHandle, State};
@@ -9,14 +7,12 @@ use tauri::{AppHandle, State};
 use super::WalletError;
 use super::flow::{from_db, open_database};
 use super::list::UsdAmount;
+use super::panel_found::Found;
+pub use super::panel_found::{FoundMark, HiddenToken};
 use crate::commands::net::{Source, resolve_sources};
-use crate::commands::tokens::display_name;
 use crate::commands::vault::emit_events;
 use crate::commands::{AppVault, VaultHandle};
-use crate::db::{
-    self, Database, DbError, FoundTokens, HeldAsset, Transaction, Transactions, Usd, WalletDetail,
-    Wallets,
-};
+use crate::db::{self, DbError, HeldAsset, Transaction, Transactions, Usd, WalletDetail, Wallets};
 
 /// The newest entries the panel reads; older ones stay in the database (and in the export).
 const HISTORY_LIMIT: u32 = 500;
@@ -38,6 +34,8 @@ pub struct PanelToken {
     pub amount: TokenAmount,
     pub price: Option<UsdAmount>,
     pub usd: Option<UsdAmount>,
+    /// A found token (N09) the person can hide; `null` for the native coin and the listed tokens.
+    pub found: Option<FoundMark>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
@@ -76,6 +74,8 @@ pub struct PanelTx {
 pub struct WalletPanel {
     pub tokens: Vec<PanelToken>,
     pub history: Vec<PanelTx>,
+    /// The found tokens the wallet holds that are hidden (W11).
+    pub hidden: Vec<HiddenToken>,
 }
 
 fn usd(value: Usd) -> UsdAmount {
@@ -86,7 +86,7 @@ fn usd(value: Usd) -> UsdAmount {
 }
 
 /// The name of a network the core knows; a network it no longer knows shows its key.
-fn network_name(sources: &[Source], key: &str) -> String {
+pub(super) fn network_name(sources: &[Source], key: &str) -> String {
     sources
         .iter()
         .find(|source| source.network_key() == key)
@@ -115,6 +115,7 @@ fn token(sources: &[Source], held: HeldAsset) -> Option<PanelToken> {
         },
         price: held.price.map(usd),
         usd: held.usd.map(usd),
+        found: None,
     })
 }
 
@@ -146,27 +147,6 @@ fn entry(sources: &[Source], tx: Transaction) -> PanelTx {
     }
 }
 
-/// The names of the found tokens of the networks the panel shows (N09): asset → its name on screen.
-fn found_names(
-    database: &Database,
-    held: &[HeldAsset],
-    history: &[Transaction],
-) -> Result<HashMap<(String, String), String>, WalletError> {
-    let mut keys: Vec<&str> = held.iter().map(|h| h.chain_key.as_str()).collect();
-    keys.extend(history.iter().map(|t| t.chain_key.as_str()));
-    keys.sort_unstable();
-    keys.dedup();
-    let store = FoundTokens::new(database.clone());
-    let mut names = HashMap::new();
-    for key in keys {
-        for (token, meta) in store.meta(key).map_err(from_db)? {
-            let name = display_name(&token, meta.symbol.as_deref());
-            names.insert((key.to_owned(), token), name);
-        }
-    }
-    Ok(names)
-}
-
 pub fn panel_with(vault: &mut AppVault, wallet_id: &str) -> Result<WalletPanel, WalletError> {
     let database = open_database(vault)?;
     match Wallets::new(database.clone()).get(wallet_id) {
@@ -180,19 +160,21 @@ pub fn panel_with(vault: &mut AppVault, wallet_id: &str) -> Result<WalletPanel, 
     let history = Transactions::new(database.clone())
         .for_wallet(wallet_id, HISTORY_LIMIT, 0)
         .map_err(from_db)?;
-    let names = found_names(&database, &held, &history)?;
-    let rename = |key: &str, asset: String| {
-        names
-            .get(&(key.to_owned(), asset.clone()))
-            .cloned()
-            .unwrap_or(asset)
-    };
+    let hidden = WalletDetail::new(database.clone())
+        .hidden_assets(wallet_id)
+        .map_err(from_db)?;
+    let keys = held.iter().chain(&hidden).map(|h| h.chain_key.as_str());
+    let found = Found::read(
+        &database,
+        keys.chain(history.iter().map(|t| t.chain_key.as_str())),
+    )?;
     Ok(WalletPanel {
         tokens: held
             .into_iter()
             .filter_map(|h| token(&sources, h))
             .map(|t| PanelToken {
-                asset: rename(&t.network, t.asset.clone()),
+                found: found.mark(&t.network, &t.asset),
+                asset: found.name(&t.network, &t.asset),
                 ..t
             })
             .collect(),
@@ -200,10 +182,11 @@ pub fn panel_with(vault: &mut AppVault, wallet_id: &str) -> Result<WalletPanel, 
             .into_iter()
             .map(|tx| entry(&sources, tx))
             .map(|t| PanelTx {
-                asset: rename(&t.network, t.asset.clone()),
+                asset: found.name(&t.network, &t.asset),
                 ..t
             })
             .collect(),
+        hidden: found.hidden(&sources, hidden),
     })
 }
 

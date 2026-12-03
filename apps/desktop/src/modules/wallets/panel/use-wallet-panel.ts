@@ -55,5 +55,12 @@ export function useWalletPanel(
     onRefreshed();
   };
 
-  return { load, busy, retry, refresh };
+  // A found token hidden or shown (W11): the panel and the list (its value) are read again, refused or not.
+  const choose = async (network: string, token: string, hidden: boolean | null) => {
+    if (!service) return;
+    await service.setTokenHidden(network, token, hidden).catch(() => undefined);
+    await read();
+    onRefreshed();
+  };
+  return { load, busy, retry, refresh, choose };
 }
