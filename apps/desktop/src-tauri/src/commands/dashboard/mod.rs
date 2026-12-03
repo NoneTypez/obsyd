@@ -4,9 +4,12 @@
 //! rules) reads as `None`, and the window draws its default layout.
 
 pub mod layout;
+pub mod overview;
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_overview;
 
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -14,10 +17,11 @@ use tauri::{AppHandle, State};
 
 use crate::commands::vault::emit_events;
 use crate::commands::{AppVault, VaultHandle};
-use crate::db::{DbError, Settings};
+use crate::db::{Database, DbError, Settings};
 use crate::vault::{VaultError, VaultState};
 
 use layout::{LayoutRefusal, check_layout};
+use overview::{DashboardOverview, overview_with};
 
 /// The `app_settings` key of the layout.
 pub const LAYOUT_KEY: &str = "dashboard.layout";
@@ -52,11 +56,15 @@ impl From<VaultError> for DashboardError {
     }
 }
 
-fn settings(vault: &mut AppVault) -> Result<Settings, DashboardError> {
+fn database(vault: &mut AppVault) -> Result<Database, DashboardError> {
     match vault.status()? {
-        VaultState::Unlocked => Ok(Settings::new(vault.store_mut().database())),
+        VaultState::Unlocked => Ok(vault.store_mut().database()),
         _ => Err(DashboardError::Locked),
     }
+}
+
+fn settings(vault: &mut AppVault) -> Result<Settings, DashboardError> {
+    database(vault).map(Settings::new)
 }
 
 fn storage<T>(result: Result<T, DbError>) -> Result<T, DashboardError> {
@@ -123,4 +131,14 @@ pub async fn reset_dashboard_layout(
     vault: State<'_, VaultHandle>,
 ) -> Result<(), DashboardError> {
     run(&app, &vault, reset_layout_with)
+}
+
+/// The wallet count, the unpriced wallets, the top wallets and the steps of «Get started» (B03).
+#[tauri::command]
+#[specta::specta]
+pub async fn dashboard_overview(
+    app: AppHandle,
+    vault: State<'_, VaultHandle>,
+) -> Result<DashboardOverview, DashboardError> {
+    run(&app, &vault, overview_with)
 }

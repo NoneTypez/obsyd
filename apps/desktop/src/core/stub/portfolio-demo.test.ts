@@ -63,8 +63,11 @@ describe("the dashboard demo of the reference (D03)", () => {
     expect(demoQuotes("many")).toEqual(data.quotes.many.map(asQuote));
   });
 
-  it("has nothing without history and the saved time offline", () => {
-    expect(demoChart(null, "24h", "nohistory")).toEqual({ points: [], latest: null });
+  it("has no points but the total without history, and the saved time offline", () => {
+    // The reference keeps the total without history (one snapshot, nothing to draw).
+    const now = { ts: "2026-11-13T21:42:00", usd: { raw: "18432640", decimals: 2 } };
+    expect(demoChart(null, "24h", "nohistory")).toEqual({ points: [], latest: now });
+    expect(demoChart("bitcoin", "7d", "nohistory").latest?.usd.raw).toBe("4210000");
     expect(demoQuotes("nohistory")).toEqual([]);
     const offline = demoChart(null, "7d", "offline");
     const stale = local(Date.parse(data.portfolio.staleIso));

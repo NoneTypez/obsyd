@@ -51,7 +51,7 @@ export function createStubCore(search: string): CoreServices {
   };
   return {
     batch: createStubBatch(selection),
-    dashboard: createStubDashboard(),
+    dashboard: createStubDashboard(selection),
     deposits: createStubDeposits(selection),
     dev,
     evm: createStubEvm(),

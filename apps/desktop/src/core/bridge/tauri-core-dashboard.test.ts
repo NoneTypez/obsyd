@@ -26,6 +26,17 @@ describe("the dashboard layout of the real core (B02)", () => {
     ]);
   });
 
+  it("reads the overview through the core's command (B03)", async () => {
+    const overview = {
+      wallets: 0,
+      unpriced: 0,
+      top: [],
+      setup: { profile: false, keys: false, sources: false, backup: false },
+    };
+    mockIPC((command) => (command === "dashboard_overview" ? overview : null));
+    expect(await createTauriCore().dashboard.overview()).toEqual(overview);
+  });
+
   it("passes the core's refusal on", async () => {
     mockIPC(() => {
       throw { kind: "Refused", reason: "Overlap" };

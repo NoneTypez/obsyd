@@ -63,8 +63,11 @@ export function demoChart(
   state: PortfolioState,
 ): PortfolioChart {
   const family = network ?? "all";
-  if (state === "nohistory" || (family !== "all" && !(family in NET_TOTAL))) {
-    return { points: [], latest: null };
+  if (family !== "all" && !(family in NET_TOTAL)) return { points: [], latest: null };
+  if (state === "nohistory") {
+    // One snapshot so far: the total is known, there is nothing to draw (B03).
+    const total = family === "all" ? TOTAL : (NET_TOTAL[family] ?? 0);
+    return { points: [], latest: { ts: local(NOW), usd: cents(total) } };
   }
   const end = state === "offline" ? STALE : NOW;
   const values = seriesCents(family, period);
