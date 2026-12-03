@@ -1,8 +1,9 @@
 import { useT } from "../../core/i18n/I18nProvider";
 import { cls } from "../../ui/cls";
 import { PasswordField } from "../../ui/PasswordField";
+import { PasswordRules } from "../../ui/PasswordRules";
 import styles from "./Access.module.css";
-import { Rules, Strength } from "./PasswordHints";
+import { Strength } from "./PasswordHints";
 import type { PasswordForm } from "./password-form";
 
 /** The password, its strength and rules, and the repeat (AC-02). */
@@ -21,7 +22,7 @@ export function PasswordPair(props: { form: PasswordForm }) {
         onBlur={form.leaveFirst}
       />
       <Strength password={form.password} />
-      <Rules password={form.password} />
+      <PasswordRules password={form.password} />
       <PasswordField
         id="access-repeat"
         label={t("access.password.repeat")}

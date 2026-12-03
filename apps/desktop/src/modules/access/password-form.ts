@@ -1,6 +1,6 @@
 import { useState } from "react";
+import { canCreate, passwordRules } from "../../core/password-rules";
 import type { AccessPreset } from "../../core/stub/access-presets";
-import { canCreate, passwordRules } from "./password-rules";
 
 /**
  * The state of the master password form. An error shows only after the person left the field (or the core

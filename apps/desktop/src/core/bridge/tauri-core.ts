@@ -25,6 +25,7 @@ import { projectsCore } from "./projects-core";
 import { runsCore } from "./runs-core";
 import { settingsCore } from "./settings-core";
 import { spotCore } from "./spot-core";
+import { vaultCore } from "./vault-core";
 
 /** The transfers with exchanges (E06, W09): three commands that only read. */
 function transfersCore(): TransfersService {
@@ -152,33 +153,7 @@ export function createTauriCore(): {
       send: (request) => commands.sendTransfer(request),
     },
     transfers: transfersCore(),
-    vault: {
-      status: () => commands.vaultStatus(),
-      createVault: (password) => commands.createVault(password),
-      saveRecoveryKey: () => commands.saveRecoveryKey(),
-      forgetRecoveryKey: () => commands.forgetRecoveryKey(),
-      unlock: (password) => commands.unlock(password),
-      recover: (key, newPassword) => commands.recoverVault(key, newPassword),
-      wipe: () => commands.wipeVault(),
-      pickBackupFile: () => commands.pickBackupFile(),
-      restoreBackup: (password) => commands.restoreBackup(password),
-      onRestoreProgress: (listener) => {
-        const listening = events.restoreProgress.listen((event) => listener(event.payload.percent));
-        return () => {
-          void listening.then((stop) => stop());
-        };
-      },
-      onStateChange: (listener) => {
-        const listening = events.vaultStateChanged.listen((event) => listener(event.payload.state));
-        return () => {
-          void listening.then((stop) => stop());
-        };
-      },
-      lock: () => commands.lock(),
-      touchActivity: () => commands.touchActivity(),
-      setAutoLockMinutes: (minutes) => commands.setAutoLockMinutes(minutes),
-      revealSecret: (id, password) => commands.revealSecret(id, password),
-    },
+    vault: vaultCore(),
     wallets: walletsCore(),
   };
 }

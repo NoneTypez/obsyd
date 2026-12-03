@@ -10,6 +10,7 @@ import type {
 import type { VaultService } from "../services";
 import {
   createStubVault,
+  STUB_NEW_RECOVERY_KEY,
   STUB_PASSWORD,
   STUB_RECOVERY_KEY,
   STUB_SECRET_ID,
@@ -34,6 +35,13 @@ describe("the vault contract follows the generated bindings", () => {
     >();
     expectTypeOf<Parameters<VaultService["createVault"]>[0]>().toEqualTypeOf<
       Parameters<Commands["createVault"]>[0]
+    >();
+    expectTypeOf<Result<VaultService["issueRecoveryKey"]>>().toEqualTypeOf<IssuedRecoveryKey>();
+    expectTypeOf<Parameters<VaultService["changePassword"]>>().toEqualTypeOf<
+      [current: string, next: string]
+    >();
+    expectTypeOf<Result<VaultService["changePassword"]>>().toEqualTypeOf<
+      Result<Commands["changePassword"]>
     >();
     expectTypeOf<Parameters<VaultService["setAutoLockMinutes"]>[0]>().toEqualTypeOf<
       Parameters<Commands["setAutoLockMinutes"]>[0]
@@ -122,5 +130,26 @@ describe("the stub vault", () => {
   it("can start in the middle of the key step for the reference screen", async () => {
     const vault = createStubVault("Unlocked", { holdsRecoveryKey: true });
     expect(await vault.saveRecoveryKey()).toBe("Saved");
+  });
+
+  it("changes the password only after the current one and by the rules (S04)", async () => {
+    const vault = createStubVault();
+    const next = "fictional-other-5678";
+    expect(await rejection(vault.changePassword("fictional-pass-9999", next))).toBe(
+      "WrongPassword",
+    );
+    expect(await rejection(vault.changePassword(STUB_PASSWORD, "short1"))).toBe("PasswordTooShort");
+    expect(await vault.changePassword(STUB_PASSWORD, next)).toBeNull();
+    await vault.lock();
+    expect(await rejection(vault.unlock(STUB_PASSWORD))).toBe("WrongPassword");
+    expect(await vault.unlock(next)).toBeNull();
+  });
+
+  it("issues the reference's new recovery key after the password (S04)", async () => {
+    const vault = createStubVault();
+    expect(await rejection(vault.issueRecoveryKey("fictional-pass-9999"))).toBe("WrongPassword");
+    expect(await vault.issueRecoveryKey(STUB_PASSWORD)).toEqual({ value: STUB_NEW_RECOVERY_KEY });
+    await vault.lock();
+    expect(await rejection(vault.issueRecoveryKey(STUB_PASSWORD))).toBe("Locked");
   });
 });

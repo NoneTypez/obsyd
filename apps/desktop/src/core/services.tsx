@@ -92,6 +92,10 @@ export interface VaultService {
   /** Call on user input: restarts the auto-lock timer. */
   touchActivity: () => Promise<null>;
   setAutoLockMinutes: (minutes: number) => Promise<null>;
+  /** A new master password after the current one (S04, ADR 0100); the records stay as they are. */
+  changePassword: (current: string, next: string) => Promise<null>;
+  /** A new recovery key after the password, returned once; the old key stops working (S04). */
+  issueRecoveryKey: (password: string) => Promise<IssuedRecoveryKey>;
   revealSecret: (id: number, password: string) => Promise<RevealedSecret>;
 }
 

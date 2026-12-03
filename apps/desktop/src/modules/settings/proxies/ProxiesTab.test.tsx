@@ -104,6 +104,17 @@ describe("the proxies tab (ST-05)", () => {
       within(dialog).getByText("No profile uses 203.0.113.60. It will be removed from the list."),
     ).toBeVisible();
     fireEvent.click(within(dialog).getByRole("button", { name: "Delete proxy" }));
-    expect(await within(dialog).findByRole("alert")).toBeVisible();
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+      "A going run uses a profile of this proxy. Stop the run, then delete the proxy.",
+    );
+  });
+
+  it("says nothing changed when the core refuses for another reason", async () => {
+    open(undefined, { remove: () => Promise.reject({ kind: "Storage" }) });
+    await screen.findByText("203.0.113.60");
+    fireEvent.click(within(await menuOf("203.0.113.60")).getByRole("menuitem", { name: "Delete" }));
+    const dialog = await screen.findByRole("dialog", { name: "Delete proxy?" });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Delete proxy" }));
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("Nothing was changed.");
   });
 });

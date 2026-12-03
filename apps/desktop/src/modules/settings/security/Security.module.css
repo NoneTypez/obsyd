@@ -1,0 +1,14 @@
+/* The security tab (prototype settings.css `.st__select`, profiles.css `.form`). Tokens only. */
+.select {
+  width: calc(var(--field-width) * 0.75);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.saved {
+  display: grid;
+  gap: var(--space-4);
+}
