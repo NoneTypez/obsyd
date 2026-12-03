@@ -10,6 +10,7 @@ import type {
   VaultState,
   VaultStatus,
 } from "./bindings";
+import type { DashboardService } from "./dashboard-service";
 import type { DepositsService } from "./deposits-service";
 import type { EvmService } from "./evm-service";
 import type { ExchangesService } from "./exchanges-service";
@@ -35,6 +36,7 @@ import type { WalletsService } from "./wallets-service";
  */
 export interface CoreServices {
   batch: BatchService;
+  dashboard: DashboardService;
   deposits: DepositsService;
   dev: ScreenSelection;
   evm: EvmService;

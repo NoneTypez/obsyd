@@ -1,0 +1,68 @@
+{
+  "cols": 12,
+  "minRows": 6,
+  "maxRows": 60,
+  "widgets": [
+    {
+      "id": "balance",
+      "sizes": [["medium", 5, 3], ["large", 6, 3], ["wide", 8, 3], ["wide", 12, 3], ["tall", 6, 4]],
+      "def": [6, 3]
+    },
+    {
+      "id": "top",
+      "sizes": [["small", 3, 3], ["medium", 4, 3], ["large", 6, 3], ["tall", 3, 4], ["tall", 4, 4]],
+      "def": [3, 3]
+    },
+    {
+      "id": "quotes",
+      "sizes": [["small", 3, 3], ["medium", 4, 3], ["tall", 3, 4], ["tall", 3, 6]],
+      "def": [3, 3]
+    },
+    {
+      "id": "work",
+      "sizes": [["small", 3, 3], ["medium", 4, 3], ["large", 6, 3], ["tall", 3, 4]],
+      "def": [3, 3]
+    },
+    {
+      "id": "projects",
+      "sizes": [["small", 3, 3], ["medium", 4, 3], ["large", 6, 3], ["tall", 3, 4]],
+      "def": [3, 3]
+    },
+    {
+      "id": "positions",
+      "sizes": [["medium", 4, 3], ["large", 6, 3], ["wide", 8, 3]],
+      "def": [4, 3],
+      "onlyWithData": true
+    },
+    {
+      "id": "log",
+      "sizes": [["small", 3, 3], ["medium", 4, 3], ["large", 6, 3], ["wide", 8, 2]],
+      "def": [3, 3]
+    },
+    {
+      "id": "stats",
+      "sizes": [["small", 3, 3], ["medium", 4, 2], ["large", 6, 2], ["wide", 12, 2]],
+      "def": [3, 3]
+    }
+  ],
+  "defaults": {
+    "plain": [
+      { "id": "balance", "x": 0, "y": 0, "w": 6, "h": 3 },
+      { "id": "quotes", "x": 6, "y": 0, "w": 3, "h": 3 },
+      { "id": "stats", "x": 9, "y": 0, "w": 3, "h": 3 },
+      { "id": "top", "x": 0, "y": 3, "w": 3, "h": 3 },
+      { "id": "work", "x": 3, "y": 3, "w": 3, "h": 3 },
+      { "id": "projects", "x": 6, "y": 3, "w": 3, "h": 3 },
+      { "id": "log", "x": 9, "y": 3, "w": 3, "h": 3 }
+    ],
+    "futures": [
+      { "id": "balance", "x": 0, "y": 0, "w": 5, "h": 3 },
+      { "id": "quotes", "x": 5, "y": 0, "w": 3, "h": 3 },
+      { "id": "positions", "x": 8, "y": 0, "w": 4, "h": 3 },
+      { "id": "top", "x": 0, "y": 3, "w": 3, "h": 3 },
+      { "id": "work", "x": 3, "y": 3, "w": 3, "h": 3 },
+      { "id": "projects", "x": 6, "y": 3, "w": 3, "h": 3 },
+      { "id": "log", "x": 9, "y": 3, "w": 3, "h": 3 }
+    ]
+  }
+}

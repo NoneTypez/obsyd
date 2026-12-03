@@ -1,5 +1,6 @@
 import type { BatchService } from "../batch-service";
 import { commands, events } from "../bindings";
+import type { DashboardService } from "../dashboard-service";
 import type { DepositsService } from "../deposits-service";
 import type { EvmService } from "../evm-service";
 import type { ExchangesService } from "../exchanges-service";
@@ -19,6 +20,7 @@ import type { SpotService } from "../spot-service";
 import type { TransferService } from "../transfer-service";
 import type { TransfersService } from "../transfers-service";
 import { asChainKeys, type WalletsService } from "../wallets-service";
+import { dashboardCore } from "./dashboard-core";
 import { logCore } from "./log-core";
 import { pluginsCore } from "./plugins-core";
 import { projectsCore } from "./projects-core";
@@ -105,6 +107,7 @@ function profilesCore(): ProfilesService {
 /** The services of the Rust core, over the generated commands. The other contracts come with their tasks. */
 export function createTauriCore(): {
   batch: BatchService;
+  dashboard: DashboardService;
   deposits: DepositsService;
   evm: EvmService;
   exchanges: ExchangesService;
@@ -126,6 +129,7 @@ export function createTauriCore(): {
 } {
   return {
     batch: batchCore(),
+    dashboard: dashboardCore(),
     deposits: depositsCore(),
     evm: { add: (network) => commands.addEvmChain(network) },
     exchanges: exchangesCore(),

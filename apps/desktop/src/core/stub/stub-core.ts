@@ -2,6 +2,7 @@ import type { ActiveRun, CoreServices } from "../services";
 import { accessPreset, stubVaultStart } from "./access-presets";
 import { parseDevParams } from "./dev-params";
 import { batchPreset, createStubBatch } from "./stub-batch";
+import { createStubDashboard } from "./stub-dashboard";
 import { createStubDeposits } from "./stub-deposits";
 import { createStubEvm } from "./stub-evm";
 import { cardPreset } from "./stub-exchange-card";
@@ -50,6 +51,7 @@ export function createStubCore(search: string): CoreServices {
   };
   return {
     batch: createStubBatch(selection),
+    dashboard: createStubDashboard(),
     deposits: createStubDeposits(selection),
     dev,
     evm: createStubEvm(),

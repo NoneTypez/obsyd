@@ -366,6 +366,12 @@ export const commands = {
 	checkSource: (network: string, options?: InvokeOptions) => __TAURI_INVOKE<SourceCheck>("check_source", { network }, options),
 	/**  The data sources tab: the indicator's sources with replies, last answers and the gate's counts of the minute. */
 	sourceDetails: (options?: InvokeOptions) => __TAURI_INVOKE<SourceDetails_Serialize>("source_details", undefined, options),
+	/**  The kept layout, or `null` for the default one. */
+	dashboardLayout: (options?: InvokeOptions) => __TAURI_INVOKE<LayoutItem[] | null>("dashboard_layout", undefined, options),
+	/**  Keeps a layout after the rules; a refused one leaves the kept layout as it was. */
+	saveDashboardLayout: (items: LayoutItem[], options?: InvokeOptions) => __TAURI_INVOKE<null>("save_dashboard_layout", { items }, options),
+	/**  «Reset»: forgets the kept layout, so the default one is drawn. */
+	resetDashboardLayout: (options?: InvokeOptions) => __TAURI_INVOKE<null>("reset_dashboard_layout", undefined, options),
 	/**  A page of the lines of every run of a project. */
 	logEvents: (query: LogQuery_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<LogEventsPage_Serialize>("log_events", { query }, options),
 	/**  The counts of the tabs and the unread errors of one run, or of all. */
@@ -1109,6 +1115,10 @@ export type CsvReport = {
 	refused: CsvRefusal[],
 };
 
+export type DashboardError = { kind: "Locked" } | 
+/**  The layout breaks a rule; the stored one is kept. */
+{ kind: "Refused"; reason: LayoutRefusal } | { kind: "Storage" };
+
 export type DataError = "Locked" | 
 /**  A named wallet is not a stored wallet of a network with data (EVM, Bitcoin, Solana, TON, Cosmos, Sui). */
 "UnknownWallet" | 
@@ -1547,6 +1557,28 @@ export type KeyPermissions_Serialize = {
 	spot: boolean | null,
 	withdraw: boolean | null,
 };
+
+/**  One widget on the grid: column and row of its top left cell (from 0), width and height in cells. */
+export type LayoutItem = {
+	id: string,
+	x: number,
+	y: number,
+	w: number,
+	h: number,
+};
+
+/**  Why a layout was refused. */
+export type LayoutRefusal = 
+/**  A widget the dashboard does not have. */
+"UnknownWidget" | 
+/**  A widget twice. */
+"Duplicate" | 
+/**  A width or height outside the widget's bounds. */
+"Size" | 
+/**  Past the 12 columns or the rows of the grid. */
+"OutOfGrid" | 
+/**  Two widgets on one cell. */
+"Overlap";
 
 /**  Which limit stopped a run. */
 export type LimitKind = "spend" | "actions" | "deadline";

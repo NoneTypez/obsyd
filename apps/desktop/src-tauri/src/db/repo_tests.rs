@@ -37,6 +37,17 @@ fn settings_are_read_back_and_overwritten() {
 }
 
 #[test]
+fn a_removed_setting_reads_as_none_and_removing_twice_is_fine() {
+    let settings = Settings::new(memory_database());
+    settings.set("dashboard.layout", "[]").expect("sets");
+    settings.remove("dashboard.layout").expect("removes");
+    assert_eq!(settings.get("dashboard.layout"), Ok(None));
+    settings
+        .remove("dashboard.layout")
+        .expect("removes nothing");
+}
+
+#[test]
 fn the_activity_log_lists_the_newest_entries_first() {
     let log = ActivityLog::new(memory_database());
     for action in ["one", "two", "three"] {
