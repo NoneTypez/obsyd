@@ -13,6 +13,9 @@ const CURSOR = /^[A-Za-z0-9_\-+/=]{1,512}$/;
 const DIGITS = /^\d{1,40}$/;
 const MAX_ADDRESSES = 50;
 const MAX_MASTERS = 10;
+/** Jetton wallets a page; 50 owners with at most 50 found jettons each fit in three pages. */
+const JETTON_PAGE = 1000;
+const MAX_JETTON_PAGES = 3;
 /** Actions per history page: toncenter allows up to 1000, a short page keeps a refresh moving. */
 export const PAGE = 25;
 /** The least time between two requests to one host: toncenter answers one request a second without a key (a second
@@ -20,14 +23,14 @@ export const PAGE = 25;
 export const TON_PAUSE_MS = 1100;
 
 type Get = ReturnType<typeof pacedFetch>;
-type Ask = (target: string) => Promise<Record<string, unknown>>;
+export type Ask = (target: string) => Promise<Record<string, unknown>>;
 
 function rawOf(value: unknown): string {
   if (typeof value !== "string" || !RAW.test(value)) throw new RpcFailure(ErrorCode.InvalidParams);
   return value.toLowerCase();
 }
 
-function raws(value: unknown, min: number, max: number): string[] {
+export function raws(value: unknown, min: number, max: number): string[] {
   if (!Array.isArray(value) || value.length < min || value.length > max)
     throw new RpcFailure(ErrorCode.InvalidParams);
   return value.map(rawOf);
@@ -39,7 +42,7 @@ function digits(value: unknown): bigint {
 }
 
 /** An address the API wrote, in the lower-case raw form the core asked with. */
-function written(value: unknown): string {
+export function written(value: unknown): string {
   if (typeof value !== "string" || !RAW.test(value)) throw new Error("malformed");
   return value.toLowerCase();
 }
@@ -55,7 +58,7 @@ function asker(get: Get): Ask {
   };
 }
 
-function query(apiUrl: string, path: string, entries: [string, string][]): string {
+export function query(apiUrl: string, path: string, entries: [string, string][]): string {
   const search = new URLSearchParams(entries);
   return `${apiUrl}/${path}?${search.toString()}`;
 }
@@ -73,22 +76,42 @@ async function balances(ask: Ask, apiUrl: string, wallets: string[], masters: st
     nano.set(written(item.address), digits(item.balance));
   }
   const tokens = wallets.map(() => masters.map(() => 0n));
-  for (const [at, master] of masters.entries()) {
-    const owners = wallets.map((w): [string, string] => ["owner_address", w]);
-    const held = await ask(
-      query(apiUrl, "jetton/wallets", [...owners, ["jetton_address", master], ["limit", "1000"]]),
-    );
-    for (const entry of held.jetton_wallets as unknown[]) {
-      const item = params(entry);
-      const owner = wallets.indexOf(written(item.owner));
-      const row = tokens[owner];
-      if (row && written(item.jetton) === master) row[at] = (row[at] ?? 0n) + digits(item.balance);
-    }
+  const others = wallets.map(() => new Map<string, bigint>());
+  for (const item of await jettonWallets(ask, apiUrl, wallets)) {
+    const owner = wallets.indexOf(written(item.owner));
+    const jetton = written(item.jetton);
+    const amount = digits(item.balance);
+    const at = masters.indexOf(jetton);
+    const row = tokens[owner];
+    const found = others[owner];
+    if (!row || !found) continue;
+    if (at >= 0) row[at] = (row[at] ?? 0n) + amount;
+    else if (amount > 0n) found.set(jetton, (found.get(jetton) ?? 0n) + amount);
   }
   return {
     native: wallets.map((w) => String(nano.get(w) ?? 0n)),
     tokens: tokens.map((row) => row.map(String)),
+    others: others.map((found) =>
+      [...found].map(([master, amount]) => ({ master, amount: String(amount) })),
+    ),
   };
+}
+
+/** Every jetton wallet of the owners (N09: no `jetton_address`, so one request gives every jetton), page by page. */
+async function jettonWallets(ask: Ask, apiUrl: string, wallets: string[]) {
+  const owners = wallets.map((w): [string, string] => ["owner_address", w]);
+  const items: Record<string, unknown>[] = [];
+  for (let page = 0; page < MAX_JETTON_PAGES; page += 1) {
+    const offset = String(page * JETTON_PAGE);
+    const held = await ask(
+      query(apiUrl, "jetton/wallets", [...owners, ["limit", String(JETTON_PAGE)], ["offset", offset]]),
+    );
+    const entries = held.jetton_wallets;
+    if (!Array.isArray(entries)) throw new Error("malformed");
+    items.push(...entries.map(params));
+    if (entries.length < JETTON_PAGE) break;
+  }
+  return items;
 }
 
 /** The decimals of a jetton master in the page's metadata, or `null` when the API does not say. */
@@ -193,10 +216,15 @@ export function pauseFor(apiUrl: string): number {
   return LOOPBACK.has(new URL(apiUrl).hostname) ? 0 : TON_PAUSE_MS;
 }
 
-export function tonDataHandlers(): Record<string, Handler> {
+/** The asker of the API: paced for a public API, not for one on this machine. */
+export function tonAsk(): Ask {
   const remote = asker(pacedFetch(TON_PAUSE_MS));
   const local = asker(pacedFetch(0));
-  const ask: Ask = (target) => (pauseFor(target) === 0 ? local : remote)(target);
+  return (target) => (pauseFor(target) === 0 ? local : remote)(target);
+}
+
+export function tonDataHandlers(): Record<string, Handler> {
+  const ask = tonAsk();
   return {
     "ton.network": async (raw) => {
       const apiUrl = url(params(raw).apiUrl);

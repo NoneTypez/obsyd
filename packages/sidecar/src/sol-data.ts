@@ -6,11 +6,12 @@ import { fromNetwork, pacedFetch, params, url } from "./evm-data.ts";
 import { ErrorCode, type Handler, RpcFailure } from "./rpc.ts";
 
 /** Base58 of 32 bytes (an address, a mint) and of 64 bytes (a signature). */
-const ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+export const ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const SIGNATURE = /^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
-const TOKEN_PROGRAM = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
-const MAX_ADDRESSES = 25;
-const MAX_MINTS = 10;
+export const TOKEN_PROGRAM = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
+export const TOKEN_2022_PROGRAM = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
+export const MAX_ADDRESSES = 25;
+export const MAX_MINTS = 10;
 /** Signatures per history page: eleven questions, about twelve seconds at the pace of a public node. */
 export const PAGE = 10;
 /** The least time between two questions to one node: mainnet-beta gives each method 10 questions in 10 seconds
@@ -21,19 +22,19 @@ const MAX_TX_VERSION = 1;
 const UNSUPPORTED_VERSION = -32015;
 
 type Get = ReturnType<typeof pacedFetch>;
-type Call = [method: string, params: unknown[]];
+export type Call = [method: string, params: unknown[]];
 /** The exact reader makes every integer a bigint, the id and an error code too. */
 type Reply = { id: bigint; result?: unknown; error?: { code: bigint } };
 const codeOf = (reply: Reply | undefined) =>
   reply?.error === undefined ? undefined : Number(reply.error.code);
 
-function base58(value: unknown, shape: RegExp): string {
+export function base58(value: unknown, shape: RegExp): string {
   if (typeof value !== "string" || !shape.test(value))
     throw new RpcFailure(ErrorCode.InvalidParams);
   return value;
 }
 
-function list(value: unknown, max: number): string[] {
+export function list(value: unknown, max: number): string[] {
   if (!Array.isArray(value) || value.length > max) throw new RpcFailure(ErrorCode.InvalidParams);
   return value.map((item) => base58(item, ADDRESS));
 }
@@ -50,9 +51,9 @@ function exact(body: string): unknown {
 /** A public node limits each method per 10 seconds and says so with a 429 inside the JSON-RPC answer
  * (`retry-after: 10`). */
 const RATE_LIMITED = 429;
-const RATE_WAIT_MS = 10_000;
+export const RATE_WAIT_MS = 10_000;
 
-type Ask = (rpcUrl: string, calls: Call[], allow?: number) => Promise<unknown[]>;
+export type Ask = (rpcUrl: string, calls: Call[], allow?: number) => Promise<unknown[]>;
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function post(get: Get, rpcUrl: string, chunk: Call[]): Promise<Map<number, Reply>> {
@@ -88,39 +89,9 @@ function asker(get: Get, wait: number): Ask {
   };
 }
 
-function units(value: unknown): bigint {
+export function units(value: unknown): bigint {
   if (typeof value !== "bigint" || value < 0n) throw new Error("malformed");
   return value;
-}
-
-/** What each wallet holds of each mint, summed over its token accounts. */
-function held(answer: unknown, mints: string[]): string[] {
-  const sums = mints.map(() => 0n);
-  for (const item of params(params(answer).value) as unknown as unknown[]) {
-    const info = params(params(params(params(params(item).account).data).parsed).info);
-    const at = mints.indexOf(String(info.mint));
-    if (at >= 0)
-      sums[at] = (sums[at] ?? 0n) + units(BigInt(String(params(info.tokenAmount).amount)));
-  }
-  return sums.map(String);
-}
-
-async function balances(ask: Ask, rpcUrl: string, wallets: string[], mints: string[]) {
-  const options = { encoding: "base64", dataSlice: { offset: 0, length: 0 } };
-  const [accounts] = await ask(rpcUrl, [["getMultipleAccounts", [wallets, options]]]);
-  const value = params(accounts).value;
-  if (!Array.isArray(value) || value.length !== wallets.length) throw new Error("malformed");
-  const native = value.map((account) =>
-    account === null ? "0" : String(units(params(account).lamports)),
-  );
-  const filter = { programId: TOKEN_PROGRAM };
-  const owned = await ask(
-    rpcUrl,
-    wallets.map(
-      (wallet): Call => ["getTokenAccountsByOwner", [wallet, filter, { encoding: "jsonParsed" }]],
-    ),
-  );
-  return { native, tokens: owned.map((answer) => held(answer, mints)) };
 }
 
 /** The token accounts of the wallet that hold a listed mint: the feeds where incoming tokens show. */
@@ -222,12 +193,17 @@ export function pauseFor(rpcUrl: string): number {
   return LOOPBACK.has(new URL(rpcUrl).hostname) ? 0 : SOLANA_PAUSE_MS;
 }
 
-/** `rateWaitMs`: how long a rate limit is waited out (tests shorten it). */
-export function solDataHandlers(options = { rateWaitMs: RATE_WAIT_MS }): Record<string, Handler> {
+/** The asker of the node: paced for a public node, not for one on this machine. `rateWaitMs`: how long a rate
+ * limit is waited out (tests shorten it). */
+export function solAsk(options = { rateWaitMs: RATE_WAIT_MS }): Ask {
   const remote = asker(pacedFetch(SOLANA_PAUSE_MS), options.rateWaitMs);
   const local = asker(pacedFetch(0), options.rateWaitMs);
-  const ask: Ask = (rpcUrl, calls, allow) =>
-    (pauseFor(rpcUrl) === 0 ? local : remote)(rpcUrl, calls, allow);
+  return (rpcUrl, calls, allow) => (pauseFor(rpcUrl) === 0 ? local : remote)(rpcUrl, calls, allow);
+}
+
+/** `sol.balances` and `sol.mintMeta` live in `sol-found.ts` (N09). */
+export function solDataHandlers(options = { rateWaitMs: RATE_WAIT_MS }): Record<string, Handler> {
+  const ask = solAsk(options);
   return {
     "sol.genesis": async (raw) => {
       const rpcUrl = url(params(raw).rpcUrl);
@@ -236,14 +212,6 @@ export function solDataHandlers(options = { rateWaitMs: RATE_WAIT_MS }): Record<
         if (typeof hash !== "string" || !ADDRESS.test(hash)) throw new Error("malformed");
         return { hash };
       });
-    },
-    "sol.balances": async (raw) => {
-      const p = params(raw);
-      const rpcUrl = url(p.rpcUrl);
-      const wallets = list(p.addresses, MAX_ADDRESSES);
-      const mints = list(p.mints, MAX_MINTS);
-      if (wallets.length === 0) throw new RpcFailure(ErrorCode.InvalidParams);
-      return fromNetwork(() => balances(ask, rpcUrl, wallets, mints));
     },
     "sol.tokenAccounts": async (raw) => {
       const p = params(raw);

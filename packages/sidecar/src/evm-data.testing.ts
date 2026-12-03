@@ -5,6 +5,7 @@ import { createServer, type IncomingMessage, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach } from "vitest";
 import { evmDataHandlers } from "./evm-data.ts";
+import { evmFoundHandlers } from "./evm-found.ts";
 import { RpcFailure } from "./rpc.ts";
 
 export const WALLET = "0xCD2a3d9F938E13CD947Ec05AbC7FE734Df8DD826";
@@ -14,7 +15,7 @@ export const DAI = "0x6B175474E89094C44Da98b954EedeAC495271d0F";
 const FIXTURES = new URL("../test/fixtures/evm-data/", import.meta.url);
 export const fixture = (name: string) => readFileSync(new URL(name, FIXTURES), "utf8");
 
-const handlers = evmDataHandlers();
+const handlers = { ...evmDataHandlers(), ...evmFoundHandlers() };
 export const call = (method: string, params: unknown) => {
   const handler = handlers[method];
   if (!handler) throw new Error(`no handler ${method}`);

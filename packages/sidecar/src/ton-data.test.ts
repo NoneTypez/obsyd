@@ -24,7 +24,7 @@ const EMPTY = lower(ANSWERS.empty);
 const USDT = lower(ANSWERS.usdt);
 
 /** The recorded API by path; every request it got is kept. */
-async function toncenter(seen: URL[], status = () => 200) {
+export async function toncenter(seen: URL[], status = () => 200) {
   return serve((request) => {
     const asked = new URL(request.url ?? "", "http://local");
     seen.push(asked);
@@ -36,6 +36,8 @@ async function toncenter(seen: URL[], status = () => 200) {
         return reply(ANSWERS.accountStates);
       case "/api/v3/jetton/wallets":
         return reply(ANSWERS.jettonWallets);
+      case "/api/v3/jetton/masters":
+        return reply(ANSWERS.jettonMasters);
       case "/api/v3/actions":
         return reply(ANSWERS.actions[asked.searchParams.get("cursor") ?? "first"]);
       default:
@@ -69,7 +71,7 @@ describe("ton.network", () => {
 });
 
 describe("ton.balances", () => {
-  it("gives nanotons and the units of each jetton per wallet, a missing account as zero", async () => {
+  it("gives nanotons and every jetton of the wallets in one request, a missing account as zero", async () => {
     const seen: URL[] = [];
     const server = await toncenter(seen);
     const answer = await call("ton.balances", {
@@ -80,6 +82,7 @@ describe("ton.balances", () => {
     expect(answer).toEqual({
       native: ["3500000000", "120000000", "0"],
       tokens: [["25000000"], ["0"], ["0"]],
+      others: [[{ master: lower(ANSWERS.jetton), amount: "7000000000" }], [], []],
     });
     expect(seen.map((u) => u.pathname)).toEqual([
       "/api/v3/accountStates",
@@ -87,7 +90,7 @@ describe("ton.balances", () => {
     ]);
     expect(seen[0]?.searchParams.getAll("address")).toEqual([WALLET, OTHER, EMPTY]);
     expect(seen[1]?.searchParams.getAll("owner_address")).toEqual([WALLET, OTHER, EMPTY]);
-    expect(seen[1]?.searchParams.get("jetton_address")).toBe(USDT);
+    expect(seen[1]?.searchParams.get("jetton_address")).toBeNull();
   });
 
   it("takes only raw addresses, at most 50 wallets and 10 jettons", async () => {
