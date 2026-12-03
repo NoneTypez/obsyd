@@ -1,8 +1,8 @@
 import { useService } from "../core/services";
 import { cls } from "../ui/cls";
 import { NetPopover } from "../ui/NetPopover";
+import { useNetStatus } from "../ui/useNetStatus";
 import styles from "./StatusBar.module.css";
-import { useNetStatus } from "./use-net-status";
 
 /** The bottom bar: the connection indicator (a colour and a word) that opens the sources popover (SH-04). */
 export function StatusBar() {

@@ -377,28 +377,3 @@ fn the_dashboard_reads_take_a_period_and_return_exact_amounts() {
         "portfolioQuotes() takes nothing: {quotes:?}"
     );
 }
-
-#[test]
-fn the_dashboard_overview_takes_nothing_and_returns_counts_and_public_wallet_rows() {
-    let code = generated_code("dashboard.ts");
-    let overview = command_lines(&code, "dashboardOverview");
-    assert!(
-        overview
-            .iter()
-            .any(|line| line.contains("dashboardOverview: (options?: InvokeOptions)")),
-        "dashboardOverview() takes nothing: {overview:?}"
-    );
-    let shape = code
-        .split("export type DashboardOverview_Serialize = {")
-        .nth(1)
-        .and_then(|rest| rest.split("};").next())
-        .expect("DashboardOverview is in the bindings");
-    for field in [
-        "wallets: number",
-        "unpriced: number",
-        "top: WalletRow_Serialize[]",
-        "setup: SetupProgress",
-    ] {
-        assert!(shape.contains(field), "no {field} in {shape}");
-    }
-}

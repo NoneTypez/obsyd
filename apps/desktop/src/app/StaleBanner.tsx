@@ -4,7 +4,7 @@ import { useT } from "../core/i18n/I18nProvider";
 import { useService } from "../core/services";
 import { Banner } from "../ui/Banner";
 import { Button } from "../ui/Button";
-import { useNetStatus } from "./use-net-status";
+import { useNetStatus } from "../ui/useNetStatus";
 
 /**
  * The offline banner over the page (SH-05): when no source answers, the time of the last data and «Retry».

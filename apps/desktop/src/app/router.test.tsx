@@ -101,11 +101,6 @@ describe("shell layout", () => {
     expect(await bar.findByText("Partial")).toBeInTheDocument();
   });
 
-  it("leaves the page body empty for a section stub", () => {
-    open("/dashboard");
-    expect(screen.getByRole("main")).toBeEmptyDOMElement();
-  });
-
   it("holds the Runs tooltip open when the stub core asks for the reference rail-tip state", () => {
     const dev = {
       screen: "kit",

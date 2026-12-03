@@ -77,8 +77,10 @@ describe("the kit page of the stub core", () => {
     expect(within(banner).getByRole("button", { name: "Refresh balances" })).toBeInTheDocument();
   });
 
-  it("leaves the dashboard empty for any other reference screen and without the stub core", () => {
+  it("draws the dashboard, not the board, for any other reference screen", () => {
     open("/dashboard", dev("welcome"));
-    expect(screen.getByRole("main")).toBeEmptyDOMElement();
+    const main = screen.getByRole("main");
+    expect(within(main).getByRole("region", { name: "Total balance" })).toBeInTheDocument();
+    expect(within(main).queryByRole("heading", { name: "Status" })).toBeNull();
   });
 });
