@@ -16,12 +16,24 @@ describe("the dashboard reads of the stub core (D03)", () => {
 
   it("follows the reference states: no history, offline and many quotes", async () => {
     const empty = createStubCore("?screen=dashboard&state=nohistory").portfolio;
-    expect(await empty.chart(null, "7d")).toEqual({ points: [], latest: null });
+    expect((await empty.chart(null, "7d")).points).toEqual([]);
+    expect((await empty.chart(null, "7d")).latest?.usd.raw).toBe("18432640");
     expect(await empty.quotes()).toEqual([]);
     const offline = createStubCore("?screen=dashboard&state=offline").portfolio;
     expect((await offline.chart(null, "7d")).latest?.ts).toBe("2026-11-13T20:58:00");
     const many = createStubCore("?screen=dashboard&state=many").portfolio;
     expect(await many.quotes()).toHaveLength(20);
+  });
+
+  it("never answers while the dashboard loads and refuses in its error state", async () => {
+    const loading = createStubCore("?screen=dashboard&state=loading").portfolio;
+    const settled = await Promise.race([
+      loading.chart(null, "30d").then(() => "answered"),
+      new Promise((resolve) => setTimeout(() => resolve("waiting"), 20)),
+    ]);
+    expect(settled).toBe("waiting");
+    const error = createStubCore("?screen=dashboard&state=error").portfolio;
+    await expect(error.chart(null, "30d")).rejects.toBe("Storage");
   });
 
   it("serves the normal data on every other screen", async () => {

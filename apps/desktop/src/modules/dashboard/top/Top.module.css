@@ -1,0 +1,77 @@
+/* The top wallets table (prototype `.tbl` inside a widget): a sticky head, rows split by a line, the name
+   column takes the rest of the width and is cut, the value stays whole on the right. */
+
+.tbl {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tbl th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--space-1) 0 var(--space-2);
+  background: var(--surface-card);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  text-align: left;
+}
+
+.tbl td {
+  padding: var(--space-1) var(--space-3) var(--space-1) 0;
+  border-top: var(--border-width) solid var(--border-subtle);
+}
+
+.tbl td:last-child,
+.tbl th:last-child {
+  padding-right: 0;
+}
+
+.tbl tbody tr:first-child td {
+  border-top: 0;
+}
+
+.name {
+  width: 100%;
+  max-width: 0;
+}
+
+/* Measured against the prototype in Chrome: on the baseline the logo leaves a descender gap and the row is 4 px
+   taller; in the middle the row is the reference's 29.86 px. */
+.cell {
+  display: inline-flex;
+  vertical-align: middle;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* The text in its own flex box, as the prototype's `.cell__text`. */
+.cellText {
+  display: flex;
+  min-width: 0;
+}
+
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.addr {
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+.right {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tbl th.right {
+  text-align: right;
+}

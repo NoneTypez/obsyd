@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { DashboardService } from "../../../core/dashboard-service";
+import { parseDevParams } from "../../../core/stub/dev-params";
 import { createStubDashboard } from "../../../core/stub/stub-dashboard";
 import { resizeTo } from "./layout-engine";
 import { useDashboardLayout } from "./use-dashboard-layout";
@@ -12,7 +13,7 @@ const balance = (items: { id: string; w: number; h: number }[] | null) =>
 
 describe("the dashboard layout kept by the core", () => {
   it("draws the default layout when nothing is kept, the futures one with positions", async () => {
-    const service = createStubDashboard();
+    const service = createStubDashboard(parseDevParams(""));
     const plain = renderHook(() => useDashboardLayout(service, false), strict);
     await waitFor(() => expect(plain.result.current.items).toEqual(defaultLayout(false)));
     const futures = renderHook(() => useDashboardLayout(service, true), strict);
@@ -20,7 +21,7 @@ describe("the dashboard layout kept by the core", () => {
   });
 
   it("5. keeps a layout over a restart and resets to the default (interact.mjs)", async () => {
-    const service = createStubDashboard();
+    const service = createStubDashboard(parseDevParams(""));
     const first = renderHook(() => useDashboardLayout(service, false), strict);
     await waitFor(() => expect(first.result.current.items).not.toBeNull());
     act(() =>
@@ -49,6 +50,7 @@ describe("the dashboard layout kept by the core", () => {
         return null;
       }),
       resetLayout: async () => null,
+      overview: () => new Promise(() => undefined),
     };
     const { result } = renderHook(() => useDashboardLayout(service, false), strict);
     await waitFor(() => expect(result.current.items).not.toBeNull());
@@ -64,6 +66,7 @@ describe("the dashboard layout kept by the core", () => {
       layout: async () => null,
       saveLayout: async () => Promise.reject({ kind: "Storage" }),
       resetLayout: async () => null,
+      overview: () => new Promise(() => undefined),
     };
     const { result } = renderHook(() => useDashboardLayout(service, false), strict);
     await waitFor(() => expect(result.current.items).not.toBeNull());
@@ -78,6 +81,7 @@ describe("the dashboard layout kept by the core", () => {
       layout: async () => Promise.reject({ kind: "Locked" }),
       saveLayout: async () => null,
       resetLayout: async () => null,
+      overview: () => new Promise(() => undefined),
     };
     const read = renderHook(() => useDashboardLayout(broken, false), strict);
     await waitFor(() => expect(read.result.current.items).toEqual(defaultLayout(false)));

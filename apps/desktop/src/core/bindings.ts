@@ -372,6 +372,8 @@ export const commands = {
 	saveDashboardLayout: (items: LayoutItem[], options?: InvokeOptions) => __TAURI_INVOKE<null>("save_dashboard_layout", { items }, options),
 	/**  «Reset»: forgets the kept layout, so the default one is drawn. */
 	resetDashboardLayout: (options?: InvokeOptions) => __TAURI_INVOKE<null>("reset_dashboard_layout", undefined, options),
+	/**  The wallet count, the unpriced wallets, the top wallets and the steps of «Get started» (B03). */
+	dashboardOverview: (options?: InvokeOptions) => __TAURI_INVOKE<DashboardOverview_Serialize>("dashboard_overview", undefined, options),
 	/**  A page of the lines of every run of a project. */
 	logEvents: (query: LogQuery_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<LogEventsPage_Serialize>("log_events", { query }, options),
 	/**  The counts of the tabs and the unread errors of one run, or of all. */
@@ -1118,6 +1120,26 @@ export type CsvReport = {
 export type DashboardError = { kind: "Locked" } | 
 /**  The layout breaks a rule; the stored one is kept. */
 { kind: "Refused"; reason: LayoutRefusal } | { kind: "Storage" };
+
+export type DashboardOverview = DashboardOverview_Serialize | DashboardOverview_Deserialize;
+
+export type DashboardOverview_Deserialize = {
+	wallets: number,
+	/**  Wallets holding a shown balance the core has no price for; it is not in the totals. */
+	unpriced: number,
+	/**  Up to 50 valued wallets by their exact value, largest first. */
+	top: WalletRow_Deserialize[],
+	setup: SetupProgress,
+};
+
+export type DashboardOverview_Serialize = {
+	wallets: number,
+	/**  Wallets holding a shown balance the core has no price for; it is not in the totals. */
+	unpriced: number,
+	/**  Up to 50 valued wallets by their exact value, largest first. */
+	top: WalletRow_Serialize[],
+	setup: SetupProgress,
+};
 
 export type DataError = "Locked" | 
 /**  A named wallet is not a stored wallet of a network with data (EVM, Bitcoin, Solana, TON, Cosmos, Sui). */
@@ -3230,6 +3252,16 @@ export type SetInfo = {
 export type SettingsError = 
 /**  The preferences file could not be written; the window keeps the language for this run. */
 { kind: "Storage" };
+
+/**  Which steps of «Get started» are done. */
+export type SetupProgress = {
+	profile: boolean,
+	keys: boolean,
+	/**  An own data source was saved in the settings. */
+	sources: boolean,
+	/**  A backup was written at least once. */
+	backup: boolean,
+};
 
 export type SkipReason = 
 /**  Below the exchange minimum on every account (`ex.sell.dust.min`). */

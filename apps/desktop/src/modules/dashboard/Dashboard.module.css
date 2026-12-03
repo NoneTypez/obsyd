@@ -1,0 +1,173 @@
+/* The dashboard (B03): a port of prototype/dashboard.css for the grid, the widget frame, the balance tile, the chart,
+   the top wallets and «Get started». Only var(--…) values. */
+
+.dash {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: var(--card-gap);
+  min-height: 0;
+}
+
+.grid {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows, 6), minmax(var(--dash-row-min), 1fr));
+  gap: var(--card-gap);
+  min-height: 0;
+  overflow: auto;
+  position: relative;
+}
+
+.widget {
+  grid-column: calc(var(--x) + 1) / span var(--w);
+  grid-row: calc(var(--y) + 1) / span var(--h);
+  position: relative;
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target-min);
+  margin: calc(var(--space-1) * -1) 0;
+}
+
+.head h2 {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The prototype clips the body (`overflow: hidden`); a list longer than the tile scrolls here, its cut rows fade. */
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.body[data-more] {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    var(--mask-solid) calc(100% - var(--fade-size)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    var(--mask-solid) calc(100% - var(--fade-size)),
+    transparent
+  );
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: auto;
+  padding-top: var(--space-2);
+}
+
+.foot button {
+  padding: 0 var(--space-1);
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
+/* ---------- balance ---------- */
+.bal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  height: 100%;
+  min-height: 0;
+}
+
+.balHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.total {
+  font-size: var(--text-display);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-tight);
+}
+
+.delta {
+  font-weight: var(--weight-medium);
+}
+
+.positive {
+  color: var(--positive);
+}
+
+.negative {
+  color: var(--negative);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.graph {
+  position: relative;
+  flex: 1;
+  min-height: var(--chart-height-min);
+}
+
+.balFoot {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.widget[data-size="s"] .balFoot,
+.widget[data-size="s"] .colAddr {
+  display: none;
+}
+
+.chartSkeleton {
+  margin-top: var(--space-4);
+  height: 100%;
+  min-height: var(--chart-height-min);
+}
+
+.trail {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.menuLogo {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+}
+
+.popover {
+  display: grid;
+  gap: var(--space-3);
+  width: var(--popover-width);
+  padding: var(--space-4);
+}
+
+.popover:focus {
+  outline: none;
+}
+
+.popoverTitle {
+  font-weight: var(--weight-bold);
+}

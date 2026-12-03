@@ -12,11 +12,19 @@ function stateOf(selection: ScreenSelection): PortfolioState {
     : "normal";
 }
 
-/** The dashboard reads over the reference demo (D03): series and quotes of `prototype/data.js`. */
+/**
+ * The dashboard reads over the reference demo (D03): series and quotes of `prototype/data.js`. On the dashboard the
+ * series never answers while it loads and is refused in its error state (B03).
+ */
 export function createStubPortfolio(selection: ScreenSelection): PortfolioService {
   const state = stateOf(selection);
+  const on = selection.screen === "dashboard" ? selection.state : undefined;
   return {
-    chart: async (network, period) => demoChart(network, period, state),
+    chart: async (network, period) => {
+      if (on === "loading") return new Promise(() => undefined);
+      if (on === "error") return Promise.reject("Storage");
+      return demoChart(network, period, state);
+    },
     quotes: async () => demoQuotes(state),
   };
 }

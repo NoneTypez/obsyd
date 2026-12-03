@@ -3,6 +3,7 @@ import type { ScreenSelection } from "../core/stub/dev-params";
 import { LockLayout } from "../modules/access/LockWatcher";
 import { accessRoute } from "../modules/access/routes";
 import { VaultGate } from "../modules/access/vault-state";
+import { DashboardPage } from "../modules/dashboard/DashboardPage";
 import { ExchangesPage } from "../modules/exchanges/ExchangesPage";
 import { LogPage } from "../modules/log/LogPage";
 import { PluginsPage } from "../modules/plugins/PluginsPage";
@@ -21,8 +22,9 @@ const UNLOCKED = ["Unlocked"] as const;
 // The dev pages exist only in `pnpm dev` and in the stub build mode; a production build drops them.
 const STUB = import.meta.env.DEV || import.meta.env.MODE === "stub";
 
-// The sections that have their page; the others are empty stubs until their module task.
+// The page of each section (since B03 every section has one).
 const PAGES: Partial<Record<SectionId, () => React.JSX.Element>> = {
+  dashboard: DashboardPage,
   exchanges: ExchangesPage,
   log: LogPage,
   profiles: ProfilesPage,
@@ -40,13 +42,14 @@ function sectionRoute(id: SectionId, dev: ScreenSelection | undefined): RouteObj
   // The settings name their tab in the path (S01); the general tab is the bare path.
   const path = id === "settings" ? "settings/:tab?" : id;
   const route: RouteObject = { path, handle: { titleKey: sectionTitleKey(id) } };
-  const Page = PAGES[id];
-  if (Page) route.element = <Page />;
   // The reference `kit` board fills the dashboard, so that the rail keeps "Dashboard" highlighted.
   if (STUB && id === "dashboard" && dev?.screen === "kit") {
     route.handle = { titleKey: "kit.title" };
     route.lazy = async () => ({ Component: (await import("./dev/KitPage")).KitPage });
+    return route;
   }
+  const Page = PAGES[id];
+  if (Page) route.element = <Page />;
   return route;
 }
 

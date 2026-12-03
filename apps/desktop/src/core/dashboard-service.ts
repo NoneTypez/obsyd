@@ -1,6 +1,13 @@
-import type { LayoutItem } from "./bindings";
+import type { DashboardOverview_Serialize, LayoutItem } from "./bindings";
 
-export type { DashboardError, LayoutItem, LayoutRefusal } from "./bindings";
+export type { DashboardError, LayoutItem, LayoutRefusal, SetupProgress } from "./bindings";
+
+/**
+ * What the dashboard reads besides the portfolio series (B03, ADR 0105): the number of wallets, how many hold a
+ * shown balance without a price (not in the totals), up to 50 valued wallets by exact value and the steps of
+ * «Get started» already done.
+ */
+export type DashboardOverview = DashboardOverview_Serialize;
 
 /**
  * The layout of the dashboard, kept by the core in its settings (B02, Q10 A, ADR 0104). `null` means nothing is
@@ -12,4 +19,5 @@ export interface DashboardService {
   saveLayout: (items: LayoutItem[]) => Promise<null>;
   /** «Reset»: the kept layout is forgotten. */
   resetLayout: () => Promise<null>;
+  overview: () => Promise<DashboardOverview>;
 }

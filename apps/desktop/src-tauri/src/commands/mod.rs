@@ -45,8 +45,10 @@ mod vault;
 mod wallets;
 
 pub use dashboard::{
-    DashboardError, LayoutItem, dashboard_layout, layout::LayoutRefusal, reset_dashboard_layout,
-    save_dashboard_layout,
+    DashboardError, LayoutItem, dashboard_layout, dashboard_overview,
+    layout::LayoutRefusal,
+    overview::{DashboardOverview, SetupProgress},
+    reset_dashboard_layout, save_dashboard_layout,
 };
 pub use evm_chains::{
     BalanceRequest, ChainError, EvmNetwork, EvmNode, NODE_CALL_TIMEOUT, NativeBalance,

@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   formatDate,
   formatDateTime,
+  formatDay,
   formatDuration,
   formatNumber,
   formatPercent,
   formatPriceRaw,
+  formatSignedPercent,
   formatTime,
   formatTokenAmount,
   formatTokenShort,
@@ -201,5 +203,21 @@ describe("formatDateTime", () => {
     const moment = "2026-11-13T19:12:00Z";
     expect(formatDateTime("en", moment, { timeZone: "UTC" })).toBe("Nov 13, 19:12");
     expect(plain(formatDateTime("ru", moment, { timeZone: "UTC" }))).toBe("13 нояб., 19:12");
+  });
+});
+
+describe("formatSignedPercent", () => {
+  it("shows a change with its sign and one fraction digit, zero without a sign (B03)", () => {
+    expect(formatSignedPercent("en", 0.0726)).toBe("+7.3%");
+    expect(formatSignedPercent("en", -0.008)).toBe("-0.8%");
+    expect(formatSignedPercent("en", 0)).toBe("0%");
+    expect(plain(formatSignedPercent("ru", 0.0726))).toBe("+7,3 %");
+  });
+});
+
+describe("formatDay", () => {
+  it("shows the day and the short month without the year (B03)", () => {
+    expect(formatDay("en", "2026-11-13T21:42:00")).toBe("Nov 13");
+    expect(formatDay("ru", "2026-11-13T21:42:00")).toBe("13 нояб.");
   });
 });

@@ -24,6 +24,15 @@ export function formatPercent(lang: Lang, fraction: number): string {
   }).format(fraction);
 }
 
+/** A change as a share with its sign and up to one fraction digit (+7.3%); zero has no sign. */
+export function formatSignedPercent(lang: Lang, fraction: number): string {
+  return new Intl.NumberFormat(localeOf(lang), {
+    style: "percent",
+    maximumFractionDigits: 1,
+    signDisplay: "exceptZero",
+  }).format(fraction);
+}
+
 /** Splits a whole raw amount into sign, integer part and fraction digits at `decimals`. */
 function decimalString(raw: bigint, decimals: number): string {
   const sign = raw < 0n ? "-" : "";
@@ -124,6 +133,15 @@ export function formatDate(lang: Lang, value: Date | string, options?: TimeOptio
     day: "numeric",
     month: "short",
     year: "numeric",
+    ...zone(options),
+  }).format(new Date(value));
+}
+
+/** The day and the short month, without the year (the labels under a chart). */
+export function formatDay(lang: Lang, value: Date | string, options?: TimeOptions): string {
+  return new Intl.DateTimeFormat(localeOf(lang), {
+    day: "numeric",
+    month: "short",
     ...zone(options),
   }).format(new Date(value));
 }

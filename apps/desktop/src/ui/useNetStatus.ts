@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { NetStatus } from "../core/net-service";
 import { useService } from "../core/services";
-import { useReadyHold } from "../ui/ReadySignal";
+import { useReadyHold } from "./ReadySignal";
 
 /**
  * The state of the data sources, kept current by the core's changes; `undefined` until the first answer or
