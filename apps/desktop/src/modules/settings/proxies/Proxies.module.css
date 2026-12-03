@@ -31,3 +31,7 @@
 .search {
   width: calc(var(--field-width) * 0.75);
 }
+
+.search > * {
+  width: 100%;
+}

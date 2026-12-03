@@ -1,0 +1,6 @@
+/* The exchanges tab (prototype `.row-actions` inside `.st__control`): the stack, the count and the button. */
+.actions {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}

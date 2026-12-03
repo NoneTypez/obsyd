@@ -10,6 +10,7 @@ import styles from "../Settings.module.css";
 import { SettingsCard } from "../SettingsCard";
 import { SettingsError, SettingsSkeleton } from "../SettingsParts";
 import { useSettingsRead } from "../use-settings-read";
+import own from "./Exchanges.module.css";
 import { type ExchangesSummary, exchangesSummary } from "./exchanges-summary";
 
 function Connections(props: { summary: ExchangesSummary }) {
@@ -18,19 +19,23 @@ function Connections(props: { summary: ExchangesSummary }) {
   const { connected, total } = props.summary;
   return (
     <SettingRow label={t("st.ex.label")} hint={t("st.ex.lead")}>
-      <LogoStack slots={connected.length}>
-        {connected.map((mark) =>
-          mark.logo ? (
-            <Logo key={mark.id} name={mark.logo} />
-          ) : (
-            <Monogram key={mark.id} text={mark.name} />
-          ),
-        )}
-      </LogoStack>
-      <span className={cls(styles.muted)}>{t("st.ex.count", { n: connected.length, total })}</span>
-      <Button icon="exchanges" onClick={() => navigate("/exchanges")}>
-        {t("st.ex.open")}
-      </Button>
+      <span className={cls(own.actions)}>
+        <LogoStack slots={connected.length}>
+          {connected.map((mark) =>
+            mark.logo ? (
+              <Logo key={mark.id} name={mark.logo} />
+            ) : (
+              <Monogram key={mark.id} text={mark.name} />
+            ),
+          )}
+        </LogoStack>
+        <span className={cls(styles.muted)}>
+          {t("st.ex.count", { n: connected.length, total })}
+        </span>
+        <Button icon="exchanges" onClick={() => navigate("/exchanges")}>
+          {t("st.ex.open")}
+        </Button>
+      </span>
     </SettingRow>
   );
 }
