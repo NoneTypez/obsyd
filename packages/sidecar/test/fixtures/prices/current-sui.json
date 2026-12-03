@@ -12,6 +12,13 @@
       "symbol": "USDC",
       "timestamp": 1795340000,
       "confidence": 0.99
+    },
+    "sui:0xf1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7f1c7::fict::FICT": {
+      "decimals": 6,
+      "price": 2,
+      "symbol": "FICT",
+      "timestamp": 1795340000,
+      "confidence": 0.99
     }
   }
 }

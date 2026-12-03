@@ -116,11 +116,20 @@ fn reads_the_balances(vault: &VaultHandle, node: &dyn PortfolioNode, source: &So
         ],
         "a jetton outside the list is found (N09)"
     );
-    // 3.5 TON × 2.5 $ + 25 USDT × 1.0001 $.
+    // The found jetton is shown under the symbol of its metadata (N09).
+    assert_eq!(
+        common::tokens::shown(&db, &wallet),
+        [
+            (FOUND_JETTON.to_owned(), Some("TJET".to_owned()), true),
+            ("TON".to_owned(), None, true),
+            ("USDT".to_owned(), None, true)
+        ]
+    );
+    // 3.5 TON × 2.5 $ + 25 USDT × 1.0001 $ + 7 TJET × 0.1 $.
     let totals = Portfolio::new(db).totals().expect("reads");
     let (network, value) = &totals.by_network[0];
     assert_eq!(network, "ton");
-    assert_eq!(decimal(&value.raw, value.decimals), "33.7525");
+    assert_eq!(decimal(&value.raw, value.decimals), "34.4525");
 }
 
 /// The stored history of the recorded wallet: two pages of the actions feed, one row per asset of a trace.

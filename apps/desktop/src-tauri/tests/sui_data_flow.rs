@@ -109,11 +109,24 @@ fn reads_the_balance(vault: &VaultHandle, node: &dyn PortfolioNode, source: &Sou
         ],
         "a coin outside the list is found (N09)"
     );
-    // 4.25 SUI × 0.8 $ and 18.5 USDC × 1 $.
+    // The found coin is shown under the symbol of its metadata (N09).
+    assert_eq!(
+        common::tokens::shown(&db, wallet),
+        [
+            (
+                answers()["found"].as_str().expect("found").to_owned(),
+                Some("FICT".to_owned()),
+                true
+            ),
+            ("SUI".to_owned(), None, true),
+            ("USDC".to_owned(), None, true)
+        ]
+    );
+    // 4.25 SUI × 0.8 $, 18.5 USDC × 1 $ and 777 FICT × 2 $.
     let totals = Portfolio::new(db).totals().expect("reads");
     let (network, value) = &totals.by_network[0];
     assert_eq!(network, "sui");
-    assert_eq!(decimal(&value.raw, value.decimals), "21.9");
+    assert_eq!(decimal(&value.raw, value.decimals), "1575.9");
 }
 
 type Row = (String, TxDirection, String, Option<String>, TxStatus);

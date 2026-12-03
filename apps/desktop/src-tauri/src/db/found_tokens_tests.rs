@@ -80,6 +80,21 @@ fn metadata_is_kept_once_and_only_a_missing_symbol_is_filled() {
         .expect("puts a third time");
     let known = tokens.meta("evm:1").expect("reads");
     assert_eq!(known[CONTRACT], meta(CONTRACT, Some("ALICE"), 6));
+    assert!(
+        !tokens
+            .fill_symbol("evm:1", CONTRACT, "PRICE")
+            .expect("fills")
+    );
+    tokens
+        .put_meta(&[meta("0xB0B", None, 2)], T1)
+        .expect("puts");
+    assert!(tokens.fill_symbol("evm:1", "0xB0B", "BOB").expect("fills"));
+    assert_eq!(
+        tokens.meta("evm:1").expect("reads")["0xB0B"]
+            .symbol
+            .as_deref(),
+        Some("BOB")
+    );
     assert!(tokens.meta("evm:10").expect("reads").is_empty());
 }
 

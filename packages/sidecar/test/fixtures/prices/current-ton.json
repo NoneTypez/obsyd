@@ -12,6 +12,13 @@
       "symbol": "USDT",
       "timestamp": 1795340000,
       "confidence": 0.99
+    },
+    "ton:EQBeXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXlEW": {
+      "decimals": 9,
+      "price": 0.1,
+      "symbol": "TJET",
+      "timestamp": 1795340000,
+      "confidence": 0.99
     }
   }
 }

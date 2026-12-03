@@ -30,6 +30,7 @@ fn asked_coins_come_back_as_text_and_others_are_dropped() {
                 change_24h: Some("0.65".to_owned()),
                 confidence: Some("0.99".to_owned()),
                 timestamp: Some(1_795_093_657),
+                symbol: None,
             }
         )])
     );

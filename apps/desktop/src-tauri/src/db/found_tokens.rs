@@ -99,6 +99,18 @@ impl FoundTokens {
         })
     }
 
+    /// Gives a token without a symbol the one another source knows (N09: DefiLlama); a symbol stays as it is.
+    pub fn fill_symbol(&self, chain_key: &str, token: &str, symbol: &str) -> Result<bool, DbError> {
+        self.0.with(|conn| {
+            let changed = conn.execute(
+                "UPDATE token_meta SET symbol = ?3 \
+                 WHERE chain_key = ?1 AND token = ?2 AND symbol IS NULL",
+                [chain_key, token, symbol],
+            )?;
+            Ok(changed > 0)
+        })
+    }
+
     /// Every known token of a network, by its name.
     pub fn meta(&self, chain_key: &str) -> Result<HashMap<String, TokenMeta>, DbError> {
         self.0.with(|conn| {

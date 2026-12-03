@@ -33,6 +33,7 @@ fn quote(value: &Value) -> Result<Quote, NodeError> {
         change_24h: optional_text(value, "change24h")?,
         confidence: optional_text(value, "confidence")?,
         timestamp,
+        symbol: optional_text(value, "symbol")?,
     })
 }
 

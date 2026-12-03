@@ -6,12 +6,15 @@ use super::{
     DataError, DataNode, Outcome, RefreshReport, from_db, open_database, refresh_balances_with,
 };
 use crate::commands::net::Source;
-use crate::commands::prices::{PRICE_SOURCE, PriceNode, refresh_prices, value_portfolio};
+use crate::commands::prices::{
+    PRICE_SOURCE, PriceNode, found_priced, refresh_prices_with, value_portfolio,
+};
+use crate::commands::tokens::clean_symbol;
 use crate::commands::{
     ExchangeError, ExchangeNode, ExchangeReport, VaultHandle, Venue, exchange_name,
     refresh_exchanges_with,
 };
-use crate::db::{Database, Prices};
+use crate::db::{Database, FoundTokens, Prices};
 
 /// A node that reads balances and prices (the sidecar does both), from several threads at once.
 pub trait PortfolioNode: DataNode + PriceNode {}
@@ -24,9 +27,20 @@ fn value(
     mut report: RefreshReport,
     now: &str,
 ) -> Result<RefreshReport, DataError> {
-    let answered = refresh_prices(&Prices::new(database.clone()), node, now).map_err(from_db)?;
-    if !answered {
+    let found = found_priced(database).map_err(from_db)?;
+    let prices = Prices::new(database.clone());
+    let answered = refresh_prices_with(&prices, &found, node, now).map_err(from_db)?;
+    if !answered.ok {
         report.failed.push(PRICE_SOURCE.to_owned());
+    }
+    // A found token the chain did not name takes the symbol of its price source (N09).
+    let tokens = FoundTokens::new(database.clone());
+    for (network, token, symbol) in &answered.symbols {
+        if let Some(symbol) = clean_symbol(Some(symbol)) {
+            tokens
+                .fill_symbol(network, token, &symbol)
+                .map_err(from_db)?;
+        }
     }
     value_portfolio(database, now).map_err(from_db)?;
     Ok(report)
