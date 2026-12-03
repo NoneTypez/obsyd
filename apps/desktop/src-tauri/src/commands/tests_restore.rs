@@ -8,21 +8,16 @@ use super::restore::{PickedBackup, RestoreProgress, pick_with, restore_with};
 use super::test_fixture::{Fixture, PASSWORD, handle, opened};
 use crate::vault::{PasswordInput, RestoreReport, VaultError, VaultEvent, VaultState};
 
-const BACKUP_PASSWORD: &str = "fictional-backup-5678";
+/// A backup is sealed with the master password of its export (ADR 0101).
+const BACKUP_PASSWORD: &str = PASSWORD;
 
 /// A vault with a backup file made by it; the folder disappears with the fixture.
 fn with_backup() -> (Fixture, PathBuf) {
     let old = opened();
     let path = old.dir().join("fictional-backup.obsyd");
-    old.call(|v| {
-        v.export_backup(
-            &PasswordInput::new(PASSWORD.to_owned()),
-            &PasswordInput::new(BACKUP_PASSWORD.to_owned()),
-            &path,
-        )
-    })
-    .0
-    .expect("exports");
+    old.call(|v| v.export_backup(&PasswordInput::new(PASSWORD.to_owned()), &path))
+        .0
+        .expect("exports");
     (old, path)
 }
 

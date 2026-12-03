@@ -75,12 +75,8 @@ fn the_recovery_key_and_the_backup_work_under_the_production_key_derivation() {
     let id = old
         .put(SecretKind::PrivateKey, SecretBytes::new(SECRET.to_vec()))
         .expect("stores");
-    old.export_backup(
-        &password(PASSWORD),
-        &password("fictional-backup-5678"),
-        &backup_file,
-    )
-    .expect("exports");
+    old.export_backup(&password(PASSWORD), &backup_file)
+        .expect("exports");
     old.lock();
     let typed = RecoveryKeyInput::new(key.to_text().to_string());
     let next = old
@@ -93,7 +89,7 @@ fn the_recovery_key_and_the_backup_work_under_the_production_key_derivation() {
     fresh
         .restore_backup(
             &backup_file,
-            &password("fictional-backup-5678"),
+            &password(PASSWORD),
             &password("fictional-third-3456"),
             RestoreMode::CleanInstall,
         )

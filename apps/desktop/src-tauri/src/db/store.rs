@@ -206,7 +206,12 @@ impl SecretStore for SqliteStore {
         // Nothing may hold the old file open while it is replaced.
         self.database.close();
         let replace = mode == RestoreMode::ReplaceExisting;
-        snapshot::install(&self.paths, database, key, replace).map_err(backup_error)
+        let report =
+            snapshot::install(&self.paths, database, key, replace).map_err(backup_error)?;
+        // The folders are named by profile ids of the database that is gone; one of them may name another profile
+        // of the backup, whose browser must not open with those cookies (S05).
+        remove_browser_profiles(&self.paths.browsers).map_err(|_| VaultError::Storage)?;
+        Ok(report)
     }
 }
 

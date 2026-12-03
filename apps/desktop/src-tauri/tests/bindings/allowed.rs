@@ -11,7 +11,8 @@ pub const BANNED: [&str; 5] = ["private", "seed", "mnemonic", "secret", "passwor
 /// `checkNewProxy` (P05, ADR 0072; `tests/bindings_proxies.rs`). The API key of a source's service is shown by
 /// `revealSourceKey(network, password)` (S02, ADR 0097). The master password is changed by
 /// `changePassword(currentPassword, newPassword)` and a new recovery key is issued by `issueRecoveryKey(password)`
-/// (S04, ADR 0100).
+/// (S04, ADR 0100). The settings' backup takes the master password in `exportBackupFile(password)` and the
+/// backup's password with the typed word in `replaceFromBackup(password, word)` (S05, ADR 0101).
 /// Everything else that carries a banned word is a failure.
 pub const ALLOWED: [&str; 31] = [
     "changePassword",
@@ -38,11 +39,11 @@ pub const ALLOWED: [&str; 31] = [
     "{ walletId, password }",
     "{ network, password }",
     "{ request, password, word }",
+    "{ password, word }",
     "WrongPassword",
     "UnknownSecret",
     "PasswordTooShort",
     "PasswordNeedsLettersAndDigits",
     "WrongBackupPassword",
-    "BackupPasswordSameAsMaster",
     "WrongSecretKind",
 ];

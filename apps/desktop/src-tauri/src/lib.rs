@@ -48,10 +48,10 @@ use crate::commands::{
 };
 use crate::commands::{
     CheckedSource, PrefsPath, RunLogged, change_password, check_network_source, check_source,
-    follow_up_run, forget_checked_source, get_language, going_runs, issue_recovery_key,
-    list_network_sources, retry_failed_items, reveal_source_key, run_detail, run_log,
-    save_checked_source, set_language, set_notice_language, source_details, starting_notices,
-    stop_run,
+    export_backup_file, follow_up_run, forget_checked_source, get_language, going_runs,
+    issue_recovery_key, list_network_sources, replace_from_backup, retry_failed_items,
+    reveal_source_key, run_detail, run_log, save_checked_source, set_language, set_notice_language,
+    source_details, starting_notices, stop_run,
 };
 use crate::commands::{
     DryRunProgress, RunsChanged, cancel_dry_run, dry_run, dry_run_report, list_runs,
@@ -125,6 +125,7 @@ fn builder() -> Builder<tauri::Wry> {
         dry_run, dry_run_report, cancel_dry_run,
         run_detail, run_log, stop_run, retry_failed_items, follow_up_run, going_runs,
         set_notice_language, get_language, set_language, change_password, issue_recovery_key,
+        export_backup_file, replace_from_backup,
         list_network_sources, check_network_source, save_checked_source, forget_checked_source,
         reveal_source_key, check_source, source_details,
         log_events, log_counts, log_filters, mark_log_seen, audit_log,

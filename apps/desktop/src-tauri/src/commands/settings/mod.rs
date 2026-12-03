@@ -1,9 +1,14 @@
 //! The settings (S01, S02, S04): the language of the interface, the own sources of the networks, and security.
 
+mod backup;
 mod language;
 mod security;
 pub(crate) mod sources;
 
+pub use backup::{
+    BackupError, BackupSaved, check_export_password, export_backup_file, kept_events,
+    replace_from_backup, replace_with, write_backup_with,
+};
 pub use language::{
     InterfaceLanguage, PrefsPath, SettingsError, get_language, set_language, starting_notices,
 };
@@ -19,3 +24,6 @@ pub use sources::{
 pub use sources::{
     check_with as check_source_with, save_with as save_source_with, usage_of as source_usage_of,
 };
+
+#[cfg(test)]
+mod tests_backup;

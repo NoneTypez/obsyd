@@ -178,13 +178,13 @@ fn the_first_run_commands_take_no_path_and_no_key_from_the_interface() {
 }
 
 #[test]
-fn the_password_is_a_parameter_of_exactly_nine_commands() {
+fn the_password_is_a_parameter_of_exactly_eleven_commands() {
     let code = generated_code("bindings-password.ts");
     let with_password: Vec<&str> = code
         .lines()
         .filter(|l| l.contains("__TAURI_INVOKE") && l.contains("password: string"))
         .collect();
-    assert_eq!(with_password.len(), 9, "{with_password:?}");
+    assert_eq!(with_password.len(), 11, "{with_password:?}");
     for command in [
         "issueRecoveryKey",
         "createVault",
@@ -195,6 +195,8 @@ fn the_password_is_a_parameter_of_exactly_nine_commands() {
         "revealSourceKey",
         "restoreBackup",
         "exportData",
+        "exportBackupFile",
+        "replaceFromBackup",
     ] {
         assert!(
             with_password.iter().any(|l| l.contains(command)),
