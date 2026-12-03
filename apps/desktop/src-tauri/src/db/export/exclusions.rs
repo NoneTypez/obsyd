@@ -23,6 +23,7 @@ pub const EXCLUDED: &[(&str, &[&str], &str)] = &[
             "token",
             "symbol",
             "decimals",
+            "program",
             "hidden",
             "found_at",
         ],

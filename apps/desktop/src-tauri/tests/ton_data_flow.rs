@@ -20,6 +20,9 @@ use serde_json::Value;
 const T1: &str = "2026-11-22T12:00:00Z";
 const T2: &str = "2026-11-22T13:00:00Z";
 
+/// The recorded jetton outside the list, by its bounceable master (N09).
+const FOUND_JETTON: &str = "EQBeXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXlEW";
+
 fn vector(name: &str) -> String {
     let vectors: Value =
         serde_json::from_str(include_str!("../src/signer/ton/vectors.json")).expect("json");
@@ -106,7 +109,12 @@ fn reads_the_balances(vault: &VaultHandle, node: &dyn PortfolioNode, source: &So
     };
     assert_eq!(
         balances(&db, &wallet),
-        [row("TON", "3500000000", 9), row("USDT", "25000000", 6)]
+        [
+            row(FOUND_JETTON, "7000000000", 9),
+            row("TON", "3500000000", 9),
+            row("USDT", "25000000", 6)
+        ],
+        "a jetton outside the list is found (N09)"
     );
     // 3.5 TON × 2.5 $ + 25 USDT × 1.0001 $.
     let totals = Portfolio::new(db).totals().expect("reads");

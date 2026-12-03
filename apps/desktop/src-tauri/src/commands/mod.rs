@@ -36,6 +36,7 @@ mod tests_access;
 mod tests_recovery;
 #[cfg(test)]
 mod tests_restore;
+pub(crate) mod tokens;
 mod ton_data;
 mod transfer;
 mod vault;

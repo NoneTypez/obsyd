@@ -1,5 +1,7 @@
 //! The panel of one wallet (W02, ADR 0043): its tokens over every network and its history, public data only.
 
+use std::collections::HashMap;
+
 use serde::Serialize;
 use specta::Type;
 use tauri::{AppHandle, State};
@@ -8,9 +10,13 @@ use super::WalletError;
 use super::flow::{from_db, open_database};
 use super::list::UsdAmount;
 use crate::commands::net::{Source, resolve_sources};
+use crate::commands::tokens::display_name;
 use crate::commands::vault::emit_events;
 use crate::commands::{AppVault, VaultHandle};
-use crate::db::{self, DbError, HeldAsset, Transaction, Transactions, Usd, WalletDetail, Wallets};
+use crate::db::{
+    self, Database, DbError, FoundTokens, HeldAsset, Transaction, Transactions, Usd, WalletDetail,
+    Wallets,
+};
 
 /// The newest entries the panel reads; older ones stay in the database (and in the export).
 const HISTORY_LIMIT: u32 = 500;
@@ -140,6 +146,27 @@ fn entry(sources: &[Source], tx: Transaction) -> PanelTx {
     }
 }
 
+/// The names of the found tokens of the networks the panel shows (N09): asset → its name on screen.
+fn found_names(
+    database: &Database,
+    held: &[HeldAsset],
+    history: &[Transaction],
+) -> Result<HashMap<(String, String), String>, WalletError> {
+    let mut keys: Vec<&str> = held.iter().map(|h| h.chain_key.as_str()).collect();
+    keys.extend(history.iter().map(|t| t.chain_key.as_str()));
+    keys.sort_unstable();
+    keys.dedup();
+    let store = FoundTokens::new(database.clone());
+    let mut names = HashMap::new();
+    for key in keys {
+        for (token, meta) in store.meta(key).map_err(from_db)? {
+            let name = display_name(&token, meta.symbol.as_deref());
+            names.insert((key.to_owned(), token), name);
+        }
+    }
+    Ok(names)
+}
+
 pub fn panel_with(vault: &mut AppVault, wallet_id: &str) -> Result<WalletPanel, WalletError> {
     let database = open_database(vault)?;
     match Wallets::new(database.clone()).get(wallet_id) {
@@ -150,15 +177,33 @@ pub fn panel_with(vault: &mut AppVault, wallet_id: &str) -> Result<WalletPanel, 
     let held = WalletDetail::new(database.clone())
         .assets(wallet_id)
         .map_err(from_db)?;
-    let history = Transactions::new(database)
+    let history = Transactions::new(database.clone())
         .for_wallet(wallet_id, HISTORY_LIMIT, 0)
         .map_err(from_db)?;
+    let names = found_names(&database, &held, &history)?;
+    let rename = |key: &str, asset: String| {
+        names
+            .get(&(key.to_owned(), asset.clone()))
+            .cloned()
+            .unwrap_or(asset)
+    };
     Ok(WalletPanel {
         tokens: held
             .into_iter()
             .filter_map(|h| token(&sources, h))
+            .map(|t| PanelToken {
+                asset: rename(&t.network, t.asset.clone()),
+                ..t
+            })
             .collect(),
-        history: history.into_iter().map(|tx| entry(&sources, tx)).collect(),
+        history: history
+            .into_iter()
+            .map(|tx| entry(&sources, tx))
+            .map(|t| PanelTx {
+                asset: rename(&t.network, t.asset.clone()),
+                ..t
+            })
+            .collect(),
     })
 }
 

@@ -102,7 +102,12 @@ fn reads_the_balance(vault: &VaultHandle, node: &dyn PortfolioNode, source: &Sou
     };
     assert_eq!(
         balances(&db, wallet),
-        [row("SUI", "4250000000", 9), row("USDC", "18500000", 6)]
+        [
+            row(answers()["found"].as_str().expect("found"), "777000000", 6),
+            row("SUI", "4250000000", 9),
+            row("USDC", "18500000", 6)
+        ],
+        "a coin outside the list is found (N09)"
     );
     // 4.25 SUI × 0.8 $ and 18.5 USDC × 1 $.
     let totals = Portfolio::new(db).totals().expect("reads");

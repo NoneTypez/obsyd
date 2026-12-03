@@ -32,6 +32,7 @@ fn known(database: &Database, token: &str) {
                 token: token.to_owned(),
                 symbol: Some("TKN".to_owned()),
                 decimals: 6,
+                program: None,
             }],
             T0,
         )

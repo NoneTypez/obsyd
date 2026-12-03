@@ -72,7 +72,9 @@ pub use export::{
     ALL_SETS, ColumnDef, ExportRow, ExportSet, Exports, Format, Gate, RawCell, Reading, SetDef,
     set_def,
 };
-pub use found_tokens::{FoundToken, FoundTokens, MAX_FOUND_PER_WALLET, TokenMeta, TrackReport};
+pub use found_tokens::{
+    FoundToken, FoundTokens, MAX_FOUND_PER_WALLET, TokenCandidate, TokenMeta, TrackReport,
+};
 pub use handle::{Batch, Database};
 pub use ids::new_id;
 pub use journal::{Journal, JournalFilter, JournalPage, JournalRow, JournalRun};

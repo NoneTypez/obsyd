@@ -91,8 +91,17 @@ fn reads_the_balances(vault: &VaultHandle, node: &dyn PortfolioNode, source: &So
     };
     assert_eq!(
         balances(&db, &wallet),
-        [row("SOL", "1234567890", 9), row("USDC", "65000000", 6)],
-        "USDT never held is not written"
+        [
+            row(answers()["found"].as_str().expect("found"), "1000", 0),
+            row(
+                answers()["found2022"].as_str().expect("found2022"),
+                "4200000000",
+                9
+            ),
+            row("SOL", "1234567890", 9),
+            row("USDC", "65000000", 6)
+        ],
+        "USDT never held is not written; every other mint is found (N09), Token-2022 too"
     );
     // 1.23456789 SOL × 180.5 $ + 65 USDC × 0.9998 $.
     let totals = Portfolio::new(db).totals().expect("reads");

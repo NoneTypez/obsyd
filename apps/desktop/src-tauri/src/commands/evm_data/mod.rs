@@ -35,6 +35,7 @@ use super::btc_data::BitcoinNode;
 use super::cosmos_data::CosmosNode;
 use super::sol_data::SolanaNode;
 use super::sui_data::SuiNode;
+use super::tokens::FoundNode;
 use super::ton_data::TonNode;
 use crate::db::{Database, DbError, Wallet, Wallets};
 use crate::signer::{bitcoin, cosmos, evm, solana, sui, ton};
@@ -43,12 +44,12 @@ use crate::vault::{VaultEvent, VaultState};
 /// A node that reads EVM, Bitcoin, Solana, TON, Cosmos and Sui data (the sidecar does all), from several threads at
 /// once.
 pub trait DataNode:
-    EvmDataNode + BitcoinNode + SolanaNode + TonNode + CosmosNode + SuiNode + Sync
+    EvmDataNode + BitcoinNode + SolanaNode + TonNode + CosmosNode + SuiNode + FoundNode + Sync
 {
 }
 
-impl<T: EvmDataNode + BitcoinNode + SolanaNode + TonNode + CosmosNode + SuiNode + Sync> DataNode
-    for T
+impl<T: EvmDataNode + BitcoinNode + SolanaNode + TonNode + CosmosNode + SuiNode + FoundNode + Sync>
+    DataNode for T
 {
 }
 

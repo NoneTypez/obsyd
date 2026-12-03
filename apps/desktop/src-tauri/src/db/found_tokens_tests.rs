@@ -31,6 +31,7 @@ fn meta(token: &str, symbol: Option<&str>, decimals: u32) -> TokenMeta {
         token: token.to_owned(),
         symbol: symbol.map(str::to_owned),
         decimals,
+        program: None,
     }
 }
 
@@ -113,13 +114,19 @@ fn incoming_contracts_of_history_are_candidates_once() {
         ])
         .expect("writes history");
     let tokens = FoundTokens::new(database);
-    let candidates = tokens.candidates("evm:1").expect("reads");
-    assert_eq!(candidates, vec![found(&id, CONTRACT), found(&id, "USDC")]);
-    tokens.track(&[found(&id, CONTRACT)], T0).expect("tracks");
+    let names = |tokens: &FoundTokens| -> Vec<(FoundToken, u32)> {
+        let candidates = tokens.candidates("evm:1").expect("reads");
+        candidates
+            .into_iter()
+            .map(|c| (c.found, c.decimals))
+            .collect()
+    };
     assert_eq!(
-        tokens.candidates("evm:1").expect("reads"),
-        vec![found(&id, "USDC")]
+        names(&tokens),
+        vec![(found(&id, CONTRACT), 6), (found(&id, "USDC"), 6)]
     );
+    tokens.track(&[found(&id, CONTRACT)], T0).expect("tracks");
+    assert_eq!(names(&tokens), vec![(found(&id, "USDC"), 6)]);
 }
 
 #[test]

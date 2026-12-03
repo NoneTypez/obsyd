@@ -19,6 +19,8 @@ fn recorded(dir: &str, name: &str) -> String {
     fs::read_to_string(dir.join(name)).expect("the recorded file is there")
 }
 
+const TOKEN_2022: &str = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
+
 /// The recorded answers of the node (the file's own description of the wallet, its token account and the mints).
 pub fn answers() -> Value {
     serde_json::from_str(&recorded("sol-data", "answers.json")).expect("json")
@@ -36,6 +38,10 @@ fn result(answers: &Value, method: &str, params: &Value) -> Value {
                 .map(|address| recorded["value"][address.as_str().unwrap_or("")].clone())
                 .collect();
             json!({ "context": recorded["context"], "value": value })
+        }
+        // The Token-2022 program has its own recorded accounts (N09).
+        "getTokenAccountsByOwner" if params[1]["programId"] == TOKEN_2022 => {
+            answers["getTokenAccountsByOwner2022"][first].clone()
         }
         "getTokenAccountsByOwner" => answers["getTokenAccountsByOwner"][first].clone(),
         "getSignaturesForAddress" => {

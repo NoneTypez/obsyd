@@ -33,20 +33,37 @@ fn long(coin_type: &str) -> String {
     format!("0x{digits:0>64}::{rest}")
 }
 
-fn balances(keys: &Value, all: &Value) -> Value {
-    let list: Vec<Value> = keys
-        .as_array()
-        .map(Vec::as_slice)
-        .unwrap_or_default()
-        .iter()
-        .map(|key| {
-            let coin = long(key["coinType"].as_str().unwrap_or(""));
-            let held = format!("{}|{coin}", key["address"].as_str().unwrap_or(""));
-            let amount = all["balances"][held].as_str().unwrap_or("0").to_owned();
-            json!({ "coinType": { "repr": coin }, "totalBalance": amount })
-        })
-        .collect();
-    json!({ "data": { "multiGetBalances": list } })
+/// Every coin of each wallet asked under an alias `w<n>` with the variable `a<n>` (N09).
+fn balances(variables: &Value, all: &Value) -> Value {
+    let mut data = serde_json::Map::new();
+    let empty = serde_json::Map::new();
+    let recorded = all["balances"].as_object().unwrap_or(&empty);
+    for (name, wallet) in variables.as_object().unwrap_or(&empty) {
+        let prefix = format!("{}|", wallet.as_str().unwrap_or(""));
+        let nodes: Vec<Value> = recorded
+            .iter()
+            .filter_map(|(key, amount)| {
+                let coin = key.strip_prefix(&prefix)?;
+                Some(json!({ "coinType": { "repr": long(coin) }, "totalBalance": amount }))
+            })
+            .collect();
+        data.insert(
+            format!("w{}", &name[1..]),
+            json!({ "balances": { "nodes": nodes } }),
+        );
+    }
+    json!({ "data": data })
+}
+
+/// What each coin type asked under `t<n>` is, as alias `c<n>` (N09).
+fn metadata(variables: &Value, all: &Value) -> Value {
+    let mut data = serde_json::Map::new();
+    let empty = serde_json::Map::new();
+    for (name, coin) in variables.as_object().unwrap_or(&empty) {
+        let meta = all["coinMetadata"][coin.as_str().unwrap_or("")].clone();
+        data.insert(format!("c{}", &name[1..]), meta);
+    }
+    json!({ "data": data })
 }
 
 fn graphql(body: &str) -> Option<Value> {
@@ -56,8 +73,10 @@ fn graphql(body: &str) -> Option<Value> {
     let all = answers();
     let reply = if query.contains("chainIdentifier") {
         json!({ "data": { "chainIdentifier": all["chainIdentifier"] } })
-    } else if query.contains("multiGetBalances") {
-        balances(&variables["keys"], &all)
+    } else if query.contains("balances(") {
+        balances(variables, &all)
+    } else if query.contains("coinMetadata") {
+        metadata(variables, &all)
     } else if query.contains("transactions") {
         let address = variables["address"].as_str()?;
         let cursor = variables["cursor"].as_str().unwrap_or("");

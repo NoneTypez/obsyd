@@ -18,8 +18,9 @@ use crate::commands::cosmos_data::balances as atom;
 use crate::commands::net::{Source, SourceKind};
 use crate::commands::sol_data::balances as sol;
 use crate::commands::sui_data::balances as sui;
+use crate::commands::tokens::{self, Context, Settled};
 use crate::commands::ton_data::balances as ton;
-use crate::db::{BalanceUpdate, Balances, Database, Wallet};
+use crate::db::{BalanceUpdate, Balances, Database, FoundTokens, Wallet};
 use crate::signer::{bitcoin, cosmos, evm, solana, sui as sui_chain, ton as ton_chain};
 
 /// The wallets of each kind of source.
@@ -96,43 +97,56 @@ fn ask_source(
         .collect()
 }
 
-/// The rows one source answered with; `None` when it did not answer whole.
+/// The listed rows one source answered with and its tokens outside the list (N09); `None` when it did not answer
+/// whole.
+fn ask_listed(
+    node: &dyn DataNode,
+    source: &Source,
+    wallets: &[Wallet],
+    context: &Context,
+) -> Option<(Vec<BalanceUpdate>, Option<tokens::Others>)> {
+    Some(match source.kind {
+        SourceKind::Evm => {
+            let replies = ask_source(node, source, wallets)?;
+            let chunks = wallets.chunks(CHUNK).zip(replies);
+            let rows = chunks.flat_map(|(chunk, reply)| updates(source, chunk, reply));
+            (rows.collect(), None)
+        }
+        SourceKind::Bitcoin => {
+            let totals = btc::ask(node, source, wallets)?;
+            (btc::updates(source, wallets, &totals), None)
+        }
+        SourceKind::Solana => {
+            let (answers, others) = sol::ask(node, source, wallets, &context.wide)?;
+            (sol::updates(source, wallets, &answers), Some(others))
+        }
+        SourceKind::Ton => {
+            let (answers, others) = ton::ask(node, source, wallets)?;
+            (ton::updates(source, wallets, &answers), Some(others))
+        }
+        SourceKind::Cosmos => {
+            let amounts = atom::ask(node, source, wallets)?;
+            (atom::updates(source, wallets, &amounts), None)
+        }
+        SourceKind::Sui => {
+            let (answers, others) = sui::ask(node, source, wallets)?;
+            (sui::updates(source, wallets, &answers), Some(others))
+        }
+    })
+}
+
+/// Every row one source answered with (listed and found) and what to remember of the found tokens.
 fn ask_rows(
     node: &dyn DataNode,
     source: &Source,
     wallets: &[Wallet],
-) -> Option<Vec<BalanceUpdate>> {
-    match source.kind {
-        SourceKind::Evm => {
-            let replies = ask_source(node, source, wallets)?;
-            let chunks = wallets.chunks(CHUNK).zip(replies);
-            Some(
-                chunks
-                    .flat_map(|(chunk, reply)| updates(source, chunk, reply))
-                    .collect(),
-            )
-        }
-        SourceKind::Bitcoin => {
-            let totals = btc::ask(node, source, wallets)?;
-            Some(btc::updates(source, wallets, &totals))
-        }
-        SourceKind::Solana => {
-            let answers = sol::ask(node, source, wallets)?;
-            Some(sol::updates(source, wallets, &answers))
-        }
-        SourceKind::Ton => {
-            let answers = ton::ask(node, source, wallets)?;
-            Some(ton::updates(source, wallets, &answers))
-        }
-        SourceKind::Cosmos => {
-            let amounts = atom::ask(node, source, wallets)?;
-            Some(atom::updates(source, wallets, &amounts))
-        }
-        SourceKind::Sui => {
-            let answers = sui::ask(node, source, wallets)?;
-            Some(sui::updates(source, wallets, &answers))
-        }
-    }
+    context: &Context,
+) -> Option<Settled> {
+    let (mut rows, others) = ask_listed(node, source, wallets, context)?;
+    let mut found = tokens::found(node, source, wallets, context, others);
+    rows.append(&mut found.rows);
+    found.rows = rows;
+    Some(found)
 }
 
 /// Every source with wallets of its kind at the same time (D02, ADR 0048): a silent network does not hold the
@@ -141,17 +155,19 @@ fn ask_all(
     node: &dyn DataNode,
     sources: &[Source],
     selected: &Selected,
-) -> Vec<Option<Vec<BalanceUpdate>>> {
+    contexts: &[Context],
+) -> Vec<Option<Settled>> {
     thread::scope(|scope| {
         let asks: Vec<_> = sources
             .iter()
-            .map(|source| {
+            .zip(contexts)
+            .map(|(source, context)| {
                 let wallets = selected.of(source.kind);
                 scope.spawn(move || {
                     if wallets.is_empty() {
-                        return Some(Vec::new());
+                        return Some(Settled::default());
                     }
-                    ask_rows(node, source, wallets)
+                    ask_rows(node, source, wallets, context)
                 })
             })
             .collect();
@@ -184,16 +200,31 @@ fn refresh(
         cosmos: of_chain(&wallets, cosmos::CHAIN_KEY),
         sui: of_chain(&wallets, sui_chain::CHAIN_KEY),
     };
+    // A refresh of chosen wallets (the panel's button) searches them; every wallet once a day (N09).
+    let whole = wallet_ids.is_none();
+    let discover = !whole || tokens::discovery_due(database, now).map_err(from_db)?;
+    let contexts = sources
+        .iter()
+        .map(|s| tokens::context(database, s, selected.of(s.kind), discover))
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(from_db)?;
     // The answers are written one source after another, in the order of the sources.
-    for (source, answer) in sources.iter().zip(ask_all(node, sources, &selected)) {
-        let Some(rows) = answer else {
+    let answers = ask_all(node, sources, &selected, &contexts);
+    for (source, answer) in sources.iter().zip(answers) {
+        let Some(answer) = answer else {
             report.failed.push(source.name.clone());
             continue;
         };
+        let found = FoundTokens::new(database.clone());
+        found.put_meta(&answer.metas, now).map_err(from_db)?;
+        found.track(&answer.found, now).map_err(from_db)?;
         let count = Balances::new(database.clone())
-            .write(&rows, now)
+            .write(&answer.rows, now)
             .map_err(from_db)?;
         report.written += u32::try_from(count).unwrap_or(u32::MAX);
+    }
+    if whole && discover {
+        tokens::discovered(database, now).map_err(from_db)?;
     }
     Ok(report)
 }

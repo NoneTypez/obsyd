@@ -21,6 +21,8 @@ pub struct TokenMeta {
     pub token: String,
     pub symbol: Option<String>,
     pub decimals: u32,
+    /// `Some("token2022")` for a Solana mint of the Token-2022 program; `None` elsewhere.
+    pub program: Option<String>,
 }
 
 /// A token found on a wallet in a network.
@@ -52,14 +54,21 @@ pub(crate) const HIDDEN_ROW: &str = "EXISTS (SELECT 1 FROM token_meta m \
     AND o.direction = 'out'))))))";
 
 // A known token keeps its decimals for good; only a symbol it did not have yet is filled in.
-const PUT_META: &str = "INSERT INTO token_meta (id, chain_key, token, symbol, decimals, found_at) \
-    VALUES (?6, ?1, ?2, ?3, ?4, ?5) ON CONFLICT (chain_key, token) DO UPDATE SET \
+const PUT_META: &str = "INSERT INTO token_meta (id, chain_key, token, symbol, decimals, found_at, program) \
+    VALUES (?6, ?1, ?2, ?3, ?4, ?5, ?7) ON CONFLICT (chain_key, token) DO UPDATE SET \
     symbol = coalesce(token_meta.symbol, excluded.symbol) WHERE token_meta.symbol IS NULL";
 
-const CANDIDATES: &str = "SELECT DISTINCT t.wallet_id, t.chain_key, t.asset FROM transactions t \
-    WHERE t.chain_key = ?1 AND t.direction = 'in' AND NOT EXISTS (SELECT 1 FROM wallet_tokens f \
-    WHERE f.wallet_id = t.wallet_id AND f.chain_key = t.chain_key AND f.token = t.asset) \
-    ORDER BY t.wallet_id, t.asset";
+const CANDIDATES: &str = "SELECT t.wallet_id, t.chain_key, t.asset, max(t.amount_decimals) \
+    FROM transactions t WHERE t.chain_key = ?1 AND t.direction = 'in' AND NOT EXISTS (SELECT 1 \
+    FROM wallet_tokens f WHERE f.wallet_id = t.wallet_id AND f.chain_key = t.chain_key AND f.token = t.asset) \
+    GROUP BY t.wallet_id, t.chain_key, t.asset ORDER BY t.wallet_id, t.asset";
+
+/// An asset that came in to a wallet, with the decimals its history was written with.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TokenCandidate {
+    pub found: FoundToken,
+    pub decimals: u32,
+}
 
 impl FoundTokens {
     pub fn new(database: Database) -> Self {
@@ -81,6 +90,7 @@ impl FoundTokens {
                         meta.decimals,
                         found_at,
                         new_id(),
+                        &meta.program,
                     ),
                 )?;
             }
@@ -92,14 +102,16 @@ impl FoundTokens {
     /// Every known token of a network, by its name.
     pub fn meta(&self, chain_key: &str) -> Result<HashMap<String, TokenMeta>, DbError> {
         self.0.with(|conn| {
-            let mut query = conn
-                .prepare("SELECT token, symbol, decimals FROM token_meta WHERE chain_key = ?1")?;
+            let mut query = conn.prepare(
+                "SELECT token, symbol, decimals, program FROM token_meta WHERE chain_key = ?1",
+            )?;
             let rows = query.query_map([chain_key], |row| {
                 Ok(TokenMeta {
                     chain_key: chain_key.to_owned(),
                     token: row.get(0)?,
                     symbol: row.get(1)?,
                     decimals: row.get(2)?,
+                    program: row.get(3)?,
                 })
             })?;
             let mut known = HashMap::new();
@@ -153,8 +165,21 @@ impl FoundTokens {
 
     /// The assets that came in to a wallet in its history and are not kept yet (EVM discovery, N09); the caller
     /// leaves out the listed ones and the native coin.
-    pub fn candidates(&self, chain_key: &str) -> Result<Vec<FoundToken>, DbError> {
-        self.found_rows(CANDIDATES, chain_key)
+    pub fn candidates(&self, chain_key: &str) -> Result<Vec<TokenCandidate>, DbError> {
+        self.0.with(|conn| {
+            let mut query = conn.prepare(CANDIDATES)?;
+            let rows = query.query_map([chain_key], |row| {
+                Ok(TokenCandidate {
+                    found: FoundToken {
+                        wallet_id: row.get(0)?,
+                        chain_key: row.get(1)?,
+                        token: row.get(2)?,
+                    },
+                    decimals: row.get(3)?,
+                })
+            })?;
+            Ok(rows.collect::<Result<Vec<_>, _>>()?)
+        })
     }
 
     /// The person's choice for a token: `Some(true)` hidden, `Some(false)` shown, `None` by the spam rule.
