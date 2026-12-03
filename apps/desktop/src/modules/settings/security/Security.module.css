@@ -12,3 +12,16 @@
   display: grid;
   gap: var(--space-4);
 }
+
+/* The select of the reference is native: the chevron sits over the border in the secondary colour (as P05). */
+.select button[aria-haspopup] svg {
+  margin-right: calc(var(--border-width) * -1);
+  color: var(--text-secondary);
+}
+
+/* Two buttons of one row (prototype `.row-actions`). */
+.actions {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}

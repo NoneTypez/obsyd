@@ -100,8 +100,10 @@ export function SecurityTab(props: { title: string }) {
       </Group>
       <Group title={t("st.sec.bk.title")}>
         <SettingRow label={t("st.sec.bk.label")} hint={t("st.sec.bk.hint")}>
-          <Button icon="download">{t("st.sec.bk.export")}</Button>
-          <Button icon="file">{t("st.sec.bk.restore")}</Button>
+          <span className={cls(styles.actions)}>
+            <Button icon="download">{t("st.sec.bk.export")}</Button>
+            <Button icon="file">{t("st.sec.bk.restore")}</Button>
+          </span>
         </SettingRow>
       </Group>
       <Dialogs tab={tab} />

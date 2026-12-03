@@ -26,7 +26,7 @@ export function KeyShown(props: { value: string; onClose: () => void }) {
     <Dialog
       open
       onOpenChange={(open) => !open && saved && props.onClose()}
-      size="md"
+      size="sm"
       icon="key"
       title={t("st.keyshown.title")}
       body={t("st.keyshown.body")}

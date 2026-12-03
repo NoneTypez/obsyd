@@ -47,7 +47,7 @@ export function KeyDialog(props: Props) {
     <Dialog
       open
       onOpenChange={(open) => !open && !busy && props.onClose()}
-      size="md"
+      size="sm"
       icon="key"
       title={t("st.key.title")}
       body={t("st.key.body")}

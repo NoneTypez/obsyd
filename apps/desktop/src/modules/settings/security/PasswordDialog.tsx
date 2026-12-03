@@ -39,7 +39,7 @@ export function PasswordDialog(props: Props) {
     <Dialog
       open
       onOpenChange={(open) => !open && !form.busy && props.onClose()}
-      size="md"
+      size="sm"
       icon="lock"
       title={t("st.pw.title")}
       body={t("st.pw.body")}
