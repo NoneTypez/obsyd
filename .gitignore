@@ -24,3 +24,6 @@ target/
 apps/desktop/src-tauri/gen/
 # T00f: the Node binary of the sidecar, copied by `pnpm sidecar:build`
 apps/desktop/src-tauri/binaries/
+
+# Local state of the Serena code tool
+/.serena/

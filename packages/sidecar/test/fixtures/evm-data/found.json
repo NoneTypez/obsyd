@@ -20,9 +20,7 @@
   ],
   "expected": {
     "tokenBalances": {
-      "amounts": [
-        "1000000000000000000000"
-      ]
+      "amounts": ["1000000000000000000000"]
     },
     "tokenMeta": {
       "tokens": [

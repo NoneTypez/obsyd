@@ -38,6 +38,22 @@ impl FakePrices {
         }
     }
 
+    /// The quotes of the more coins it knows, of those asked.
+    fn extra_quotes(&self, coins: &[String]) -> Vec<(String, Quote)> {
+        let extra = self.extra.borrow().clone().into_iter();
+        extra
+            .filter(|(coin, ..)| coins.contains(coin))
+            .map(|(coin, price, symbol)| {
+                let quote = Quote {
+                    price,
+                    symbol,
+                    ..Quote::default()
+                };
+                (coin, quote)
+            })
+            .collect()
+    }
+
     /// Also answers `coin` at `price`, naming it `symbol`.
     pub fn with(self, coin: &str, price: &str, symbol: Option<&str>) -> Self {
         let entry = (coin.to_owned(), price.to_owned(), symbol.map(str::to_owned));
@@ -64,20 +80,7 @@ impl PriceNode for FakePrices {
             ),
         ];
         let (confidence, timestamp) = self.eth_quality.borrow().clone();
-        let extra = self
-            .extra
-            .borrow()
-            .clone()
-            .into_iter()
-            .filter(|(coin, ..)| coins.contains(coin));
-        let extra = extra.map(|(coin, price, symbol)| {
-            let quote = Quote {
-                price,
-                symbol,
-                ..Quote::default()
-            };
-            (coin, quote)
-        });
+        let extra = self.extra_quotes(coins);
         Ok(quotes
             .into_iter()
             .filter(|(coin, ..)| coins.iter().any(|c| c == coin))

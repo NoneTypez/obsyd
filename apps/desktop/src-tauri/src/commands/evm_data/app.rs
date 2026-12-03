@@ -13,7 +13,7 @@ use tauri_specta::Event;
 
 use super::auto::AutoRefresh;
 use super::{
-    DataError, RefreshGate, RefreshReport, open_database, refresh_all_with,
+    DataError, DataNode, RefreshGate, RefreshReport, open_database, refresh_all_with,
     refresh_exchange_values_with, refresh_history_with, refresh_portfolio_with,
 };
 use crate::commands::net::{
@@ -153,10 +153,8 @@ fn read(
         emit_events(app, events);
         return history;
     }
-    // The daily token search (N09) reads every wallet's history first: EVM finds its tokens there.
-    if kind == Kind::Balances && wallet_ids.is_none() && discovery_due(app, &vault, &now) {
-        let (_, events) = refresh_history_with(&vault, &node, sources, None, &now);
-        emit_events(app, events);
+    if kind == Kind::Balances && wallet_ids.is_none() {
+        history_before_discovery(app, &vault, &node, sources, &now);
     }
     // Own exchanges are read through their adapters (E09b).
     let (report, events) = with_adapter_side(app, supervisor.as_ref(), |side| {
@@ -185,10 +183,35 @@ fn read(
     });
     emit_events(app, events);
     let (report, exchanges) = report?;
-    app.state::<AutoRefresh>().ran(SystemClock.now_ms());
-    let exchanges = exchanges.as_ref().map(|(read, whole)| (read, *whole));
-    record(app, sources, &report, exchanges, &now);
+    ran(app, sources, &report, exchanges.as_ref(), &now);
     Ok(report)
+}
+
+/// A balance refresh ran: the automatic one waits its period again and the indicator hears what answered.
+fn ran(
+    app: &AppHandle,
+    sources: &[Source],
+    report: &RefreshReport,
+    exchanges: Option<&(ExchangeReport, bool)>,
+    now: &str,
+) {
+    app.state::<AutoRefresh>().ran(SystemClock.now_ms());
+    let exchanges = exchanges.map(|(read, whole)| (read, *whole));
+    record(app, sources, report, exchanges, now);
+}
+
+/// The daily token search (N09) reads every wallet's history first: EVM finds its tokens there.
+fn history_before_discovery(
+    app: &AppHandle,
+    vault: &VaultHandle,
+    node: &dyn DataNode,
+    sources: &[Source],
+    now: &str,
+) {
+    if discovery_due(app, vault, now) {
+        let (_, events) = refresh_history_with(vault, node, sources, None, now);
+        emit_events(app, events);
+    }
 }
 
 /// Whether the daily token search is due (a locked vault: not now).

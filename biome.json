@@ -9,6 +9,7 @@
       "!tools/p2",
       "!docs",
       "!.impeccable",
+      "!.serena",
       "!node_modules",
       "!.github",
       "!**/*.md",

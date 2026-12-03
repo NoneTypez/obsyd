@@ -22,7 +22,6 @@ export const LIMITS: Record<string, Window[]> = {
   "toncenter.com": [{ ms: 1_000, limit: 1 }],
 };
 
-
 export interface Seen {
   at: number;
   host: string;
@@ -34,7 +33,7 @@ const ZERO = `0x${"00".repeat(32)}` as Hex;
 function evmResult(request: { method: string; params?: unknown[] }): unknown {
   if (request.method === "eth_chainId") return "0x1";
   if (request.method !== "eth_call") return "0x1";
-  const data = (request.params?.[0] as { data: Hex }).data;
+  const data = (request.params?.[0] as { data: Hex } | undefined)?.data ?? "0x";
   const { args } = decodeFunctionData({ abi: multicall3Abi, data });
   const calls = args[0] as readonly unknown[];
   const result = calls.map(() => ({ success: true, returnData: ZERO }));
@@ -70,7 +69,8 @@ function answer(url: URL, body: string): { body: unknown; method: string } {
     const asked = JSON.parse(body) as { variables: Record<string, unknown> };
     return { body: suiData(asked.variables), method: "graphql" };
   }
-  if (host === "coins.llama.fi") return { body: { coins: {} }, method: url.pathname.split("/")[1] ?? "" };
+  if (host === "coins.llama.fi")
+    return { body: { coins: {} }, method: url.pathname.split("/")[1] ?? "" };
   const request = JSON.parse(body) as { id: number; method: string; params?: unknown[] };
   return {
     body: { jsonrpc: "2.0", id: request.id, result: evmResult(request) },
@@ -87,14 +87,19 @@ export function standIn(now: () => number, budget: (host: string) => number) {
   const seen: Seen[] = [];
   const refused: Seen[] = [];
   const fetch = async (input: string | URL | Request, init?: RequestInit) => {
-    const url = new URL(typeof input === "string" ? input : input instanceof URL ? input : input.url);
+    const url = new URL(
+      typeof input === "string" ? input : input instanceof URL ? input : input.url,
+    );
     const body = typeof init?.body === "string" ? init.body : "";
     const reply = answer(url, body);
     const asked: Seen = { at: now(), host: url.hostname, method: reply.method };
     const windows = LIMITS[asked.host] ?? ownLimit(asked.host);
     const over = windows.some((w) => {
       const inWindow = seen.filter(
-        (s) => s.host === asked.host && s.at > asked.at - w.ms && (!w.method || s.method === asked.method),
+        (s) =>
+          s.host === asked.host &&
+          s.at > asked.at - w.ms &&
+          (!w.method || s.method === asked.method),
       );
       return inWindow.length + 1 > w.limit;
     });
@@ -103,7 +108,9 @@ export function standIn(now: () => number, budget: (host: string) => number) {
       return new Response("", { status: 429 });
     }
     seen.push(asked);
-    return new Response(JSON.stringify(reply.body), { headers: { "content-type": "application/json" } });
+    return new Response(JSON.stringify(reply.body), {
+      headers: { "content-type": "application/json" },
+    });
   };
   return { fetch, seen, refused };
 }

@@ -1,8 +1,8 @@
 // The recorded Multicall3 answers of a token found outside the list on Ethereum (N09, ADR 0098): what
 // `evm.tokenBalances` and `evm.tokenMeta` send for the contract that came in to the first test-vector wallet in the
 // recorded history (`tokentx-*.json`), and a node's answer for a fixed state. The core's `tests/tokens_flow.rs`
-// serves them from its local node. Run: `node packages/sidecar/test/make-evm-found-fixtures.ts`. The wallet is a
-// public test vector (ethereum/tests keyaddr); the symbol and the amount are fictional.
+// serves them from its local node. Run: `node packages/sidecar/test/make-evm-found-fixtures.ts`, then format the file
+// with Biome. The wallet is a public test vector (ethereum/tests keyaddr); the symbol and the amount are fictional.
 import { writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
