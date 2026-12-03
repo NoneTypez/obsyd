@@ -71,6 +71,10 @@ function proxiesCore(): ProxiesService {
     forgetChecked: () => commands.forgetCheckedProxy(),
     check: (proxyId) => commands.checkProxy(proxyId),
     assign: (profileId, proxyId) => commands.setProfileProxy(profileId, proxyId),
+    form: (proxyId) => commands.proxyForm(proxyId),
+    checkEdit: (edit) => commands.checkEditedProxy(edit),
+    saveEdit: () => commands.updateCheckedProxy(),
+    remove: (proxyId) => commands.deleteProxy(proxyId),
   };
 }
 

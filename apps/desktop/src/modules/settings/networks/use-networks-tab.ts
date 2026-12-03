@@ -7,7 +7,7 @@ import { useToasts } from "../../../ui/Toasts";
 import { useSettingsRead } from "../use-settings-read";
 
 /** What stands open over the networks: a source's dialog, its key, «Add EVM network». */
-export type NetworksOpen = SettingsDialog | null;
+export type NetworksOpen = Exclude<SettingsDialog, { kind: "proxy" }> | null;
 
 interface Loaded {
   sources: NetworkSource[];
@@ -31,7 +31,7 @@ export function useNetworksTab() {
       }),
   );
   const [open, setOpen] = useState<NetworksOpen>(
-    preset?.kind === "check" ? null : (preset ?? null),
+    preset?.kind === "check" || preset?.kind === "proxy" ? null : (preset ?? null),
   );
   const sourceOf = (network: string) =>
     read.state.kind === "ready"

@@ -137,7 +137,11 @@ export function createStubProfiles(
     rows: listOf(listState),
     groups: DEMO_GROUPS.groups.map((g) => ({ ...g })),
     ungrouped: DEMO_GROUPS.ungrouped,
-    total: DEMO_GROUPS.total,
+    // The settings reference counts every profile of the long list in its «many» state (S03).
+    total:
+      dev.screen === "settings" && dev.state === "many"
+        ? demoProfiles("many").length
+        : DEMO_GROUPS.total,
   };
   return {
     list: () => {

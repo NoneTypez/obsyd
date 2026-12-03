@@ -1,0 +1,33 @@
+/* The proxies tab (prototype settings.css `.stc-p*`, `.stc-act1`, `.st__sum`, `.st__search`). */
+.scheme {
+  width: 11%;
+}
+
+.host {
+  width: 33%;
+}
+
+.port {
+  width: 9%;
+}
+
+.stat {
+  width: 20%;
+}
+
+.used {
+  width: 19%;
+}
+
+.act {
+  width: calc(var(--control-height) + var(--space-3));
+}
+
+.sum {
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.search {
+  width: calc(var(--field-width) * 0.75);
+}

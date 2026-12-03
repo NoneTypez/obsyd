@@ -19,7 +19,7 @@ import { createStubProxies, StubProxyBook } from "./stub-proxies";
 import { runCardPreset } from "./stub-run-card";
 import { runNewPreset } from "./stub-run-new";
 import { createStubRuns, runsPreset } from "./stub-runs";
-import { createStubSettings, settingsPreset } from "./stub-settings";
+import { createStubSettings, onSettings, settingsPreset, settingsProxies } from "./stub-settings";
 import { createStubSpot } from "./stub-spot";
 import { createStubTransfer } from "./stub-transfer";
 import { createStubTransfers } from "./stub-transfers";
@@ -29,7 +29,7 @@ import { createStubWallets, walletsPreset } from "./stub-wallets";
 /** The stand-in for the Rust core in the browser (`pnpm dev` and the `stub` build mode). */
 export function createStubCore(search: string): CoreServices {
   const selection = parseDevParams(search);
-  const proxyBook = new StubProxyBook();
+  const proxyBook = new StubProxyBook(settingsProxies(selection));
   const dev = {
     ...selection,
     access: accessPreset(selection.screen, selection.state),
@@ -61,7 +61,7 @@ export function createStubCore(search: string): CoreServices {
     portfolio: createStubPortfolio(selection),
     profiles: createStubProfiles(selection, proxyBook),
     projects: createStubProjects(selection),
-    proxies: createStubProxies(proxyBook),
+    proxies: createStubProxies(proxyBook, onSettings(selection) ? selection.state : undefined),
     runs: createStubRuns(selection),
     settings: createStubSettings(selection.lang, selection),
     shell: {

@@ -37,7 +37,7 @@ describe("the settings screen (S01)", () => {
   it("draws the sections of later tasks without an action (Q55)", async () => {
     const router = openSettings("/settings", fakeSettings());
     const nav = await screen.findByRole("navigation", { name: "Settings sections" });
-    fireEvent.click(within(nav).getByRole("button", { name: "Exchanges" }));
+    fireEvent.click(within(nav).getByRole("button", { name: "Security" }));
     expect(router.state.location.pathname).toBe("/settings");
     expect(screen.getByRole("heading", { level: 2, name: "General" })).toBeInTheDocument();
   });

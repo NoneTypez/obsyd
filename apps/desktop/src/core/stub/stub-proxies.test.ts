@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { demoSettingsProxies } from "./settings-proxies-demo";
 import { createStubProxies, proxyNewStart, StubProxyBook } from "./stub-proxies";
 
 const DRAFT = {
@@ -73,5 +74,48 @@ describe("the proxies of the stand-in (P05)", () => {
     expect(proxyNewStart("proxy-check-ok")?.phase).toEqual({ kind: "ok", replyMs: 182 });
     expect(proxyNewStart("proxy-check-fail")?.phase).toEqual({ kind: "failed" });
     expect(proxyNewStart("proxy-pick")).toBeUndefined();
+  });
+});
+
+describe("the proxies of the settings reference (S03)", () => {
+  const edit = (proxyId: string, password: string | null) => ({
+    proxyId,
+    scheme: "http",
+    host: "198.51.100.200",
+    port: 3128,
+    login: "user1",
+    password,
+  });
+
+  it("lists the reference with its profile counts and opens a form without a password", async () => {
+    const service = createStubProxies(new StubProxyBook(demoSettingsProxies("normal")));
+    const rows = await service.list();
+    expect(rows.map((r) => [r.id, r.profiles])).toContainEqual(["px1", 6]);
+    expect(rows.find((r) => r.id === "px8")?.profiles).toBe(0);
+    expect(await service.form("px1")).toEqual({
+      id: "px1",
+      scheme: "socks5",
+      host: "198.51.100.24",
+      port: 1080,
+      login: "user1",
+      kept: true,
+    });
+  });
+
+  it("saves an edit only after a working check, and deletes a proxy", async () => {
+    const service = createStubProxies(new StubProxyBook(demoSettingsProxies("normal")));
+    await expect(service.saveEdit()).rejects.toBe("NothingChecked");
+    expect((await service.checkEdit(edit("px1", null))).ok).toBe(true);
+    await service.saveEdit();
+    expect(await service.form("px1")).toMatchObject({ scheme: "http", port: 3128, kept: true });
+    await service.remove("px1");
+    expect((await service.list()).map((r) => r.id)).not.toContain("px1");
+    await expect(service.remove("px1")).rejects.toBe("UnknownProxy");
+  });
+
+  it("answers the list in the reference's loading, error and empty states", async () => {
+    const book = () => new StubProxyBook(demoSettingsProxies("normal"));
+    expect(await createStubProxies(book(), "empty").list()).toEqual([]);
+    await expect(createStubProxies(book(), "error").list()).rejects.toBeDefined();
   });
 });
