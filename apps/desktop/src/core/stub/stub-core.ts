@@ -19,7 +19,7 @@ import { createStubProxies, StubProxyBook } from "./stub-proxies";
 import { runCardPreset } from "./stub-run-card";
 import { runNewPreset } from "./stub-run-new";
 import { createStubRuns, runsPreset } from "./stub-runs";
-import { createStubSettings } from "./stub-settings";
+import { createStubSettings, settingsPreset } from "./stub-settings";
 import { createStubSpot } from "./stub-spot";
 import { createStubTransfer } from "./stub-transfer";
 import { createStubTransfers } from "./stub-transfers";
@@ -45,6 +45,7 @@ export function createStubCore(search: string): CoreServices {
     runs: runsPreset(selection),
     runNew: runNewPreset(selection),
     runCard: runCardPreset(selection),
+    settings: settingsPreset(selection),
     wallets: walletsPreset(selection),
   };
   return {
@@ -62,7 +63,7 @@ export function createStubCore(search: string): CoreServices {
     projects: createStubProjects(selection),
     proxies: createStubProxies(proxyBook),
     runs: createStubRuns(selection),
-    settings: createStubSettings(selection.lang),
+    settings: createStubSettings(selection.lang, selection),
     shell: {
       runsActive: quiet(selection, "runs") ? 0 : DEMO_RUNS.length,
       logErrors: quiet(selection, "log") ? 0 : 3,

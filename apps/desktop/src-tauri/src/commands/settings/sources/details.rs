@@ -21,6 +21,15 @@ pub struct HostUse {
     pub limited_until: Option<f64>,
 }
 
+/// Why a source does not answer, when the core knows: its host is waited out after a 429 (`rate`), or an exchange
+/// refused the signature of its key (`sign`, not told by the core yet: Q109).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum SourceReason {
+    Rate,
+    Sign,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct SourceDetail {
@@ -30,8 +39,7 @@ pub struct SourceDetail {
     pub up: bool,
     pub reply_ms: Option<u32>,
     pub last_ok: Option<String>,
-    /// The host refused for asking too often and is waited out (429).
-    pub rate_limited: bool,
+    pub reason: Option<SourceReason>,
     /// Requests of the last minute; `null` before any.
     pub used: Option<u32>,
     /// The host's budget a minute; `null` for a host without one.
@@ -71,7 +79,9 @@ fn detail(
         up: status.up,
         reply_ms: reply_ms.filter(|_| status.up),
         last_ok: status.last_ok.clone(),
-        rate_limited: used.is_some_and(|u| u.limited_until.is_some()),
+        reason: used
+            .is_some_and(|u| u.limited_until.is_some())
+            .then_some(SourceReason::Rate),
         used: used.map(|u| u.used),
         limit: used.and_then(|u| u.limit),
     }

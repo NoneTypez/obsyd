@@ -6,6 +6,7 @@ use super::tests::{ALCHEMY, Asked, KEY, check, draft};
 use super::{CheckedSource, SourceError, SourceMode, list_with, load_keys, reveal_with, save_with};
 use crate::commands::net::{SourceKeys, resolve_sources_with};
 use crate::commands::test_fixture::{Fixture, PASSWORD, opened};
+use crate::db::test_support::count_rows;
 use crate::db::{ActivityLog, ChainSources, Database};
 
 fn database(vault: &Fixture) -> Database {
@@ -85,9 +86,7 @@ fn saving_an_own_rpc_and_key_changes_the_source_of_the_network_and_default_bring
             .expect("lists")
             .is_empty()
     );
-    let secrets: i64 = database(&vault)
-        .with(|conn| Ok(conn.query_row("SELECT count(*) FROM secrets", [], |r| r.get(0))?))
-        .expect("counts");
+    let secrets = count_rows(&database(&vault), "secrets");
     assert_eq!(secrets, 0, "no key record is left behind");
     let log = log(&vault);
     assert!(log.contains("settings/source_save network=evm:1; key=yes"));

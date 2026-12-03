@@ -3,9 +3,23 @@ import { useT } from "../../core/i18n/I18nProvider";
 import { cls } from "../../ui/cls";
 import { AboutTab } from "./AboutTab";
 import { GeneralTab } from "./GeneralTab";
+import { NetworksTab } from "./networks/NetworksTab";
 import styles from "./Settings.module.css";
+import { SettingsCard } from "./SettingsCard";
 import { SettingsNav } from "./SettingsNav";
-import { sectionOf, sectionPath } from "./sections";
+import { type SectionId, sectionOf, sectionPath } from "./sections";
+import { SourcesTab } from "./sources/SourcesTab";
+
+/** The card of the open section; a section of a later task is never open (`sectionOf`). */
+function Section(props: { id: SectionId; title: string }) {
+  if (props.id === "networks") return <NetworksTab title={props.title} />;
+  if (props.id === "sources") return <SourcesTab title={props.title} />;
+  return (
+    <SettingsCard title={props.title}>
+      {props.id === "about" ? <AboutTab /> : <GeneralTab />}
+    </SettingsCard>
+  );
+}
 
 /**
  * The settings (S01): the panel of sections and the card of the open one (prototype `O.screens.settings`). The tab
@@ -21,16 +35,7 @@ export function SettingsPage() {
   return (
     <div className={cls(styles.layout)}>
       <SettingsNav current={section} />
-      <section className={cls(styles.card)} aria-labelledby="settings-title">
-        <div className={cls(styles.head)}>
-          <h2 id="settings-title" className={cls(styles.title)}>
-            {t(`st.sec.${section}`)}
-          </h2>
-        </div>
-        <div className={cls(styles.body)}>
-          {section === "about" ? <AboutTab /> : <GeneralTab />}
-        </div>
-      </section>
+      <Section id={section} title={t(`st.sec.${section}`)} />
     </div>
   );
 }

@@ -3,7 +3,7 @@
 //! the vault keeps it, `SourceKeys` holds it while the vault is open, the sidecar gets it in the address it asks. The
 //! window sees the address without the key, the name of the service and whether a key is kept.
 
-mod details;
+pub(crate) mod details;
 mod flow;
 mod rows;
 

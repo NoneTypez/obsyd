@@ -3,6 +3,7 @@
 
 use serde_json::json;
 
+use super::details::SourceReason;
 use super::{details_of, usage_of};
 use crate::commands::net::{Connection, NetStatus, SourceStatus, resolve_sources};
 
@@ -42,14 +43,14 @@ fn each_source_takes_the_count_and_the_budget_of_its_host() {
             eth.reply_ms,
             eth.used,
             eth.limit,
-            eth.rate_limited
+            eth.reason
         ),
-        (Some("evm:1"), Some(96), Some(41), Some(240), false)
+        (Some("evm:1"), Some(96), Some(41), Some(240), None)
     );
     let sui = &details.networks[1];
     assert_eq!(
-        (sui.up, sui.reply_ms, sui.rate_limited, sui.used),
-        (false, None, true, Some(30))
+        (sui.up, sui.reply_ms, sui.reason, sui.used),
+        (false, None, Some(SourceReason::Rate), Some(30))
     );
     assert_eq!(
         (details.exchanges[0].used, details.exchanges[0].limit),

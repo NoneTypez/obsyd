@@ -3059,8 +3059,7 @@ export type SourceDetail_Deserialize = {
 	up: boolean,
 	replyMs?: number | null,
 	lastOk?: string | null,
-	/**  The host refused for asking too often and is waited out (429). */
-	rateLimited: boolean,
+	reason?: SourceReason | null,
 	/**  Requests of the last minute; `null` before any. */
 	used?: number | null,
 	/**  The host's budget a minute; `null` for a host without one. */
@@ -3074,8 +3073,7 @@ export type SourceDetail_Serialize = {
 	up: boolean,
 	replyMs: number | null,
 	lastOk: string | null,
-	/**  The host refused for asking too often and is waited out (429). */
-	rateLimited: boolean,
+	reason: SourceReason | null,
 	/**  Requests of the last minute; `null` before any. */
 	used: number | null,
 	/**  The host's budget a minute; `null` for a host without one. */
@@ -3135,6 +3133,12 @@ export type SourceError = { kind: "Locked" } | { kind: "UnknownNetwork" } |
 
 /**  The public source of the network (or the address an own network was added with), or an own RPC. */
 export type SourceMode = "default" | "custom";
+
+/**
+ *  Why a source does not answer, when the core knows: its host is waited out after a 429 (`rate`), or an exchange
+ *  refused the signature of its key (`sign`, not told by the core yet: Q109).
+ */
+export type SourceReason = "rate" | "sign";
 
 /**  One source as the popover lists it: no address, no secret. */
 export type SourceStatus = SourceStatus_Serialize | SourceStatus_Deserialize;
