@@ -96,11 +96,11 @@ fn command_lines<'a>(code: &'a str, name: &str) -> Vec<&'a str> {
         .collect()
 }
 
-/// Exactly six commands return a secret (ADR 0024 item 9, 0030, 0031, 0046, 0071, 0097): `revealSecret`,
-/// `revealWalletKey`, `revealAccountSecret` and `revealSourceKey` after the password again, `createVault` and
-/// `recoverVault` (the recovery key, once).
+/// Exactly seven commands return a secret (ADR 0024 item 9, 0030, 0031, 0046, 0071, 0097, 0100): `revealSecret`,
+/// `revealWalletKey`, `revealAccountSecret` and `revealSourceKey` after the password again, `createVault`,
+/// `recoverVault` and `issueRecoveryKey` (the recovery key, once).
 #[test]
-fn exactly_six_commands_return_a_secret() {
+fn exactly_seven_commands_return_a_secret() {
     let code = generated_code("bindings-reveal.ts");
     assert_eq!(
         code.matches("RevealedSecret").count(),
@@ -113,12 +113,12 @@ fn exactly_six_commands_return_a_secret() {
 
     assert_eq!(
         code.matches("IssuedRecoveryKey").count(),
-        3,
-        "type and two command results"
+        4,
+        "type and three command results"
     );
     let issuing = command_lines(&code, "IssuedRecoveryKey");
-    assert_eq!(issuing.len(), 2, "{issuing:?}");
-    for command in ["createVault:", "recoverVault:"] {
+    assert_eq!(issuing.len(), 3, "{issuing:?}");
+    for command in ["createVault:", "recoverVault:", "issueRecoveryKey:"] {
         assert!(
             issuing.iter().any(|line| line.contains(command)),
             "{command} lacks it: {issuing:?}"
@@ -178,14 +178,15 @@ fn the_first_run_commands_take_no_path_and_no_key_from_the_interface() {
 }
 
 #[test]
-fn the_password_is_a_parameter_of_exactly_eight_commands() {
+fn the_password_is_a_parameter_of_exactly_nine_commands() {
     let code = generated_code("bindings-password.ts");
     let with_password: Vec<&str> = code
         .lines()
         .filter(|l| l.contains("__TAURI_INVOKE") && l.contains("password: string"))
         .collect();
-    assert_eq!(with_password.len(), 8, "{with_password:?}");
+    assert_eq!(with_password.len(), 9, "{with_password:?}");
     for command in [
+        "issueRecoveryKey",
         "createVault",
         "unlock",
         "revealSecret",

@@ -1,10 +1,15 @@
-//! The settings (S01, S02): the language of the interface, and the own sources of the networks.
+//! The settings (S01, S02, S04): the language of the interface, the own sources of the networks, and security.
 
 mod language;
+mod security;
 pub(crate) mod sources;
 
 pub use language::{
     InterfaceLanguage, PrefsPath, SettingsError, get_language, set_language, starting_notices,
+};
+pub use security::{
+    change_password, change_password_with, issue_recovery_key, issue_recovery_key_with,
+    load_auto_lock, set_auto_lock_minutes,
 };
 pub use sources::{
     CheckedSource, NetworkSourceRow, SourceCheck, SourceDraft, SourceError, SourceMode,

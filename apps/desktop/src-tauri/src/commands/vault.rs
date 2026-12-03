@@ -11,8 +11,7 @@ use tauri_specta::Event;
 
 use crate::db::SqliteStore;
 use crate::vault::{
-    AutoLockMinutes, PasswordInput, SecretId, SystemClock, Vault, VaultError, VaultEvent,
-    VaultState,
+    PasswordInput, SecretId, SystemClock, Vault, VaultError, VaultEvent, VaultState,
 };
 
 /// The vault of the application, on the encrypted database (K02).
@@ -113,6 +112,8 @@ pub(crate) fn emit_events(app: &AppHandle, events: Vec<VaultEvent>) {
             super::runs::recover_runs(app);
             // The API keys of the own sources go into memory (S02).
             super::settings::load_source_keys(app);
+            // The kept idle time (S04).
+            super::settings::load_auto_lock(app);
         }
         if matches!(
             event,
@@ -189,17 +190,6 @@ pub async fn touch_activity(vault: State<'_, VaultHandle>) -> Result<(), VaultEr
     vault.call(|v| v.touch()).0
 }
 
-#[tauri::command]
-#[specta::specta]
-pub async fn set_auto_lock_minutes(
-    vault: State<'_, VaultHandle>,
-    minutes: u32,
-) -> Result<(), VaultError> {
-    vault
-        .call(|v| v.set_auto_lock(AutoLockMinutes::new(minutes)?))
-        .0
-}
-
 /// Shows a secret after the password is entered again. The only command that returns a secret.
 #[tauri::command]
 #[specta::specta]
@@ -215,7 +205,7 @@ pub async fn reveal_secret(
 mod tests {
     use super::*;
     use crate::commands::test_fixture::{PASSWORD, handle, opened};
-    use crate::vault::{SecretBytes, SecretKind};
+    use crate::vault::{AutoLockMinutes, SecretBytes, SecretKind};
 
     #[test]
     fn the_status_names_the_state_and_the_auto_lock_time() {

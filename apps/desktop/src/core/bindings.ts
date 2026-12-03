@@ -339,6 +339,10 @@ export const commands = {
 	getLanguage: (options?: InvokeOptions) => __TAURI_INVOKE<InterfaceLanguage>("get_language", undefined, options),
 	/**  Keeps the language chosen on the settings screen. */
 	setLanguage: (language: InterfaceLanguage, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_language", { language }, options),
+	/**  Changes the master password; the window asks for the current one. */
+	changePassword: (currentPassword: string, newPassword: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("change_password", { currentPassword, newPassword }, options),
+	/**  Issues a new recovery key after the password and returns it once. */
+	issueRecoveryKey: (password: string, options?: InvokeOptions) => __TAURI_INVOKE<IssuedRecoveryKey>("issue_recovery_key", { password }, options),
 	/**  Every network the core reads, in the order of the indicator, with its source. */
 	listNetworkSources: (options?: InvokeOptions) => __TAURI_INVOKE<NetworkSourceRow_Serialize[]>("list_network_sources", undefined, options),
 	/**  «Check and save»: asks the source as the monitor would; one that answers is kept for «Save». */
