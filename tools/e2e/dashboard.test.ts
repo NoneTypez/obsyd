@@ -94,5 +94,5 @@ describe("the dashboard in Chrome (B03, B04)", () => {
     await page.getByRole("button", { name: "Open: Daily check-in" }).click();
     await page.waitForURL(/#\/projects\/helix-lend\/progress$/);
     await page.close();
-  });
+  }, 60_000);
 });

@@ -17,6 +17,8 @@ coverage/
 .vite/
 dist-stub/
 screenshots/
+# CK01: the logs of `pnpm check:merge`
+.check-merge/
 .claude/settings.local.json
 
 # Rust build output
