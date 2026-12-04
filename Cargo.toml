@@ -15,3 +15,8 @@ opt-level = 3
 
 [profile.dev.package.blake2]
 opt-level = 3
+
+# CK01: tests keep file and line in a panic but no full debug info, so the 70+ test binaries link faster
+# and are smaller on disk.
+[profile.test]
+debug = "line-tables-only"

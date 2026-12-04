@@ -92,7 +92,10 @@ describe("the dashboard in Chrome (B03, B04)", () => {
   it("opens the project's progress from a To Do task", async () => {
     const page = await dashboard("state=todo");
     await page.getByRole("button", { name: "Open: Daily check-in" }).click();
-    await page.waitForURL(/#\/projects\/helix-lend\/progress$/);
+    await page.waitForURL(/#\/projects\/helix\/progress$/);
+    // The card stands on the project (an unknown one goes back to the list, which the URL alone may miss).
+    await page.getByRole("heading", { name: "Helix Lend" }).waitFor();
+    expect(page.url()).toMatch(/#\/projects\/helix\/progress$/);
     await page.close();
-  });
+  }, 60_000);
 });

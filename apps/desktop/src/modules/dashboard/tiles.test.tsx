@@ -85,7 +85,7 @@ describe("the tiles of B04 on the dashboard", () => {
     expect(todo.getByText("Daily check-in")).toBeTruthy();
     expect(todo.getByText("38 of 52 profiles left")).toBeTruthy();
     fireEvent.click(todo.getByRole("button", { name: "Open: Daily check-in" }));
-    expect(screen.getByTestId("where").textContent).toBe("/projects/helix-lend/progress");
+    expect(screen.getByTestId("where").textContent).toBe("/projects/helix/progress");
   });
 
   it("says there is nothing to do when every task is done", async () => {

@@ -19,6 +19,7 @@
     "check:size": "node tools/checks/size-cli.ts",
     "check:secrets": "node tools/checks/secrets-cli.ts",
     "check:deps": "depcruise apps packages --config .dependency-cruiser.cjs",
+    "check:merge": "node tools/checks/merge-cli.ts",
     "check:rust": "cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings",
     "screenshot": "node tools/screenshot/cli.ts",
     "screenshot:compare": "node tools/screenshot/compare-cli.ts",

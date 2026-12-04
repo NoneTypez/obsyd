@@ -9,6 +9,7 @@ import {
   demoStats,
   demoTodo,
 } from "./dashboard-tiles-demo";
+import { demoProjects } from "./projects-demo";
 
 interface ProtoTodo {
   task: string;
@@ -135,5 +136,18 @@ describe("the dashboard tiles of the reference (B04)", () => {
     );
     const seqs = demoDashLog("many").map((l) => l.seq);
     expect(new Set(seqs).size).toBe(seqs.length);
+  });
+});
+
+describe("the To Do tasks of the stub dashboard (CK01)", () => {
+  it("name projects the stub's project card knows, so «Open» stays on their progress", () => {
+    // On the dashboard the card's summary reads the tile's projects, its tabs the stub's projects list.
+    for (const kind of ["normal", "long"] as const) {
+      const tile = new Set(demoDashProjects(kind).map((project) => project.id));
+      const known = new Set(demoProjects(kind).map((project) => project.id));
+      const ids = demoTodo(kind).map((row) => row.projectId);
+      expect(ids.filter((id) => !tile.has(id) || !known.has(id))).toEqual([]);
+      expect([...tile].filter((id) => !known.has(id))).toEqual([]);
+    }
   });
 });
