@@ -33,14 +33,15 @@ const TODO_LONG: Todo[] = [
   ],
 ];
 
-const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+/** The id `projects-demo.ts` gives the project: its first word, so «Open» finds the stub's project card. */
+const projectIdOf = (name: string) => name.split(" ")[0]?.toLowerCase() ?? name;
 
 /** The To Do tasks of the reference: `long` has two with long names. */
 export function demoTodo(kind: "normal" | "long"): TodoRow[] {
   return (kind === "long" ? TODO_LONG : TODO).map(([task, project, left, total], i) => ({
     taskId: `todo-${i + 1}`,
     task,
-    projectId: slug(project),
+    projectId: projectIdOf(project),
     project,
     left,
     total,
@@ -97,8 +98,9 @@ function many(): Project[] {
 /** The projects of the progress tile, as the projects list answers them. */
 export function demoDashProjects(kind: "normal" | "long" | "many"): ProjectRow[] {
   const list = kind === "many" ? many() : kind === "long" ? PROJECTS_LONG : PROJECTS;
+  // `many` repeats first words, so its ids stay numbered (it has no To Do tasks).
   return list.map(([name, done, total, status], i) => ({
-    id: `dash-p${i + 1}`,
+    id: kind === "many" ? `dash-p${i + 1}` : projectIdOf(name),
     name,
     description: "",
     chains: [],
