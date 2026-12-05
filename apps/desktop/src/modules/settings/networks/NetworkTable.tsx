@@ -21,7 +21,7 @@ export function NetworkTable(props: {
   const { t } = useT();
   const { actions } = props;
   return (
-    <table className={cls(table.table)}>
+    <table className={cls(table.table)} aria-label={t("st.sec.networks")}>
       <colgroup>
         <col className={cls(styles.net)} />
         <col className={cls(styles.rpc)} />

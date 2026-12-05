@@ -80,7 +80,7 @@ export function ProxyTable(props: {
 }) {
   const { t } = useT();
   return (
-    <table className={cls(table.table)}>
+    <table className={cls(table.table)} aria-label={t("st.sec.proxies")}>
       <colgroup>
         {[styles.scheme, styles.host, styles.port, styles.stat, styles.used, styles.act].map(
           (c) => (

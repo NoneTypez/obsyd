@@ -74,7 +74,7 @@ export function RunsPanel(props: { page: PluginPage }) {
       {runs.length === 0 ? (
         <Empty icon="runs" text={t("pl.runs.empty")} />
       ) : (
-        <table className={cls(styles.table)}>
+        <table className={cls(styles.table)} aria-label={t("pl.runs.title")}>
           <Cols widths={["40%", "36%", "24%"]} />
           <thead>
             <tr>

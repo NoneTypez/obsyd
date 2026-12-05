@@ -52,7 +52,7 @@ export function UsedPanel(props: { page: PluginPage }) {
       {used.length === 0 ? (
         <Empty icon="projects" text={t("pl.used.empty")} />
       ) : (
-        <table className={cls(styles.table)}>
+        <table className={cls(styles.table)} aria-label={t("pl.used.title")}>
           <Cols widths={["42%", "36%", "22%"]} />
           <thead>
             <tr>

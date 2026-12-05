@@ -23,7 +23,8 @@ describe("the wallet panel (W02)", () => {
     expect(wallets.panel).toHaveBeenCalledWith("w0");
     expect(within(panel()).getByText("$14,280")).toBeInTheDocument();
     expect(within(panel()).getByText("0x7a3e…f21c")).toBeInTheDocument();
-    const tokens = await within(panel()).findByRole("table");
+    // Each table is named by its tab (Z02: a table needs a name to be told apart).
+    const tokens = await within(panel()).findByRole("table", { name: "Tokens" });
     expect(rowsOf(tokens)).toEqual([
       "ETH312.45$3,412.80$10,660",
       "USDC4,120$1.00$4,120",
@@ -35,7 +36,7 @@ describe("the wallet panel (W02)", () => {
   it("shows the history newest first: direction, asset, amount, fee and status", async () => {
     await open();
     fireEvent.mouseDown(within(panel()).getByRole("tab", { name: "History" }));
-    const history = await within(panel()).findByRole("table");
+    const history = await within(panel()).findByRole("table", { name: "History" });
     const rows = rowsOf(history);
     expect(rows[0]).toMatch(/SentETH0\.400\.0004Confirmed$/);
     expect(rows[1]).toMatch(/ReceivedUSDC2500Confirmed$/);

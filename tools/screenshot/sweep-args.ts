@@ -7,6 +7,8 @@ export interface SweepArgs {
   names: string[];
   jobs: number;
   fit: boolean;
+  /** Audit contrast, names, targets and focus at 1200×800 (Z02). */
+  a11y: boolean;
   /** Write side-by-side pictures for the states that are not a match or agreed. */
   compare: boolean;
 }
@@ -19,7 +21,14 @@ function listOf(value: string | undefined, flag: string): string[] {
 }
 
 export function parseSweepArgs(argv: string[]): SweepArgs {
-  const args: SweepArgs = { screens: [], names: [], jobs: DEFAULT_JOBS, fit: true, compare: true };
+  const args: SweepArgs = {
+    screens: [],
+    names: [],
+    jobs: DEFAULT_JOBS,
+    fit: true,
+    a11y: true,
+    compare: true,
+  };
   for (let i = 0; i < argv.length; i++) {
     const flag = argv[i];
     if (flag === "--screen") args.screens.push(...listOf(argv[++i], flag));
@@ -30,6 +39,7 @@ export function parseSweepArgs(argv: string[]): SweepArgs {
         throw new Error("--jobs must be 1 to 16");
       args.jobs = jobs;
     } else if (flag === "--no-fit") args.fit = false;
+    else if (flag === "--no-a11y") args.a11y = false;
     else if (flag === "--no-compare") args.compare = false;
     else throw new Error(`unknown argument "${flag}"`);
   }

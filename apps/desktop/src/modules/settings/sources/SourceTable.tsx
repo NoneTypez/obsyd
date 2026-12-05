@@ -96,7 +96,7 @@ export function SourceTable(props: { details: SourceDetails }) {
   const { details } = props;
   const offline = details.connection === "off";
   return (
-    <table className={cls(table.table)}>
+    <table className={cls(table.table)} aria-label={t("st.sec.sources")}>
       <colgroup>
         <col className={cls(styles.src)} />
         <col className={cls(styles.sst)} />

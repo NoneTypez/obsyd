@@ -7,6 +7,11 @@
   min-width: 0;
 }
 
+/* The copy button keeps its 32 px target however long the address is (Z02). */
+.cell > button {
+  flex: none;
+}
+
 .ellipsis {
   display: block;
   min-width: 0;

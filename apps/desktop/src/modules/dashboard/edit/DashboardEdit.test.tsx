@@ -31,6 +31,24 @@ describe("the edit mode of the dashboard (B05, DB-05)", () => {
     expect(chart).toHaveBeenCalledTimes(1);
   });
 
+  it("makes the dimmed body and footer of every tile inactive while editing (Z02), and active again after", async () => {
+    openDashboard(dashboardServices());
+    await customize();
+    const tiles = screen
+      .getAllByRole("region")
+      .filter((region) => region.hasAttribute("data-widget"));
+    expect(tiles.length).toBeGreaterThan(3);
+    for (const region of tiles) {
+      expect(region.querySelector(":scope > [inert]"), region.dataset.widget).not.toBeNull();
+      expect(
+        within(region).getByRole("button", { name: "Move widget" }).closest("[inert]"),
+      ).toBeNull();
+    }
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+    await screen.findByRole("button", { name: "Customize" });
+    expect(document.querySelector("[data-widget] [inert]")).toBeNull();
+  });
+
   it("removes a tile with «×» and adds it back from the gallery, which tells what each tile shows", async () => {
     openDashboard(dashboardServices());
     await customize();

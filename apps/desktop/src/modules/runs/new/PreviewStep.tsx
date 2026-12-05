@@ -21,7 +21,7 @@ function Targets(props: { plan: RunPlan; report: DryRunReport | null }) {
   const rest = plan.targets.length - SHOWN;
   return (
     <div>
-      <table className={cls(styles.table)}>
+      <table className={cls(styles.table)} aria-label={t("rn.v.stat.targets")}>
         <thead>
           <tr>
             <th>{t("rn.v.col.target")}</th>

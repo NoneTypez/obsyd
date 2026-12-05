@@ -42,7 +42,7 @@ export function TokensTable(props: {
   const none = t("lg.none");
   const withNetwork = spansNetworks(props.tokens);
   return (
-    <table className={cls(styles.table)}>
+    <table className={cls(styles.table)} aria-label={t("wl.panel.tokens")}>
       <thead>
         <tr>
           <th>{t("wl.panel.asset")}</th>

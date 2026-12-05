@@ -51,6 +51,12 @@
   border-color: var(--negative);
 }
 
+/* The edge of a wrong field is already red, so its focus shows as a stronger ring (Z02: the reference changed
+   nothing on focus here). */
+.input[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 var(--focus-ring-width) var(--negative-line);
+}
+
 .mono {
   font-family: var(--font-mono);
   font-size: var(--text-base);

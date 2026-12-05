@@ -3,7 +3,7 @@
 /** At most this many differing pixels (past the channel threshold) is anti-aliasing, not a difference. */
 export const MATCH_PX = 20;
 
-export type Verdict = "match" | "agreed" | "new" | "fit-fail" | "error";
+export type Verdict = "match" | "agreed" | "new" | "fit-fail" | "a11y-fail" | "error";
 
 /** A difference agreed with the owner: the reason, where it was agreed and how large it may be. */
 export interface AgreedEntry {
@@ -21,12 +21,15 @@ export interface Measured {
   ru: number;
   /** Whether the page fits 1200×800: no page scroll, no sideways bar, overlays inside the window. */
   fit: { en: boolean; ru: boolean };
+  /** Accessibility issues no exception excuses, over both languages (Z02). */
+  a11y?: number;
   error?: string;
 }
 
 export function judge(name: string, measured: Measured, agreed: Agreed): Verdict {
   if (measured.error) return "error";
   if (!measured.fit.en || !measured.fit.ru) return "fit-fail";
+  if ((measured.a11y ?? 0) > 0) return "a11y-fail";
   const pixels = Math.max(measured.en, measured.ru);
   if (pixels <= MATCH_PX) return "match";
   const entry = agreed[name];

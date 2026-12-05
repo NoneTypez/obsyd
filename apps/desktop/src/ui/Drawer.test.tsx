@@ -53,6 +53,7 @@ describe("Drawer focus", () => {
         <button type="button">Inside</button>
       </Drawer>,
     );
-    expect(screen.getByRole("dialog")).not.toContainElement(document.activeElement as HTMLElement);
+    // No control takes it (no ring in the reference shot), but the box does, so the trap holds (Z02).
+    expect(document.activeElement).toBe(screen.getByRole("dialog"));
   });
 });

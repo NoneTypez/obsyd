@@ -93,6 +93,12 @@
   width: var(--space-10);
 }
 
+/* A fixed table does not grow a column to its content: the box column keeps the reference's width and gives the
+   32 px target the room of a smaller gap after it (Z02). */
+.fixed .checkCol {
+  padding-right: calc(var(--space-10) - var(--target-min));
+}
+
 .menuCol {
   width: var(--control-height);
 }

@@ -53,7 +53,10 @@ export function Drawer(props: DrawerProps) {
             data-size={props.size ?? "md"}
             aria-describedby={undefined}
             onOpenAutoFocus={(event) => {
-              if (props.autoFocus === false) event.preventDefault();
+              if (props.autoFocus !== false) return;
+              // No control takes the focus (a reference state), the box does: the trap holds it (Z02).
+              event.preventDefault();
+              (event.currentTarget as HTMLElement | null)?.focus({ preventScroll: true });
             }}
             onCloseAutoFocus={(event) => {
               const target = props.returnFocus?.();

@@ -1,5 +1,5 @@
 import type * as Dropdown from "@radix-ui/react-dropdown-menu";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { cls } from "./cls";
 import styles from "./Floating.module.css";
 import { Icon, type IconName } from "./Icon";
@@ -49,6 +49,7 @@ function Sub(props: { parts: MenuParts; item: MenuItemData; items: MenuEntry[] }
   const { parts: P, item } = props;
   const { gap, edge } = useFloatingGaps();
   const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLDivElement>(null);
   const startsOpen = item.sub?.open === true;
   // Radix closes every submenu in its first effect, so one that stands open on show opens right after it.
   useEffect(() => {
@@ -60,7 +61,7 @@ function Sub(props: { parts: MenuParts; item: MenuItemData; items: MenuEntry[] }
     : {};
   return (
     <P.Sub open={open} onOpenChange={setOpen}>
-      <P.SubTrigger className={cls(styles.item)}>
+      <P.SubTrigger ref={trigger} className={cls(styles.item)}>
         <Inner item={item} />
         <Icon name="chevron-right" size="sm" className={styles.end} />
       </P.SubTrigger>
@@ -72,6 +73,12 @@ function Sub(props: { parts: MenuParts; item: MenuItemData; items: MenuEntry[] }
             sideOffset={gap}
             alignOffset={-gap}
             collisionPadding={edge}
+            // Escape closes this submenu only and goes back to its item; Radix would close the whole menu (Z02).
+            onEscapeKeyDown={(event) => {
+              event.preventDefault();
+              setOpen(false);
+              trigger.current?.focus();
+            }}
           >
             <MenuEntries parts={P} entries={props.items} />
           </P.SubContent>
