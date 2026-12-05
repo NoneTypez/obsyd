@@ -249,8 +249,9 @@ pub use wallets::{
     GenerationReport, ImportCancel, ImportProgress, ImportReport, ImportSummary, KeyFileInfo,
     LineRefusal, MAX_GENERATE, PickedKeyFile, RefusedLine, UsdAmount, WalletError, WalletRow,
     cancel_generation, cancel_import, delete_key_file, forget_key_file, generate_wallets,
-    generate_with, import_evm_lines_with, import_key_file, list_generation_networks, list_wallets,
-    list_with as list_wallets_with, pick_key_file, wallet_panel,
+    generate_with, import_evm_lines_with, import_key_file, import_text_with,
+    list_generation_networks, list_wallets, list_with as list_wallets_with, pick_key_file,
+    wallet_panel,
 };
 
 use serde::Serialize;
