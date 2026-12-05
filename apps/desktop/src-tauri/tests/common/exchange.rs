@@ -11,6 +11,11 @@ use super::node::repository;
 
 /// Per exchange: an account that reads (`ok`) and one whose key lacks a permission (`np`).
 pub fn stub_accounts(passphrase: &str) -> String {
+    stub_accounts_of(&|_| passphrase.to_owned())
+}
+
+/// The fictional accounts of the stub exchange, each exchange with its own passphrase (Z03 tells OKX's from KuCoin's).
+pub fn stub_accounts_of(passphrase_of: &dyn Fn(ExchangeId) -> String) -> String {
     let accounts: Vec<Value> = ExchangeId::ALL
         .into_iter()
         .flat_map(|id| {
@@ -18,7 +23,7 @@ pub fn stub_accounts(passphrase: &str) -> String {
                 json!({
                     "apiKey": format!("fictional-{}-key-{tag}", id.as_str()),
                     "secret": format!("fictional-{}-secret-{tag}", id.as_str()),
-                    "passphrase": passphrase,
+                    "passphrase": passphrase_of(id),
                     "scenario": scenario,
                 })
             })

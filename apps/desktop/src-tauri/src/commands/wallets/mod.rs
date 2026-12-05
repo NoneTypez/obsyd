@@ -19,7 +19,7 @@ pub use generate::{
 };
 pub use import::{
     ImportCancel, ImportProgress, ImportSummary, KeyFileInfo, PickedKeyFile, cancel_import,
-    delete_key_file, forget_key_file, import_key_file, pick_key_file,
+    delete_key_file, forget_key_file, import_key_file, import_text_with, pick_key_file,
 };
 pub use list::{UsdAmount, WalletRow, list_wallets, list_with};
 pub use manage::{AssignWallets, assign_wallets, delete_wallets};

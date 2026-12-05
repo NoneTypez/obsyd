@@ -34,10 +34,15 @@ pub struct Stub {
 
 impl Stub {
     pub fn start() -> Self {
+        Self::start_with(&stub_accounts(PASSPHRASE))
+    }
+
+    /// The stub exchange with the accounts of `accounts` (`exchange::stub_accounts_of`).
+    pub fn start_with(accounts: &str) -> Self {
         let script = repository().join("packages/sidecar/test/stub-exchange.ts");
         let mut child = Command::new(node_path())
             .arg(script)
-            .env("STUB_ACCOUNTS", stub_accounts(PASSPHRASE))
+            .env("STUB_ACCOUNTS", accounts)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .spawn()
