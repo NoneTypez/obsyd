@@ -25,7 +25,13 @@ export type SourceStep = "edit" | "checking" | "ok" | "fail";
 /** Which dialog or toast the settings screen opens with in a reference state (S02). */
 export type SettingsDialog =
   | { kind: "source"; network: string; step: SourceStep; replyMs: number }
-  | { kind: "key"; network: string; shown?: { password: string; shownFor: number } }
+  | {
+      kind: "key";
+      network: string;
+      shown?: { password: string; shownFor: number };
+      /** A reference state keeps the focus out of the field for the still shot. */
+      still?: true;
+    }
   | { kind: "evm"; start?: EvmPreset | undefined }
   | { kind: "check"; network: string }
   | { kind: "proxy"; step: ProxyStep; target: string; start?: ProxyNewStart | undefined }
@@ -130,7 +136,7 @@ function proxyDialog(overlay: string | undefined, target: string): SettingsDialo
 function dialogOf(overlay: string | undefined, network: string): SettingsDialog | undefined {
   const step = overlay === undefined ? undefined : SOURCE_STEPS[overlay];
   if (step) return { kind: "source", network, step, replyMs: DEMO_CHECK_MS };
-  if (overlay === "st-apikey-reveal") return { kind: "key", network };
+  if (overlay === "st-apikey-reveal") return { kind: "key", network, still: true };
   if (overlay === "st-apikey-shown")
     return { kind: "key", network, shown: { password: STUB_PASSWORD, shownFor: 20 } };
   if (overlay === "evm-add") return { kind: "evm", start: evmPreset(overlay) };

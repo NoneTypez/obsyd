@@ -20,6 +20,8 @@ const FORM = "source-key-form";
 export function KeyDialog(props: {
   source: NetworkSource;
   start?: RevealStart | undefined;
+  /** A reference state keeps the focus out of the field. */
+  still?: true | undefined;
   onClose: () => void;
 }) {
   const { t } = useT();
@@ -37,7 +39,7 @@ export function KeyDialog(props: {
   const common = {
     open: true,
     onOpenChange: (open: boolean) => (open ? undefined : props.onClose()),
-    autoFocus: props.start === undefined,
+    autoFocus: props.start === undefined && props.still !== true,
     icon: "lock" as const,
     title: t("st.key.reveal.title"),
   };

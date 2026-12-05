@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useService } from "../../../core/services";
 import type { NetworkSource } from "../../../core/settings-service";
 import { useAlive } from "../../../ui/useAlive";
@@ -17,6 +17,7 @@ function invalidOf(error: unknown): Invalid | "fail" {
 /**
  * The dialog of a network's source (ST-02, S02): «Check and save» asks the core to check the draft; a source that
  * answered is kept by the core until «Save», and a changed field, «Cancel» or closing drops it (`forgetChecked`).
+ * The fields and «Cancel» stay on while the core checks (Z01): an answer to an older draft is forgotten at once.
  */
 export function useSourceDialog(props: {
   source: NetworkSource;
@@ -32,8 +33,12 @@ export function useSourceDialog(props: {
   }));
   const [replyMs, setReplyMs] = useState(props.start?.replyMs ?? 0);
   const [invalid, setInvalid] = useState<Invalid>(null);
+  // Each check, change and close starts a new round; an answer of an older round is not the person's draft.
+  const round = useRef(0);
+  const drop = () => void settings?.forgetChecked().catch(() => undefined);
   const forget = () => {
-    if (form.step === "ok") void settings?.forgetChecked().catch(() => undefined);
+    round.current++;
+    if (form.step === "ok") drop();
   };
   const change = (patch: Partial<Omit<SourceForm, "step">>) => {
     forget();
@@ -44,13 +49,15 @@ export function useSourceDialog(props: {
     if (!settings) return;
     setInvalid(null);
     setForm((now) => ({ ...now, step: "checking" }));
+    const mine = ++round.current;
+    const current = () => alive.current && round.current === mine;
     try {
       const answer = await settings.checkSource(draftOf(props.source, form));
-      if (!alive.current) return;
+      if (!current()) return drop();
       setReplyMs(answer.replyMs);
       setForm((now) => ({ ...now, step: "ok" }));
     } catch (error) {
-      if (!alive.current) return;
+      if (!current()) return;
       const why = invalidOf(error);
       setInvalid(why === "fail" ? null : why);
       setForm((now) => ({ ...now, step: why === "fail" ? "fail" : "edit" }));
