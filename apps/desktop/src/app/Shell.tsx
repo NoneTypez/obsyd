@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { Outlet, useLocation, useMatches, useNavigate } from "react-router";
 import { useT } from "../core/i18n/I18nProvider";
 import { useService } from "../core/services";
@@ -52,10 +53,19 @@ function PageHead() {
  * and the status bar. A new screen enters softly once: the head and the body are new blocks per screen (C06); a
  * tab of a card is the same screen (`screenKey`). Toasts of every page stand over the status bar (PL04).
  */
+/** Whether the shell has left its first screen: the first render does not animate (§7, a11y.mjs 11; Z02). */
+function useMoved(screen: string): boolean {
+  const first = useRef(screen);
+  const moved = useRef(false);
+  if (screen !== first.current) moved.current = true;
+  return moved.current;
+}
+
 export function Shell() {
   const dev = useService("dev");
   const { pathname } = useLocation();
   const screen = screenKey(pathname, useMatches().at(-1)?.params ?? {});
+  const entering = useMoved(screen) ? "" : undefined;
 
   return (
     <ToastProvider>
@@ -67,16 +77,16 @@ export function Shell() {
             <div className={cls(styles.page)}>
               <header
                 key={`head-${screen}`}
-                className={cls(styles.head, styles.entering)}
-                data-entering=""
+                className={cls(styles.head, entering === "" && styles.entering)}
+                data-entering={entering}
               >
                 <PageHead />
                 {actions}
               </header>
               <main
                 key={`body-${screen}`}
-                className={cls(styles.body, styles.entering)}
-                data-entering=""
+                className={cls(styles.body, entering === "" && styles.entering)}
+                data-entering={entering}
               >
                 <StaleBanner />
                 <Outlet />

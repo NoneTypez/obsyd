@@ -15,13 +15,26 @@ describe("the soft entry of a screen (C06)", () => {
       </I18nProvider>,
     );
     const firstBody = screen.getByRole("main");
-    expect(firstBody).toHaveAttribute("data-entering");
     await act(() => router.navigate("/dashboard"));
     expect(screen.getByRole("main")).toBe(firstBody);
     await act(() => router.navigate("/profiles"));
     expect(screen.getByRole("main")).not.toBe(firstBody);
     expect(screen.getByRole("main")).toHaveAttribute("data-entering");
     expect(screen.getByRole("banner")).toHaveAttribute("data-entering");
+  });
+
+  it("does not animate the first screen, and does animate a return to it (§7 a11y.mjs 11, Z02)", async () => {
+    const router = createAppRouter("memory", "/dashboard");
+    render(
+      <I18nProvider>
+        <RouterProvider router={router} />
+      </I18nProvider>,
+    );
+    expect(screen.getByRole("main")).not.toHaveAttribute("data-entering");
+    expect(screen.getByRole("main").previousElementSibling).not.toHaveAttribute("data-entering");
+    await act(() => router.navigate("/profiles"));
+    await act(() => router.navigate("/dashboard"));
+    expect(screen.getByRole("main")).toHaveAttribute("data-entering");
   });
 });
 

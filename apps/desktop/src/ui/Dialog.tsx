@@ -54,8 +54,12 @@ export function DialogClose(props: { children: ReactNode }) {
  * closes it, the focus returns to the opener. It enters softly and leaves at once (05-Interactions).
  */
 export function Dialog(props: DialogProps) {
+  // A reference state opens without moving the focus to a control (no ring in the shot), but the focus still goes
+  // into the box itself: otherwise the trap has nothing to hold and the first Tab leaves for the page (Z02).
   const keepFocus = (event: Event) => {
-    if (props.autoFocus === false) event.preventDefault();
+    if (props.autoFocus !== false) return;
+    event.preventDefault();
+    (event.currentTarget as HTMLElement | null)?.focus({ preventScroll: true });
   };
   return (
     <Radix.Root {...rootProps(props)}>

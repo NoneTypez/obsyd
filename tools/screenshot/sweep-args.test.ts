@@ -20,6 +20,7 @@ describe("parseSweepArgs", () => {
       names: [],
       jobs: 4,
       fit: true,
+      a11y: true,
       compare: true,
     });
   });
@@ -34,6 +35,7 @@ describe("parseSweepArgs", () => {
         "--jobs",
         "2",
         "--no-fit",
+        "--no-a11y",
         "--no-compare",
       ]),
     ).toEqual({
@@ -41,6 +43,7 @@ describe("parseSweepArgs", () => {
       names: ["runs__normal"],
       jobs: 2,
       fit: false,
+      a11y: false,
       compare: false,
     });
   });

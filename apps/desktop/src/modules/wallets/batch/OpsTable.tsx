@@ -29,7 +29,7 @@ export function OpsTable(props: {
     });
   const decimals = decimalsOf(preview.asset);
   return (
-    <table className={cls(styles.table)}>
+    <table className={cls(styles.table)} aria-label={t("wl.batch.title")}>
       <thead>
         <tr>
           <th>{t("wl.batch.col.from")}</th>

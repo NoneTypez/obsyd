@@ -32,6 +32,14 @@ describe("judge", () => {
     );
     expect(judge("wallets__normal", { ...clean, error: "timeout" }, AGREED)).toBe("error");
   });
+
+  it("fails a page with an unexcused accessibility issue after fit and before the pixels (Z02)", () => {
+    expect(judge("wallets__normal", { ...clean, en: 900, a11y: 2 }, AGREED)).toBe("a11y-fail");
+    expect(judge("wallets__normal", { ...clean, a11y: 0 }, AGREED)).toBe("match");
+    expect(
+      judge("wallets__normal", { ...clean, a11y: 1, fit: { en: false, ru: true } }, AGREED),
+    ).toBe("fit-fail");
+  });
 });
 
 describe("staleAgreed", () => {

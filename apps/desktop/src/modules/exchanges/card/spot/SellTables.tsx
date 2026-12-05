@@ -25,8 +25,9 @@ export function SaleTable(props: {
   heads: { text: string; end?: boolean }[];
   children: ReactNode;
 }) {
+  const { t } = useT();
   return (
-    <table className={cls(styles.table)}>
+    <table className={cls(styles.table)} aria-label={t("ex.sell.title")}>
       <thead>
         <tr>
           {props.heads.map((head) => (

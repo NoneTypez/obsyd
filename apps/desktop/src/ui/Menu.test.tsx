@@ -53,6 +53,18 @@ describe("menu arrow keys (05-Interactions §7)", () => {
     await waitFor(() => expect(focused()).toBe("Move to"));
   });
 
+  it("closes only the submenu on Escape and keeps the menu (§7 a11y.mjs 12, Z02)", async () => {
+    openRowMenu();
+    await waitFor(() => expect(focused()).toBe("Edit"));
+    fireEvent.keyDown(document.activeElement as Element, { key: "ArrowDown" });
+    await waitFor(() => expect(focused()).toBe("Move to"));
+    fireEvent.keyDown(document.activeElement as Element, { key: "ArrowRight" });
+    await waitFor(() => expect(focused()).toBe("Main farm"));
+    fireEvent.keyDown(document.activeElement as Element, { key: "Escape" });
+    await waitFor(() => expect(screen.getAllByRole("menu")).toHaveLength(1));
+    await waitFor(() => expect(focused()).toBe("Move to"));
+  });
+
   it("selects with Enter and marks the dangerous item", async () => {
     const onEdit = vi.fn();
     openRowMenu(onEdit);

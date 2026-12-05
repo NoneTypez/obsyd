@@ -200,6 +200,11 @@
   touch-action: none;
 }
 
+/* The inert wrapper of a footer while editing: it adds no box of its own. */
+.footSlot {
+  display: contents;
+}
+
 .grid[data-edit] .body,
 .grid[data-edit] .foot {
   opacity: 0.85;

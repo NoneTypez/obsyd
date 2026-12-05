@@ -49,7 +49,7 @@ export function HistoryTable(props: { history: PanelTx[] }) {
   const { t, lang } = useT();
   const withNetwork = spansNetworks(props.history);
   return (
-    <table className={cls(styles.table)}>
+    <table className={cls(styles.table)} aria-label={t("wl.panel.history")}>
       <thead>
         <tr>
           <th>{t("wl.panel.when")}</th>

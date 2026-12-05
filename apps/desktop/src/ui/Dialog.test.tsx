@@ -54,6 +54,21 @@ describe("Dialog (05-Interactions §7)", () => {
     await waitFor(() => expect(document.activeElement).toBe(opener));
   });
 
+  it("holds the focus in the box itself when it opens without taking it (a reference state, Z02)", () => {
+    renderUi(
+      <Dialog
+        defaultOpen
+        autoFocus={false}
+        icon="info"
+        title="Delete?"
+        body="Gone."
+        footer={null}
+      />,
+    );
+    // Without this the first Tab would leave for the page behind (§7, a11y.mjs 1).
+    expect(document.activeElement).toBe(screen.getByRole("dialog"));
+  });
+
   it("marks a destructive dialog", () => {
     renderUi(
       <Dialog defaultOpen tone="danger" icon="trash" title="Delete?" body="Gone." footer={null} />,
