@@ -39,5 +39,6 @@ export const KIT_WALLET = { name: "Farm 014 · EVM", address: "0x7a3e…f21c" };
 
 /** The share of the limit spent, in percent (for the meter). */
 export function spentPercent(run: KitRun): number {
-  return Number((run.spentCents * 100n) / run.limitCents);
+  // Whole percent, half up (the prototype's Math.round): 412 of 800 is 52 %, not 51.
+  return Number((run.spentCents * 200n + run.limitCents) / (run.limitCents * 2n));
 }
