@@ -1,0 +1,712 @@
+{
+  "autolock__error": {
+    "maxPx": 60,
+    "ref": "A02",
+    "reason": "Two glyphs of the auto-lock screen sit at another subpixel; the same text and layout."
+  },
+  "autolock__normal": {
+    "maxPx": 60,
+    "ref": "A02",
+    "reason": "Two glyphs of the auto-lock screen sit at another subpixel; the same text and layout."
+  },
+  "batch-binance-dep-range__dryrun": {
+    "maxPx": 120,
+    "ref": "Q82",
+    "reason": "Batch: our «Exchange» field and the off «One address for all» (items 1, 2), the typed count in the confirm title (4), the nearest catalog reason in place of «Nonce too low» (6), subpixel amounts and the progress end (11)."
+  },
+  "batch-binance-dep-range__dryrun-batch-confirm": {
+    "maxPx": 770,
+    "ref": "Q82",
+    "reason": "Batch: our «Exchange» field and the off «One address for all» (items 1, 2), the typed count in the confirm title (4), the nearest catalog reason in place of «Nonce too low» (6), subpixel amounts and the progress end (11)."
+  },
+  "batch-binance-dep-range__preview": {
+    "maxPx": 90,
+    "ref": "Q82",
+    "reason": "Batch: our «Exchange» field and the off «One address for all» (items 1, 2), the typed count in the confirm title (4), the nearest catalog reason in place of «Nonce too low» (6), subpixel amounts and the progress end (11)."
+  },
+  "batch-binance-dep-range__queue-running": {
+    "maxPx": 170,
+    "ref": "Q82",
+    "reason": "Batch: our «Exchange» field and the off «One address for all» (items 1, 2), the typed count in the confirm title (4), the nearest catalog reason in place of «Nonce too low» (6), subpixel amounts and the progress end (11)."
+  },
+  "batch__config": {
+    "maxPx": 2910,
+    "ref": "Q82",
+    "reason": "Batch: our «Exchange» field and the off «One address for all» (items 1, 2), the typed count in the confirm title (4), the nearest catalog reason in place of «Nonce too low» (6), subpixel amounts and the progress end (11)."
+  },
+  "batch__dryrun": {
+    "maxPx": 270,
+    "ref": "Q82",
+    "reason": "Batch: our «Exchange» field and the off «One address for all» (items 1, 2), the typed count in the confirm title (4), the nearest catalog reason in place of «Nonce too low» (6), subpixel amounts and the progress end (11)."
+  },
+  "batch__preview": {
+    "maxPx": 200,
+    "ref": "Q82",
+    "reason": "Batch: our «Exchange» field and the off «One address for all» (items 1, 2), the typed count in the confirm title (4), the nearest catalog reason in place of «Nonce too low» (6), subpixel amounts and the progress end (11)."
+  },
+  "batch__queue-cancelled": {
+    "maxPx": 570,
+    "ref": "Q82",
+    "reason": "Batch: our «Exchange» field and the off «One address for all» (items 1, 2), the typed count in the confirm title (4), the nearest catalog reason in place of «Nonce too low» (6), subpixel amounts and the progress end (11)."
+  },
+  "batch__queue-done": {
+    "maxPx": 510,
+    "ref": "Q82",
+    "reason": "Batch: our «Exchange» field and the off «One address for all» (items 1, 2), the typed count in the confirm title (4), the nearest catalog reason in place of «Nonce too low» (6), subpixel amounts and the progress end (11)."
+  },
+  "batch__queue-partial": {
+    "maxPx": 18480,
+    "ref": "Q82",
+    "reason": "Batch: our «Exchange» field and the off «One address for all» (items 1, 2), the typed count in the confirm title (4), the nearest catalog reason in place of «Nonce too low» (6), subpixel amounts and the progress end (11)."
+  },
+  "batch__queue-running": {
+    "maxPx": 520,
+    "ref": "Q82",
+    "reason": "Batch: our «Exchange» field and the off «One address for all» (items 1, 2), the typed count in the confirm title (4), the nearest catalog reason in place of «Nonce too low» (6), subpixel amounts and the progress end (11)."
+  },
+  "dashboard__edit-empty": {
+    "maxPx": 15190,
+    "ref": "Q117",
+    "reason": "The empty layout in edit mode draws the gallery hint of B05, not the reference's empty grid."
+  },
+  "dashboard__edit-empty-edit-add": {
+    "maxPx": 14110,
+    "ref": "Q117",
+    "reason": "The empty layout in edit mode draws the gallery hint of B05, not the reference's empty grid."
+  },
+  "dashboard__normal-network-menu": {
+    "maxPx": 4160,
+    "ref": "Q81",
+    "reason": "The reference takes the menu's place in the first frame of its opening animation; the size and content are equal."
+  },
+  "exchange-accounts-kucoin__normal": {
+    "maxPx": 910,
+    "ref": "Q76",
+    "reason": "«Export CSV» in the card head: the prototype and crawl.json draw it, the reference shots do not."
+  },
+  "exchange-accounts-okx__normal": {
+    "maxPx": 910,
+    "ref": "Q76",
+    "reason": "«Export CSV» in the card head: the prototype and crawl.json draw it, the reference shots do not."
+  },
+  "exchange-accounts__normal-acc-menu": {
+    "maxPx": 910,
+    "ref": "Q76",
+    "reason": "«Export CSV» in the card head: the prototype and crawl.json draw it, the reference shots do not."
+  },
+  "exchange-accounts__normal-acc-remove": {
+    "maxPx": 470,
+    "ref": "Q76",
+    "reason": "«Export CSV» in the card head: the prototype and crawl.json draw it, the reference shots do not."
+  },
+  "exchange-accounts__normal-account-add": {
+    "maxPx": 470,
+    "ref": "Q76",
+    "reason": "«Export CSV» in the card head: the prototype and crawl.json draw it, the reference shots do not."
+  },
+  "exchange-accounts__normal-exchange-export": {
+    "maxPx": 87920,
+    "ref": "O02",
+    "reason": "The reference shot of the exchange card has no export dialog; ours opens it (O02)."
+  },
+  "exchange-accounts__normal-perm-info": {
+    "maxPx": 470,
+    "ref": "Q76",
+    "reason": "«Export CSV» in the card head: the prototype and crawl.json draw it, the reference shots do not."
+  },
+  "exchange-addresses-by-wallet-desc__selected": {
+    "maxPx": 420,
+    "ref": "Q41",
+    "reason": "The table's «select all» box shows the partial mark (−) for a partial selection; the reference draws it empty."
+  },
+  "exchange-addresses-kucoin__normal": {
+    "maxPx": 910,
+    "ref": "Q76",
+    "reason": "«Export CSV» in the card head: the prototype and crawl.json draw it, the reference shots do not."
+  },
+  "exchange-addresses__long": {
+    "maxPx": 450,
+    "ref": "Q78",
+    "reason": "The «N wallets without an address» button counts the shown list; the reference always writes 5 (item 4)."
+  },
+  "exchange-addresses__many": {
+    "maxPx": 440,
+    "ref": "Q78",
+    "reason": "The «N wallets without an address» button counts the shown list; the reference always writes 5 (item 4)."
+  },
+  "exchange-addresses__normal-addr-edit": {
+    "maxPx": 2870,
+    "ref": "Q78",
+    "reason": "The «Network» field is a choice with a chevron, not a text field (item 3)."
+  },
+  "exchange-addresses__normal-addr-edit-dup": {
+    "maxPx": 2870,
+    "ref": "Q78",
+    "reason": "The «Network» field is a choice with a chevron, not a text field (item 3)."
+  },
+  "exchange-addresses__normal-csv-allrejected": {
+    "maxPx": 470,
+    "ref": "Q76",
+    "reason": "«Export CSV» in the card head: the prototype and crawl.json draw it, the reference shots do not."
+  },
+  "exchange-addresses__normal-csv-loading": {
+    "maxPx": 470,
+    "ref": "Q76",
+    "reason": "«Export CSV» in the card head: the prototype and crawl.json draw it, the reference shots do not."
+  },
+  "exchange-addresses__normal-csv-pick": {
+    "maxPx": 470,
+    "ref": "Q76",
+    "reason": "«Export CSV» in the card head: the prototype and crawl.json draw it, the reference shots do not."
+  },
+  "exchange-addresses__normal-csv-report": {
+    "maxPx": 470,
+    "ref": "Q76",
+    "reason": "«Export CSV» in the card head: the prototype and crawl.json draw it, the reference shots do not."
+  },
+  "exchange-addresses__normal-csv-selected": {
+    "maxPx": 470,
+    "ref": "Q76",
+    "reason": "«Export CSV» in the card head: the prototype and crawl.json draw it, the reference shots do not."
+  },
+  "exchange-addresses__normal-exchange-export": {
+    "maxPx": 105820,
+    "ref": "O02",
+    "reason": "The reference shot of the exchange card has no export dialog; ours opens it (O02)."
+  },
+  "exchange-addresses__normal-pull-loading": {
+    "maxPx": 390,
+    "ref": "Q76",
+    "reason": "«Export CSV» in the card head: the prototype and crawl.json draw it, the reference shots do not."
+  },
+  "exchange-addresses__selected": {
+    "maxPx": 420,
+    "ref": "Q41",
+    "reason": "The table's «select all» box shows the partial mark (−) for a partial selection; the reference draws it empty."
+  },
+  "exchange-addresses__selected-addr-clear": {
+    "maxPx": 410,
+    "ref": "Q41",
+    "reason": "The table's «select all» box shows the partial mark (−) for a partial selection; the reference draws it empty."
+  },
+  "exchange-balances__normal-exchange-export": {
+    "maxPx": 90300,
+    "ref": "O02",
+    "reason": "The reference shot of the exchange card has no export dialog; ours opens it (O02)."
+  },
+  "exchange-spot-by-accounts-desc__selected": {
+    "maxPx": 420,
+    "ref": "Q41",
+    "reason": "The table's «select all» box shows the partial mark (−) for a partial selection; the reference draws it empty."
+  },
+  "exchange-spot__normal-order-error": {
+    "maxPx": 60,
+    "ref": "Q66",
+    "reason": "The RU reference writes the amount in EN digits (4,120.2); ours goes through core/format.ts (4 120,2)."
+  },
+  "exchange-spot__normal-spot-menu": {
+    "maxPx": 1160,
+    "ref": "Q81",
+    "reason": "The reference takes a floating layer's place in the first frame of its opening animation; size and content are equal."
+  },
+  "exchange-spot__selected": {
+    "maxPx": 420,
+    "ref": "Q41",
+    "reason": "The table's «select all» box shows the partial mark (−) for a partial selection; the reference draws it empty."
+  },
+  "exchange-spot__selected-sell-config": {
+    "maxPx": 810,
+    "ref": "Q79",
+    "reason": "The JUP row with the «Part» field and the last row of the sale table (item 6), plus the partial «select all» box (Q41)."
+  },
+  "exchange-spot__selected-sell-confirm": {
+    "maxPx": 410,
+    "ref": "Q41",
+    "reason": "The table's «select all» box shows the partial mark (−) for a partial selection; the reference draws it empty."
+  },
+  "exchange-spot__selected-sell-done": {
+    "maxPx": 410,
+    "ref": "Q41",
+    "reason": "The table's «select all» box shows the partial mark (−) for a partial selection; the reference draws it empty."
+  },
+  "exchange-spot__selected-sell-partial": {
+    "maxPx": 410,
+    "ref": "Q41",
+    "reason": "The table's «select all» box shows the partial mark (−) for a partial selection; the reference draws it empty."
+  },
+  "exchange-spot__selected-sell-preview": {
+    "maxPx": 410,
+    "ref": "Q41",
+    "reason": "The table's «select all» box shows the partial mark (−) for a partial selection; the reference draws it empty."
+  },
+  "exchange-spot__selected-sell-progress": {
+    "maxPx": 410,
+    "ref": "Q41",
+    "reason": "The table's «select all» box shows the partial mark (−) for a partial selection; the reference draws it empty."
+  },
+  "kit__normal-tooltip": {
+    "maxPx": 430,
+    "ref": "Q81",
+    "reason": "The reference takes a floating layer's place in the first frame of its opening animation; size and content are equal."
+  },
+  "log-audit__normal-log-export-audit": {
+    "maxPx": 1020,
+    "ref": "Q45",
+    "reason": "The off «Include all secret columns» box is dimmed as every off control."
+  },
+  "log-audit__normal-log-export-done": {
+    "maxPx": 18130,
+    "ref": "C08",
+    "reason": "«Saved to» names the place the core chose; the reference writes ~/Documents/."
+  },
+  "log__normal-log-export": {
+    "maxPx": 1020,
+    "ref": "Q45",
+    "reason": "The off «Include all secret columns» box is dimmed as every off control."
+  },
+  "log__normal-log-export-done": {
+    "maxPx": 18500,
+    "ref": "C08",
+    "reason": "«Saved to» names the place the core chose; the reference writes ~/Documents/."
+  },
+  "plugin-bridge__long": {
+    "maxPx": 1430,
+    "ref": "Q98",
+    "reason": "The «Signing» row is reworded for message signatures (PL07, item 1)."
+  },
+  "plugin-claim__normal": {
+    "maxPx": 1420,
+    "ref": "Q98",
+    "reason": "The «Signing» row is reworded for message signatures (PL07, item 1)."
+  },
+  "plugin-form__normal": {
+    "maxPx": 21760,
+    "ref": "Q15",
+    "reason": "The browser panel adds the disk caution of PL03 (ADR 0093) under «Browser»; plus the signing row of Q98."
+  },
+  "plugin-mint__normal-plugin-delete": {
+    "maxPx": 490,
+    "ref": "Q98",
+    "reason": "The «Signing» row is reworded for message signatures (PL07, item 1)."
+  },
+  "plugin-mint__normal-plugin-off": {
+    "maxPx": 490,
+    "ref": "Q98",
+    "reason": "The «Signing» row is reworded for message signatures (PL07, item 1)."
+  },
+  "plugin-probe__normal": {
+    "maxPx": 1500,
+    "ref": "Q98",
+    "reason": "The «Signing» row is reworded for message signatures (PL07, item 1)."
+  },
+  "plugin-probe__normal-plugin-delete": {
+    "maxPx": 520,
+    "ref": "Q98",
+    "reason": "The «Signing» row is reworded for message signatures (PL07, item 1)."
+  },
+  "plugins-adapters__error": {
+    "maxPx": 1590,
+    "ref": "Q97",
+    "reason": "Tab counters are not drawn before the list is read."
+  },
+  "plugins-adapters__loading": {
+    "maxPx": 1600,
+    "ref": "Q97",
+    "reason": "Tab counters are not drawn before the list is read."
+  },
+  "plugins-adapters__normal": {
+    "maxPx": 60,
+    "ref": "PL04",
+    "reason": "Subpixel text of the tab row; the same words and places."
+  },
+  "plugins-adapters__normal-adapter-enabled": {
+    "maxPx": 60,
+    "ref": "PL04",
+    "reason": "Subpixel text of the tab row; the same words and places."
+  },
+  "plugins-adapters__normal-adapter-installed": {
+    "maxPx": 60,
+    "ref": "PL04",
+    "reason": "Subpixel text of the tab row; the same words and places."
+  },
+  "plugins-adapters__normal-adapter-menu": {
+    "maxPx": 60,
+    "ref": "PL04",
+    "reason": "Subpixel text of the tab row; the same words and places."
+  },
+  "plugins-g__normal": {
+    "maxPx": 40,
+    "ref": "PL04",
+    "reason": "Subpixel text of the tab row; the same words and places."
+  },
+  "plugins__error": {
+    "maxPx": 620,
+    "ref": "Q97",
+    "reason": "Tab counters are not drawn before the list is read."
+  },
+  "plugins__loading": {
+    "maxPx": 620,
+    "ref": "Q97",
+    "reason": "Tab counters are not drawn before the list is read."
+  },
+  "plugins__long": {
+    "maxPx": 40,
+    "ref": "PL04",
+    "reason": "Subpixel text of the tab row; the same words and places."
+  },
+  "plugins__normal": {
+    "maxPx": 40,
+    "ref": "PL04",
+    "reason": "Subpixel text of the tab row; the same words and places."
+  },
+  "plugins__normal-plugin-enabled": {
+    "maxPx": 40,
+    "ref": "PL04",
+    "reason": "Subpixel text of the tab row; the same words and places."
+  },
+  "plugins__normal-plugin-export": {
+    "maxPx": 1010,
+    "ref": "Q45",
+    "reason": "The off «Include all secret columns» box is dimmed as every off control."
+  },
+  "plugins__normal-plugin-installed": {
+    "maxPx": 40,
+    "ref": "PL04",
+    "reason": "Subpixel text of the tab row; the same words and places."
+  },
+  "plugins__normal-plugin-menu": {
+    "maxPx": 40,
+    "ref": "PL04",
+    "reason": "Subpixel text of the tab row; the same words and places."
+  },
+  "profile-accounts__normal-account-add": {
+    "maxPx": 31080,
+    "ref": "Q89",
+    "reason": "Two prototype overlays share the name; we draw the profile's account form."
+  },
+  "profiles-binance-dep-percent__selected-transfer": {
+    "maxPx": 410,
+    "ref": "Q41",
+    "reason": "The table's «select all» box shows the partial mark (−) for a partial selection; the reference draws it empty."
+  },
+  "profiles-by-progress-desc__selected": {
+    "maxPx": 420,
+    "ref": "Q41",
+    "reason": "The table's «select all» box shows the partial mark (−) for a partial selection; the reference draws it empty."
+  },
+  "profiles-multi-deposit__selected-row-menu": {
+    "maxPx": 12390,
+    "ref": "Q81",
+    "reason": "The reference takes a floating layer's place in the first frame of its opening animation; size and content are equal."
+  },
+  "profiles-multi__selected-row-menu": {
+    "maxPx": 3710,
+    "ref": "Q81",
+    "reason": "The reference takes a floating layer's place in the first frame of its opening animation; size and content are equal."
+  },
+  "profiles-single__normal-row-menu": {
+    "maxPx": 3620,
+    "ref": "Q81",
+    "reason": "The reference takes a floating layer's place in the first frame of its opening animation; size and content are equal."
+  },
+  "profiles__normal-profile-export-done": {
+    "maxPx": 19660,
+    "ref": "C08",
+    "reason": "«Saved to» names the place the core chose; the reference writes ~/Documents/."
+  },
+  "profiles__normal-profile-export-done-keys": {
+    "maxPx": 29020,
+    "ref": "C08",
+    "reason": "«Saved to» names the place the core chose; the reference writes ~/Documents/."
+  },
+  "profiles__selected": {
+    "maxPx": 420,
+    "ref": "Q41",
+    "reason": "The table's «select all» box shows the partial mark (−) for a partial selection; the reference draws it empty."
+  },
+  "profiles__selected-delete-many": {
+    "maxPx": 410,
+    "ref": "Q41",
+    "reason": "The table's «select all» box shows the partial mark (−) for a partial selection; the reference draws it empty."
+  },
+  "profiles__selected-move": {
+    "maxPx": 410,
+    "ref": "Q41",
+    "reason": "The table's «select all» box shows the partial mark (−) for a partial selection; the reference draws it empty."
+  },
+  "project-checklist__normal-project-export": {
+    "maxPx": 1010,
+    "ref": "Q45",
+    "reason": "The off «Include all secret columns» box is dimmed as every off control."
+  },
+  "project-progress-incomplete__normal": {
+    "maxPx": 2500,
+    "ref": "Q92",
+    "reason": "A task column is headed by its cut label; the schema has no short name."
+  },
+  "project-progress__many": {
+    "maxPx": 2510,
+    "ref": "Q92",
+    "reason": "A task column is headed by its cut label; the schema has no short name."
+  },
+  "project-progress__normal": {
+    "maxPx": 2510,
+    "ref": "Q92",
+    "reason": "A task column is headed by its cut label; the schema has no short name."
+  },
+  "project-progress__normal-mark-done": {
+    "maxPx": 520,
+    "ref": "Q92",
+    "reason": "A task column is headed by its cut label; the schema has no short name."
+  },
+  "project-volume__many": {
+    "maxPx": 130,
+    "ref": "J03",
+    "reason": "The fade over the last visible row of the volume table."
+  },
+  "project-volume__normal": {
+    "maxPx": 130,
+    "ref": "J03",
+    "reason": "The fade over the last visible row of the volume table."
+  },
+  "project-volume__normal-project-export": {
+    "maxPx": 1010,
+    "ref": "Q45",
+    "reason": "The off «Include all secret columns» box is dimmed as every off control."
+  },
+  "projects__normal-project-export": {
+    "maxPx": 1000,
+    "ref": "Q45",
+    "reason": "The off «Include all secret columns» box is dimmed as every off control."
+  },
+  "run-new-preview-t__loading": {
+    "maxPx": 7240,
+    "ref": "RN03b",
+    "reason": "The «Steps» column lists the plugin manifest's steps, not the example of rn.v.steps (ADR 0087, item 6)."
+  },
+  "run-new-preview-t__normal": {
+    "maxPx": 7240,
+    "ref": "RN03b",
+    "reason": "The «Steps» column lists the plugin manifest's steps, not the example of rn.v.steps (ADR 0087, item 6)."
+  },
+  "run__done": {
+    "maxPx": 100,
+    "ref": "RN04",
+    "reason": "Subpixel text of the run card and its log; the same words and places."
+  },
+  "run__done-errors": {
+    "maxPx": 190,
+    "ref": "RN04",
+    "reason": "Subpixel text of the run card and its log; the same words and places."
+  },
+  "run__failed": {
+    "maxPx": 180,
+    "ref": "RN04",
+    "reason": "Subpixel text of the run card and its log; the same words and places."
+  },
+  "run__long": {
+    "maxPx": 110,
+    "ref": "RN04",
+    "reason": "Subpixel text of the run card and its log; the same words and places."
+  },
+  "run__many": {
+    "maxPx": 120,
+    "ref": "RN04",
+    "reason": "Subpixel text of the run card and its log; the same words and places."
+  },
+  "run__paused": {
+    "maxPx": 210,
+    "ref": "RN04",
+    "reason": "Subpixel text of the run card and its log; the same words and places."
+  },
+  "run__running": {
+    "maxPx": 110,
+    "ref": "RN04",
+    "reason": "Subpixel text of the run card and its log; the same words and places."
+  },
+  "run__stopped-limit": {
+    "maxPx": 170,
+    "ref": "RN04",
+    "reason": "Subpixel text of the run card and its log; the same words and places."
+  },
+  "run__stopped-user": {
+    "maxPx": 190,
+    "ref": "RN04",
+    "reason": "Subpixel text of the run card and its log; the same words and places."
+  },
+  "runs__many": {
+    "maxPx": 2590,
+    "ref": "Q99",
+    "reason": "«Spent» keeps the cents (item 5)."
+  },
+  "runs__normal-run-export": {
+    "maxPx": 1000,
+    "ref": "Q45",
+    "reason": "The off «Include all secret columns» box is dimmed as every off control."
+  },
+  "settings-data__normal-data-export": {
+    "maxPx": 1000,
+    "ref": "Q45",
+    "reason": "The off «Include all secret columns» box is dimmed as every off control."
+  },
+  "settings-data__normal-data-export-done": {
+    "maxPx": 400,
+    "ref": "C08",
+    "reason": "«Saved to» names the place the core chose; the reference writes ~/Documents/."
+  },
+  "settings-data__normal-data-export-done-keys": {
+    "maxPx": 400,
+    "ref": "C08",
+    "reason": "«Saved to» names the place the core chose; the reference writes ~/Documents/."
+  },
+  "wallets-bar__selected-wallet-menu": {
+    "maxPx": 3750,
+    "ref": "Q81",
+    "reason": "The reference takes a floating layer's place in the first frame of its opening animation; size and content are equal."
+  },
+  "wallets-binance-dep-all__normal-transfer": {
+    "maxPx": 410,
+    "ref": "Q41",
+    "reason": "The table's «select all» box shows the partial mark (−) for a partial selection; the reference draws it empty."
+  },
+  "wallets-binance-dep-low__normal-transfer": {
+    "maxPx": 410,
+    "ref": "Q41",
+    "reason": "The table's «select all» box shows the partial mark (−) for a partial selection; the reference draws it empty."
+  },
+  "wallets-binance-dep-many__many-transfer": {
+    "maxPx": 130,
+    "ref": "Q81",
+    "reason": "The selection bar writes 1,200 selected (item 4) and the partial «select all» box (Q41)."
+  },
+  "wallets-binance-dep-mixed__normal-transfer": {
+    "maxPx": 410,
+    "ref": "Q41",
+    "reason": "The table's «select all» box shows the partial mark (−) for a partial selection; the reference draws it empty."
+  },
+  "wallets-binance-dep-noaddr__normal-transfer": {
+    "maxPx": 410,
+    "ref": "Q41",
+    "reason": "The table's «select all» box shows the partial mark (−) for a partial selection; the reference draws it empty."
+  },
+  "wallets-binance-dep-one__normal-transfer": {
+    "maxPx": 410,
+    "ref": "Q41",
+    "reason": "The table's «select all» box shows the partial mark (−) for a partial selection; the reference draws it empty."
+  },
+  "wallets-binance-dep-order__normal-transfer": {
+    "maxPx": 410,
+    "ref": "Q41",
+    "reason": "The table's «select all» box shows the partial mark (−) for a partial selection; the reference draws it empty."
+  },
+  "wallets-binance-dep-percent__normal-transfer": {
+    "maxPx": 410,
+    "ref": "Q41",
+    "reason": "The table's «select all» box shows the partial mark (−) for a partial selection; the reference draws it empty."
+  },
+  "wallets-binance-dep-range__normal-transfer": {
+    "maxPx": 410,
+    "ref": "Q41",
+    "reason": "The table's «select all» box shows the partial mark (−) for a partial selection; the reference draws it empty."
+  },
+  "wallets-binance-dep-syntax__normal-transfer": {
+    "maxPx": 410,
+    "ref": "Q41",
+    "reason": "The table's «select all» box shows the partial mark (−) for a partial selection; the reference draws it empty."
+  },
+  "wallets-binance-wd-exact__normal-transfer": {
+    "maxPx": 410,
+    "ref": "Q41",
+    "reason": "The table's «select all» box shows the partial mark (−) for a partial selection; the reference draws it empty."
+  },
+  "wallets-binance-wd-over__normal-transfer": {
+    "maxPx": 410,
+    "ref": "Q41",
+    "reason": "The table's «select all» box shows the partial mark (−) for a partial selection; the reference draws it empty."
+  },
+  "wallets-binance-wd-range__normal-transfer": {
+    "maxPx": 410,
+    "ref": "Q41",
+    "reason": "The table's «select all» box shows the partial mark (−) for a partial selection; the reference draws it empty."
+  },
+  "wallets-multi-deposit__selected-wallet-menu": {
+    "maxPx": 13540,
+    "ref": "Q81",
+    "reason": "The reference takes a floating layer's place in the first frame of its opening animation; size and content are equal."
+  },
+  "wallets-multi-withdraw__selected-wallet-menu": {
+    "maxPx": 13860,
+    "ref": "Q81",
+    "reason": "The reference takes a floating layer's place in the first frame of its opening animation; size and content are equal."
+  },
+  "wallets-multi__selected-wallet-menu": {
+    "maxPx": 3350,
+    "ref": "Q81",
+    "reason": "The reference takes a floating layer's place in the first frame of its opening animation; size and content are equal."
+  },
+  "wallets-selected__selected-export": {
+    "maxPx": 410,
+    "ref": "Q41",
+    "reason": "The table's «select all» box shows the partial mark (−) for a partial selection; the reference draws it empty."
+  },
+  "wallets-single__normal-wallet-menu": {
+    "maxPx": 4130,
+    "ref": "Q81",
+    "reason": "The reference takes a floating layer's place in the first frame of its opening animation; size and content are equal."
+  },
+  "wallets__normal-export-done": {
+    "maxPx": 18560,
+    "ref": "C08",
+    "reason": "«Saved to» names the place the core chose; the reference writes ~/Documents/."
+  },
+  "wallets__normal-export-done-keys": {
+    "maxPx": 25900,
+    "ref": "C08",
+    "reason": "«Saved to» names the place the core chose; the reference writes ~/Documents/."
+  },
+  "wallets__normal-send": {
+    "maxPx": 40,
+    "ref": "Q66",
+    "reason": "RU decimal comma in the fee and total; «Cancel» off while the core signs."
+  },
+  "wallets__normal-send-error": {
+    "maxPx": 40,
+    "ref": "Q66",
+    "reason": "RU decimal comma in the fee and total; «Cancel» off while the core signs."
+  },
+  "wallets__normal-send-signing": {
+    "maxPx": 170,
+    "ref": "Q66",
+    "reason": "RU decimal comma in the fee and total; «Cancel» off while the core signs."
+  },
+  "wallets__normal-wallet-panel": {
+    "maxPx": 850,
+    "ref": "W11",
+    "reason": "The token tab's footer «Add token by contract» (W11, ADR 0103), drawn in the W02 style."
+  },
+  "wallets__pool": {
+    "maxPx": 420,
+    "ref": "Q41",
+    "reason": "The table's «select all» box shows the partial mark (−) for a partial selection; the reference draws it empty."
+  },
+  "wallets__selected": {
+    "maxPx": 420,
+    "ref": "Q41",
+    "reason": "The table's «select all» box shows the partial mark (−) for a partial selection; the reference draws it empty."
+  },
+  "wallets__selected-assign": {
+    "maxPx": 410,
+    "ref": "Q41",
+    "reason": "The table's «select all» box shows the partial mark (−) for a partial selection; the reference draws it empty."
+  },
+  "wallets__selected-assign-error": {
+    "maxPx": 410,
+    "ref": "Q41",
+    "reason": "The table's «select all» box shows the partial mark (−) for a partial selection; the reference draws it empty."
+  },
+  "wallets__selected-delete-wallets": {
+    "maxPx": 410,
+    "ref": "Q41",
+    "reason": "The table's «select all» box shows the partial mark (−) for a partial selection; the reference draws it empty."
+  }
+}

@@ -23,6 +23,7 @@
     "check:rust": "cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings",
     "screenshot": "node tools/screenshot/cli.ts",
     "screenshot:compare": "node tools/screenshot/compare-cli.ts",
+    "screenshot:sweep": "node tools/screenshot/sweep-cli.ts",
     "tauri": "pnpm --filter @obsyd/desktop tauri",
     "sidecar:build": "node tools/sidecar/prepare.ts",
     "plugin:check": "node --disable-warning=ExperimentalWarning packages/sidecar/src/plugins/package/cli.ts"
