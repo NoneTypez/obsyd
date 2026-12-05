@@ -21,7 +21,7 @@ async function createServices(): Promise<Partial<CoreServices>> {
   if (kind === "tauri") return createTauriCore();
   if ((import.meta.env.DEV || import.meta.env.MODE === "stub") && kind === "stub") {
     const { createStubCore } = await import("./core/stub/stub-core");
-    return createStubCore(window.location.search);
+    return createStubCore(window.location.search, window.sessionStorage);
   }
   return {};
 }

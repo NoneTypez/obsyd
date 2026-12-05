@@ -171,3 +171,72 @@
 .popoverTitle {
   font-weight: var(--weight-bold);
 }
+
+/* The edit mode (B05, DB-05): handles in the head, a resize handle in the corner, the bodies dimmed and inert,
+   a ghost cell under the dragged widget, the empty layout across the whole grid (prototype `.dash__grid--empty`
+   sits in the first column, Q117). */
+.tools {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.tools [data-grip] {
+  cursor: grab;
+  touch-action: none;
+}
+
+.resize {
+  display: grid;
+  position: absolute;
+  right: var(--space-1);
+  bottom: var(--space-1);
+  width: var(--handle-size);
+  height: var(--handle-size);
+  place-items: center;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+.grid[data-edit] .body,
+.grid[data-edit] .foot {
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.widget[data-dragging] {
+  z-index: var(--z-popover);
+  box-shadow: var(--shadow-modal);
+  transition: none;
+}
+
+.widget[data-dragging] [data-grip] {
+  cursor: grabbing;
+}
+
+.ghost {
+  grid-column: calc(var(--x) + 1) / span var(--w);
+  grid-row: calc(var(--y) + 1) / span var(--h);
+  border: var(--border-width) dashed var(--accent);
+  border-radius: var(--radius-lg);
+  background: var(--accent-soft);
+  pointer-events: none;
+}
+
+.emptyGrid {
+  display: grid;
+  flex: 1;
+  place-items: center;
+}
+
+/* What the last keyboard step did, for a screen reader only (prototype `.sr-only`). */
+.live {
+  position: absolute;
+  width: var(--border-width);
+  height: var(--border-width);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
