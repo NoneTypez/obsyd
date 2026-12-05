@@ -2,6 +2,7 @@ import { useT } from "../../core/i18n/I18nProvider";
 import { PROJECT_STATUSES } from "../../core/projects-service";
 import { Button } from "../../ui/Button";
 import { cls } from "../../ui/cls";
+import { ExportButton, useExportStill } from "../../ui/export/ExportButton";
 import { PageActions } from "../../ui/PageHead";
 import { useReadyHold } from "../../ui/ReadySignal";
 import { SearchField } from "../../ui/SearchField";
@@ -54,7 +55,10 @@ export function ProjectsPage() {
   return (
     <>
       <PageActions>
-        <Button icon="download">{t("ex2.btn")}</Button>
+        <ExportButton
+          start={{ sets: ["projects"], focus: "projects" }}
+          still={useExportStill("projects")}
+        />
         <Button kind="primary" icon="plus" onClick={screen.newProject}>
           {t("pj.new")}
         </Button>

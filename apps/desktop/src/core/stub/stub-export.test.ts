@@ -89,4 +89,18 @@ describe("the export of the stub core", () => {
     const empty = { sets: [{ set: "wallets" as const, columns: [] }] };
     expect(await refusal(exp.run(empty, null, null))).toBe("NothingChosen");
   });
+
+  it("lets the Data tab of Settings load or fail as its reference state says (O02)", async () => {
+    const pending = createStubExport("loading", "en", { listing: true }).sets();
+    const settled = await Promise.race([pending.then(() => "answered"), tick()]);
+    expect(settled).toBe("still");
+    expect(await refusal(createStubExport("error", "en", { listing: true }).sets())).not.toBe(
+      "resolved",
+    );
+    expect(await createStubExport("loading").sets()).toHaveLength(17);
+  });
 });
+
+function tick(): Promise<string> {
+  return new Promise((resolve) => setTimeout(() => resolve("still"), 20));
+}

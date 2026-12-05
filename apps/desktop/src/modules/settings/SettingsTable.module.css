@@ -65,7 +65,8 @@
   font-size: var(--text-sm);
 }
 
-.right {
+.right,
+.table th.right {
   text-align: right;
 }
 

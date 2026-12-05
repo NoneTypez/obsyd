@@ -84,21 +84,34 @@ function confirmation(gated: number, password: string | null, word: string | nul
     : "WrongPassword";
 }
 
+/** The Data tab of Settings (O02) reads the list: its loading state never answers, its error state refuses. */
+function listingState(state: string | undefined): Promise<void> {
+  if (state === "loading") return new Promise(() => {});
+  if (state === "error") return Promise.reject(new Error("stub: the reference's error state"));
+  return Promise.resolve();
+}
+
 /**
  * The export of the stub core: the demo sets of the reference, checked the way the Rust core checks them; the
  * journal's words in the language of the reference state.
  */
-export function createStubExport(state: string | undefined, lang: Lang = "en"): ExportService {
+export function createStubExport(
+  state: string | undefined,
+  lang: Lang = "en",
+  options: { listing?: boolean } = {},
+): ExportService {
   const sets = demoSets(state, lang);
   let place: ExportPlace | null = null;
   return {
-    sets: async () =>
-      sets.map(({ set, rows, columns }) => ({
+    sets: async () => {
+      await listingState(options.listing ? state : undefined);
+      return sets.map(({ set, rows, columns }) => ({
         set,
         rows,
         columns,
         period: PERIOD_SETS.includes(set),
-      })),
+      }));
+    },
     preview: async (request) => choose(sets, request).map(preview),
     pickPlace: async (chosen: ExportSet[]) => {
       const [first] = chosen;

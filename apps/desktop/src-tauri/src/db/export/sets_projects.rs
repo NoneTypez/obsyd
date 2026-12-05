@@ -100,7 +100,7 @@ pub(super) const PROJECT_VOLUME: SetDef = SetDef {
         JOIN transactions t ON t.wallet_id = w.id AND t.status <> 'pending' \
         WHERE (NOT EXISTS (SELECT 1 FROM project_networks n WHERE n.project_id = pj.id) \
             OR w.chain_key IN (SELECT n.chain_key FROM project_networks n WHERE n.project_id = pj.id)) \
-        AND (?1 IS NULL OR pj.id IN (SELECT value FROM json_each(?1))) \
+        AND (?1 IS NULL OR pj.id || ':' || p.id IN (SELECT value FROM json_each(?1))) \
         GROUP BY pj.id, p.id \
         ORDER BY pj.name, pj.id, p.label COLLATE NOCASE, p.created_at, p.id LIMIT ?2",
 };

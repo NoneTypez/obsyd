@@ -4,6 +4,7 @@ import type { ProjectsService, TaskDirection, TaskRow } from "../../../core/proj
 import { useService } from "../../../core/services";
 import { Button } from "../../../ui/Button";
 import { cls } from "../../../ui/cls";
+import { ExportButton, useExportStill } from "../../../ui/export/ExportButton";
 import { PageActions, PageOwnTitle } from "../../../ui/PageHead";
 import { useReadyHold } from "../../../ui/ReadySignal";
 import { PageDialogs } from "./dialogs/PageDialogs";
@@ -11,18 +12,20 @@ import { usePageDialogs } from "./dialogs/page-dialogs";
 import styles from "./Project.module.css";
 import { ProjectSummary } from "./ProjectSummary";
 import { ProjectTabs } from "./ProjectTabs";
-import { type ProjectTab, tabOf } from "./project-route";
+import { exportSetOf, type ProjectTab, tabOf } from "./project-route";
 import { TabBody, TabTools } from "./TabBody";
 import type { TaskActions } from "./task-menu";
 import { useCardTabs } from "./use-card-tabs";
 import { useProjectPage } from "./use-project-page";
 
-/** «Edit» and «Delete»; «Export CSV» (O02) and «Start run» (RN) are drawn without action until their tasks (Q55). */
-function HeadActions(props: { onEdit: () => void; onDelete: () => void }) {
+/** «Export CSV» of the open tab's set (O02), «Edit» and «Delete»; «Start run» (RN) is drawn without action until
+ * its task (Q55). */
+function HeadActions(props: { tab: ProjectTab; onEdit: () => void; onDelete: () => void }) {
   const { t } = useT();
+  const set = exportSetOf(props.tab);
   return (
     <PageActions>
-      <Button icon="download">{t("ex2.btn")}</Button>
+      <ExportButton start={{ sets: [set], focus: set }} still={useExportStill("project")} />
       <Button icon="edit" onClick={props.onEdit}>
         {t("pj.edit")}
       </Button>
@@ -112,6 +115,7 @@ function ProjectCard(props: { id: string }) {
   return (
     <div className={cls(styles.page)}>
       <HeadActions
+        tab={tab}
         onEdit={() => dialogs.show({ kind: "project-edit" })}
         onDelete={() => dialogs.show({ kind: "project-delete" })}
       />

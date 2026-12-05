@@ -119,6 +119,8 @@ mod test_seed;
 #[cfg(test)]
 mod tests_build;
 #[cfg(test)]
+mod tests_entries_file;
+#[cfg(test)]
 mod tests_flow;
 #[cfg(test)]
 mod tests_flow_more;

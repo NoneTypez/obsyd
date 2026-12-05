@@ -107,6 +107,12 @@ describe("assign, delete, show key and the network filter in Chrome (W05)", () =
 
   it("keeps the network menu inside the window at 1200×800", async () => {
     const page = await wallets("state=normal&overlay=net-filter", { width: 1200, height: 800 });
+    // Measure after the entry animation: while it runs the menu is scaled below its width.
+    await page.evaluate(() =>
+      Promise.all(
+        (document.querySelector('[role="menu"]')?.getAnimations() ?? []).map((a) => a.finished),
+      ),
+    );
     const menu = await page.getByRole("menu").boundingBox();
     expect(menu?.width).toBe(232);
     expect((menu?.y ?? 0) + (menu?.height ?? 0)).toBeLessThanOrEqual(800);

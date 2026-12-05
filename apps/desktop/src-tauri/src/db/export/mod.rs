@@ -30,4 +30,6 @@ mod test_render;
 #[cfg(test)]
 mod tests_people;
 #[cfg(test)]
+mod tests_rows;
+#[cfg(test)]
 mod tests_sets;

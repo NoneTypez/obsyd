@@ -7,6 +7,7 @@ import { useService } from "../../../core/services";
 import { Banner } from "../../../ui/Banner";
 import { Button } from "../../../ui/Button";
 import { cls } from "../../../ui/cls";
+import { ExportButton, useExportStill } from "../../../ui/export/ExportButton";
 import { PageActions, PageOwnTitle } from "../../../ui/PageHead";
 import { useReadyHold } from "../../../ui/ReadySignal";
 import { type ExchangeInfo, exchangeInfo, infoOf } from "../exchanges-view";
@@ -15,21 +16,26 @@ import styles from "./Card.module.css";
 import { CardOverlays } from "./CardOverlays";
 import { CardSummary } from "./CardSummary";
 import { CardTabs } from "./CardTabs";
-import { type CardTab, cardTabs } from "./card-route";
+import { type CardTab, cardTabs, exportSetOf } from "./card-route";
 import { useExchangeRefresh } from "./use-balances";
 import { type CardOverlay, useCardOverlays } from "./use-card-overlays";
 import { useExchangeCard } from "./use-exchange-card";
 
-/** «Withdraw to wallet» and «Deposit to exchange» open the transfer dialog (E06) for every wallet with its own
- * deposit address here; an exchange without withdrawals in the core has the first off. The export waits for the
- * exchange export task. */
-function HeadActions(props: { info: ExchangeInfo; onOpen: (overlay: CardOverlay) => void }) {
+/** «Export CSV» ticks the set of the open tab (O02); «Withdraw to wallet» and «Deposit to exchange» open the
+ * transfer dialog (E06) for every wallet with its own deposit address here; an exchange without withdrawals in the
+ * core has the first off. */
+function HeadActions(props: {
+  info: ExchangeInfo;
+  tab: CardTab;
+  onOpen: (overlay: CardOverlay) => void;
+}) {
   const { t } = useT();
+  const set = exportSetOf(props.tab);
   const transfer = (direction: "withdraw" | "deposit") => (event: MouseEvent<HTMLElement>) =>
     props.onOpen({ kind: "transfer", direction, opener: event.currentTarget });
   return (
     <PageActions>
-      <Button icon="download">{t("ex2.btn")}</Button>
+      <ExportButton start={{ sets: [set], focus: set }} still={useExportStill("exchange")} />
       {props.info.own ? null : (
         <>
           <Button
@@ -110,7 +116,7 @@ function Card(props: { info: ExchangeInfo }) {
   if (accounts.kind === "gone") return <Navigate to="/exchanges" replace />;
   return (
     <div className={cls(styles.page)}>
-      <HeadActions info={info} onOpen={overlays.setOpen} />
+      <HeadActions info={info} tab={tab} onOpen={overlays.setOpen} />
       {summary?.row.status === "down" ? (
         <DownBanner info={info} row={summary.row} onRetry={refresh.run} />
       ) : null}

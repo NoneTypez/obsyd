@@ -1,6 +1,7 @@
 import type { ActiveRun, CoreServices } from "../services";
 import { accessPreset, stubVaultStart } from "./access-presets";
 import { parseDevParams } from "./dev-params";
+import { exportPreset } from "./export-presets";
 import { batchPreset, createStubBatch } from "./stub-batch";
 import { createStubDashboard, type LayoutStorage } from "./stub-dashboard";
 import { createStubPositions } from "./stub-dashboard-tiles";
@@ -39,6 +40,7 @@ export function createStubCore(search: string, storage: LayoutStorage | null = n
     batch: batchPreset(selection),
     exchanges: exchangesPreset(selection),
     exchangeCard: cardPreset(selection),
+    exporting: exportPreset(selection),
     log: logPreset(selection),
     plugins: pluginsPreset(selection),
     profiles: profilesPreset(selection),
@@ -58,7 +60,7 @@ export function createStubCore(search: string, storage: LayoutStorage | null = n
     dev,
     evm: createStubEvm(),
     exchanges: createStubExchanges(selection),
-    export: createStubExport(selection.state, selection.lang),
+    export: createStubExport(selection.state, selection.lang, { listing: onSettings(selection) }),
     log: createStubLog(selection),
     net: createStubNet(dev),
     plugins: createStubPlugins(selection),

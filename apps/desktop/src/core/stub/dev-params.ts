@@ -1,5 +1,6 @@
 import type { Lang } from "../i18n/lang";
 import type { AccessPreset } from "./access-presets";
+import type { ExportPreset } from "./export-presets";
 import states from "./states.json";
 import type { BatchPreset } from "./stub-batch";
 import type { CardPreset } from "./stub-exchange-card";
@@ -32,6 +33,8 @@ export interface ScreenSelection {
   exchanges?: ExchangesPreset | undefined;
   /** How an exchange card opens in the reference state (E03); set by the stub core. */
   exchangeCard?: CardPreset | undefined;
+  /** The export dialog a reference state opens over its page (C08, O02); set by the stub core. */
+  exporting?: ExportPreset | undefined;
   /** How the journal opens in the reference state (L01); set by the stub core. */
   log?: LogPreset | undefined;
   /** How the plugins screen opens in the reference state (PL04); set by the stub core. */
