@@ -6,6 +6,7 @@ import { Button } from "../../ui/Button";
 import { cls } from "../../ui/cls";
 import { EmptyState } from "../../ui/EmptyState";
 import { ErrorState } from "../../ui/ErrorState";
+import { ExportButton, useExportStill } from "../../ui/export/ExportButton";
 import { PageActions } from "../../ui/PageHead";
 import { useReadyHold } from "../../ui/ReadySignal";
 import { ActiveRuns } from "./ActiveRuns";
@@ -73,7 +74,7 @@ export function RunsPage() {
   return (
     <>
       <PageActions>
-        <Button icon="download">{t("ex2.btn")}</Button>
+        <ExportButton start={{ sets: ["runs"], focus: "runs" }} still={useExportStill("runs")} />
         <Button kind="primary" icon="plus" onClick={openNew}>
           {t("rn.new")}
         </Button>

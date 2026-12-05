@@ -65,3 +65,45 @@ describe("the export dialog in the reference states (C08)", () => {
     ).toHaveLength(17);
   });
 });
+
+describe("the export entries of the modules (O02)", () => {
+  const OWN: Record<string, string> = {
+    "exchanges__normal-exchange-export": "exchanges",
+    "exchange-accounts__normal-exchange-export": "exchanges",
+    "exchange-balances__normal-exchange-export": "exchange_balances",
+    "exchange-addresses__normal-exchange-export": "exchange_addresses",
+    "projects__normal-project-export": "projects",
+    "project-checklist__normal-project-export": "project_tasks",
+    "project-volume__normal-project-export": "project_volume",
+    "runs__normal-run-export": "runs",
+    "plugins__normal-plugin-export": "plugins",
+  };
+
+  it("ticks the set of the table the button stands over, the whole set", () => {
+    const entries = states.filter((entry) =>
+      /^(exchange|project|run|plugin)-export$/.test(entry.overlay ?? ""),
+    );
+    expect(entries.map((entry) => entry.name).sort()).toEqual(Object.keys(OWN).sort());
+    for (const entry of entries) {
+      const set = OWN[entry.name];
+      expect(preset(entry.query), entry.name).toEqual({
+        start: { sets: [set], focus: set },
+        submit: false,
+      });
+    }
+  });
+
+  it("follows the tab of a card: spot and progress fall back as the prototype does", () => {
+    const at = (query: string) => preset(query)?.start.sets;
+    expect(at("?screen=exchange&state=normal&overlay=exchange-export&tab=spot")).toEqual([
+      "exchanges",
+    ]);
+    expect(at("?screen=project&state=normal&overlay=project-export&tab=progress")).toEqual([
+      "project_tasks",
+    ]);
+    expect(at("?screen=project&state=normal&overlay=project-export&tab=notes")).toEqual([
+      "projects",
+    ]);
+    expect(at("?screen=runs&state=normal&overlay=run-export-done")).toEqual(["runs"]);
+  });
+});

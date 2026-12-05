@@ -2,6 +2,7 @@ import { Navigate, useParams } from "react-router";
 import { useT } from "../../core/i18n/I18nProvider";
 import { cls } from "../../ui/cls";
 import { AboutTab } from "./AboutTab";
+import { DataTab } from "./data/DataTab";
 import { ExchangesTab } from "./exchanges/ExchangesTab";
 import { GeneralTab } from "./GeneralTab";
 import { NetworksTab } from "./networks/NetworksTab";
@@ -19,6 +20,7 @@ function Section(props: { id: SectionId; title: string }) {
   if (props.id === "sources") return <SourcesTab title={props.title} />;
   if (props.id === "exchanges") return <ExchangesTab title={props.title} />;
   if (props.id === "proxies") return <ProxiesTab title={props.title} />;
+  if (props.id === "data") return <DataTab title={props.title} />;
   if (props.id === "security") return <SecurityTab title={props.title} />;
   return (
     <SettingsCard title={props.title}>

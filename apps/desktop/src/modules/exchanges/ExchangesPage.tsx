@@ -3,6 +3,7 @@ import { useT } from "../../core/i18n/I18nProvider";
 import { useService } from "../../core/services";
 import { Button } from "../../ui/Button";
 import { cls } from "../../ui/cls";
+import { ExportButton, useExportStill } from "../../ui/export/ExportButton";
 import { DropdownMenu } from "../../ui/Menu";
 import { PageActions } from "../../ui/PageHead";
 import { useReadyHold } from "../../ui/ReadySignal";
@@ -36,7 +37,10 @@ function HeadActions(props: {
   }));
   return (
     <PageActions>
-      <Button icon="download">{t("ex2.btn")}</Button>
+      <ExportButton
+        start={{ sets: ["exchanges"], focus: "exchanges" }}
+        still={useExportStill("exchanges")}
+      />
       <Button icon="refresh" loading={props.refreshing} onClick={props.onRefresh}>
         {t("ex.action.refresh")}
       </Button>

@@ -1,3 +1,4 @@
+import type { ExportSet } from "../../../core/bindings";
 import { type ExchangeInfo, exchangeInfo } from "../exchanges-view";
 
 /** The tabs of an exchange card (EX-03); «Accounts» works since E03, the others come with E04, E05 and E07. */
@@ -18,4 +19,10 @@ export function cardPath(exchange: string, tab: CardTab = "accounts"): string {
  * from its page (E09b). */
 export function cardTitle(params: Record<string, string | undefined>): string | undefined {
   return exchangeInfo(params.exchange ?? "")?.name;
+}
+
+/** The data set «Export CSV» ticks on a tab (O02, prototype exports.js): spot has none and exports the accounts. */
+export function exportSetOf(tab: CardTab): ExportSet {
+  if (tab === "balances") return "exchange_balances";
+  return tab === "addresses" ? "exchange_addresses" : "exchanges";
 }

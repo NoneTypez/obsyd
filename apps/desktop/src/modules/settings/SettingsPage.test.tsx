@@ -1,5 +1,6 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { createStubExport } from "../../core/stub/stub-export";
 import { fakeSettings, openSettings } from "./testing";
 
 const SECTIONS = [
@@ -34,16 +35,18 @@ describe("the settings screen (S01)", () => {
     expect(router.state.location.pathname).toBe("/settings/about");
   });
 
-  it("draws the sections of later tasks without an action (Q55)", async () => {
-    const router = openSettings("/settings", fakeSettings());
+  it("opens «Data», the last section to come (O02)", async () => {
+    const router = openSettings("/settings", fakeSettings(), "en", {
+      export: createStubExport("normal"),
+    });
     const nav = await screen.findByRole("navigation", { name: "Settings sections" });
     fireEvent.click(within(nav).getByRole("button", { name: "Data" }));
-    expect(router.state.location.pathname).toBe("/settings");
-    expect(screen.getByRole("heading", { level: 2, name: "General" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 2, name: "Data" })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe("/settings/data");
   });
 
-  it("sends a tab of a later task or an unknown one to the general tab", async () => {
-    const router = openSettings("/settings/data", fakeSettings());
+  it("sends an unknown tab to the general tab", async () => {
+    const router = openSettings("/settings/nowhere", fakeSettings());
     expect(await screen.findByRole("heading", { level: 2, name: "General" })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe("/settings");
   });

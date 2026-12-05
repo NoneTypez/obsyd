@@ -1,0 +1,26 @@
+/* The Data tab (prototype exports.css `.stc-d*`, settings.js `dataTab`: `.row-actions`, `.st__tbl .pill`). */
+.name {
+  width: 24%;
+}
+
+.what {
+  width: 44%;
+}
+
+.rows {
+  width: 12%;
+}
+
+.secret {
+  width: 20%;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.secret > * {
+  white-space: nowrap;
+}

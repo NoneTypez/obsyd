@@ -3,6 +3,7 @@ import { useT } from "../../core/i18n/I18nProvider";
 import type { PluginRow } from "../../core/plugins-service";
 import { Button } from "../../ui/Button";
 import { cls } from "../../ui/cls";
+import { ExportButton, useExportStill } from "../../ui/export/ExportButton";
 import { PageActions } from "../../ui/PageHead";
 import { useReadyHold } from "../../ui/ReadySignal";
 import { useToasts } from "../../ui/Toasts";
@@ -115,7 +116,10 @@ export function PluginsPage() {
   return (
     <>
       <PageActions>
-        <Button icon="download">{t("ex2.btn")}</Button>
+        <ExportButton
+          start={{ sets: ["plugins"], focus: "plugins" }}
+          still={useExportStill("plugins")}
+        />
         <Button kind="primary" icon="plus" onClick={install}>
           {t(tab === "plugins" ? "pl.install" : "pl.installAdapter")}
         </Button>

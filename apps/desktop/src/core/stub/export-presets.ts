@@ -37,8 +37,27 @@ function logPreset(overlay: string): ExportPreset | undefined {
   return { start: { sets: [set], focus: set }, submit: overlay === "log-export-done" };
 }
 
-/** The overlays of the tables: the set each table shows. */
-const TABLES: Record<string, ExportSet> = { export: "wallets", "profile-export": "profiles" };
+/**
+ * The overlays of the tables: the set each table shows (prototype exports.js `family(...)`; O02). A card exports
+ * the set of its open tab; a tab of its own with no set falls back as the prototype does.
+ */
+const TABLES: Record<string, (dev: ScreenSelection) => ExportSet> = {
+  export: () => "wallets",
+  "profile-export": () => "profiles",
+  "exchange-export": (dev) =>
+    dev.extra.tab === "balances"
+      ? "exchange_balances"
+      : dev.extra.tab === "addresses"
+        ? "exchange_addresses"
+        : "exchanges",
+  "project-export": (dev) => {
+    if (dev.screen === "projects") return "projects";
+    if (dev.extra.tab === "volume") return "project_volume";
+    return dev.extra.tab === "notes" ? "projects" : "project_tasks";
+  },
+  "run-export": () => "runs",
+  "plugin-export": () => "plugins",
+};
 /** The Data tab of Settings: its own choices (prototype exports.js, `data-export-*`). */
 const DATA: Record<string, Start> = {
   "data-export": { sets: [], focus: "wallets" },
@@ -59,7 +78,7 @@ function typed(dev: ScreenSelection): Pick<Start, "password" | "word"> {
 }
 
 function tablePreset(dev: ScreenSelection, prefix: string, step: string): ExportPreset {
-  const set = TABLES[prefix] as ExportSet;
+  const set = (TABLES[prefix] as (dev: ScreenSelection) => ExportSet)(dev);
   const secrets = step.includes("keys");
   const start: Start = {
     sets: [set],
