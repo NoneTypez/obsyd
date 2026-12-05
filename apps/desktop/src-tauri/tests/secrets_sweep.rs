@@ -13,8 +13,11 @@
 mod common;
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
+use std::path::Path;
 use std::sync::OnceLock;
 
+use common::PLAIN_HEADER;
 use common::leak::{Haystack, Secret};
 use common::leak_places::traffic_lines;
 use common::sweep::{OKX_PASSPHRASE, PROXY_PASSWORD, SOURCE_KEY, TOKEN, TWITTER_PASSWORD, begin};
@@ -31,6 +34,22 @@ struct Findings {
     crossed: Vec<(String, BTreeSet<String>)>,
     /// For a class 2 or 3 secret: the messages that carry it.
     routed: BTreeMap<String, BTreeSet<String>>,
+    /// The files of the installation, and those of them a stock SQLite reader could open.
+    files: Vec<String>,
+    plain: Vec<String>,
+}
+
+/// Every file under `dir` (by its path) with whether it starts as a plain SQLite database.
+fn files_under(dir: &Path, found: &mut Vec<(String, bool)>) {
+    for entry in fs::read_dir(dir).into_iter().flatten().flatten() {
+        let path = entry.path();
+        if path.is_dir() {
+            files_under(&path, found);
+        } else {
+            let head = fs::read(&path).unwrap_or_default();
+            found.push((path.display().to_string(), head.starts_with(PLAIN_HEADER)));
+        }
+    }
 }
 
 fn routed_secrets() -> Vec<Secret> {
@@ -86,7 +105,16 @@ fn sweep() -> Findings {
         .iter()
         .map(|s| (s.name.clone(), messages_with(&traffic, s)))
         .collect();
+    let mut files = Vec::new();
+    files_under(&world.bench.bench.scratch.file(""), &mut files);
+    files_under(&world.bench.scratch.file(""), &mut files);
     Findings {
+        plain: files
+            .iter()
+            .filter(|(_, plain)| *plain)
+            .map(|(f, _)| f.clone())
+            .collect(),
+        files: files.into_iter().map(|(f, _)| f).collect(),
         places: world.hay.len(),
         keys: keys.len(),
         leaks,
@@ -153,4 +181,22 @@ fn a_class_two_or_three_secret_travels_only_in_its_own_messages() {
     })
     .collect();
     assert_eq!(found.routed, pinned);
+}
+
+#[test]
+fn no_database_on_the_disk_opens_without_the_password() {
+    let found = findings();
+    // The profiles' browser folders (PL03) are Chrome's own plain files: Q120, ADR 0111. This sweep runs no browser.
+    for name in ["obsyd.db", "vault.keys", "obsyd-backup.obsyd"] {
+        assert!(
+            found.files.iter().any(|f| f.ends_with(name)),
+            "{name} is among the files searched: {:?}",
+            found.files
+        );
+    }
+    assert!(
+        found.plain.is_empty(),
+        "plain SQLite files: {:?}",
+        found.plain
+    );
 }
