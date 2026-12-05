@@ -22,6 +22,24 @@ impl Fixture {
     pub fn dir(&self) -> &std::path::Path {
         self.1.path()
     }
+
+    /// A restart of the application: this vault and its connection are dropped, a new one is built on the same
+    /// files and unlocked with the same password.
+    pub fn restarted(self) -> Fixture {
+        let Fixture(old, dir) = self;
+        drop(old);
+        let again = Fixture(VaultHandle::new(vault_in(dir.path())), dir);
+        again
+            .call(|v| v.unlock(&PasswordInput::new(PASSWORD.to_owned())))
+            .0
+            .expect("unlocks");
+        again
+    }
+}
+
+fn vault_in(dir: &std::path::Path) -> AppVault {
+    let policy = KdfPolicy::new(CHEAP, CHEAP);
+    Vault::new(SqliteStore::new(Paths::in_dir(dir)), SystemClock, policy)
 }
 
 impl Deref for Fixture {
@@ -34,10 +52,7 @@ impl Deref for Fixture {
 
 pub fn handle() -> Fixture {
     let dir = TempDir::new();
-    let policy = KdfPolicy::new(CHEAP, CHEAP);
-    let store = SqliteStore::new(Paths::in_dir(dir.path()));
-    let vault: AppVault = Vault::new(store, SystemClock, policy);
-    Fixture(VaultHandle::new(vault), dir)
+    Fixture(VaultHandle::new(vault_in(dir.path())), dir)
 }
 
 pub fn opened() -> Fixture {

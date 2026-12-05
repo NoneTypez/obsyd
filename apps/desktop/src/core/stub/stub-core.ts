@@ -2,7 +2,7 @@ import type { ActiveRun, CoreServices } from "../services";
 import { accessPreset, stubVaultStart } from "./access-presets";
 import { parseDevParams } from "./dev-params";
 import { batchPreset, createStubBatch } from "./stub-batch";
-import { createStubDashboard } from "./stub-dashboard";
+import { createStubDashboard, type LayoutStorage } from "./stub-dashboard";
 import { createStubPositions } from "./stub-dashboard-tiles";
 import { createStubDeposits } from "./stub-deposits";
 import { createStubEvm } from "./stub-evm";
@@ -29,7 +29,8 @@ import { createStubVault } from "./stub-vault";
 import { createStubWallets, walletsPreset } from "./stub-wallets";
 
 /** The stand-in for the Rust core in the browser (`pnpm dev` and the `stub` build mode). */
-export function createStubCore(search: string): CoreServices {
+/** `storage` keeps what the stub window should keep across a reload (the dashboard layout, B05). */
+export function createStubCore(search: string, storage: LayoutStorage | null = null): CoreServices {
   const selection = parseDevParams(search);
   const proxyBook = new StubProxyBook(settingsProxies(selection));
   const dev = {
@@ -52,7 +53,7 @@ export function createStubCore(search: string): CoreServices {
   };
   return {
     batch: createStubBatch(selection),
-    dashboard: createStubDashboard(selection),
+    dashboard: createStubDashboard(selection, storage),
     deposits: createStubDeposits(selection),
     dev,
     evm: createStubEvm(),

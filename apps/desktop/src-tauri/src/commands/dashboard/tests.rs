@@ -110,6 +110,23 @@ fn a_saved_layout_is_read_back_and_reset_forgets_it() {
     assert_eq!(read(&fixture), Ok(None));
 }
 
+/// B05 criterion 1: the layout outlives a restart — a new vault on the same files, unlocked again, reads it.
+#[test]
+fn a_saved_layout_outlives_a_restart_of_the_application() {
+    let fixture = opened();
+    let mut layout = default_layout();
+    layout.retain(|i| i.id != "stats");
+    layout[0] = item("balance", 0, 0, 8, 3);
+    layout[1] = item("quotes", 9, 0, 3, 3);
+    assert_eq!(saved(&fixture, layout.clone()), Ok(()));
+
+    let again = fixture.restarted();
+    assert_eq!(read(&again), Ok(Some(layout)));
+    let empty = again.restarted();
+    assert_eq!(saved(&empty, vec![]), Ok(()));
+    assert_eq!(read(&empty.restarted()), Ok(Some(vec![])));
+}
+
 #[test]
 fn an_empty_layout_is_kept_as_empty() {
     let fixture = opened();
