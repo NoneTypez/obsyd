@@ -26,7 +26,8 @@ function Dialogs(props: { open: NetworksOpen; tab: ReturnType<typeof useNetworks
   if (open.kind === "check") return null;
   const source = tab.sourceOf(open.network);
   if (!source) return null;
-  if (open.kind === "key") return <KeyDialog source={source} start={open.shown} onClose={close} />;
+  if (open.kind === "key")
+    return <KeyDialog source={source} start={open.shown} still={open.still} onClose={close} />;
   const start = open.step === "edit" && open.replyMs === 0 ? undefined : open;
   return (
     <SourceDialog

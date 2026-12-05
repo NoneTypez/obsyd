@@ -36,7 +36,6 @@ function SourceFields(props: { id: string; flow: ReturnType<typeof useSourceDial
   const { t } = useT();
   const { id, flow } = props;
   const { form } = flow;
-  const checking = form.step === "checking";
   const own = form.mode === "custom";
   return (
     <>
@@ -46,8 +45,8 @@ function SourceFields(props: { id: string; flow: ReturnType<typeof useSourceDial
         value={form.mode}
         onChange={(mode) => flow.change({ mode: mode === "custom" ? "custom" : "default" })}
       >
-        <Radio value="default" label={t("st.netdlg.mode.default")} disabled={checking} />
-        <Radio value="custom" label={t("st.netdlg.mode.custom")} disabled={checking} />
+        <Radio value="default" label={t("st.netdlg.mode.default")} />
+        <Radio value="custom" label={t("st.netdlg.mode.custom")} />
       </RadioGroup>
       <TextField
         id={`${id}-url`}
@@ -55,17 +54,16 @@ function SourceFields(props: { id: string; flow: ReturnType<typeof useSourceDial
         mono
         invalid={flow.invalid === "url"}
         value={own ? form.url : ""}
-        disabled={!own || checking}
+        disabled={!own}
         onChange={(event) => flow.change({ url: event.target.value })}
       />
       <PasswordField
         id={`${id}-key`}
         label={t("st.netdlg.key")}
         hint={t("st.netdlg.key.hint")}
-        mono
         invalid={flow.invalid === "key"}
         value={own && form.kept ? KEPT_MASK : own ? form.key : ""}
-        disabled={!own || checking}
+        disabled={!own}
         // Typing over the dots replaces the kept key; emptying the field drops it.
         onChange={(event) =>
           flow.change({ key: typedKey(event.target.value, form.kept), kept: false })
@@ -86,11 +84,10 @@ export function SourceDialog(props: {
   const id = useId();
   const flow = useSourceDialog(props);
   const { form } = flow;
-  const checking = form.step === "checking";
   return (
     <Dialog
       open
-      onOpenChange={(open) => !open && !checking && flow.close()}
+      onOpenChange={(open) => !open && flow.close()}
       size="md"
       icon="link"
       title={t("st.netdlg.title", { name: props.source.name })}
@@ -98,7 +95,7 @@ export function SourceDialog(props: {
       autoFocus={props.start === undefined}
       footer={
         <>
-          <Button kind="ghost" onClick={flow.close} disabled={checking}>
+          <Button kind="ghost" onClick={flow.close}>
             {t("common.button.cancel")}
           </Button>
           <Action step={form.step} form={id} />
