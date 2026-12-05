@@ -11,6 +11,8 @@ pub mod evm;
 pub mod evm_data;
 pub mod exchange;
 pub mod exchange_bench;
+pub mod leak;
+pub mod leak_places;
 pub mod machine;
 pub mod node;
 pub mod plugin;
