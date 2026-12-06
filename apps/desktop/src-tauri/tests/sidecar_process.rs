@@ -184,6 +184,11 @@ fn the_self_test_pings_the_sidecar_and_writes_the_result() {
         line.starts_with("sidecar ping ok: protocol=1 node=v26."),
         "{line}"
     );
+    // Z04: the self-test also proves the browser library and the plugin loader are where the sidecar finds them.
+    assert!(
+        line.trim_end().ends_with(" playwright=1.65.0 loader=ok"),
+        "{line}"
+    );
     let missing = scratch.file("missing.log");
     assert_eq!(self_test(Err(SidecarError::Missing), &missing), 1);
     let line = std::fs::read_to_string(&missing).expect("the log is written");

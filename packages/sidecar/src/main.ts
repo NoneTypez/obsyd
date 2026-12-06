@@ -16,6 +16,7 @@ import { pluginHandlers } from "./plugins/host/handlers.ts";
 import { pricesHandlers } from "./prices.ts";
 import { proxyHandlers } from "./proxy/check.ts";
 import { LineSplitter, Peer, PROTOCOL_VERSION } from "./rpc.ts";
+import { selfCheckHandlers } from "./self-check.ts";
 import { solDataHandlers } from "./sol-data.ts";
 import { solFoundHandlers } from "./sol-found.ts";
 import { suiDataHandlers } from "./sui-data.ts";
@@ -57,6 +58,7 @@ const peer: Peer = new Peer((line) => process.stdout.write(line), {
   ...gateHandlers(),
   ...proxyHandlers(),
   ...pluginHandlers(toCore),
+  ...selfCheckHandlers(),
 });
 
 const splitter = new LineSplitter();
