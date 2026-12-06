@@ -162,24 +162,14 @@ jobs:
           ls -la "${CARGO_TARGET_DIR:-target}"/release/bundle/*/
 
       # Everything goes into the runner's temporary folder, never into /Applications.
-      - name: Install and ping the sidecar (macOS)
+      # Z04 (ADR 0112): the DMG is opened read-only, its app copied into a temporary folder (never /Applications)
+      # and checked as a download is judged: sealed bundle, ad-hoc signatures with the hardened runtime, Node's JIT
+      # entitlements, the resources, and the self-test (ping + browser library + plugin loader) in an empty env.
+      - name: Verify the installed application (macOS)
         if: runner.os == 'macOS'
         run: |
           dmg=$(ls "${CARGO_TARGET_DIR:-target}"/release/bundle/dmg/*.dmg | head -n 1)
-          mount="$RUNNER_TEMP/dmg"
-          apps="$RUNNER_TEMP/Applications"
-          rm -rf "$apps"
-          mkdir -p "$mount" "$apps"
-          hdiutil attach "$dmg" -nobrowse -readonly -mountpoint "$mount"
-          cp -R "$mount"/*.app "$apps/"
-          hdiutil detach "$mount"
-          app=$(ls -d "$apps"/*.app | head -n 1)
-          main=$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$app/Contents/Info.plist")
-          ls -la "$app/Contents/MacOS" "$app/Contents/Resources/sidecar"
-          log="$RUNNER_TEMP/ping.log"
-          "$app/Contents/MacOS/$main" --sidecar-self-test "$log"
-          cat "$log"
-          grep -q '^sidecar ping ok: protocol=1 node=v26' "$log"
+          pnpm release:verify-mac "$dmg"
 
       - name: Install and ping the sidecar (Windows)
         if: runner.os == 'Windows'
@@ -194,4 +184,4 @@ jobs:
           $run = Start-Process -FilePath $main.FullName -ArgumentList '--sidecar-self-test', $log -Wait -PassThru
           Get-Content $log
           if ($run.ExitCode -ne 0) { throw "self-test exit code $($run.ExitCode)" }
-          if (-not (Select-String -Path $log -Pattern '^sidecar ping ok: protocol=1 node=v26' -Quiet)) { throw 'no pong' }
+          if (-not (Select-String -Path $log -Pattern '^sidecar ping ok: protocol=1 node=v26.* loader=ok$' -Quiet)) { throw 'no pong' }

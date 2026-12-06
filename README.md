@@ -5,6 +5,7 @@ A local desktop application for airdrop farming and crypto wallet bookkeeping: k
 > The repository is **private**. All data in the repository is fictional: there are no real addresses, keys or accounts here, and there must never be any.
 
 Product description: [`PRODUCT.md`](PRODUCT.md). How we work (branches, pull requests, issues): [`docs/PROCESS.md`](docs/PROCESS.md).
+Installing a build (unsigned v0.1.0: Gatekeeper and SmartScreen, data, removal): [`docs/INSTALL.md`](docs/INSTALL.md).
 
 ## Status
 
