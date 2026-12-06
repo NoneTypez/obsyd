@@ -1,86 +1,140 @@
-# OBSYD
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/obsyd-lockup-dark.svg">
+    <img src="docs/assets/obsyd-lockup-light.svg" alt="OBSYD" width="420">
+  </picture>
+</p>
 
-A local desktop application for airdrop farming and crypto wallet bookkeeping: key vault, transaction signing (one by one and in batches), runs of user-written plugins per project across hundreds of profiles, eight exchanges, and a log of everything done. No server, no accounts, no telemetry: all data and keys stay on the user's machine.
+<p align="center">
+  <b>A private desk for crypto wallets and airdrop farming.</b><br>
+  Keys, balances, exchanges, profiles and plugin runs in one desktop app. Everything stays on your machine.
+</p>
 
-> The repository is **private**. All data in the repository is fictional: there are no real addresses, keys or accounts here, and there must never be any.
+<p align="center">
+  <a href="../../releases/latest"><img alt="Version 0.1.0" src="https://img.shields.io/badge/version-0.1.0-7ea3ea?style=flat-square"></a>
+  <img alt="macOS · Windows" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows-1c1f24?style=flat-square">
+  <img alt="Tauri 2 · Rust · React" src="https://img.shields.io/badge/Tauri%202%20%C2%B7%20Rust%20%C2%B7%20React-1c1f24?style=flat-square">
+</p>
 
-Product description: [`PRODUCT.md`](PRODUCT.md). How we work (branches, pull requests, issues): [`docs/PROCESS.md`](docs/PROCESS.md).
-Installing a build (unsigned v0.1.0: Gatekeeper and SmartScreen, data, removal): [`docs/INSTALL.md`](docs/INSTALL.md).
+<p align="center">
+  <a href="#english">English</a> · <a href="#русский">Русский</a>
+</p>
 
-## Status
+---
 
-The interface reference (stage **P2**) is frozen: a clickable HTML prototype of every screen and state (the "Ink Wash" direction, dark theme, EN and RU). Implementation follows the task plan; the repository skeleton (task T00a) is a pnpm workspace with `apps/desktop` (Vite + React 19 placeholder page), `packages/sidecar` and `packages/plugin-sdk` (empty skeletons), and `prototype/` (the frozen reference, left as is).
+## English
 
-| Prototype module | Status |
-|---|---|
-| 0 Shell, sign-in, vault | accepted |
-| 1 Dashboard | accepted |
-| 2 Profiles | accepted |
-| 3 Wallets and batch | accepted |
-| 4 Exchanges | accepted |
-| 5 Projects | accepted |
-| 6 Runs | accepted |
-| 7 Plugins | accepted |
-| 8 Log | accepted |
-| 9 Settings | accepted |
-| Critique, audit, polish | done |
-| `DESIGN.md` | done |
-| Freeze | done (2026-11-16, commit `96fb06f`) |
+### What OBSYD does
 
-The current state of the work is in [Issues](../../issues) and [Pull requests](../../pulls).
+- **Wallets in six networks:** EVM (Ethereum, BNB Chain, Arbitrum, Optimism, Base and your own networks), Bitcoin, Solana, Cosmos Hub, TON and Sui.
+  - Generate wallets in batches or import keys from a file.
+  - Balances, every token the wallet holds, history and USD value are refreshed on their own.
+- **Eight exchanges:** Binance, Bybit, OKX, KuCoin, Gate, MEXC, BingX, HTX.
+  - Balances, deposit addresses, spot orders, mass sale.
+  - Withdrawals and deposits to your wallets.
+  - Your own exchange through an adapter plugin.
+- **Profiles:** each profile has its wallets, accounts, proxy and its own browser.
+- **Projects and runs:** a checklist per project. Plugins run over hundreds of profiles, and every run has:
+  - a permission with limits: dollars, actions, deadline;
+  - a dry run first;
+  - a live log; pause, stop and retry.
+- **Batch transfers** of exact operations, with a typed confirmation, cancel and resume.
+- **Journal and export:** every event and every sensitive action is recorded; any data set exports to CSV.
+- **Dashboard:** portfolio, chart, top wallets, quotes and projects, laid out the way you like.
+- **English and Russian** interface.
 
-## Development
+### Security
 
-Requirements: Node 26.13.1 (see `.nvmrc`) and pnpm 12.18.0. Every dependency is pinned to an exact version. `pnpm screenshot` needs Google Chrome; `pnpm screenshot:compare` also needs `OBSYD_REFERENCE_DIR`, the folder with the reference screenshots (kept outside the repository because of their size).
+- Private keys, seed phrases and exchange secrets **never leave the Rust core.** The interface, the Node helper and plugins never see them. Exchange requests are signed inside the core.
+- Data lives in an encrypted database (SQLCipher), opened by your master password or a recovery key.
+- Showing a key or exporting secrets asks for the password again. Every such action is written to the audit log.
+- Plugins run in an isolated Node process: they cannot read your keys or your files.
+- No server, no account, no telemetry. OBSYD talks only to the networks, exchanges and price sources you use.
+
+### Install
+
+**[Download the latest release](../../releases/latest)**
+
+| System | File | First launch |
+|---|---|---|
+| macOS 11+ (Apple silicon) | `OBSYD_0.1.0_aarch64.dmg` | **System Settings → Privacy & Security → Open Anyway** |
+| Windows 10/11 (64-bit) | `OBSYD_0.1.0_x64-setup.exe` (coming) | SmartScreen: **More info → Run anyway** |
+
+Version 0.1.0 is not code-signed yet, so the system asks once before the first launch. The steps, where your data lives and how to uninstall are in **[docs/INSTALL.md](docs/INSTALL.md)**.
+
+### For developers
+
+Requirements: Node 26.13.1 (`.nvmrc`), pnpm 12.18.0, Rust 1.98, Google Chrome (screenshots and e2e).
 
 ```sh
 pnpm install
-pnpm dev      # the placeholder page at http://localhost:5173
-pnpm build    # production build of the interface
-pnpm test     # Vitest
-pnpm screenshot welcome --state normal --lang ru   # screenshots/current/welcome__normal__ru.png
-pnpm check    # Biome, tsc, token/size/secret checks, module boundaries, Vitest: run before every commit
+pnpm dev                 # the interface in a browser with a stand-in core
+pnpm tauri dev           # the real window: Rust core and Node sidecar
+pnpm check               # lint, types, tokens, sizes, secrets, module boundaries, tests
+pnpm tauri build         # the installer of this system
+pnpm release:verify-mac target/release/bundle/dmg/OBSYD_0.1.0_aarch64.dmg
 ```
 
-## How to view the prototype
+Layout:
 
-The prototype is static HTML/CSS/JS with no build step. Open the file in a browser:
+- `apps/desktop` holds the app: React in `src`, the Rust core in `src-tauri`.
+- `packages/sidecar` is the Node helper; `packages/plugin-sdk` the plugin types.
+- `templates/plugin` is a plugin template; `prototype/` the frozen interface reference.
 
-```sh
-open prototype/index.html                       # index of all screens and states
-open "prototype/index.html?screen=dashboard"    # one screen
-open "prototype/index.html?screen=plugin&target=claim&lang=ru"
-```
+More:
+- [plugins](docs/PLUGINS.md)
+- [brand](docs/BRAND.md)
+- [design](DESIGN.md)
+- [product](PRODUCT.md)
+- [process](docs/PROCESS.md)
+- [prototype](docs/PROTOTYPE.md)
 
-URL parameters: `screen`, `state`, `overlay`, `lang` (`en`|`ru`), `tab`, `group`, `target`, `step`, `sort` and others, see [`docs/PROTOTYPE.md`](docs/PROTOTYPE.md).
+---
 
-## Structure
+## Русский
 
-```
-PRODUCT.md            product facts
-DESIGN.md             design system recorded from the prototype (sidecar: .impeccable/design.json)
-prototype/            HTML interface reference (screens in prototype/screens/)
-tools/p2/             prototype checks and screenshots (Playwright); not part of the product
-.impeccable/surfaces/ visual direction contract
-docs/                 process and prototype internals
-.github/              pull request and issue templates
-```
+### Что умеет OBSYD
 
-## Prototype checks
+- **Кошельки шести сетей:** EVM (Ethereum, BNB Chain, Arbitrum, Optimism, Base и свои сети), Bitcoin, Solana, Cosmos Hub, TON и Sui.
+  - Кошельки генерируются пачкой или импортируются из файла ключей.
+  - Балансы, все токены кошелька, история и сумма в долларах обновляются сами.
+- **Восемь бирж:** Binance, Bybit, OKX, KuCoin, Gate, MEXC, BingX, HTX.
+  - Балансы, адреса депозита, спот-ордера, массовая продажа.
+  - Вывод и депозит на свои кошельки.
+  - Своя биржа через плагин-адаптер.
+- **Профили:** у каждого свои кошельки, аккаунты, прокси и собственный браузер.
+- **Проекты и запуски:** у каждого проекта чек-лист. Плагины работают по сотням профилей, и у каждого запуска есть:
+  - разрешение с лимитами: доллары, действия, срок;
+  - сначала пробный прогон;
+  - живой журнал; пауза, остановка и повтор.
+- **Пачки переводов** из точных операций, с подтверждением набранным числом, отменой и продолжением.
+- **Журнал и экспорт:** записано каждое событие и каждое чувствительное действие; любой набор данных выгружается в CSV.
+- **Дашборд:** портфель, график, топ кошельков, котировки и проекты, раскладка — как вам удобно.
+- Интерфейс **на английском и русском**.
 
-Requires Node.js 20+ and an installed Google Chrome.
+### Безопасность
 
-```sh
-cd tools/p2 && pnpm install          # once
-node check.mjs                       # every screen x state x EN/RU x 2 window sizes
-node interact.mjs                    # dashboard edit-mode test
-node shoot.mjs --filter 7 --lang both  # module screenshots into .impeccable/review/shots (not in git)
-```
+- Приватные ключи, seed-фразы и секреты бирж **не покидают ядро на Rust.** Их не видят ни интерфейс, ни помощник на Node, ни плагины. Запросы к биржам подписываются внутри ядра.
+- Данные лежат в зашифрованной базе (SQLCipher) и открываются мастер-паролем или ключом восстановления.
+- Показ ключа и экспорт секретов снова спрашивают пароль. Каждое такое действие попадает в журнал аудита.
+- Плагины работают в изолированном процессе Node: ни ваших ключей, ни ваших файлов они прочитать не могут.
+- Нет сервера, аккаунта и телеметрии. OBSYD обращается только к сетям, биржам и источникам цен, которыми вы пользуетесь.
 
-Details and rules: [`docs/PROTOTYPE.md`](docs/PROTOTYPE.md).
+### Установка
 
-## Where decisions come from
+**[Скачать последний релиз](../../releases/latest)**
 
-The source of truth for the product and its decisions (ADRs) is the author's local note vault (Obsidian); it is not part of the repository. Anything that reached the code without being recorded there as a decision is marked in the pull request as a "demo assumption".
+| Система | Файл | Первый запуск |
+|---|---|---|
+| macOS 11+ (Apple silicon) | `OBSYD_0.1.0_aarch64.dmg` | **Системные настройки → Конфиденциальность и безопасность → Всё равно открыть** |
+| Windows 10/11 (64-бит) | `OBSYD_0.1.0_x64-setup.exe` (позже) | SmartScreen: **Подробнее → Выполнить в любом случае** |
 
-Fonts Manrope and JetBrains Mono are SIL OFL; network and exchange logos come from `@web3icons/core` (MIT). Attribution is on the About screen (module 9).
+Версия 0.1.0 пока без подписи кода, поэтому перед первым запуском система один раз переспросит. Шаги, где лежат данные и как удалить — в **[docs/INSTALL.md](docs/INSTALL.md#русский)**.
+
+### Для разработчиков
+
+Нужны Node 26.13.1 (`.nvmrc`), pnpm 12.18.0, Rust 1.98 и Google Chrome (снимки и e2e). Команды и устройство репозитория — в английском разделе выше.
+
+---
+
+<p align="center"><sub>Private project · all rights reserved · fonts Manrope and JetBrains Mono (SIL OFL), network and exchange logos from @web3icons/core (MIT)</sub></p>
