@@ -3,7 +3,7 @@
 In short: **one task, one issue, one branch, one pull request.** Nothing reaches `main` directly.
 
 ## Language
-**Everything on GitHub is written in English, with no Russian:** issues, pull request titles and descriptions, comments, commit messages, labels, milestones, templates and the repository documents. Conversation with the owner and the note vault stay in Russian. The only Russian in the repository is product content: the RU interface strings in `prototype/strings.js` and the Russian text visible in screenshots.
+**Everything on GitHub is written in English, with no Russian:** issues, pull request titles and descriptions, comments, commit messages, labels, milestones, templates and the repository documents. Conversation with the owner and the note vault stay in Russian. Russian appears in the repository only in two places. The first is product content: the RU interface strings in `prototype/strings.js` and the Russian text visible in screenshots. The second, since 2026-12-06 at the owner's request, is the showcase for people: `README.md`, `docs/INSTALL.md` and release notes are bilingual, English first and the same text in Russian below.
 
 ## Issues
 - Any work starts with an issue: what to do, done criteria, links to screens and ADRs. Template: `.github/ISSUE_TEMPLATE/task.md`.
