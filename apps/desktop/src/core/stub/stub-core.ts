@@ -26,6 +26,7 @@ import { createStubSettings, onSettings, settingsPreset, settingsProxies } from 
 import { createStubSpot } from "./stub-spot";
 import { createStubTransfer } from "./stub-transfer";
 import { createStubTransfers } from "./stub-transfers";
+import { createStubUpdates } from "./stub-updates";
 import { createStubVault } from "./stub-vault";
 import { createStubWallets, walletsPreset } from "./stub-wallets";
 
@@ -79,6 +80,7 @@ export function createStubCore(search: string, storage: LayoutStorage | null = n
     spot: createStubSpot(selection),
     transfer: createStubTransfer(selection.overlay),
     transfers: createStubTransfers(),
+    updates: createStubUpdates(selection),
     vault: createStubVault(...stubVaultStart(selection.screen, selection.state)),
     wallets: createStubWallets(selection),
   };

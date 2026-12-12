@@ -1,21 +1,21 @@
-# Installing OBSYD 0.1.0
+# Installing OBSYD
 
 [English](#english) · [Русский](#русский)
 
 ## English
 
-Version 0.1.0 is a private build for the owner and people close to him. **It is not code-signed or notarized**
+OBSYD 0.1 is a private build for the owner and people they trust. **It is not code-signed or notarized**
 (decision Q101). macOS and Windows will warn the first time you open it. This page shows how to get past that
 warning, where OBSYD keeps your data and how to remove it. Signing and notarization come with the public release.
 
-Only install a copy you got directly from the owner. A build without a signature cannot prove where it came from.
+Download it only from the releases repository, [NoneTypez/obsyd-releases](https://github.com/NoneTypez/obsyd-releases/releases/latest), or get it directly from the owner. A build without a code signature cannot prove where it came from; check its SHA-256 against `SHA256SUMS.txt` of the release.
 
 ### macOS
 
 Requirements: a Mac with Apple silicon (M1 or later). There is no build for Intel Macs yet. Google Chrome is needed
 only by plugins that open a browser.
 
-1. Open `OBSYD_0.1.0_aarch64.dmg` and drag **OBSYD** onto **Applications**.
+1. Open `OBSYD_0.1.1_aarch64.dmg` and drag **OBSYD** onto **Applications**.
 2. Open **OBSYD** from Applications. macOS shows *"OBSYD" Not Opened: Apple could not verify "OBSYD" is free of
    malware…* Click **Done**. Do not click *Move to Trash*.
 3. Open **System Settings → Privacy & Security** and scroll down to **Security**. Next to *"OBSYD" was blocked to
@@ -39,9 +39,24 @@ The warning comes back after you install a newer build.
 
 Requirements: Windows 10 or 11, 64-bit. The installer adds Microsoft Edge WebView2 if the computer lacks it.
 
-1. Run `OBSYD_0.1.0_x64-setup.exe`. Microsoft Defender SmartScreen shows *Windows protected your PC*.
-2. Click **More info**, check that the app is `OBSYD_0.1.0_x64-setup.exe`, then click **Run anyway**.
+1. Run `OBSYD_0.1.1_x64-setup.exe`. Microsoft Defender SmartScreen shows *Windows protected your PC*.
+2. Click **More info**, check that the app is `OBSYD_0.1.1_x64-setup.exe`, then click **Run anyway**.
 3. Finish the installer. OBSYD appears in the Start menu.
+
+### Updates
+
+From version 0.1.1 OBSYD updates itself. It asks the releases repository for a new version ten seconds after it
+starts and then every six hours; nothing about you is sent. A new version shows a banner over the page and a line
+under **Settings → General → Version**:
+
+1. Click **Update**. OBSYD downloads the package and checks that it is signed by the OBSYD key and for that very
+   version; a package signed otherwise is refused and nothing changes.
+2. OBSYD restarts in the new version. Your data stays as it is.
+
+**Later** hides the banner until the next start. While a run goes on or balances are being refreshed, the update
+waits: a restart would cut them. **Check for updates** in the general settings asks at once.
+
+Version 0.1.0 has no updates: install 0.1.1 by hand once, as above.
 
 ### Where your data lives
 
@@ -85,14 +100,14 @@ CI runs the same check on every build of `main`.
 
 ## Русский
 
-Сборка 0.1.0 — для Владислава и близких, **без подписи кода и нотаризации**. При первом запуске система предупредит, ниже — как пройти.
+Сборка 0.1 — для Владислава и близких, **без подписи кода и нотаризации**. При первом запуске система предупредит, ниже — как пройти.
 
-Ставить только копию, полученную напрямую от Владислава: у сборки без подписи нельзя проверить, откуда она.
+Скачивать только из репозитория релизов [NoneTypez/obsyd-releases](https://github.com/NoneTypez/obsyd-releases/releases/latest) или получать напрямую от Владислава: у сборки без подписи кода нельзя проверить, откуда она. Сверьте SHA-256 с `SHA256SUMS.txt` релиза.
 
 ### macOS
 Нужен Mac на Apple silicon (M1 и новее); сборки для Intel пока нет. Google Chrome нужен, только если плагин открывает браузер.
 
-1. Открыть `OBSYD_0.1.0_aarch64.dmg`, перетащить **OBSYD** в **Программы**.
+1. Открыть `OBSYD_0.1.1_aarch64.dmg`, перетащить **OBSYD** в **Программы**.
 2. Запустить **OBSYD** из «Программ». macOS покажет: «Не удалось открыть „OBSYD“: Apple не может проверить, что в нём нет вредоносного ПО». Нажать **Готово**, не «Переместить в Корзину».
 3. **Системные настройки → Конфиденциальность и безопасность**, внизу раздел **Безопасность**: рядом с «„OBSYD“ заблокировано…» нажать **Всё равно открыть**, ввести пароль.
 4. Снова запустить **OBSYD** и в окне нажать **Всё равно открыть**. После этого приложение открывается как обычное.
@@ -108,9 +123,18 @@ CI runs the same check on every build of `main`.
 ### Windows
 Нужна Windows 10 или 11, 64-бит. WebView2 ставит установщик, если его нет.
 
-1. Запустить `OBSYD_0.1.0_x64-setup.exe`. SmartScreen покажет: «Система Windows защитила ваш компьютер».
-2. Нажать **Подробнее**, проверить, что в строке «Приложение» указан `OBSYD_0.1.0_x64-setup.exe`, затем нажать **Выполнить в любом случае**.
+1. Запустить `OBSYD_0.1.1_x64-setup.exe`. SmartScreen покажет: «Система Windows защитила ваш компьютер».
+2. Нажать **Подробнее**, проверить, что в строке «Приложение» указан `OBSYD_0.1.1_x64-setup.exe`, затем нажать **Выполнить в любом случае**.
 3. Пройти установщик. OBSYD появится в меню «Пуск».
+
+### Обновления
+С версии 0.1.1 OBSYD обновляется сам. Через десять секунд после запуска и затем каждые шесть часов он спрашивает репозиторий релизов о новой версии; о вас ничего не передаётся. Новая версия видна в баннере над страницей и в строке **Настройки → Основные → Версия**:
+1. Нажать **Обновить**. OBSYD скачает пакет и проверит, что он подписан ключом OBSYD и именно для этой версии; пакет с другой подписью отвергается, ничего не меняется.
+2. OBSYD перезапустится в новой версии. Данные останутся как есть.
+
+**Позже** скрывает баннер до следующего запуска. Пока идёт запуск или обновляются балансы, обновление ждёт: перезапуск их бы прервал. **Проверить обновления** в «Основных» спрашивает сразу.
+
+У версии 0.1.0 обновлений нет: 0.1.1 нужно один раз поставить вручную, как выше.
 
 ### Где данные
 - macOS: `~/Library/Application Support/app.obsyd.desktop`.
