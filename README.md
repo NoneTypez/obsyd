@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="../../releases/latest"><img alt="Version 0.1.0" src="https://img.shields.io/badge/version-0.1.0-7ea3ea?style=flat-square"></a>
+  <a href="https://github.com/NoneTypez/obsyd-releases/releases/latest"><img alt="Version 0.1.1" src="https://img.shields.io/badge/version-0.1.1-7ea3ea?style=flat-square"></a>
   <img alt="macOS · Windows" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows-1c1f24?style=flat-square">
   <img alt="Tauri 2 · Rust · React" src="https://img.shields.io/badge/Tauri%202%20%C2%B7%20Rust%20%C2%B7%20React-1c1f24?style=flat-square">
 </p>
@@ -49,18 +49,19 @@
 - Data lives in an encrypted database (SQLCipher), opened by your master password or a recovery key.
 - Showing a key or exporting secrets asks for the password again. Every such action is written to the audit log.
 - Plugins run in an isolated Node process: they cannot read your keys or your files.
-- No server, no account, no telemetry. OBSYD talks only to the networks, exchanges and price sources you use.
+- No server, no account, no telemetry. OBSYD talks only to the networks, exchanges and price sources you use, and to GitHub to look for a new version (nothing about you is sent).
+- An update is installed only under the signature of the OBSYD key; a package signed otherwise is refused.
 
 ### Install
 
-**[Download the latest release](../../releases/latest)**
+**[Download the latest release](https://github.com/NoneTypez/obsyd-releases/releases/latest)** (the public repository of the installers)
 
 | System | File | First launch |
 |---|---|---|
-| macOS 11+ (Apple silicon) | `OBSYD_0.1.0_aarch64.dmg` | **System Settings → Privacy & Security → Open Anyway** |
-| Windows 10/11 (64-bit) | `OBSYD_0.1.0_x64-setup.exe` (coming) | SmartScreen: **More info → Run anyway** |
+| macOS 11+ (Apple silicon) | `OBSYD_0.1.1_aarch64.dmg` | **System Settings → Privacy & Security → Open Anyway** |
+| Windows 10/11 (64-bit) | `OBSYD_0.1.1_x64-setup.exe` (coming) | SmartScreen: **More info → Run anyway** |
 
-Version 0.1.0 is not code-signed yet, so the system asks once before the first launch. The steps, where your data lives and how to uninstall are in **[docs/INSTALL.md](docs/INSTALL.md)**.
+OBSYD is not code-signed yet, so the system asks once before the first launch. After that it updates itself: it offers a new version and installs it when you press **Update**. The steps, where your data lives and how to uninstall are in **[docs/INSTALL.md](docs/INSTALL.md)**.
 
 ### For developers
 
@@ -72,7 +73,8 @@ pnpm dev                 # the interface in a browser with a stand-in core
 pnpm tauri dev           # the real window: Rust core and Node sidecar
 pnpm check               # lint, types, tokens, sizes, secrets, module boundaries, tests
 pnpm tauri build         # the installer of this system
-pnpm release:verify-mac target/release/bundle/dmg/OBSYD_0.1.0_aarch64.dmg
+pnpm release:verify-mac target/release/bundle/dmg/OBSYD_0.1.1_aarch64.dmg
+pnpm release:publish --notes notes.md   # build, sign the update, publish to obsyd-releases
 ```
 
 Layout:
@@ -118,18 +120,19 @@ More:
 - Данные лежат в зашифрованной базе (SQLCipher) и открываются мастер-паролем или ключом восстановления.
 - Показ ключа и экспорт секретов снова спрашивают пароль. Каждое такое действие попадает в журнал аудита.
 - Плагины работают в изолированном процессе Node: ни ваших ключей, ни ваших файлов они прочитать не могут.
-- Нет сервера, аккаунта и телеметрии. OBSYD обращается только к сетям, биржам и источникам цен, которыми вы пользуетесь.
+- Нет сервера, аккаунта и телеметрии. OBSYD обращается только к сетям, биржам и источникам цен, которыми вы пользуетесь, и к GitHub за новой версией (о вас ничего не передаётся).
+- Обновление ставится, только если оно подписано ключом OBSYD; пакет с другой подписью отвергается.
 
 ### Установка
 
-**[Скачать последний релиз](../../releases/latest)**
+**[Скачать последний релиз](https://github.com/NoneTypez/obsyd-releases/releases/latest)** (публичный репозиторий установщиков)
 
 | Система | Файл | Первый запуск |
 |---|---|---|
-| macOS 11+ (Apple silicon) | `OBSYD_0.1.0_aarch64.dmg` | **Системные настройки → Конфиденциальность и безопасность → Всё равно открыть** |
-| Windows 10/11 (64-бит) | `OBSYD_0.1.0_x64-setup.exe` (позже) | SmartScreen: **Подробнее → Выполнить в любом случае** |
+| macOS 11+ (Apple silicon) | `OBSYD_0.1.1_aarch64.dmg` | **Системные настройки → Конфиденциальность и безопасность → Всё равно открыть** |
+| Windows 10/11 (64-бит) | `OBSYD_0.1.1_x64-setup.exe` (позже) | SmartScreen: **Подробнее → Выполнить в любом случае** |
 
-Версия 0.1.0 пока без подписи кода, поэтому перед первым запуском система один раз переспросит. Шаги, где лежат данные и как удалить — в **[docs/INSTALL.md](docs/INSTALL.md#русский)**.
+OBSYD пока без подписи кода, поэтому перед первым запуском система один раз переспросит. Дальше программа обновляется сама: предлагает новую версию и ставит её, когда вы нажмёте **Обновить**. Шаги, где лежат данные и как удалить — в **[docs/INSTALL.md](docs/INSTALL.md#русский)**.
 
 ### Для разработчиков
 

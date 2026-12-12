@@ -19,6 +19,7 @@ import type { SettingsService } from "../settings-service";
 import type { SpotService } from "../spot-service";
 import type { TransferService } from "../transfer-service";
 import type { TransfersService } from "../transfers-service";
+import type { UpdatesService } from "../updates-service";
 import { asChainKeys, type WalletsService } from "../wallets-service";
 import { dashboardCore } from "./dashboard-core";
 import { logCore } from "./log-core";
@@ -27,6 +28,7 @@ import { projectsCore } from "./projects-core";
 import { runsCore } from "./runs-core";
 import { settingsCore } from "./settings-core";
 import { spotCore } from "./spot-core";
+import { updatesCore } from "./updates-core";
 import { vaultCore } from "./vault-core";
 import { walletTokensCore } from "./wallet-tokens-core";
 
@@ -124,6 +126,7 @@ export function createTauriCore(): {
   spot: SpotService;
   transfer: TransferService;
   transfers: TransfersService;
+  updates: UpdatesService;
   vault: VaultService;
   wallets: WalletsService;
 } {
@@ -158,6 +161,7 @@ export function createTauriCore(): {
       send: (request) => commands.sendTransfer(request),
     },
     transfers: transfersCore(),
+    updates: updatesCore(),
     vault: vaultCore(),
     wallets: walletsCore(),
   };

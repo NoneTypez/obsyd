@@ -29,12 +29,10 @@ import type { SpotService } from "./spot-service";
 import type { ScreenSelection } from "./stub/dev-params";
 import type { TransferService } from "./transfer-service";
 import type { TransfersService } from "./transfers-service";
+import type { UpdatesService } from "./updates-service";
 import type { WalletsService } from "./wallets-service";
 
-/**
- * The contracts the interface gets from the core. Modules reach data only through `useService`.
- * Each feature task adds its own contract here; `dev` exists only in the stub core.
- */
+/** The contracts of the core; modules reach data only through `useService`. `dev` exists only in the stub core. */
 export interface CoreServices {
   batch: BatchService;
   dashboard: DashboardService;
@@ -57,6 +55,7 @@ export interface CoreServices {
   spot: SpotService;
   transfer: TransferService;
   transfers: TransfersService;
+  updates: UpdatesService;
   vault: VaultService;
   wallets: WalletsService;
 }

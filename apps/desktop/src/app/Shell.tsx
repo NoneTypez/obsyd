@@ -14,6 +14,7 @@ import styles from "./Shell.module.css";
 import { StaleBanner } from "./StaleBanner";
 import { StatusBar } from "./StatusBar";
 import { screenKey } from "./screen-key";
+import { UpdateBanner } from "./UpdateBanner";
 
 function isPageHandle(handle: unknown): handle is PageHandle {
   return typeof handle === "object" && handle !== null && "titleKey" in handle;
@@ -88,6 +89,7 @@ export function Shell() {
                 className={cls(styles.body, entering === "" && styles.entering)}
                 data-entering={entering}
               >
+                <UpdateBanner />
                 <StaleBanner />
                 <Outlet />
               </main>

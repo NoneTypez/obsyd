@@ -62,6 +62,10 @@ use crate::commands::{
     spot_assets, stop_sale,
 };
 use crate::commands::{
+    UpdateBook, UpdateProgress, UpdateStatusChanged, check_update, install_update,
+    spawn_update_watch, update_status,
+};
+use crate::commands::{
     add_exchange_subaccount, add_wallet_token, assign_wallets, connect_exchange, delete_wallets,
     disconnect_exchange, exchange_balances, forget_exchange_account, list_exchange_accounts,
     list_exchanges, portfolio_chart, portfolio_quotes, quote_transfer, refresh_exchange_balances,
@@ -133,6 +137,7 @@ fn builder() -> Builder<tauri::Wry> {
         reveal_source_key, check_source, source_details,
         dashboard_layout, save_dashboard_layout, reset_dashboard_layout, dashboard_overview,
         log_events, log_counts, log_filters, mark_log_seen, audit_log,
+        update_status, check_update, install_update,
     ]);
     with_events(builder)
 }
@@ -153,7 +158,9 @@ fn with_events(builder: Builder<tauri::Wry>) -> Builder<tauri::Wry> {
         BatchProgress,
         RunsChanged,
         DryRunProgress,
-        RunLogged
+        RunLogged,
+        UpdateStatusChanged,
+        UpdateProgress
     ])
 }
 
@@ -214,6 +221,7 @@ fn manage_states(app: &tauri::App, data_dir: &std::path::Path) {
     app.manage(starting_notices(&prefs));
     app.manage(prefs);
     app.manage(CheckedSource::default());
+    app.manage(UpdateBook::default());
     app.manage(crate::commands::AdapterCalls::default());
     app.manage(crate::commands::PluginPins::default());
     app.manage(crate::commands::PickedPlugin::default());
@@ -231,6 +239,8 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         // Only the core shows system notifications (ADR 0090): the window has no `notification:*` permission.
         .plugin(tauri_plugin_notification::init())
+        // Only the core asks for and installs updates (U01, ADR 0113): the window has no `updater:*` permission.
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(builder.invoke_handler())
         .setup(move |app| {
             let data_dir = app.path().app_data_dir()?;
@@ -244,6 +254,7 @@ pub fn run() {
             spawn_net_monitor(app.handle().clone());
             spawn_auto_refresh(app.handle().clone());
             commands::spawn_run_watch(app.handle().clone());
+            spawn_update_watch(app.handle().clone());
             Ok(())
         })
         .build(context())

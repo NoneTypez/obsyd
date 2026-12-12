@@ -384,6 +384,11 @@ export const commands = {
 	markLogSeen: (seq: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("mark_log_seen", { seq }, options),
 	/**  A page of the audit records, newest first. */
 	auditLog: (request: AuditRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<AuditPage_Serialize>("audit_log", { request }, options),
+	updateStatus: (options?: InvokeOptions) => __TAURI_INVOKE<UpdateStatus_Serialize>("update_status", undefined, options),
+	/**  «Check for updates»: asks the releases list now. */
+	checkUpdate: (options?: InvokeOptions) => __TAURI_INVOKE<UpdateStatus_Serialize>("check_update", undefined, options),
+	/**  «Update»: installs the version the person saw and restarts the application. A refusal changes nothing. */
+	installUpdate: (options?: InvokeOptions) => __TAURI_INVOKE<null>("install_update", undefined, options),
 };
 
 /** Events */
@@ -401,6 +406,8 @@ export const events = {
 	runLogged: makeEvent<RunLogged, RunLogged>("run-logged"),
 	runsChanged: makeEvent<RunsChanged, RunsChanged>("runs-changed"),
 	saleProgress: makeEvent<SaleProgress, SaleProgress>("sale-progress"),
+	updateProgress: makeEvent<UpdateProgress, UpdateProgress>("update-progress"),
+	updateStatusChanged: makeEvent<UpdateStatusChanged_Serialize, UpdateStatusChanged_Deserialize>("update-status-changed"),
 	vaultStateChanged: makeEvent<VaultStateChanged, VaultStateChanged>("vault-state-changed"),
 };
 
@@ -3844,6 +3851,88 @@ export type TransferToken_Serialize = {
 export type TxDirection = "in" | "out" | "self";
 
 export type TxStatus = "confirmed" | "failed" | "pending";
+
+/**  Why an update was not installed. */
+export type UpdateError = 
+/**  The releases list or the package could not be fetched. */
+"Offline" | 
+/**  The package is not signed by our key, or the signature binds another version. */
+"BadSignature" | 
+/**  A run goes on, is paused or holds keys: the restart would cut it. */
+"RunsActive" | 
+/**  Balances are being refreshed, or another installation is under way. */
+"Busy" | 
+/**  No newer version is known: check again first. */
+"NoUpdate" | "Failed";
+
+/**  A newer version the releases list offers. */
+export type UpdateInfo = UpdateInfo_Serialize | UpdateInfo_Deserialize;
+
+/**  A newer version the releases list offers. */
+export type UpdateInfo_Deserialize = {
+	version: string,
+	/**  The release notes as plain text, cut at `NOTES_LIMIT`; `null` when the list has none. */
+	notes?: string | null,
+};
+
+/**  A newer version the releases list offers. */
+export type UpdateInfo_Serialize = {
+	version: string,
+	/**  The release notes as plain text, cut at `NOTES_LIMIT`; `null` when the list has none. */
+	notes: string | null,
+};
+
+/**  The progress of a download as whole percents. */
+export type UpdateProgress = {
+	percent: number,
+};
+
+/**
+ *  What the window shows about updates: the running version, a newer one when found, whether the last question
+ *  failed, and whether an installation is under way.
+ */
+export type UpdateStatus = UpdateStatus_Serialize | UpdateStatus_Deserialize;
+
+/**  The update status changed: a newer version was found, a question failed or an installation began or ended. */
+export type UpdateStatusChanged = UpdateStatusChanged_Serialize | UpdateStatusChanged_Deserialize;
+
+/**  The update status changed: a newer version was found, a question failed or an installation began or ended. */
+export type UpdateStatusChanged_Deserialize = {
+	status: UpdateStatus_Deserialize,
+};
+
+/**  The update status changed: a newer version was found, a question failed or an installation began or ended. */
+export type UpdateStatusChanged_Serialize = {
+	status: UpdateStatus_Serialize,
+};
+
+/**
+ *  What the window shows about updates: the running version, a newer one when found, whether the last question
+ *  failed, and whether an installation is under way.
+ */
+export type UpdateStatus_Deserialize = {
+	current: string,
+	available?: UpdateInfo_Deserialize | null,
+	/**  The last question of the releases list did not get an answer (no network, or the list could not be read). */
+	failed: boolean,
+	/**  The releases list was asked at least once in this run. */
+	checked: boolean,
+	installing: boolean,
+};
+
+/**
+ *  What the window shows about updates: the running version, a newer one when found, whether the last question
+ *  failed, and whether an installation is under way.
+ */
+export type UpdateStatus_Serialize = {
+	current: string,
+	available: UpdateInfo_Serialize | null,
+	/**  The last question of the releases list did not get an answer (no network, or the list could not be read). */
+	failed: boolean,
+	/**  The releases list was asked at least once in this run. */
+	checked: boolean,
+	installing: boolean,
+};
 
 /**  An exact USD amount: `raw` digits with `decimals` of them after the point. Only the screen rounds. */
 export type UsdAmount = {

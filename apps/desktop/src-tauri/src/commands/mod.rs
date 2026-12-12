@@ -41,6 +41,7 @@ pub(crate) mod tokens;
 pub use tokens::FoundNode;
 mod ton_data;
 mod transfer;
+mod updates;
 mod vault;
 mod wallets;
 
@@ -239,6 +240,10 @@ pub use transfer::{
     send_with,
 };
 pub use transfer::{Looked, Receipt, Watch, send_watched, watch_with};
+pub use updates::{
+    UpdateBook, UpdateProgress, UpdateStatusChanged, check_update, install_update,
+    spawn_update_watch, update_status,
+};
 pub use wallets::{
     AddedToken, AssignWallets, RevealedKey, TokenByContract, TokenVisibility, add_token_with,
     add_wallet_token, assign_wallets, delete_wallets, reveal_key_with as reveal_wallet_key_with,
