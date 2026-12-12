@@ -69,7 +69,11 @@ pub fn spawn_update_watch(app: AppHandle) {
                 let status = tauri::async_runtime::block_on(ask(&app));
                 if TEST_INSTALL && status.available.is_some() {
                     let result = tauri::async_runtime::block_on(install_found(&app));
-                    eprintln!("obsyd update test: {result:?}");
+                    // The test reads the refusal from a file: the core never prints (tests/architecture.rs).
+                    let _ = std::fs::write(
+                        std::env::temp_dir().join("obsyd-update-test.txt"),
+                        format!("{result:?}\n"),
+                    );
                 }
                 thread::sleep(CHECK_PERIOD);
             }

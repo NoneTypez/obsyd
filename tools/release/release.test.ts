@@ -3,15 +3,15 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ENTITLEMENTS, entitlementKeys, ROOT, readVersions, signatureOf } from "./release.ts";
 
-// Z04 (ADR 0112): the version of v0.1.0 in every manifest, and the ad-hoc signature of the macOS bundle.
+// Z04 (ADR 0112), U01 (ADR 0113): the version of the release (0.1.1, the first that updates itself) in every manifest, and the ad-hoc signature of the macOS bundle.
 describe("release versions", () => {
   it("names one version in Cargo, Tauri and both package.json files", () => {
     const versions = readVersions(ROOT);
     expect(versions).toEqual({
-      cargo: "0.1.0",
-      tauri: "0.1.0",
-      root: "0.1.0",
-      desktop: "0.1.0",
+      cargo: "0.1.1",
+      tauri: "0.1.1",
+      root: "0.1.1",
+      desktop: "0.1.1",
     });
   });
 });
